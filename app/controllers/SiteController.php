@@ -85,14 +85,15 @@ class SiteController extends Controller
             403 => 'Você não tem permissão para acessar esta página.',
             404 => 'Página não encontrada.',
         ];
-        $isHttp = ($error['type'] ?? '') === 'CHttpException';
+        // Só a mensagem de uma CHttpException 4xx é texto escrito à mão. As demais podem trazer SQL: exceções
+        // comuns e também CHttpException 5xx, que alguns controllers lançam com o getMessage() de outra exceção.
+        $showDetail = ($error['type'] ?? '') === 'CHttpException' && $code < 500;
         $debug = defined('TAG_DEBUG') && TAG_DEBUG;
 
         return [
             'code' => $code,
             'title' => $titles[$code] ?? 'Erro inesperado. Tente novamente em instantes.',
-            // a mensagem de uma CHttpException é um texto escrito pelo desenvolvedor; as demais podem ter SQL
-            'detail' => $isHttp ? (string) ($error['message'] ?? '') : '',
+            'detail' => $showDetail ? (string) ($error['message'] ?? '') : '',
             'technical' => $debug ? $error : null,
         ];
     }
