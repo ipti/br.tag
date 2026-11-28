@@ -75,7 +75,12 @@ for name, base in TARGETS.items():
     for label, value in CASES:
         # sessão nova por caso, para uma resposta lenta não travar a seguinte (lock de sessão do PHP)
         r = call(login(base), base, {"r": ROUTE, "id": value})
-        results[name][label] = {"http": r[0], "seg": round(r[3], 1), "corpo": " ".join(r[1].split())[:70]}
+        results[name][label] = {
+            "http": r[0],
+            "seg": round(r[3], 1),
+            "corpo": " ".join(r[1].split())[:70],
+            "sql": "SQLSTATE" in r[1] or "CDbCommand" in r[1],  # confere o corpo inteiro, não só o trecho exibido
+        }
 
 print(f"{'caso':<18}{'A (antigo)':<24}{'B (corrigido)':<24}")
 for label, _ in CASES:
@@ -84,7 +89,7 @@ for label, _ in CASES:
 print("\nCorpo de B para o id valido (esperado: falha so no render, sem erro de SQL):")
 print("  ", results["B"]["id valido"]["corpo"])
 
-ok = "SQL" not in results["B"]["id valido"]["corpo"] and "SQLSTATE" not in results["B"]["id valido"]["corpo"]
+ok = not results["B"]["id valido"]["sql"]
 for label in ("id OR 1=1", "id) OR (1=1", "id AND SLEEP(3)", "abc"):
     r = results["B"][label]
     ok = ok and r["http"] == 400 and r["seg"] < FAST

@@ -103,8 +103,8 @@
             //Arquivo Json para adcionar no ZIP
             $json = [];
 
-            $school = yii::app()->user->school;
-            $year = yii::app()->user->year;
+            $school = (int) yii::app()->user->school;
+            $year = (int) yii::app()->user->year;
             $filterStudent = 'school_inep_id_fk = ' . $school;
             $filterClassroom = 'school_inep_fk = ' . $school . ' and school_year = ' . $year;
 

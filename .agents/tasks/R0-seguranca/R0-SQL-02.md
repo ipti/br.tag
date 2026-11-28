@@ -6,7 +6,7 @@ module: raiz
 type: seguranca
 skill: .agents/playbooks/bugfix.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R0-ADMIN-01]
 size: P
 risk: alto
@@ -90,4 +90,62 @@ composer lint && composer analyse
 Atenção: em produção hoje todo `CHttpException` vira 500 em branco (R0-INFRA-03). Em desenvolvimento (`YII_DEBUG=1`) o 400 aparece corretamente. Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:**
+  - `actionMultiStageClassroomVerify($id)`: `ctype_digit((string) $id)` no início (400 se inválido, sem SQL); `:id` e `:year` por parâmetro em `queryAll(true, [...])` (`(int) $id` e `(int)` do ano da sessão); `findByPk((string) $id)` com o mesmo id validado, no lugar de `$_GET['id']`. O texto da consulta, o HTML e o array do `render` não mudaram.
+  - **Extra trivial (passo 4):** `actionSyncExport` (≈L106–107) concatenava `user->school` e `user->year` em `$filterStudent` e `$filterClassroom`; agora ambos passam por `(int)`, que mantém a semântica de antes (comparação numérica sem aspas) e neutraliza a injeção.
+  - Dois scripts em `tests/acceptance/`: `R0Sql02Equivalence.php` (compara a consulta antiga e a nova, só com `SELECT`) e `R0Sql02Smoke.py` (smoke HTTP A/B). Credenciais só por variável de ambiente.
+- **Decisões:**
+  - `(int) $id` na consulta e `(string) $id` no `findByPk` divergem só com zero à esquerda; o código antigo já se comportava assim (consulta numérica, `findByPk` textual). INEP de 8 dígitos não começa com zero.
+  - `emulatePrepare` é `true` no app: o bind chega como texto entre aspas (`'28016912'`), e não como número literal. Para INEP normal o resultado é idêntico (comprovado na equivalência); só divergiria com dado sujo na coluna.
+  - O ano nulo da sessão virou 0 e a lista sai vazia (antes era erro de sintaxe SQL, 500). Mudança benigna.
+  - A equivalência prova a **consulta**, não o controller: o script replica o SQL. O controller é coberto pelo smoke HTTP.
+  - Dependência: o `R0-ADMIN-01` está integrado na `docs/plano-modernizacao` (#1222), mas o card dele ainda está `em-revisao`, e não `concluido` como o fluxo pede. Segui mesmo assim; a mudança deste card não afrouxa nem altera acesso.
+- **Gates:**
+
+| Comando | Resultado |
+|---|---|
+| `php -l` no controller e no script PHP | Aprovado |
+| `php-cs-fixer fix --dry-run --diff` só no controller (container isolado) | Aprovado, sem alterações |
+| `phpstan analyse --memory-limit=512M` (container isolado) | Aprovado, `No errors` |
+| `git grep -n 'school_inep_fk = \$id'` no controller | Sem resultados |
+| `R0Sql02Equivalence.php` (base de desenvolvimento, só `SELECT`) | Aprovado: 8 pares escola/ano idênticos (1.389 linhas) |
+| `R0Sql02Smoke.py` (HTTP A/B, login `teste_superuser`) | Aprovado (tabela abaixo) |
+| `actionSyncExport` com o `(int)` | **Não exercitada** (gera arquivos e ZIP); a mudança é só o cast |
+| E2E no navegador | **Não verificado** |
+| `composer lint` global | **Não rodado**: já falha no repositório todo (registrado no R0-SQL-04); rodei só no arquivo do card |
+
+- **Evidência antes e depois:**
+  - Equivalência: escola 28016912, ano 2026, devolve 576 linhas nas duas versões. No código antigo, `OR 1=1` ampliou a consulta para **5.384 linhas** (todas as escolas).
+  - Smoke HTTP, A = código antigo (porta 80), B = corrigido (porta 8081), mesma base e mesmo login:
+
+| Caso | A: antigo | B: corrigido |
+|---|---|---|
+| id válido | 500 em 0,8 s (view ausente) | 500 em 1,1 s (view ausente), sem erro de SQL |
+| `id OR 1=1` | 500 | 400 em 0,5 s |
+| `id) OR (1=1` | 500 | 400 em 0,6 s |
+| `id AND SLEEP(3)` | **mais de 90 s** | 400 em 0,6 s |
+| `abc` | 500 | 400 em 0,6 s |
+
+  - O 500 do id válido, igual nos dois lados, vem do `render`: a view `MultiStageClassroomVerify` só existe no módulo `systemadmin`, não para este controller. A consulta roda antes e não dá erro de SQL (conferido no corpo inteiro).
+  - O `SLEEP(3)` no código antigo dorme por linha lida (576 linhas, cerca de 29 minutos) e deixou uma consulta rodando na base de desenvolvimento; ela foi encerrada à mão (`KILL QUERY`) depois do teste.
+- **Varredura do arquivo** (comando do Contexto), com a decisão de cada ponto:
+
+| Ponto | Decisão |
+|---|---|
+| `actionMultiStageClassroomVerify` (≈L63–72) | Corrigido |
+| `actionSyncExport` (≈L106–109): `user->school` e `user->year` | Corrigido com `(int)` |
+| `getSimilarRows` (≈L1529–1538): `$table` vem de `tableName()`, `$column` e `$distance` são constantes | Sem entrada de requisição; não alterado |
+| `getTableRow` (≈L1540–1563) e `INSERT` dinâmico de `actionExportToMaster` (≈L1412–1541): dados lidos do master (`db2`) | Segunda ordem, é o pipeline de sincronização; não alterado (R7-ADMIN-SITE) |
+| `actionImport` (≈L910+) e SQL montado a partir do conteúdo do arquivo (≈L519–525, ≈L978–988) | Fora do recorte. O `actionImport` agora exige superuser (R0-ADMIN-01); decisão do conteúdo do arquivo fica para o R7-ADMIN-SITE |
+| `areThereByModalitie($sql)` (≈L1153) | Método público, não é action, sem chamador no arquivo; não alterado |
+| `bindValues` (≈L290–312) | Já parametrizado, seguro |
+
+- **Pendências e issues sugeridas** (nada disso foi alterado):
+  - **`actionSyncImport` (≈L327)** não tem guarda de papel: faz upload sem validação em `app/import/` e executa SQL montado a partir do arquivo. É o ponto mais crítico que sobrou neste controller (já citado no handoff do R0-ADMIN-01; R3-SEC-03). Vale um card próprio e urgente.
+  - `actionUpdateDB` (≈L494) executa SQL de arquivos do diretório de atualizações do servidor, sem guarda de papel.
+  - Esta action não tem view própria: o `render` falha com 500 em qualquer id. Vale decidir se ela ainda é usada.
+- **Riscos:**
+  - O smoke usou o papel `superuser`; outros papéis não foram testados.
+  - Em produção, o 400 pode aparecer como 500 em branco até o R0-INFRA-03 (veja o handoff dele: a premissa foi revista).
+- **Revisão do Guardião:** `tag-plan-guardian` (subagente independente): **aprovado com ressalvas**; a pendência era este Handoff, o item extra de `actionSyncExport` e a conferência do corpo inteiro no smoke, todos resolvidos aqui. Ele também achou que o `actionImport` estava aberto a qualquer usuário autenticado, o que não procede: o R0-ADMIN-01 o restringiu a superuser.
+- **Revisão humana obrigatória antes do merge** (card de segurança).
