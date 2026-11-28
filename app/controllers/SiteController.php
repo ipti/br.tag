@@ -55,12 +55,46 @@ class SiteController extends Controller
     public function actionError()
     {
         if ($error = Yii::app()->errorHandler->error) {
+            $safe = self::safeErrorView($error);
             if (Yii::app()->request->isAjaxRequest) {
-                echo $error['message'];
+                // fora de desenvolvimento não há detalhe técnico: a mensagem de uma CDbException traz o SQL
+                echo $safe['technical']['message'] ?? ($safe['detail'] !== '' ? $safe['detail'] : $safe['title']);
             } else {
+                if (Yii::app()->user->isGuest) {
+                    // o layout padrão (fullmenu) redireciona visitante para o login e esconderia o 404/403
+                    $this->layout = 'login';
+                }
                 $this->render('error', $error);
             }
         }
+    }
+
+    /**
+     * Dados de um erro que podem ser mostrados ao usuário. O array do CErrorHandler traz file, line,
+     * trace e, em uma CDbException, o SQL: isso só aparece quando TAG_DEBUG está ligado (config.php).
+     * Usado pelas páginas de erro do site e dos módulos lunch e schoolreport.
+     *
+     * @param array $error resultado de Yii::app()->errorHandler->error
+     * @return array{code:int,title:string,detail:string,technical:?array}
+     */
+    public static function safeErrorView(array $error): array
+    {
+        $code = (int) ($error['code'] ?? 500);
+        $titles = [
+            400 => 'Requisição inválida.',
+            403 => 'Você não tem permissão para acessar esta página.',
+            404 => 'Página não encontrada.',
+        ];
+        $isHttp = ($error['type'] ?? '') === 'CHttpException';
+        $debug = defined('TAG_DEBUG') && TAG_DEBUG;
+
+        return [
+            'code' => $code,
+            'title' => $titles[$code] ?? 'Erro inesperado. Tente novamente em instantes.',
+            // a mensagem de uma CHttpException é um texto escrito pelo desenvolvedor; as demais podem ter SQL
+            'detail' => $isHttp ? (string) ($error['message'] ?? '') : '',
+            'technical' => $debug ? $error : null,
+        ];
     }
 
     /**
