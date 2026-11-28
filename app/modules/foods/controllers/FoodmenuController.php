@@ -322,7 +322,7 @@ class FoodmenuController extends Controller
      */
     public function actionStudentAllergies()
     {
-        $sql = "SELECT si.id as student_id, si.name as student_name, c.name as classroom_name, c.turn,
+        $sql = 'SELECT si.id as student_id, si.name as student_name, c.name as classroom_name, c.turn,
                        sfa.allergy_type, sfa.description
                 FROM student_food_allergy sfa
                 INNER JOIN student_enrollment se ON se.student_fk = sfa.student_fk
@@ -331,7 +331,7 @@ class FoodmenuController extends Controller
                 WHERE
                     (se.status IN (1, 6, 7, 8, 9, 10) OR se.status IS NULL) AND
                     (c.school_year = :user_year AND se.school_inep_id_fk = :user_school)
-                ORDER BY si.name, c.name";
+                ORDER BY si.name, c.name';
 
         $rows = Yii::app()->db->createCommand($sql)
             ->bindParam(':user_year', Yii::app()->user->year)
@@ -369,13 +369,13 @@ class FoodmenuController extends Controller
      */
     private function getTotalAllergicStudents(): int
     {
-        $sql = "SELECT COUNT(DISTINCT sfa.student_fk) as total
+        $sql = 'SELECT COUNT(DISTINCT sfa.student_fk) as total
         FROM student_food_allergy sfa
         INNER JOIN student_enrollment se ON se.student_fk = sfa.student_fk
         INNER JOIN classroom c ON se.classroom_fk = c.id
         WHERE
             (se.status IN (1, 6, 7, 8, 9, 10) OR se.status IS NULL) AND
-            (c.school_year = :user_year AND se.school_inep_id_fk = :user_school)";
+            (c.school_year = :user_year AND se.school_inep_id_fk = :user_school)';
 
         return (int) Yii::app()->db->createCommand($sql)
             ->bindParam(':user_year', Yii::app()->user->year)
@@ -393,14 +393,14 @@ class FoodmenuController extends Controller
     {
         $counts = array_fill_keys(StudentFoodAllergy::typeLabels(), 0);
 
-        $sql = "SELECT sfa.allergy_type, COUNT(DISTINCT sfa.student_fk) as total
+        $sql = 'SELECT sfa.allergy_type, COUNT(DISTINCT sfa.student_fk) as total
         FROM student_food_allergy sfa
         INNER JOIN student_enrollment se ON se.student_fk = sfa.student_fk
         INNER JOIN classroom c ON se.classroom_fk = c.id
         WHERE
             (se.status IN (1, 6, 7, 8, 9, 10) OR se.status IS NULL) AND
             (c.school_year = :user_year AND se.school_inep_id_fk = :user_school)
-        GROUP BY sfa.allergy_type";
+        GROUP BY sfa.allergy_type';
 
         $rows = Yii::app()->db->createCommand($sql)
             ->bindParam(':user_year', Yii::app()->user->year)

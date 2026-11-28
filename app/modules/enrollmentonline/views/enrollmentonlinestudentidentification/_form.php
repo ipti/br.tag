@@ -170,8 +170,7 @@ echo $form->dropDownList(
                     <div class="row">
                         <div class="t-field-text column">
                             <?php echo $form->labelEx($model, 'color_race', ['class' => 't-field-text__label--required']); ?>
-                            <?php
-                            echo $form->DropDownList($model, 'color_race', [
+                            <?php echo $form->DropDownList($model, 'color_race', [
                                 null => 'Selecione a cor/raça',
                                 '0' => 'Não declarada',
                                 '1' => 'Branca',
@@ -179,8 +178,7 @@ echo $form->dropDownList(
                                 '3' => 'Parda',
                                 '4' => 'Amarela',
                                 '5' => 'Indígena'
-                            ], ['class' => 'select-search-off t-field-select__input select2-container js-field-required']);
-?>
+                            ], ['class' => 'select-search-off t-field-select__input select2-container js-field-required']); ?>
                             <?php echo $form->error($model, 'color_race'); ?>
                         </div>
 
@@ -307,19 +305,11 @@ echo $form->dropDownList(
                         </div>
                         <div class="t-field-text column">
                             <label class="t-field-select__label--required ">Filiação</label>
-                            <?php
-echo $form->DropDownList(
-    $model,
-    'filiation',
-    [
-
-        null => 'Selecione a filiação',
-        '0' => 'Não declarada/ignorada',
-        '1' => 'Mãe e/ou Pai',
-    ],
-    ['class' => 'select-search-off t-field-select__input select2-container js-filiation-select js-field-required']
-);
-?>
+                            <?php echo $form->DropDownList($model, 'filiation', [
+                                null => 'Selecione a filiação',
+                                '0' => 'Não declarada/ignorada',
+                                '1' => 'Mãe e/ou Pai',
+                            ], ['class' => 'select-search-off t-field-select__input select2-container js-filiation-select js-field-required']); ?>
                         </div>
                     </div>
                     <div class="row js-hide-filiation" style="display:none;">
@@ -388,13 +378,7 @@ echo $form->DropDownList(
                         </div>
                         <div class="t-field-text column">
                             <?php echo $form->labelEx($model, 'residence_zone', ['class' => 't-field-text__label--required']); ?>
-                            <?php
-echo $form->DropDownList(
-            $model,
-            'residence_zone',
-            [null => 'Selecione uma zona', '1' => 'URBANA', '2' => 'RURAL'],
-            ['class' => 'select-search-off t-field-select__input select2-container js-field-required']
-        ); ?>
+                            <?php echo $form->DropDownList($model, 'residence_zone', [null => 'Selecione uma zona', '1' => 'URBANA', '2' => 'RURAL'], ['class' => 'select-search-off t-field-select__input select2-container js-field-required']); ?>
 
                             <?php echo $form->error($model, 'residence_zone'); ?>
                         </div>
@@ -431,30 +415,16 @@ echo $form->DropDownList(
                     <div class="row">
                         <div class="t-field-text column">
                             <?php echo $form->labelEx($model, 'edcenso_uf_fk', ['class' => 't-field-text__label--required']); ?>
-                            <?php
-echo $form->dropDownList(
-    $model,
-    'edcenso_uf_fk',
-    CHtml::listData(EdcensoUf::model()->findAll(['order' => 'name']), 'id', 'name'),
-    [
-        'prompt' => 'Selecione um estado',
-        'class' => 'select-search-on t-field-select__input select2-container js-uf js-field-required'
-    ]
-);
-?>
+                            <?php echo $form->dropDownList($model, 'edcenso_uf_fk', CHtml::listData(EdcensoUf::model()->findAll(['order' => 'name']), 'id', 'name'), [
+                                'prompt' => 'Selecione um estado',
+                                'class' => 'select-search-on t-field-select__input select2-container js-uf js-field-required'
+                            ]); ?>
                             <?php echo $form->error($model, 'edcenso_uf_fk'); ?>
                         </div>
                         <?php echo $form->hiddenField($model, 'edcenso_city_fk', ['id' => 'edcenso-city-fk-hidden']); ?>
                         <div class="t-field-text column">
                             <?php echo $form->labelEx($model, 'edcenso_city_fk', ['class' => 't-field-text__label--required']); ?>
-                            <?php
-echo $form->dropDownList(
-    $model,
-    'edcenso_city_fk',
-    [],
-    ['prompt' => 'Selecione uma cidade', 'class' => 'select-search-on t-field-select__input select2-container js-field-required js-cities', 'disabled' => 'disabled']
-);
-?>
+                            <?php echo $form->dropDownList($model, 'edcenso_city_fk', [], ['prompt' => 'Selecione uma cidade', 'class' => 'select-search-on t-field-select__input select2-container js-field-required js-cities', 'disabled' => 'disabled']); ?>
                             <?php echo $form->error($model, 'edcenso_city_fk'); ?>
                         </div>
                     </div>
@@ -468,114 +438,60 @@ echo $form->dropDownList(
                     <div class="row">
                         <div class="column t-field-text">
                             <?php echo $form->labelEx($model, 'pre_enrollment_event_fk', ['class' => 't-field-text__label--required']); ?>
-                            <?php
-echo $form->dropDownList(
-    $model,
-    'pre_enrollment_event_fk',
-    CHtml::listData(
-        EnrollmentOnlinePreEnrollmentEventOnline::model()->findAll([
-            // CURDATE() pega a data atual do banco de dados (YYYY-MM-DD)
-            'condition' => 'CURDATE() BETWEEN start_date AND end_date',
-            'order' => 'name'
-        ]),
-        'id',
-        'name'
-    ),
-    [
-        'prompt' => 'Selecione um evento de pré-matrícula',
-        'class' => 'select-search-on t-field-select__input select2-container js-pre-enrollment-event js-field-required'
-    ]
-);
-?>
+                            <?php /* CURDATE() pega a data atual do banco de dados (YYYY-MM-DD) */ echo $form->dropDownList($model, 'pre_enrollment_event_fk', CHtml::listData(EnrollmentOnlinePreEnrollmentEventOnline::model()->findAll(['condition' => 'CURDATE() BETWEEN start_date AND end_date', 'order' => 'name']), 'id', 'name'), [
+                                'prompt' => 'Selecione um evento de pré-matrícula',
+                                'class' => 'select-search-on t-field-select__input select2-container js-pre-enrollment-event js-field-required'
+                            ]); ?>
                             <?php echo $form->error($model, 'pre_enrollment_event_fk'); ?>
                         </div>
                         <div class="t-field-text column">
                             <?php echo $form->labelEx($model, 'edcenso_stage_vs_modality_fk', ['class' => 't-field-text__label--required']); ?>
-                            <?php
-echo $form->dropDownList(
-    $model,
-    'edcenso_stage_vs_modality_fk',
-    CHtml::listData(EdcensoStageVsModality::model()->findAll(['order' => 'name']), 'id', 'name'),
-    [
-        'prompt' => 'Selecione uma etapa',
-        'class' => 'select-search-on t-field-select__input select2-container js-stage js-field-required',
-        'disabled' => 'disabled'
-    ]
-);
-?>
+                            <?php echo $form->dropDownList($model, 'edcenso_stage_vs_modality_fk', CHtml::listData(EdcensoStageVsModality::model()->findAll(['order' => 'name']), 'id', 'name'), [
+                                'prompt' => 'Selecione uma etapa',
+                                'class' => 'select-search-on t-field-select__input select2-container js-stage js-field-required',
+                                'disabled' => 'disabled'
+                            ]); ?>
                             <?php echo $form->error($model, 'edcenso_stage_vs_modality_fk'); ?>
                         </div>
                     </div>
                     <div class="row">
                         <div class="t-field-text column is-half">
                             <label for="" class="t-field-text__label--required">Priemira opção matrícula</label>
-                            <?php
-echo CHtml::dropDownList(
-    'school_1',
-    $studentSolicitations[0]['school_inep_id_fk'],
-    $schools,
-    [
-        'prompt' => 'Selecione uma opção de matrícula',
-        'class' => 'select-search-on t-field-select__input select2-container js-school-1 js-field-required',
-        'disabled' => 'disabled'
-    ]
-);
-?>
+                            <?php echo CHtml::dropDownList('school_1', $studentSolicitations[0]['school_inep_id_fk'], $schools, [
+                                'prompt' => 'Selecione uma opção de matrícula',
+                                'class' => 'select-search-on t-field-select__input select2-container js-school-1 js-field-required',
+                                'disabled' => 'disabled'
+                            ]); ?>
                         </div>
                         <div class="t-field-text column is-half">
                             <label for="" class="t-field-text__label">Segunda opção matrícula</label>
-                            <?php
-echo CHtml::dropDownList(
-    'school_2',
-    $studentSolicitations[1]->school_inep_id_fk,
-    $schools,
-    [
-        'prompt' => 'Selecione uma opção de matrícula',
-        'class' => 'select-search-on t-field-select__input select2-container js-school-2  js-ignore-validation',
-        'disabled' => 'disabled'
-    ]
-);
-?>
+                            <?php echo CHtml::dropDownList('school_2', $studentSolicitations[1]->school_inep_id_fk, $schools, [
+                                'prompt' => 'Selecione uma opção de matrícula',
+                                'class' => 'select-search-on t-field-select__input select2-container js-school-2  js-ignore-validation',
+                                'disabled' => 'disabled'
+                            ]); ?>
                         </div>
                     </div>
                     <div class="row">
                         <div class="t-field-text column">
                             <label for="" class="t-field-text__label">Terceira opção matrícula</label>
-                            <?php
-echo CHtml::dropDownList(
-    'school_3',
-    $studentSolicitations[2]->school_inep_id_fk,
-    $schools,
-    [
-        'prompt' => 'Selecione uma opção de matrícula',
-        'class' => 'select-search-on t-field-select__input select2-container js-school-3  js-ignore-validation',
-        'disabled' => 'disabled'
-    ]
-);
-?>
+                            <?php echo CHtml::dropDownList('school_3', $studentSolicitations[2]->school_inep_id_fk, $schools, [
+                                'prompt' => 'Selecione uma opção de matrícula',
+                                'class' => 'select-search-on t-field-select__input select2-container js-school-3  js-ignore-validation',
+                                'disabled' => 'disabled'
+                            ]); ?>
                         </div>
-                        <?php if (!$model->isNewRecord && $adminOrManager):?>
+                        <?php if (!$model->isNewRecord && $adminOrManager): ?>
                         <div class="t-field-text column">
                             <?php echo $form->labelEx($model, 'classroom_fk', ['class' => 't-field-text__label--required']); ?>
-                            <?php
-    echo CHtml::dropDownList(
-    'classroom_fk',
-    $model->classroom_fk,
-    CHtml::listData($classrooms, 'id', 'name'),
-    [
-        'prompt' => 'Selecione uma opção de matrícula',
-        'class' => 'select-search-on t-field-select__input js-online-classroom-id select2-container',
-    ]
-);
-                            ?>
+                            <?php echo CHtml::dropDownList('classroom_fk', $model->classroom_fk, CHtml::listData($classrooms, 'id', 'name'), [
+                                'prompt' => 'Selecione uma opção de matrícula',
+                                'class' => 'select-search-on t-field-select__input js-online-classroom-id select2-container',
+                            ]); ?>
                         </div>
-                        <?php
-                        else:
-                            ?>
+                        <?php else: ?>
                         <div class="column"></div>
-                        <?php
-                        endif;
-?>
+                        <?php endif; ?>
                     </div>
                     <?php if ($adminOrManager && !$model->student_fk && !$isRejected && !$model->isNewRecord): ?>
                         <div class="row show--desktop  js-hide-buttons-enrollment">

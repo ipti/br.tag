@@ -3,36 +3,36 @@
 /* @var $report mixed */
 $baseUrl = Yii::app()->baseUrl;
 $cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseUrl . '/js/reports/QuartelyClassCouncil/_initialization.js?v='.TAG_VERSION, CClientScript::POS_END);
+$cs->registerScriptFile($baseUrl . '/js/reports/QuartelyClassCouncil/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
 
-$turno =  $classroom[0]['turno'];
+$turno = $classroom[0]['turno'];
 switch ($turno) {
     case 'M':
-        $turno = "Matutino";
+        $turno = 'Matutino';
         break;
     case 'T':
-        $turno = "Vesperitino";
+        $turno = 'Vesperitino';
         break;
     case 'N':
-        $turno = "Noturno";
+        $turno = 'Noturno';
         break;
     case 'I':
-        $turno = "Integral";
+        $turno = 'Integral';
         break;
     case $turno == '' || $turno == null:
-        $turno = "___________";
+        $turno = '___________';
         break;
     default:
-}
+    }
 ?>
 <?php if (!empty($classroom)) { ?>
 <div class="pageA4H page" style="height: auto;">
     <div class="cabecalho" style="margin: 30px 0;">
         <?php $this->renderPartial('buzios/headers/headBuziosI'); ?>
     </div>
-    <h3><?php echo Yii::t('default', 'Quarterly Class Council Report')." - "; ?> <?php echo $title == '' ? mb_strtoupper($classroom[0]['class_stage'], 'UTF-8') : $title?></h3>
+    <h3><?php echo Yii::t('default', 'Quarterly Class Council Report') . ' - '; ?> <?php echo $title == '' ? mb_strtoupper($classroom[0]['class_stage'], 'UTF-8') : $title?></h3>
     <div class="row-fluid hidden-print">
         <div class="span12">
             <div class="buttons">
@@ -114,12 +114,12 @@ switch ($turno) {
             <tbody>
                 <?php
                 $countStd = 1;
-                $arrayStudents = [];
-                foreach ($classroom as $c) {
-                    if(!in_array($c['name'] ,$arrayStudents)) {
-                ?>
+    $arrayStudents = [];
+    foreach ($classroom as $c) {
+        if (!in_array($c['name'], $arrayStudents)) {
+            ?>
                     <tr>
-                        <td style="text-align: center;"><?= $countStd < 10 ? "0" . $countStd : $countStd ?></td>
+                        <td style="text-align: center;"><?= $countStd < 10 ? '0' . $countStd : $countStd ?></td>
                         <td><?= $c['name'] ?></td>
                         <td></td>
                         <td></td>
@@ -129,41 +129,40 @@ switch ($turno) {
                         <td></td>
                         <td>
                             <?php
-                            $createDate =  TagUtils::convertDateFormat($c['create_date']);
-                            $dateCancellation = TagUtils::convertDateFormat($c['date_cancellation']);
-                            if ($c['status'] == 1) {
-                                echo '';
-                            } elseif ($c['status'] == 2) {
-                                if ($c['date_cancellation'] != null) {
-                                    echo 'Trans. ' . $dateCancellation;
-                                }else {
-                                    echo 'Trans. ____/____/______';
-                                }
-                            } elseif ($c['status'] == 3) {
-                                if ($c['date_cancellation'] != null) {
-                                    echo 'Cancel. ' . $dateCancellation;
-                                }else {
-                                    echo 'Cancel. ____/____/______';
-                                }
-                            } elseif ($c['status'] == 4) {
-                                if ($c['date_cancellation'] != null) {
-                                    echo 'Evad. ' . $dateCancellation;
-                                }else {
-                                    echo 'Evad. ____/____/______';
-                                }
-                            }else {
-                                echo '';
-                            }
-                            echo $c['observation'];
-                            ?>
+                $createDate = TagUtils::convertDateFormat($c['create_date']);
+            $dateCancellation = TagUtils::convertDateFormat($c['date_cancellation']);
+            if ($c['status'] == 1) {
+                echo '';
+            } elseif ($c['status'] == 2) {
+                if ($c['date_cancellation'] != null) {
+                    echo 'Trans. ' . $dateCancellation;
+                } else {
+                    echo 'Trans. ____/____/______';
+                }
+            } elseif ($c['status'] == 3) {
+                if ($c['date_cancellation'] != null) {
+                    echo 'Cancel. ' . $dateCancellation;
+                } else {
+                    echo 'Cancel. ____/____/______';
+                }
+            } elseif ($c['status'] == 4) {
+                if ($c['date_cancellation'] != null) {
+                    echo 'Evad. ' . $dateCancellation;
+                } else {
+                    echo 'Evad. ____/____/______';
+                }
+            } else {
+                echo '';
+            }
+            echo $c['observation']; ?>
                         </td>
                     </tr>
                 <?php
                     $countStd++;
-                    }
-                    array_push($arrayStudents, $c['name']);
-                }
-                ?>
+        }
+        array_push($arrayStudents, $c['name']);
+    }
+    ?>
             </tbody>
         </table>
         <p style="margin-top: 10px;">Legenda: PCD - Pessoa com Defeciência. </p>
@@ -241,13 +240,13 @@ switch ($turno) {
             </thead>
             <tbody>
             <?php
-                $validateArray = array();
-                foreach ($classroom as $c) {
-                    $json = json_encode(array(
-                        "prof_name" => $c['prof_name'],
-                        "discipline" => $c['discipline']
-                    ));
-                    if(!in_array($json, $validateArray)) {
+    $validateArray = [];
+    foreach ($classroom as $c) {
+        $json = json_encode([
+            'prof_name' => $c['prof_name'],
+            'discipline' => $c['discipline']
+        ]);
+        if (!in_array($json, $validateArray)) {
             ?>
                         <tr>
                             <td><?= $c['discipline'] ?></td>
@@ -255,10 +254,10 @@ switch ($turno) {
                             <td></td>
                         </tr>
             <?php
-                    }
-                    array_push($validateArray, $json);
-                }
-            ?>
+        }
+        array_push($validateArray, $json);
+    }
+    ?>
             </tbody>
         </table>
         <div class="container-box signatures-container">
@@ -283,12 +282,12 @@ switch ($turno) {
         </div>
     </div>
 </div>
-<?php }else {?>
+<?php } else {?>
 <div class="pageA4H page" style="height: auto;">
     <div class="cabecalho" style="margin: 30px 0;">
         <?php $this->renderPartial('buzios/headers/headBuziosI'); ?>
     </div>
-    <h3><?php echo Yii::t('default', 'Quarterly Class Council Report')." - "; ?> <?php echo $title == '' ? mb_strtoupper($classroom[0]['class_stage'], 'UTF-8') : $title?></h3>
+    <h3><?php echo Yii::t('default', 'Quarterly Class Council Report') . ' - '; ?> <?php echo $title == '' ? mb_strtoupper($classroom[0]['class_stage'], 'UTF-8') : $title?></h3>
     <div class='no-enrollments'>Não há alunos matriculados na turma.</div>
 </div>
 <?php }?>

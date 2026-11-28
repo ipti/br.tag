@@ -109,8 +109,7 @@ $cs->registerScriptFile($baseScriptUrl . '/functions.js?v=' . TAG_VERSION, CClie
         <div class="row">
         <div class="t-margin-none--top column">
                 <label for="stages" class="t-field-select__label--required">Etapas de ensino</label>
-                <?php
-	                    echo CHtml::dropDownList(
+                <?php echo CHtml::dropDownList(
 	    'Etapas',
 	    $stages,
 	    CHtml::listData(EdcensoStageVsModality::model()->findAll(), 'id', 'name'),
@@ -121,8 +120,7 @@ $cs->registerScriptFile($baseScriptUrl . '/functions.js?v=' . TAG_VERSION, CClie
 	        'style' => 'width: 100%;',
 	        'required' => 'required'
 	    ]
-	);
-?>
+	); ?>
             </div>
             <div class="column">
                 <div class="t-field-checkbox t-margin-none--top">

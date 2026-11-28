@@ -228,8 +228,7 @@ $cs->registerScriptFile($baseScriptUrl . '/common/js/functions.js?v=1.1', CClien
                             </tr>
                         </thead>
                         <tbody>
-                            <?php
-                                        $inepId = Yii::app()->user->school;
+                            <?php $inepId = Yii::app()->user->school;
 $classes = Classroom::model()->findAllByAttributes(
     ['school_inep_fk' => $inepId],
     'gov_id IS NOT NULL'

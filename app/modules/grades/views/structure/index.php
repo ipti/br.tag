@@ -34,39 +34,38 @@ $this->pageTitle = 'TAG - ' . Yii::t('default', 'Estrutura de Unidades');
         <div class="widget clearmargin">
             <div class="widget-body">
                 <?php
-                $this->widget('zii.widgets.grid.CGridView', array(
+                $this->widget('zii.widgets.grid.CGridView', [
                     'dataProvider' => $dataProvider,
                     'enablePagination' => false,
                     'enableSorting' => false,
                     'ajaxUpdate' => false,
                     'itemsCssClass' => 'js-tag-table tag-table-primary table table-striped table-hover table-primary table-vertical-center',
-                    'columns' => array(
-                        array(
+                    'columns' => [
+                        [
                             'name' => 'Código',
                             'type' => 'raw',
                             'value' => '$data->id',
-                        ),
-                        array(
+                        ],
+                        [
                             'name' => 'nome',
                             'type' => 'raw',
                             'value' => 'CHtml::link($data->name, Yii::app()->createUrl("grades/structure/create", array("id" => $data->id)))',
-                        ),
-                        array(
+                        ],
+                        [
                             'name' => 'Ano',
                             'type' => 'raw',
                             'value' => '$data->school_year',
-                        ),
-                        array(
+                        ],
+                        [
                             'name' => 'etapa',
                             'type' => 'raw',
                             'value' => '$data->getStageNames()',
-                        ),
-                        array(
+                        ],
+                        [
                             'header' => 'Ações',
                             'type' => 'raw',
-                            'htmlOptions' => array('width' => '100px', 'style' => 'text-align: center; white-space: nowrap;'),
-                            'value' =>
-                                'CHtml::link("", "#", array(' .
+                            'htmlOptions' => ['width' => '100px', 'style' => 'text-align: center; white-space: nowrap;'],
+                            'value' => 'CHtml::link("", "#", array(' .
                                     '"class" => "t-button-icon t-icon-copy js-open-copy-modal",' .
                                     '"title" => "Copiar",' .
                                     '"data-id"   => $data->id,' .
@@ -74,10 +73,10 @@ $this->pageTitle = 'TAG - ' . Yii::t('default', 'Estrutura de Unidades');
                                 ')) . " " .' .
                                 'CHtml::link(CHtml::image(Yii::app()->theme->baseUrl . "/img/editar.svg"), Yii::app()->createUrl("grades/structure/create", array("id" => $data->id)), array("title" => "Editar")) . " " .' .
                                 'CHtml::link(CHtml::image(Yii::app()->theme->baseUrl . "/img/deletar.svg"), Yii::app()->createUrl("grades/structure/delete", array("id" => $data->id)), array("title" => "Excluir"))',
-                        ),
-                    ),
-                ));
-                ?>
+                        ],
+                    ],
+                ]);
+?>
             </div>
         </div>
     </div>

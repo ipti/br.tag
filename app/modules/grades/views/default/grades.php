@@ -19,12 +19,12 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Grades'));
 
 <div class="main">
     <?php
-    $form = $this->beginWidget('CActiveForm', array(
+    $form = $this->beginWidget('CActiveForm', [
         'id' => 'classes-form',
         'enableAjaxValidation' => false,
-        'action' => CHtml::normalizeUrl(array('grades/default/saveGrades')),
-    ));
-    ?>
+        'action' => CHtml::normalizeUrl(['grades/default/saveGrades']),
+    ]);
+?>
     <div class="row">
         <div class="column clearleft">
             <h1>
@@ -57,7 +57,7 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Grades'));
         <div class="column clearleft  is-four-fifths row wrap">
             <div class="column clearleft">
                 <div class="t-field-select">
-                    <?php echo CHtml::label(yii::t('default', 'Classroom'), 'classroom', array('class' => 't-field-select__label--required no-wrap')); ?>
+                    <?php echo CHtml::label(yii::t('default', 'Classroom'), 'classroom', ['class' => 't-field-select__label--required no-wrap']); ?>
                     <select name="classroom" id="classroom" class="select-search-on t-field-select__input select2-container">
                         <option value="" selected>Selecione...</option>
                         <?php foreach ($classrooms as $classroom): ?>
@@ -68,29 +68,29 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Grades'));
             </div>
             <div class="column clearleft">
                 <div class="t-field-select">
-                    <?php echo CHtml::label(yii::t('default', 'Discipline'), 'discipline', array('class' => 't-field-select__label--required no-wrap')); ?>
-                    <?php echo CHtml::dropDownList('discipline', '', array(), array(
+                    <?php echo CHtml::label(yii::t('default', 'Discipline'), 'discipline', ['class' => 't-field-select__label--required no-wrap']); ?>
+                    <?php echo CHtml::dropDownList('discipline', '', [], [
                         'key' => 'id',
                         'class' => 'select-search-on t-field-select__input select2-container',
                         'prompt' => 'Selecione...',
-                    )); ?>
+                    ]); ?>
                 </div>
             </div>
             <div class="column clearleft js-stage-select js-hide-stage">
-                <?php echo CHtml::label(yii::t('default', 'Etapa'), 'stage', array('class' => 't-field-select__label--required no-wrap')) ?>
-                <?php echo CHtml::dropDownList('stage', '', array(), array(
+                <?php echo CHtml::label(yii::t('default', 'Etapa'), 'stage', ['class' => 't-field-select__label--required no-wrap']) ?>
+                <?php echo CHtml::dropDownList('stage', '', [], [
                     'key' => 'id',
                     'class' => 'select-search-on t-field-select__input select2-container',
                     'prompt' => 'Selecione...',
-                )); ?>
+                ]); ?>
             </div>
             <div class="column clearleft">
-                <?php echo CHtml::label(yii::t('default', 'Unidade'), 'unities', array('class' => 't-field-select__label--required no-wrap')) ?>
-                <?php echo CHtml::dropDownList('unities', '', array(), array(
+                <?php echo CHtml::label(yii::t('default', 'Unidade'), 'unities', ['class' => 't-field-select__label--required no-wrap']) ?>
+                <?php echo CHtml::dropDownList('unities', '', [], [
                     'key' => 'id',
                     'class' => 'select-search-on t-field-select__input select2-container',
                     'prompt' => 'Selecione...',
-                )); ?>
+                ]); ?>
             </div>
             <div class="column clearleft">
                 <img class="js-grades-loading" style="margin: 10px 20px;" height="30px" width="30px"

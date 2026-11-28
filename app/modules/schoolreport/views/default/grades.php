@@ -26,19 +26,7 @@ $cs->registerCssFile($baseScriptUrl . '/common/css/grades.css');
     </thead>
     <tbody>
     <?php foreach ($disciplines as $did => $name) {
-        echo "<tr did='$did'>"
-                    . "<td class='left aligned'>$name</td>"
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '</tr>';
+        echo "<tr did='$did'><td class='left aligned'>$name</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>";
     }
 ?>
     </tbody>

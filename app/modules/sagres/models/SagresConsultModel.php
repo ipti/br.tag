@@ -1214,7 +1214,7 @@ class SagresConsultModel
         if ($multiStage && $idSerie !== 'COM1' && $idSerie !== 'AEE1') {
             return array_filter(
                 $matriculas,
-                fn($e) => $e->getEnrollmentStage() == $serie->edcensoCode
+                fn ($e) => $e->getEnrollmentStage() == $serie->edcensoCode
             );
         }
         return $response;

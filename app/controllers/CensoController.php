@@ -932,13 +932,12 @@ class CensoController extends Controller
             }
         }
 
-
         $alternanciaRestrictedStages = [1, 2, 3, 14, 15, 16, 17, 18, 56];
         if ($associatedStageId > 0 && !in_array($associatedStageId, $alternanciaRestrictedStages) && $column['is_alternance'] === null) {
             array_push($log, ['is_alternance' => 'O campo "Turma de Formacao por Alternancia" deve ser preenchido para esta etapa (Censo 2026, Registro 20, campo 29).']);
         }
 
-        if ($associatedStageId > 0 && !in_array($associatedStageId, [1, 2, 3]) && $column['organization_form'] === null && $column['schooling'] == "1") {
+        if ($associatedStageId > 0 && !in_array($associatedStageId, [1, 2, 3]) && $column['organization_form'] === null && $column['schooling'] == '1') {
             array_push($log, ['organization_form' => 'O campo "Forma de Organizacao" deve ser preenchido para esta etapa (Censo 2026, Registro 20, campo 28).']);
         }
 
@@ -1864,7 +1863,7 @@ class CensoController extends Controller
             $ordens = EdcensoAlias::model()->findAllByAttributes(['register' => $register]);
             foreach ($ordens as $ord) {
                 $evalin = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][' . $ord->corder . '] = "' . $ord->default . '";';
-                eval ($evalin);
+                eval($evalin);
             }
         } elseif ($register == 20) {
             $pos = 'c';
@@ -1877,7 +1876,7 @@ class CensoController extends Controller
             if ($reg == 60) {
                 foreach ($ordens as $ord) {
                     $evalin = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][' . $ord->corder . '] = "' . $ord->default . '";';
-                    eval ($evalin);
+                    eval($evalin);
                 }
             }
         } elseif ($register == 30 || $register == 40 || $register == 50) {
@@ -1888,7 +1887,7 @@ class CensoController extends Controller
             if ($reg == 30) {
                 foreach ($ordens as $ord) {
                     $evalin = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][' . $ord->corder . '] = "' . $ord->default . '";';
-                    eval ($evalin);
+                    eval($evalin);
                 }
             }
         } elseif ($register == 80) {
@@ -1902,7 +1901,7 @@ class CensoController extends Controller
             $ordens = EdcensoAlias::model()->findAllByAttributes(['register' => $register]);
             foreach ($ordens as $ord) {
                 $evalin = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][' . $ord->corder . '] = "' . $ord->default . '";';
-                eval ($evalin);
+                eval($evalin);
             }
         }
         $attributes = $this->fixMistakesExport($reg, $attributes);
@@ -1911,13 +1910,13 @@ class CensoController extends Controller
             if (isset($ordem->corder)) {
                 if (($reg == 70 || $reg == 40) && $key == 'edcenso_city_fk') {
                     $eval = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][44] = "' . $attr . '";';
-                    eval ($eval);
+                    eval($eval);
                 } elseif (($reg == 60 || $reg == 30) && $key == 'edcenso_city_fk') {
                     $eval = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][15] = "' . $attr . '";';
-                    eval ($eval);
+                    eval($eval);
                 } else {
                     $eval = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][' . $ordem->corder . '] = "' . $attr . '";';
-                    eval ($eval);
+                    eval($eval);
                 }
             }
         }

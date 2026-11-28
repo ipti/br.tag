@@ -9,7 +9,6 @@ class Register10
 
     private static function deriveInternetDeviceAccess(array $attributes)
     {
-
         if (!self::isSelectedValue($attributes['internet_access_student'])) {
             return null;
         }

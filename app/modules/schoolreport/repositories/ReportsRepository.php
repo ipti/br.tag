@@ -2468,29 +2468,29 @@ class ReportsRepository
                     }
                 }
                 $countUnities = count($studentUnities);
-                
+
                 $gradeRulesCache = [];
                 for ($i = 0; $i < $countUnities; $i++) {
                     $gradeVal = $gradeResult['grade_' . ($i + 1)];
                     $gu = $studentUnities[$i];
                     $hasRecovery = $gu->parcial_recovery_fk !== null;
-                    
+
                     if (!isset($gradeRulesCache[$gu->grade_rules_fk])) {
                         $gradeRulesCache[$gu->grade_rules_fk] = GradeRules::model()->findByPk($gu->grade_rules_fk);
                     }
                     $gradeRule = $gradeRulesCache[$gu->grade_rules_fk];
                     $calcType = $gradeRule ? $gradeRule->gradeCalculationFk->name : null;
-                    
+
                     if ($hasRecovery && $calcType === 'Média Semestral') {
                         $order = $gu->parcialRecoveryFk->order_partial_recovery;
                         $recVar = 'rec_partial_' . $order;
                         $gradePartialRecovery = $gradeResult[$recVar];
-                        
+
                         if ($gradePartialRecovery !== null && $gradePartialRecovery > $gradeVal) {
                             $gradeVal = $gradePartialRecovery;
                         }
                     }
-                    
+
                     if ($hasRecovery && $calcType === 'Peso') {
                         $isLowest = true;
                         $currentSemester = $gu->semester ?? 1;
@@ -2501,7 +2501,7 @@ class ReportsRepository
                             }
                             $otherGrade = $gradeResult['grade_' . ($j + 1)];
                             $otherWeight = $studentUnities[$j]->weight ?? null;
-                            
+
                             if ($otherGrade < $gradeVal) {
                                 $isLowest = false;
                                 break;
@@ -2519,13 +2519,13 @@ class ReportsRepository
                             $order = $gu->parcialRecoveryFk->order_partial_recovery;
                             $recVar = 'rec_partial_' . $order;
                             $gradePartialRecovery = $gradeResult[$recVar];
-                            
+
                             if ($gradePartialRecovery !== null && $gradePartialRecovery > $gradeVal) {
                                 $gradeVal = $gradePartialRecovery;
                             }
                         }
                     }
-                    
+
                     $effectiveGrades[$i] = $gradeVal;
                 }
                 // --- END CUSTOM LOGIC ---

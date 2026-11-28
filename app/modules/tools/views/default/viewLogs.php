@@ -69,8 +69,8 @@
         <?php
         $widget = $this->widget('zii.widgets.CListView', [
             'dataProvider' => $dataProvider,
-            'itemView'     => false,
-            'template'     => '{pager}{items}{pager}',
+            'itemView' => false,
+            'template' => '{pager}{items}{pager}',
         ]);
         ?>
 

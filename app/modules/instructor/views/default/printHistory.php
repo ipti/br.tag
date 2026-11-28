@@ -40,8 +40,8 @@ $periods = [
 ];
 
 $months = [
-    1=>'Jan',2=>'Fev',3=>'Mar',4=>'Abr',5=>'Mai',6=>'Jun',
-    7=>'Jul',8=>'Ago',9=>'Set',10=>'Out',11=>'Nov',12=>'Dez',
+    1 => 'Jan', 2 => 'Fev', 3 => 'Mar', 4 => 'Abr', 5 => 'Mai', 6 => 'Jun',
+    7 => 'Jul', 8 => 'Ago', 9 => 'Set', 10 => 'Out', 11 => 'Nov', 12 => 'Dez',
 ];
 
 // Agrupa vínculos por ano letivo
@@ -79,7 +79,7 @@ krsort($byYear);
     $absence_rate = $link['classes_given'] > 0
         ? round(($link['faults_count'] / $link['classes_given']) * 100, 1)
         : 0;
-?>
+    ?>
 
 <div class="pageA4H" style="page-break-after: always;">
 
@@ -281,8 +281,8 @@ krsort($byYear);
     <?php $this->renderPartial('//reports/footer'); ?>
 </div>
 
-<?php endforeach; // links do ano ?>
-<?php endforeach; // anos ?>
+<?php endforeach; // links do ano?>
+<?php endforeach; // anos?>
 
 <style>
     @media print {

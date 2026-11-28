@@ -63,38 +63,38 @@ function getTurnName($turn)
 function getDisorders()
 {
     return [
-        "iron_deficiency_anemia" => "Anemia ferropriva",
-        "hypovitaminosis_a" => "Hipovitaminose A",
-        "rickets" => "Raquitismo",
-        "scurvy" => "Escorbuto",
-        "iodine_deficiency" => "Deficiência de iodo",
-        "protein_energy_malnutrition" => "Desnutrição energético-proteica",
-        "overweight" => "Sobrepeso",
-        "obesity" => "Obesidade",
-        "dyslipidemia" => "Dislipidemia",
-        "hyperglycemia_prediabetes" => "Hiperglicemia / Pré-diabetes",
-        "type2_diabetes_mellitus" => "Diabetes mellitus tipo 2",
-        "anorexia_nervosa" => "Anorexia Nervosa",
-        "bulimia_nervosa" => "Bulimia Nervosa",
-        "binge_eating_disorder" => "Transtorno da compulsão alimentar periódica",
-        "lactose_intolerance" => "Intolerância à lactose",
-        "celiac_disease" => "Doença celíaca",
-        "food_allergies" => "Alergias alimentares",
-        "asthma" => "Asma",
-        "chronic_bronchitis" => "Bronquite crônica",
-        "allergic_rhinitis" => "Rinite alérgica",
-        "chronic_sinusitis" => "Sinusite crônica",
-        "diabetes_mellitus" => "Diabetes mellitus",
-        "hypothyroidism" => "Hipotireoidismo",
-        "hyperthyroidism" => "Hipertireoidismo",
-        "dyslipidemia_metabolic" => "Dislipidemia (metabólica)",
-        "arterial_hypertension" => "Hipertensão arterial",
-        "congenital_heart_disease" => "Cardiopatias congênitas ou adquiridas",
-        "chronic_gastritis" => "Gastrite crônica",
-        "gastroesophageal_reflux_disease" => "Refluxo gastroesofágico",
-        "epilepsy" => "Epilepsia",
-        "tdah" => "TDAH",
-        "deficiency_type_autism" => "Transtorno do Espectro Autista"
+        'iron_deficiency_anemia' => 'Anemia ferropriva',
+        'hypovitaminosis_a' => 'Hipovitaminose A',
+        'rickets' => 'Raquitismo',
+        'scurvy' => 'Escorbuto',
+        'iodine_deficiency' => 'Deficiência de iodo',
+        'protein_energy_malnutrition' => 'Desnutrição energético-proteica',
+        'overweight' => 'Sobrepeso',
+        'obesity' => 'Obesidade',
+        'dyslipidemia' => 'Dislipidemia',
+        'hyperglycemia_prediabetes' => 'Hiperglicemia / Pré-diabetes',
+        'type2_diabetes_mellitus' => 'Diabetes mellitus tipo 2',
+        'anorexia_nervosa' => 'Anorexia Nervosa',
+        'bulimia_nervosa' => 'Bulimia Nervosa',
+        'binge_eating_disorder' => 'Transtorno da compulsão alimentar periódica',
+        'lactose_intolerance' => 'Intolerância à lactose',
+        'celiac_disease' => 'Doença celíaca',
+        'food_allergies' => 'Alergias alimentares',
+        'asthma' => 'Asma',
+        'chronic_bronchitis' => 'Bronquite crônica',
+        'allergic_rhinitis' => 'Rinite alérgica',
+        'chronic_sinusitis' => 'Sinusite crônica',
+        'diabetes_mellitus' => 'Diabetes mellitus',
+        'hypothyroidism' => 'Hipotireoidismo',
+        'hyperthyroidism' => 'Hipertireoidismo',
+        'dyslipidemia_metabolic' => 'Dislipidemia (metabólica)',
+        'arterial_hypertension' => 'Hipertensão arterial',
+        'congenital_heart_disease' => 'Cardiopatias congênitas ou adquiridas',
+        'chronic_gastritis' => 'Gastrite crônica',
+        'gastroesophageal_reflux_disease' => 'Refluxo gastroesofágico',
+        'epilepsy' => 'Epilepsia',
+        'tdah' => 'TDAH',
+        'deficiency_type_autism' => 'Transtorno do Espectro Autista'
     ];
 }
 ?>
@@ -119,42 +119,42 @@ function getDisorders()
     <table class="table table-studentimc">
         <thead>
             <tr>
-                <td colspan="3">ESCOLA: <?= CHtml::encode($response["school"]->name) ?></td>
-                <td>CÓDIGO: <?= CHtml::encode($response["classroom"]->school_inep_fk) ?></td>
+                <td colspan="3">ESCOLA: <?= CHtml::encode($response['school']->name) ?></td>
+                <td>CÓDIGO: <?= CHtml::encode($response['classroom']->school_inep_fk) ?></td>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td>
-                    ENDEREÇO: <?= CHtml::encode($response["school"]->address) ?>
-                    <?= !empty($response["school"]->address_number) ? ', ' . CHtml::encode($response["school"]->address_number) : '' ?>
+                    ENDEREÇO: <?= CHtml::encode($response['school']->address) ?>
+                    <?= !empty($response['school']->address_number) ? ', ' . CHtml::encode($response['school']->address_number) : '' ?>
                 </td>
-                <td>TURNO: <?= getTurnName($response["classroom"]->turn) ?></td>
-                <td>ANO: <?= getStageName($response["classroom"]->edcenso_stage_vs_modality_fk) ?></td>
-                <td>TURMA: <?= CHtml::encode($response["classroom"]->name) ?></td>
+                <td>TURNO: <?= getTurnName($response['classroom']->turn) ?></td>
+                <td>ANO: <?= getStageName($response['classroom']->edcenso_stage_vs_modality_fk) ?></td>
+                <td>TURMA: <?= CHtml::encode($response['classroom']->name) ?></td>
             </tr>
         </tbody>
     </table>
 
     <div class="student-list">
         <div class="student-info">
-            <div>ALUNO: <?= CHtml::encode($response["student"]["studentIdentification"]->name) ?></div>
-            <div>IDADE: <?= CHtml::encode($response["student"]["age"]) ?></div>
-            <div>MATRÍCULA: <?= CHtml::encode($response["student"]["studentEnrollment"]->id) ?></div>
+            <div>ALUNO: <?= CHtml::encode($response['student']['studentIdentification']->name) ?></div>
+            <div>IDADE: <?= CHtml::encode($response['student']['age']) ?></div>
+            <div>MATRÍCULA: <?= CHtml::encode($response['student']['studentEnrollment']->id) ?></div>
         </div>
 
-        <?php if (!empty($response["student"]["variationRate"])): ?>
+        <?php if (!empty($response['student']['variationRate'])): ?>
             <div class="student-info">
-                TAXA DE VARIAÇÃO: <?= CHtml::encode($response["student"]["variationRate"]) ?>
+                TAXA DE VARIAÇÃO: <?= CHtml::encode($response['student']['variationRate']) ?>
             </div>
         <?php endif; ?>
     </div>
 
     <!-- Tabela de IMC -->
 
-    <?php foreach ($response["student"]["imcs"] as $imc): ?>
+    <?php foreach ($response['student']['imcs'] as $imc): ?>
         <div  class="student-list">
-            Coleta do dia <?= date('d/m/Y', strtotime($imc["imc"]->created_at)) ?>
+            Coleta do dia <?= date('d/m/Y', strtotime($imc['imc']->created_at)) ?>
         </div>
         <table class="table table-bordered table-striped">
             <thead>
@@ -169,11 +169,11 @@ function getDisorders()
             <tbody>
 
                 <tr>
-                    <td><?= CHtml::encode(number_format((float) $imc["imc"]->IMC, 2, '.', '')) ?></td>
-                    <td><?= CHtml::encode($imc["classification"]) ?></td>
-                    <td><?= CHtml::encode((int) $imc["imc"]->height) ?></td>
-                    <td><?= CHtml::encode(number_format((float) $imc["imc"]->weight, 2, '.', '')) ?></td>
-                    <td><?= date('d/m/Y', strtotime($imc["imc"]->created_at)) ?></td>
+                    <td><?= CHtml::encode(number_format((float) $imc['imc']->IMC, 2, '.', '')) ?></td>
+                    <td><?= CHtml::encode($imc['classification']) ?></td>
+                    <td><?= CHtml::encode((int) $imc['imc']->height) ?></td>
+                    <td><?= CHtml::encode(number_format((float) $imc['imc']->weight, 2, '.', '')) ?></td>
+                    <td><?= date('d/m/Y', strtotime($imc['imc']->created_at)) ?></td>
                 </tr>
 
                 <!-- Lista de doenças -->
@@ -182,27 +182,27 @@ function getDisorders()
                         <strong>Doenças:</strong>
                         <?php
                         $disordersMap = getDisorders();
-                        $activeDisorders = [];
-                        foreach ($imc["history"] as $key => $hasDisorder) {
-                            if ($hasDisorder && isset($disordersMap[$key])) {
-                                $label = $disordersMap[$key];
-                                if ($key === 'food_allergies' && !empty($response['student']['foodAllergiesDetail'])) {
-                                    $label .= ' (' . $response['student']['foodAllergiesDetail'] . ')';
-                                }
-                                $activeDisorders[] = $label;
-                            }
-                        }
-                        if (
-                            !empty($student["studentIdentification"]->deficiency_type_autism)
-                            && isset($disordersMap['deficiency_type_autism'])
-                        ) {
-                            $activeDisorders[] = $disordersMap['deficiency_type_autism'];
-                        }
+        $activeDisorders = [];
+        foreach ($imc['history'] as $key => $hasDisorder) {
+            if ($hasDisorder && isset($disordersMap[$key])) {
+                $label = $disordersMap[$key];
+                if ($key === 'food_allergies' && !empty($response['student']['foodAllergiesDetail'])) {
+                    $label .= ' (' . $response['student']['foodAllergiesDetail'] . ')';
+                }
+                $activeDisorders[] = $label;
+            }
+        }
+        if (
+            !empty($student['studentIdentification']->deficiency_type_autism)
+            && isset($disordersMap['deficiency_type_autism'])
+        ) {
+            $activeDisorders[] = $disordersMap['deficiency_type_autism'];
+        }
 
-                        echo !empty($activeDisorders)
-                            ? implode(', ', $activeDisorders)
-                            : 'Nenhuma registrada';
-                        ?>
+        echo !empty($activeDisorders)
+            ? implode(', ', $activeDisorders)
+            : 'Nenhuma registrada';
+        ?>
                     </td>
                 </tr>
 

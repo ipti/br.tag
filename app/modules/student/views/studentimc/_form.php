@@ -244,10 +244,10 @@ $cs->registerScriptFile($baseScriptUrl . '/health/pagination.js', CClientScript:
                                     <?php foreach (StudentFoodAllergy::typeLabels() as $type => $label): ?>
                                         <div class="t-field-checkbox">
                                             <?php echo CHtml::checkBox(
-                                                'food_allergy_types[]',
-                                                in_array($type, $foodAllergies['types'], true),
-                                                ['value' => $type, 'uncheckValue' => null, 'id' => 'food_allergy_type_' . $type]
-                                            ); ?>
+                                    'food_allergy_types[]',
+                                    in_array($type, $foodAllergies['types'], true),
+                                    ['value' => $type, 'uncheckValue' => null, 'id' => 'food_allergy_type_' . $type]
+                                ); ?>
                                             <label for="food_allergy_type_<?php echo $type; ?>" class="t-field-checkbox">
                                                 <?php echo CHtml::encode($label); ?>
                                             </label>

@@ -184,15 +184,15 @@ $this->setPageTitle('TAG - Planos MACETE');
                         <div class="column clearleft t-field-select">
                             <label class="t-field-select__label" for="js-macete-template-stage">Etapa</label>
                             <?php echo CHtml::dropDownList(
-                                'js-macete-template-stage',
-                                '',
-                                CHtml::listData($templateStages, 'id', 'name'),
-                                [
-                                    'id' => 'js-macete-template-stage',
-                                    'class' => 't-field-select__input',
-                                    'prompt' => 'Todas as etapas',
-                                ]
-                            ); ?>
+                    'js-macete-template-stage',
+                    '',
+                    CHtml::listData($templateStages, 'id', 'name'),
+                    [
+                        'id' => 'js-macete-template-stage',
+                        'class' => 't-field-select__input',
+                        'prompt' => 'Todas as etapas',
+                    ]
+                ); ?>
                         </div>
                         <div class="column t-field-select">
                             <label class="t-field-select__label" for="js-macete-template-discipline">Componente</label>

@@ -2,7 +2,7 @@
 
 $baseUrl = Yii::app()->baseUrl;
 $cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseUrl . '/js/reports/EnrollmentPerClassroomReport/_initialization.js?v='.TAG_VERSION, CClientScript::POS_END);
+$cs->registerScriptFile($baseUrl . '/js/reports/EnrollmentPerClassroomReport/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
 
@@ -33,28 +33,28 @@ $school = SchoolIdentification::model()->findByPk($classroom->school_inep_fk);
                 <th colspan="9" style="text-align: center;"> Restrições </th>
             </tr>
             <?php
-            $rows = "";
-            $icon = '<i class="fa fa-close" style="color: black"></i>';
-            $defaultText = 'Não possui';
-            foreach ($report as $key=>$r){
-                //validacoes
-                $celiac = ($r['celiac'] == 1) ? $icon : '';
-                $diabetes = ($r['diabetes'] == 1) ? $icon : '';
-                $hypertension = ($r['hypertension'] == 1) ? $icon : '';
-                $ironDeficiencyAnemia = ($r['iron_deficiency_anemia'] == 1) ? $icon : '';
-                $sickleCellAnemia = ($r['sickle_cell_anemia'] == 1) ? $icon : '';
-                $lactoseIntolerance = ($r['lactose_intolerance'] == 1) ? $icon : '';
-                $malnutrition = ($r['malnutrition'] == 1) ? $icon : '';
-                $obesity = ($r['obesity'] == 1) ? $icon : '';
-                $othersText = trim($r['others'] ?? '');
-                $others = ($othersText !== '') ? $othersText : $defaultText;
+            $rows = '';
+$icon = '<i class="fa fa-close" style="color: black"></i>';
+$defaultText = 'Não possui';
+foreach ($report as $key => $r) {
+    //validacoes
+    $celiac = ($r['celiac'] == 1) ? $icon : '';
+    $diabetes = ($r['diabetes'] == 1) ? $icon : '';
+    $hypertension = ($r['hypertension'] == 1) ? $icon : '';
+    $ironDeficiencyAnemia = ($r['iron_deficiency_anemia'] == 1) ? $icon : '';
+    $sickleCellAnemia = ($r['sickle_cell_anemia'] == 1) ? $icon : '';
+    $lactoseIntolerance = ($r['lactose_intolerance'] == 1) ? $icon : '';
+    $malnutrition = ($r['malnutrition'] == 1) ? $icon : '';
+    $obesity = ($r['obesity'] == 1) ? $icon : '';
+    $othersText = trim($r['others'] ?? '');
+    $others = ($othersText !== '') ? $othersText : $defaultText;
 
-                $rows .= "<tr>"
-                    . "<td style='text-align: center;'>" . ($key + 1) . "</td>"
-                    . "<td style='text-align: center;'>" . $r['inep_id'] . "</td>"
-                    . "<td>" . $r['nome_aluno'] . "</td>"
-                    . "<td style='text-align: center;'>" . $r['birthday'] . "</td>"
-                    . "<td style='text-align: center;'>Doença celíaca</td>
+    $rows .= '<tr>'
+        . "<td style='text-align: center;'>" . ($key + 1) . '</td>'
+        . "<td style='text-align: center;'>" . $r['inep_id'] . '</td>'
+        . '<td>' . $r['nome_aluno'] . '</td>'
+        . "<td style='text-align: center;'>" . $r['birthday'] . '</td>'
+        . "<td style='text-align: center;'>Doença celíaca</td>
                         <td style='text-align: center;'>Diabetes</td>
                         <td style='text-align: center;'>Hipertensão</td>
                         <td style='text-align: center;'>Anemia ferropriva</td>
@@ -65,21 +65,21 @@ $school = SchoolIdentification::model()->findByPk($classroom->school_inep_fk);
                         <td style='text-align: center;'>Outros</td>
                         <tr>
                         <th colspan='4'>
-                                <td style='text-align: center;'>".$celiac."</td>
-                                <td style='text-align: center;'>".$diabetes."</td>
-                                <td style='text-align: center;'>".$hypertension."</td>
-                                <td style='text-align: center;'>".$ironDeficiencyAnemia."</td>
-                                <td style='text-align: center;'>".$sickleCellAnemia."</td>
-                                <td style='text-align: center;'>".$lactoseIntolerance."</td>
-                                <td style='text-align: center;'>".$malnutrition."</td>
-                                <td style='text-align: center;'>".$obesity."</td>
-                                <td style='text-align: center;'>".$others."</td>
+                                <td style='text-align: center;'>" . $celiac . "</td>
+                                <td style='text-align: center;'>" . $diabetes . "</td>
+                                <td style='text-align: center;'>" . $hypertension . "</td>
+                                <td style='text-align: center;'>" . $ironDeficiencyAnemia . "</td>
+                                <td style='text-align: center;'>" . $sickleCellAnemia . "</td>
+                                <td style='text-align: center;'>" . $lactoseIntolerance . "</td>
+                                <td style='text-align: center;'>" . $malnutrition . "</td>
+                                <td style='text-align: center;'>" . $obesity . "</td>
+                                <td style='text-align: center;'>" . $others . '</td>
                             </th>
-                            </tr>";
-                $rows .= "</tr>";
-            }
-            echo $rows;
-            ?>
+                            </tr>';
+    $rows .= '</tr>';
+}
+echo $rows;
+?>
         </table>
     </div>
     <?php $this->renderPartial('footer'); ?>

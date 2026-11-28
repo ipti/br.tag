@@ -7,11 +7,11 @@ $homeUrl = Yii::app()->controller->module->baseUrl;
 $baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
 
 $cs = Yii::app()->getClientScript();
-$cs->registerCss('mycss', "
+$cs->registerCss('mycss', '
 .column{
     max-width: 900px!important;
     }
-");
+');
 
 $this->pageTitle = Yii::app()->name . ' - Error';
 ?>

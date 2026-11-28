@@ -51,15 +51,15 @@ if (Yii::app()->user->hasFlash('success')) {
             <div class="t-field-select">
                 <label class="t-field-select__label"><?php echo Yii::t('default', 'Matrícula a Transferir'); ?></label>
                 <?php echo CHtml::dropDownList(
-                    'origin_enrollment_id',
-                    '',
-                    $originEnrollmentOptions,
-                    [
-                        'prompt' => Yii::t('default', 'Selecione a Matrícula/Turma de Origem'),
-                        'class' => 'select-search-on t-field-select__input select2-container',
-                        'required' => true,
-                    ]
-                ); ?>
+        'origin_enrollment_id',
+        '',
+        $originEnrollmentOptions,
+        [
+            'prompt' => Yii::t('default', 'Selecione a Matrícula/Turma de Origem'),
+            'class' => 'select-search-on t-field-select__input select2-container',
+            'required' => true,
+        ]
+    ); ?>
             </div>
         </div>
 
@@ -67,14 +67,14 @@ if (Yii::app()->user->hasFlash('success')) {
             <div class="t-field-select js-select-school-classroom">
                 <?php echo $form->label($modelEnrollment, 'school_inep_id_fk', ['class' => 't-field-select__label']); ?>
                 <?php echo $form->dropDownList(
-    $modelEnrollment,
-    'school_inep_id_fk',
-    CHtml::listData($modelSchool, 'inep_id', 'name'),
-    [
-        'prompt' => 'Selecione a Escola de Destino',
-        'class' => 'select-search-on t-field-select__input select2-container',
-    ]
-); ?>
+                    $modelEnrollment,
+                    'school_inep_id_fk',
+                    CHtml::listData($modelSchool, 'inep_id', 'name'),
+                    [
+                        'prompt' => 'Selecione a Escola de Destino',
+                        'class' => 'select-search-on t-field-select__input select2-container',
+                    ]
+                ); ?>
                 <?php echo $form->error($modelEnrollment, 'school_inep_id_fk'); ?>
             </div>
         </div>

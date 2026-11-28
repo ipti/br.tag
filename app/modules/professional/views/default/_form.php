@@ -177,34 +177,34 @@ $form = $this->beginWidget(
 									<div id="attendances" class="widget widget-scroll margin-bottom-none table-responsive">
 										<h3>Atendimentos</h3>
 										<?php
-                                        DataTableGridView::show($this, [
-                                            'id' => 'professional-attendance-grid',
-                                            'dataProvider' => $attendanceProvider,
-                                            'columns' => [
-                                                [
-                                                    'name' => 'date',
-                                                    'value' => 'date("d/m/Y", strtotime($data->date))',
-                                                    'headerHtmlOptions' => ['style' => 'min-width: 100px;'],
-                                                ],
-                                                [
-                                                    'name' => 'local',
-                                                    'headerHtmlOptions' => ['style' => 'min-width: 200px;'],
-                                                ],
-                                                [
-                                                    'header' => 'Ações',
-                                                    'type' => 'raw',
-                                                    'value' => 'CHtml::tag("button", [
+					                    DataTableGridView::show($this, [
+					                        'id' => 'professional-attendance-grid',
+					                        'dataProvider' => $attendanceProvider,
+					                        'columns' => [
+					                            [
+					                                'name' => 'date',
+					                                'value' => 'date("d/m/Y", strtotime($data->date))',
+					                                'headerHtmlOptions' => ['style' => 'min-width: 100px;'],
+					                            ],
+					                            [
+					                                'name' => 'local',
+					                                'headerHtmlOptions' => ['style' => 'min-width: 200px;'],
+					                            ],
+					                            [
+					                                'header' => 'Ações',
+					                                'type' => 'raw',
+					                                'value' => 'CHtml::tag("button", [
 														"type" => "button",
 														"class" => "t-button-content",
 														"value" => $data->id_attendance,
 														"onclick" => "deleteAttendance(this)",
 														"title" => "Excluir"
 													], CHtml::image(Yii::app()->theme->baseUrl . "/img/deletar.svg", "Excluir", ["style" => "width: 16px;"]))',
-                                                    'headerHtmlOptions' => ['style' => 'text-align: center; width: 80px;'],
-                                                    'htmlOptions' => ['style' => 'text-align: center;'],
-                                                ],
-                                            ],
-                                        ]);
+					                                'headerHtmlOptions' => ['style' => 'text-align: center; width: 80px;'],
+					                                'htmlOptions' => ['style' => 'text-align: center;'],
+					                            ],
+					                        ],
+					                    ]);
 					    ?>
 									</div>
 								</div>

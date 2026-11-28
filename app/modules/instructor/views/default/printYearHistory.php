@@ -40,16 +40,16 @@ $periods = [
 ];
 
 $months = [
-    1=>'Jan',2=>'Fev',3=>'Mar',4=>'Abr',5=>'Mai',6=>'Jun',
-    7=>'Jul',8=>'Ago',9=>'Set',10=>'Out',11=>'Nov',12=>'Dez',
+    1 => 'Jan', 2 => 'Fev', 3 => 'Mar', 4 => 'Abr', 5 => 'Mai', 6 => 'Jun',
+    7 => 'Jul', 8 => 'Ago', 9 => 'Set', 10 => 'Out', 11 => 'Nov', 12 => 'Dez',
 ];
 
 $grandTotalGiven = 0;
 $grandTotalSchedules = 0;
 
 foreach ($teachingHistory as $link) {
-    $grandTotalGiven      += $link['classes_given'];
-    $grandTotalSchedules  += $link['total_distinct_days'] ?? $link['total_schedules'];
+    $grandTotalGiven += $link['classes_given'];
+    $grandTotalSchedules += $link['total_distinct_days'] ?? $link['total_schedules'];
 }
 
 // $totalFaultDays vem do controller: dias únicos de falta no ano (sem dupla contagem entre turmas)
@@ -184,25 +184,29 @@ $grandAbsenceRate = $grandTotalGiven > 0
         <p style="font-size:9px; color:#888; margin:0 0 16px;">* Cada falta corresponde a um dia letivo completo. Dias de falta consolidados sem dupla contagem entre turmas.</p>
         
         <!-- Detalhamento de Faltas (se houver e para todos os vínculos, sumarizado) -->
-        <?php 
+        <?php
            $allFaults = [];
-           foreach ($teachingHistory as $link) {
-               if(!empty($link['faults'])){
-                   foreach($link['faults'] as $f){
-                       $f['school_name'] = $link['school_name'];
-                       $f['classroom_name'] = $link['classroom_name'];
-                       $allFaults[] = $f;
-                   }
-               }
-           }
-           
-           // Ordenando todas as faltas cronologicamente
-           usort($allFaults, function($a, $b) {
-               if ($a['year'] != $b['year']) return $a['year'] <=> $b['year'];
-               if ($a['month'] != $b['month']) return $a['month'] <=> $b['month'];
-               return $a['day'] <=> $b['day'];
-           });
-        ?>
+foreach ($teachingHistory as $link) {
+    if (!empty($link['faults'])) {
+        foreach ($link['faults'] as $f) {
+            $f['school_name'] = $link['school_name'];
+            $f['classroom_name'] = $link['classroom_name'];
+            $allFaults[] = $f;
+        }
+    }
+}
+
+// Ordenando todas as faltas cronologicamente
+usort($allFaults, function ($a, $b) {
+    if ($a['year'] != $b['year']) {
+        return $a['year'] <=> $b['year'];
+    }
+    if ($a['month'] != $b['month']) {
+        return $a['month'] <=> $b['month'];
+    }
+    return $a['day'] <=> $b['day'];
+});
+?>
 
         <?php if (!empty($allFaults)): ?>
         <table class="table table-bordered table-striped" style="font-size:10px; margin-bottom:14px; width:70%;">

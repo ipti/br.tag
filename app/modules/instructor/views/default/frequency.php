@@ -3,21 +3,21 @@
 /* @var $this InstructorController */
 /* @var $dataProvider CActiveDataProvider */
 
-    $baseUrl = Yii::app()->baseUrl;
-	$themeUrl = Yii::app()->theme->baseUrl;
-	$cs = Yii::app()->getClientScript();
-	$cs->registerScriptFile($baseUrl . '/js/instructor/frequency.js?v='.filemtime(Yii::getPathOfAlias('webroot').'/js/instructor/frequency.js'), CClientScript::POS_END);
+$baseUrl = Yii::app()->baseUrl;
+$themeUrl = Yii::app()->theme->baseUrl;
+$cs = Yii::app()->getClientScript();
+$cs->registerScriptFile($baseUrl . '/js/instructor/frequency.js?v=' . filemtime(Yii::getPathOfAlias('webroot') . '/js/instructor/frequency.js'), CClientScript::POS_END);
 
-	$this->setPageTitle('TAG - ' . Yii::t('default', 'Instructor frequency'));
-    ?>
+$this->setPageTitle('TAG - ' . Yii::t('default', 'Instructor frequency'));
+?>
 <div class="main">
     <?php
-    $form = $this->beginWidget('CActiveForm', array(
-        'id' => 'classes-form',
-        'enableAjaxValidation' => false,
-        'action' => CHtml::normalizeUrl(array('instructor/saveFrequency')),
-    ));
-    ?>
+$form = $this->beginWidget('CActiveForm', [
+    'id' => 'classes-form',
+    'enableAjaxValidation' => false,
+    'action' => CHtml::normalizeUrl(['instructor/saveFrequency']),
+]);
+?>
 
     <div class="row-fluid" style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap;">
         <div class="span12">
@@ -44,7 +44,7 @@
         </div>
         <div class="row wrap filter-bar margin-bottom-none">
             <div>
-                <?php echo CHtml::label(yii::t('default', 'Instructor') . " *", 'instructor', array('class' => 'control-label required' ,'style' => 'width: 80px;' )); ?>
+                <?php echo CHtml::label(yii::t('default', 'Instructor') . ' *', 'instructor', ['class' => 'control-label required', 'style' => 'width: 80px;']); ?>
 
                 <select class="select-search-on control-input frequency-input" id="instructor">
                     <option>Selecione o professor</option>
@@ -55,28 +55,28 @@
             </div>
 
             <div>
-                <?php echo CHtml::label(yii::t('default', 'Month') . " *", 'month', array('class' => 'control-label required','style' => 'width: 53px;')); ?>
+                <?php echo CHtml::label(yii::t('default', 'Month') . ' *', 'month', ['class' => 'control-label required', 'style' => 'width: 53px;']); ?>
                 <?php
-                echo CHtml::dropDownList('month', '', array(
-                    1 => 'Janeiro',
-                    2 => 'Fevereiro',
-                    3 => 'Março',
-                    4 => 'Abril',
-                    5 => 'Maio',
-                    6 => 'Junho',
-                    7 => 'Julho',
-                    8 => 'Agosto',
-                    9 => 'Setembro',
-                    10 => 'Outubro',
-                    11 => 'Novembro',
-                    12 => 'Dezembro'
-                ), array(
-                    'key' => 'id',
-                    'class' => 'select-search-on control-input frequency-input',
-                    'width: 53px;',
-                    'prompt' => 'Selecione o mês',
-                ));
-                ?>
+            echo CHtml::dropDownList('month', '', [
+                1 => 'Janeiro',
+                2 => 'Fevereiro',
+                3 => 'Março',
+                4 => 'Abril',
+                5 => 'Maio',
+                6 => 'Junho',
+                7 => 'Julho',
+                8 => 'Agosto',
+                9 => 'Setembro',
+                10 => 'Outubro',
+                11 => 'Novembro',
+                12 => 'Dezembro'
+            ], [
+                'key' => 'id',
+                'class' => 'select-search-on control-input frequency-input',
+                'width: 53px;',
+                'prompt' => 'Selecione o mês',
+            ]);
+?>
             </div>
             <div class="row">
                     <a id="classesSearch" class='t-button-primary'>
@@ -109,7 +109,7 @@
                     <div class="modal-body">
                         <div class="row-fluid">
                             <div class="span12">
-                                <?= chtml::label("Justificativa", "title", array('class' => 'control-label')); ?>
+                                <?= chtml::label('Justificativa', 'title', ['class' => 'control-label']); ?>
                                 <div class="form-control">
                                     <input type="hidden" id="justification-instructorid">
                                     <input type="hidden" id="justification-day">
@@ -129,7 +129,7 @@
 </div>
 
 <script>
-    var printYearBaseUrl = '<?php echo Yii::app()->createUrl("instructor/default/printYearHistory"); ?>';
+    var printYearBaseUrl = '<?php echo Yii::app()->createUrl('instructor/default/printYearHistory'); ?>';
     var currentYear = <?php echo (int)Yii::app()->user->year; ?>;
 
     $('#instructor').on('change', function () {

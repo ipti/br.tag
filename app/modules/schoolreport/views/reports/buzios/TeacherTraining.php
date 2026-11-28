@@ -3,18 +3,18 @@
 /* @var $report mixed */
 $baseUrl = Yii::app()->baseUrl;
 $cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseUrl . '/js/reports/TeacherTraining/_initialization.js?v='.TAG_VERSION, CClientScript::POS_END);
+$cs->registerScriptFile($baseUrl . '/js/reports/TeacherTraining/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
-$turno =  $classroom[0]['turno'];
+$turno = $classroom[0]['turno'];
 if ($turno == 'M') {
-    $turno = "Matutino";
-}elseif ($turno == 'T') {
-    $turno = "Vesperitino";
-}elseif ($turno == 'N') {
-    $turno = "Noturno";
-}elseif ($turno == '' || $turno == null) {
-    $turno = "___________";
+    $turno = 'Matutino';
+} elseif ($turno == 'T') {
+    $turno = 'Vesperitino';
+} elseif ($turno == 'N') {
+    $turno = 'Noturno';
+} elseif ($turno == '' || $turno == null) {
+    $turno = '___________';
 }
 ?>
 
@@ -53,68 +53,65 @@ if ($turno == 'M') {
             <tr>
                 <?php
                 foreach ($disciplines as $d) {
-                    echo "<th scope='col' class='vertical-head'>".$d."</th>";
+                    echo "<th scope='col' class='vertical-head'>" . $d . '</th>';
                 }?>
             </tr>
         </thead>
         <tbody>
             <?php
             $countStd = 1;
-            $arrayStudents = [];
-            foreach ($classroom as $c) {
-                if(!in_array($c['name'] ,$arrayStudents)) {
-            ?>
+$arrayStudents = [];
+foreach ($classroom as $c) {
+    if (!in_array($c['name'], $arrayStudents)) {
+        ?>
                 <tr>
-                    <td style="text-align: center;"><?= $countStd < 10 ? "0" . $countStd : $countStd ?></td>
+                    <td style="text-align: center;"><?= $countStd < 10 ? '0' . $countStd : $countStd ?></td>
                     <td><?= $c['name'] ?></td>
                     <?php
-                    for ($i=0; $i < count($disciplines); $i++) {
-                        echo "<td></td>";
-                    }
-                    ?>
+        for ($i = 0; $i < count($disciplines); $i++) {
+            echo '<td></td>';
+        } ?>
                     <td></td>
                     <td></td>
                     <td style="text-align: center;">
                     <?php
-                        $createDate =  TagUtils::convertDateFormat($c['create_date']);
-                        $dateCancellation = TagUtils::convertDateFormat($c['date_cancellation']);
-                        if ($c['status'] == 1) {
-                            echo '';
-                        } elseif ($c['status'] == 2) {
-                            if ($c['date_cancellation'] != null) {
-                                echo 'Trans. ' . $dateCancellation;
-                            }else {
-                                echo 'Trans. ____/____/______';
-                            }
-                        } elseif ($c['status'] == 3) {
-                            if ($c['date_cancellation'] != null) {
-                                echo 'Cancel. ' . $dateCancellation;
-                            }else {
-                                echo 'Cancel. ____/____/______';
-                            }
-                        } elseif ($c['status'] == 4) {
-                            if ($c['date_cancellation'] != null) {
-                                echo 'Evad. ' . $dateCancellation;
-                            }else {
-                                echo 'Evad. ____/____/______';
-                            }
-                        }else {
-                            echo '';
-                        }
-                    ?>
+            $createDate = TagUtils::convertDateFormat($c['create_date']);
+        $dateCancellation = TagUtils::convertDateFormat($c['date_cancellation']);
+        if ($c['status'] == 1) {
+            echo '';
+        } elseif ($c['status'] == 2) {
+            if ($c['date_cancellation'] != null) {
+                echo 'Trans. ' . $dateCancellation;
+            } else {
+                echo 'Trans. ____/____/______';
+            }
+        } elseif ($c['status'] == 3) {
+            if ($c['date_cancellation'] != null) {
+                echo 'Cancel. ' . $dateCancellation;
+            } else {
+                echo 'Cancel. ____/____/______';
+            }
+        } elseif ($c['status'] == 4) {
+            if ($c['date_cancellation'] != null) {
+                echo 'Evad. ' . $dateCancellation;
+            } else {
+                echo 'Evad. ____/____/______';
+            }
+        } else {
+            echo '';
+        } ?>
                     </td>
                     <td style="text-align: center;">
                         <?php
-                            echo $c['observation'];
-                        ?>
+                echo $c['observation']; ?>
                     </td>
                     </tr>
                 <?php
-                    $countStd++;
-                    }
-                    array_push($arrayStudents, $c['name']);
-                }
-                ?>
+        $countStd++;
+    }
+    array_push($arrayStudents, $c['name']);
+}
+?>
         </tbody>
     </table>
     <p style="margin-top: 10px;">Legenda: PCD - Pessoa com Defeciência. </p>
@@ -188,24 +185,24 @@ if ($turno == 'M') {
             </thead>
             <tbody>
             <?php
-                $validateArray = [];
-                foreach ($classroom as $c) {
-                    $json = json_encode(array(
-                        "prof_name" => $c['prof_name'],
-                        "discipline" => $c['discipline']
-                    ));
-                    if(!in_array($json, $validateArray)) {
-            ?>
+$validateArray = [];
+foreach ($classroom as $c) {
+    $json = json_encode([
+        'prof_name' => $c['prof_name'],
+        'discipline' => $c['discipline']
+    ]);
+    if (!in_array($json, $validateArray)) {
+        ?>
                         <tr>
                             <td><?= $c['discipline'] ?></td>
                             <td><?= $c['prof_name'] ?></td>
                             <td></td>
                         </tr>
             <?php
-                    }
-                    array_push($validateArray, $json);
-                }
-            ?>
+    }
+    array_push($validateArray, $json);
+}
+?>
             </tbody>
         </table>
         <div class="container-box signatures-container">

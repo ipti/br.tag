@@ -2,7 +2,7 @@
 
 $baseUrl = Yii::app()->baseUrl;
 $cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseUrl . '/js/reports/EnrollmentPerClassroomReport/_initialization.js?v='.TAG_VERSION, CClientScript::POS_END);
+$cs->registerScriptFile($baseUrl . '/js/reports/EnrollmentPerClassroomReport/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
 
@@ -33,23 +33,23 @@ $school = SchoolIdentification::model()->findByPk($classroom->school_inep_fk);
                 <th colspan="8" style="text-align: center;"> Documentos Pendentes</th>
             </tr>
             <?php
-            $rows = "";
-            $icon = '<i class="fa fa-close" style="color: black"></i>';
-            foreach ($report as $key=>$r){
-                //validacoes
-                $receivedCc = ($r['received_cc'] == 0) ? $icon : '';
-                $receivedAddress = ($r['received_address'] == 0) ? $icon : '';
-                $receivedPhoto = ($r['received_photo'] == 0) ? $icon : '';
-                $receivedNis = ($r['received_nis'] == 0) ? $icon : '';
-                $receivedResponsableRg = ($r['received_responsable_rg'] == 0) ? $icon : '';
-                $receivedResponsableCpf  = ($r['received_responsable_cpf'] == 0) ? $icon : '';
+            $rows = '';
+$icon = '<i class="fa fa-close" style="color: black"></i>';
+foreach ($report as $key => $r) {
+    //validacoes
+    $receivedCc = ($r['received_cc'] == 0) ? $icon : '';
+    $receivedAddress = ($r['received_address'] == 0) ? $icon : '';
+    $receivedPhoto = ($r['received_photo'] == 0) ? $icon : '';
+    $receivedNis = ($r['received_nis'] == 0) ? $icon : '';
+    $receivedResponsableRg = ($r['received_responsable_rg'] == 0) ? $icon : '';
+    $receivedResponsableCpf = ($r['received_responsable_cpf'] == 0) ? $icon : '';
 
-                $rows .= "<tr>"
-                    . "<td style='text-align: center;'>" . ($key + 1) . "</td>"
-                    . "<td style='text-align: center;'>" . $r['inep_id'] . "</td>"
-                    . "<td>" . $r['nome_aluno'] . "</td>"
-                    . "<td style='text-align: center;'>" . $r['birthday'] . "</td>"
-                    .       "<td style='text-align: center;'>Certidão de Nascimento</td>
+    $rows .= '<tr>'
+        . "<td style='text-align: center;'>" . ($key + 1) . '</td>'
+        . "<td style='text-align: center;'>" . $r['inep_id'] . '</td>'
+        . '<td>' . $r['nome_aluno'] . '</td>'
+        . "<td style='text-align: center;'>" . $r['birthday'] . '</td>'
+        . "<td style='text-align: center;'>Certidão de Nascimento</td>
                             <td style='text-align: center;'>Comprovante de Residência</td>
                             <td style='text-align: center;'>Foto</td>
                             <td style='text-align: center;'>NIS</td>
@@ -57,18 +57,18 @@ $school = SchoolIdentification::model()->findByPk($classroom->school_inep_fk);
                             <td style='text-align: center;'>CPF do Responsável</td>
                             <tr>
                             <th colspan='4'>
-                            <td style='text-align: center;'>".$receivedCc."</td>
-                            <td style='text-align: center;'>".$receivedAddress."</td>
-                            <td style='text-align: center;'>".$receivedPhoto."</td>
-                            <td style='text-align: center;'>".$receivedNis."</td>
-                            <td style='text-align: center;'>".$receivedResponsableRg."</td>
-                            <td style='text-align: center;'>".$receivedResponsableCpf."</td>
+                            <td style='text-align: center;'>" . $receivedCc . "</td>
+                            <td style='text-align: center;'>" . $receivedAddress . "</td>
+                            <td style='text-align: center;'>" . $receivedPhoto . "</td>
+                            <td style='text-align: center;'>" . $receivedNis . "</td>
+                            <td style='text-align: center;'>" . $receivedResponsableRg . "</td>
+                            <td style='text-align: center;'>" . $receivedResponsableCpf . '</td>
                             </th>
-                            </tr>";
-                $rows .= "</tr>";
-            }
-            echo $rows;
-            ?>
+                            </tr>';
+    $rows .= '</tr>';
+}
+echo $rows;
+?>
         </table>
     </div>
     <?php $this->renderPartial('footer'); ?>

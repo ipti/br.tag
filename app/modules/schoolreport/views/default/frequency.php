@@ -30,8 +30,7 @@ $cs = Yii::app()->getClientScript();
     <?php foreach ($frequency as $did => $f) {
         $dName = $f['name'];
         $months = $f['months'];
-        echo "<tr did='$did'>"
-                    . "<td class='left aligned'>$dName</td>";
+        echo "<tr did='$did'><td class='left aligned'>$dName</td>";
         foreach ($months as $month => $m) {
             $color = '';
             if (isset($m['faults'], $m['classes'])) {

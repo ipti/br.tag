@@ -632,8 +632,8 @@ preenchidos';
     public function actionGetFrequency()
     {
         $instructor = (int)$_POST['instructor'];
-        $month      = (int)$_POST['month'];
-        $year       = (int)Yii::app()->user->year;
+        $month = (int)$_POST['month'];
+        $year = (int)Yii::app()->user->year;
 
         $days = Yii::app()->db->createCommand(
             'SELECT DISTINCT s.day, s.week_day
@@ -678,25 +678,25 @@ preenchidos';
         $schedules = [];
 
         foreach ($days as $day) {
-            $dayNum    = (int)$day['day'];
-            $hasFault  = isset($faultMap[$dayNum]);
+            $dayNum = (int)$day['day'];
+            $hasFault = isset($faultMap[$dayNum]);
             $available = date('Y-m-d') >= $year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT) . '-' . str_pad($dayNum, 2, '0', STR_PAD_LEFT);
 
             $schedules[] = [
-                'available'     => $available,
-                'day'           => $dayNum,
-                'week_day'      => $dayNames[(int)$day['week_day']],
-                'fault'         => $hasFault,
+                'available' => $available,
+                'day' => $dayNum,
+                'week_day' => $dayNames[(int)$day['week_day']],
+                'fault' => $hasFault,
                 'justification' => $hasFault ? $faultMap[$dayNum]['justification'] : null,
             ];
         }
 
         echo json_encode([
-            'valid'       => true,
+            'valid' => true,
             'instructors' => [[
-                'instructorId'   => $instructor,
+                'instructorId' => $instructor,
                 'instructorName' => $instructorModel ? $instructorModel->name : '',
-                'schedules'      => $schedules,
+                'schedules' => $schedules,
             ]],
         ]);
     }
@@ -739,12 +739,14 @@ preenchidos';
 
     public function actionSaveFrequency()
     {
-        if (empty($_POST['instructorId'])) return;
+        if (empty($_POST['instructorId'])) {
+            return;
+        }
 
         $instructor = (int)$_POST['instructorId'];
-        $day        = (int)$_POST['day'];
-        $month      = (int)$_POST['month'];
-        $year       = (int)Yii::app()->user->year;
+        $day = (int)$_POST['day'];
+        $month = (int)$_POST['month'];
+        $year = (int)Yii::app()->user->year;
 
         $scheduleIds = Yii::app()->db->createCommand(
             'SELECT s.id
@@ -767,7 +769,7 @@ preenchidos';
                 if (!$exists) {
                     $fault = new InstructorFaults();
                     $fault->instructor_fk = $instructor;
-                    $fault->schedule_fk   = (int)$scheduleId;
+                    $fault->schedule_fk = (int)$scheduleId;
                     $fault->save();
                 }
             }
@@ -785,10 +787,10 @@ preenchidos';
 
     public function actionSaveJustification()
     {
-        $instructor    = (int)$_POST['instructorId'];
-        $day           = (int)$_POST['day'];
-        $month         = (int)$_POST['month'];
-        $year          = (int)Yii::app()->user->year;
+        $instructor = (int)$_POST['instructorId'];
+        $day = (int)$_POST['day'];
+        $month = (int)$_POST['month'];
+        $year = (int)Yii::app()->user->year;
         $justification = $_POST['justification'] === '' ? null : $_POST['justification'];
 
         Yii::app()->db->createCommand(
@@ -802,10 +804,10 @@ preenchidos';
                AND c.school_year = :year'
         )->execute([
             ':justification' => $justification,
-            ':instructor'    => $instructor,
-            ':day'           => $day,
-            ':month'         => $month,
-            ':year'          => $year,
+            ':instructor' => $instructor,
+            ':day' => $day,
+            ':month' => $month,
+            ':year' => $year,
         ]);
     }
 
@@ -912,7 +914,7 @@ preenchidos';
                  ORDER BY s.year ASC, s.month ASC, s.day ASC'
             )->queryAll(true, [
                 ':instructor_id' => $id,
-                ':classroom'     => $classroomId,
+                ':classroom' => $classroomId,
             ]);
 
             $link['faults'] = $faults;
@@ -1005,7 +1007,7 @@ preenchidos';
                  ORDER BY s.month ASC, s.day ASC'
             )->queryAll(true, [
                 ':instructor_id' => $id,
-                ':classroom'     => $classroomId,
+                ':classroom' => $classroomId,
             ]);
 
             $link['faults'] = $faults;
@@ -1024,10 +1026,10 @@ preenchidos';
 
         $this->layout = 'webroot.themes.default.views.layouts.reports';
         $this->render('printYearHistory', [
-            'instructor'     => $instructor,
-            'instructorDoc'  => $instructorDoc,
+            'instructor' => $instructor,
+            'instructorDoc' => $instructorDoc,
             'teachingHistory' => $teachingHistory,
-            'year'           => $year,
+            'year' => $year,
             'totalFaultDays' => $totalFaultDays,
         ]);
     }

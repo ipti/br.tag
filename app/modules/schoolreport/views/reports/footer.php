@@ -1,6 +1,6 @@
 
 <?php
-if($_GET['cod']){
+if ($_GET['cod']) {
     $cod = $_GET['cod'];
 }
 
@@ -13,11 +13,11 @@ $cod = $inepSchool . date('ymdhi');
 $div1 = 0;
 $div2 = 0;
 $cont = 30;
-$div1 = substr($cod,-1)*2+9;
-echo "<div id=rodape>";
-$cod= $cod."-".$div1;
-echo "<br>";
-echo "Documento autenticado digitalmente pelo sistema de informação TAG em: ". date('d/m/Y - H:i')."h e deve ser conferido na Internet no
+$div1 = substr($cod, -1) * 2 + 9;
+echo '<div id=rodape>';
+$cod = $cod . '-' . $div1;
+echo '<br>';
+echo 'Documento autenticado digitalmente pelo sistema de informação TAG em: ' . date('d/m/Y - H:i') . "h e deve ser conferido na Internet no
  endereço http://verificador.tag.ong.br<br/>Código de Verificação: $cod";
-echo "</div>";
+echo '</div>';
 ?>

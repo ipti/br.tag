@@ -217,10 +217,10 @@ class FormsRepository
         $enrollment = StudentEnrollment::model()->with(['classFaults', 'classroomFk'])->findByPk($enrollmentId);
         $gradesResult = GradeResults::model()->findAllByAttributes(['enrollment_fk' => $enrollmentId]); // medias do aluno na turma
         $classFaults = ClassFaults::model()->findAllByAttributes(['student_fk' => $enrollment->studentFk->id]); // faltas do aluno na turma
-        
+
         $stageId = !empty($enrollment->edcenso_stage_vs_modality_fk) ? $enrollment->edcenso_stage_vs_modality_fk : $enrollment->classroomFk->edcenso_stage_vs_modality_fk;
         $stageModel = !empty($enrollment->edcenso_stage_vs_modality_fk) ? $enrollment->edcensoStageVsModalityFk : $enrollment->classroomFk->edcensoStageVsModalityFk;
-        
+
         $unities = $this->getUnities($enrollment->classroomFk->id, $stageId); // unidades da turma
         $curricularMatrix = CurricularMatrix::model()->with('disciplineFk')->findAllByAttributes(['stage_fk' => $stageId, 'school_year' => $enrollment->classroomFk->school_year]); // matriz da turma
         $isMinorEducation = TagUtils::isStageMinorEducation($stageModel->edcenso_associated_stage_id);

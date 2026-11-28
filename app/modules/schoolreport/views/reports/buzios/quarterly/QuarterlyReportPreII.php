@@ -9,16 +9,13 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
 
 $turno = $classroom->turn;
 if ($turno == 'M') {
-    $turno = "Matutino";
-}
-elseif ($turno == 'T') {
-    $turno = "Vespertino";
-}
-elseif ($turno == 'N') {
-    $turno = "Noturno";
-}
-elseif ($turno == '' || $turno == null) {
-    $turno = "______________________";
+    $turno = 'Matutino';
+} elseif ($turno == 'T') {
+    $turno = 'Vespertino';
+} elseif ($turno == 'N') {
+    $turno = 'Noturno';
+} elseif ($turno == '' || $turno == null) {
+    $turno = '______________________';
 }
 
 ?>
@@ -48,10 +45,9 @@ elseif ($turno == '' || $turno == null) {
             <?php
 for ($i = 1; $i <= 2; $i++) {
     if ($regentTeachers[$i - 1]) {
-        echo "<p>Professor(a) Regente " . $i . ": " . $regentTeachers[$i - 1]['instructor_name'] . "</p>";
-    }
-    else {
-        echo "<p>Professor(a) Regente " . $i . ": _________________________________________________________________________________________________________________________________</p>";
+        echo '<p>Professor(a) Regente ' . $i . ': ' . $regentTeachers[$i - 1]['instructor_name'] . '</p>';
+    } else {
+        echo '<p>Professor(a) Regente ' . $i . ': _________________________________________________________________________________________________________________________________</p>';
     }
 }
 ?>

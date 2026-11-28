@@ -3,22 +3,22 @@
     /* @var $report mixed */
     $baseUrl = Yii::app()->baseUrl;
     $cs = Yii::app()->getClientScript();
-    $cs->registerScriptFile($baseUrl . '/js/reports/QuarterlyReport/_initialization.js?v='.TAG_VERSION, CClientScript::POS_END);
+    $cs->registerScriptFile($baseUrl . '/js/reports/QuarterlyReport/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
     $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
 
-    $turno =  $classroom->turn;
+    $turno = $classroom->turn;
     if ($turno == 'M') {
-        $turno = "Matutino";
+        $turno = 'Matutino';
     } elseif ($turno == 'T') {
-        $turno = "Vespertino";
+        $turno = 'Vespertino';
     } elseif ($turno == 'N') {
-        $turno = "Noturno";
+        $turno = 'Noturno';
     } elseif ($turno == '' || $turno == null) {
-        $turno = "______________________";
+        $turno = '______________________';
     }
 
-?>
+    ?>
 <div class="pageA4H page" style="height: auto;">
     <!-- CHERCHE IV -->
     <div class="cabecalho" style="margin: 30px 0;">
@@ -36,14 +36,14 @@
     <div class="container-box header-container" style="margin-bottom: 200px;">
         <p>Unidade Escolar: <?php echo $school->name ?></p>
         <?php
-            for ($i=1; $i <= 2; $i++) {
-                if($regentTeachers[$i-1]) {
-                    echo "<p>Professor(a) Regente ".$i.": ".$regentTeachers[$i-1]['instructor_name']."</p>";
-                }else {
-                    echo "<p>Professor(a) Regente ".$i.": _________________________________________________________________________________________________________________________________</p>";
+                for ($i = 1; $i <= 2; $i++) {
+                    if ($regentTeachers[$i - 1]) {
+                        echo '<p>Professor(a) Regente ' . $i . ': ' . $regentTeachers[$i - 1]['instructor_name'] . '</p>';
+                    } else {
+                        echo '<p>Professor(a) Regente ' . $i . ': _________________________________________________________________________________________________________________________________</p>';
+                    }
                 }
-            }
-        ?>
+    ?>
         <p>
             <span class="pull-left">Etapa: <?php echo $classroomEtapa ? $classroomEtapa->name : '______________________' ?></span>
             <div class="pull-right" style="margin-right: 40px;">
@@ -53,7 +53,7 @@
         </p>
         <p style="margin-top: 60px;">
             <span class="pull-left">Nome do Aluno (a): <?php echo $studentIdentification->name ?></span>
-            <span class="pull-right" style="margin-right: 40px;">Data de Nascimento: <?php echo $dateFormatCorrect ? $studentIdentification->birthday : date('d/m/Y', strtotime($studentIdentification->birthday));?></span>
+            <span class="pull-right" style="margin-right: 40px;">Data de Nascimento: <?php echo $dateFormatCorrect ? $studentIdentification->birthday : date('d/m/Y', strtotime($studentIdentification->birthday)); ?></span>
         </p>
     </div>
     <div class="container-box learning-objectives">
