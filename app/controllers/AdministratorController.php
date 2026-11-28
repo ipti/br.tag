@@ -58,18 +58,22 @@
 
         public function actionMultiStageClassroomVerify($id)
         {
-            $year = Yii::app()->user->year;
+            if (!ctype_digit((string) $id)) {
+                throw new CHttpException(400, 'Requisição inválida.');
+            }
+
+            $year = (int) Yii::app()->user->year;
 
             $sql = "SELECT b.name AS studentName, b.id AS studentId , c.name AS className, d.`name` as stage FROM student_enrollment a
 							JOIN student_identification b ON(a.student_fk=b.`id`)
 							JOIN classroom c ON(c.`id`=a.`classroom_fk`)
 							JOIN edcenso_stage_vs_modality d ON(c.`edcenso_stage_vs_modality_fk`=d.`id`)
 							WHERE
-							c.school_inep_fk = $id AND
-							c.school_year = $year AND
+							c.school_inep_fk = :id AND
+							c.school_year = :year AND
 							(c.edcenso_stage_vs_modality_fk IN('22','24','12') OR c.edcenso_stage_vs_modality_fk > 43)";
-            $student = Yii::app()->db->createCommand($sql)->queryAll();
-            $school = SchoolIdentification::model()->findByPk($_GET['id']);
+            $student = Yii::app()->db->createCommand($sql)->queryAll(true, [':id' => (int) $id, ':year' => $year]);
+            $school = SchoolIdentification::model()->findByPk((string) $id);
 
             $sql1 = 'SELECT * FROM edcenso_stage_vs_modality where id in(1,2,14,15,16,17,18,19,20,21,41)';
 
