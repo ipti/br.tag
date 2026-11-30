@@ -1,11 +1,6 @@
 ---
-description: Compatibility alias for .agents/playbooks/release.md
+description: Compatibility pointer for skill tag-release
 ---
 
-Use `.agents/playbooks/release.md`.
-
-Core expectations:
-- version aligned with `config.php`
-- changelog updated in user-facing language
-- migrations listed explicitly when present
-
+Este workflow foi convertido na skill `tag-release`.
+Leia `.agents/skills/tag-release/SKILL.md`.

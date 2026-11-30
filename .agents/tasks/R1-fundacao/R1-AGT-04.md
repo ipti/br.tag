@@ -6,7 +6,7 @@ module: plataforma
 type: docs
 skill: tag-task-runner
 agents: [tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R1-AGT-01]
 size: P
 risk: baixo
@@ -70,11 +70,11 @@ Cada playbook vira uma skill em `.agents/skills/` (com o conteúdo dos workflows
 - Mudar o significado de qualquer passo: é conversão de formato, não revisão de processo.
 
 ## Critérios de aceite
-- [ ] Existem as 7 skills, com `name` e `description` válidos, e o conteúdo dos playbooks e dos workflows está preservado nelas.
-- [ ] Os 7 playbooks e os 6 workflows antigos viraram ponteiros curtos e continuam existindo.
-- [ ] `CLAUDE.md`, `AGENTS.md` e `.agents/README.md` refletem as skills; as `@`-importações de `.agents/rules/` do `CLAUDE.md` seguem intactas.
-- [ ] `php scripts/sync-agent-skills --check` sai com 0 e `.claude/skills/` tem as cópias.
-- [ ] **O sistema não muda:** nenhum arquivo de `app/`, `themes/` ou configuração foi alterado.
+- [x] Existem as 7 skills, com `name` e `description` válidos, e o conteúdo dos playbooks e dos workflows está preservado nelas.
+- [x] Os 7 playbooks e os 6 workflows antigos viraram ponteiros curtos e continuam existindo.
+- [x] `CLAUDE.md`, `AGENTS.md` e `.agents/README.md` refletem as skills; as `@`-importações de `.agents/rules/` do `CLAUDE.md` seguem intactas.
+- [x] `php scripts/sync-agent-skills --check` sai com 0 e `.claude/skills/` tem as cópias.
+- [x] **O sistema não muda:** nenhum arquivo de `app/`, `themes/` ou configuração foi alterado.
 
 ## Como verificar
 ```bash
@@ -88,4 +88,32 @@ git grep -n "^skill:" -- .agents/tasks | cut -d: -f4- | sort -u   # todos os cam
 Conferência humana: abra duas skills lado a lado com o playbook original no `git show HEAD:...` e confirme que nada foi perdido.
 
 ## Handoff
-_Preenchido por quem executar._
+### Feito
+- Convertidos os 7 playbooks de `.agents/playbooks/` e os 6 workflows de `.agents/workflows/` em 7 skills no padrão Agent Skills em `.agents/skills/<nome>/SKILL.md` (com todo o conteúdo original preservado, lembretes dos workflows incorporados — incluindo `deploy.md` em `tag-release` — e seções `When to use`, `Inputs`, `Do not touch` e `Verify`):
+  - `tag-bugfix`, `tag-code-quality`, `tag-database-migration`, `tag-e2e-testing`, `tag-module-migration`, `tag-release`, `tag-ui-refactor`.
+- Substituídos os 7 arquivos de `.agents/playbooks/` (5 linhas cada) e os 6 arquivos de `.agents/workflows/` (6 linhas cada, mantendo frontmatter `description`) por ponteiros de compatibilidade para `.agents/skills/<nome>/SKILL.md`.
+- Atualizados `CLAUDE.md` (tabela "Skills e playbooks" apontando para `.agents/skills/*/SKILL.md`, mantendo todas as 6 `@`-importações de `.agents/rules/` intactas), `AGENTS.md` (lista inicial e ordem de precedência apontando para `.agents/skills/*`) e `.agents/README.md` (layout e guia de uso).
+- Executado `composer run agents:sync` e versionadas as 7 cópias novas + `.claude/skills/.agents-sync.json` atualizado (total: 9 skills sincronizadas).
+
+### Decisões
+- Preservado o idioma original (inglês) do corpo dos playbooks convertidos, com `description` em português consistente com `tag-task-runner` e `tag-secure-controller`, sem reescrever regras nem inventar comandos.
+- Mantidos todos os arquivos antigos em `.agents/playbooks/` e `.agents/workflows/` como ponteiros curtos (`<= 6` linhas) para não quebrar o campo `skill:` dos cards já escritos.
+
+### Gates
+| Comando / Verificação | Resultado |
+|---|---|
+| `composer run agents:sync` | **PASS** (`exit 0`, 9 skills / 9 arquivos sincronizados) |
+| `composer run agents:check` (`php scripts/sync-agent-skills --check`) | **PASS** (`exit 0`) |
+| Contagem de linhas em `.agents/playbooks/*.md` (5 linhas) e `.agents/workflows/*.md` (6 linhas) | **PASS** (`0` arquivos acima de 8 linhas) |
+| `git grep -n "playbooks/" -- CLAUDE.md AGENTS.md .agents/README.md` | **PASS** (apenas notas de ponteiro/compatibilidade) |
+| Preservação das 6 `@`-importações de `.agents/rules/` em `CLAUDE.md` | **PASS** |
+| Resolução dos caminhos `.agents/playbooks/*.md` e skills existentes em `^skill:` de `.agents/tasks/` | **PASS** (5/5 playbooks citados + `tag-module-migration`, `tag-secure-controller` e `tag-task-runner` existem; `tag-add-api-endpoint`, `tag-extract-service`, `tag-golden-master` e `tag-js-page-migration` são de cards futuros, fora de escopo) |
+| `git status --short app themes composer.json .github .agents/rules` | **PASS** (vazio; zero alterações fora do `write_scope`) |
+| Revisão cruzada do Guardião (`tag-plan-guardian`) em outro provedor | **PENDENTE** (checagem local de `write_scope`/`forbidden`: APROVADO) |
+
+### Pendências e issues sugeridas
+- Nenhuma pendência bloqueante; as skills futuras do plano (`tag-golden-master`, `tag-extract-service`, `tag-write-tests`, `tag-add-api-endpoint`, `tag-js-page-migration`, `tag-css-cleanup`, `tag-review`) seguem nos respectivos cards conforme planejado.
+
+### Riscos
+- **Revisão humana recomendada** (card do coordenador: altera `CLAUDE.md`, `AGENTS.md` e `.agents/README.md`).
+- **Rollback:** reverter o commit da branch `task/R1-AGT-04`.

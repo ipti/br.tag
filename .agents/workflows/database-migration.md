@@ -1,12 +1,6 @@
 ---
-description: Compatibility alias for .agents/playbooks/database-migration.md
+description: Compatibility pointer for skill tag-database-migration
 ---
 
-Use `.agents/playbooks/database-migration.md`.
-
-Prefer:
-- `composer run migrate:dry <path-to-sql> -- --dry-run`
-- `composer run migrate <path-to-sql>`
-
-Do not assume a single migration naming convention; inspect nearby files first.
-
+Este workflow foi convertido na skill `tag-database-migration`.
+Leia `.agents/skills/tag-database-migration/SKILL.md`.

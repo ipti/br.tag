@@ -1,12 +1,6 @@
 ---
-description: Compatibility alias for .agents/playbooks/e2e-testing.md
+description: Compatibility pointer for skill tag-e2e-testing
 ---
 
-Use `.agents/playbooks/e2e-testing.md`.
-
-Do not execute browser tests before asking for:
-- base URL
-- credentials
-- test data
-- approval of the plan
-
+Este workflow foi convertido na skill `tag-e2e-testing`.
+Leia `.agents/skills/tag-e2e-testing/SKILL.md`.
