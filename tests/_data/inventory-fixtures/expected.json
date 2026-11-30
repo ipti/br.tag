@@ -1,0 +1,168 @@
+{
+    "generatedAt": null,
+    "gitCommit": null,
+    "totals": {
+        "controllers": 4,
+        "actions": 6,
+        "loc": 118,
+        "withoutAccessControl": 2,
+        "publicRoutes": 3,
+        "actionsWithRawSql": 2,
+        "actionsWithDynamicSql": 1
+    },
+    "controllers": [
+        {
+            "module": "root",
+            "class": "ProtectedController",
+            "path": "app/controllers/ProtectedController.php",
+            "loc": 62,
+            "hasFilters": true,
+            "hasAccessControl": true,
+            "hasAccessRules": true,
+            "hasExternalActions": true,
+            "actions": [
+                {
+                    "name": "actionPublicPage",
+                    "route": "protected/publicPage",
+                    "loc": 4,
+                    "superglobals": {
+                        "total": 0,
+                        "counts": []
+                    },
+                    "rawSql": {
+                        "count": 0,
+                        "hasDynamicInterpolation": false
+                    },
+                    "jsonOutput": 0,
+                    "tagUtilsCalls": 0,
+                    "access": "public",
+                    "publicRoute": true
+                },
+                {
+                    "name": "actionDashboard",
+                    "route": "protected/dashboard",
+                    "loc": 7,
+                    "superglobals": {
+                        "total": 0,
+                        "counts": []
+                    },
+                    "rawSql": {
+                        "count": 2,
+                        "hasDynamicInterpolation": false
+                    },
+                    "jsonOutput": 1,
+                    "tagUtilsCalls": 0,
+                    "access": "authenticated",
+                    "publicRoute": false
+                },
+                {
+                    "name": "actionAdminOnly",
+                    "route": "protected/adminOnly",
+                    "loc": 6,
+                    "superglobals": {
+                        "total": 0,
+                        "counts": []
+                    },
+                    "rawSql": {
+                        "count": 0,
+                        "hasDynamicInterpolation": false
+                    },
+                    "jsonOutput": 1,
+                    "tagUtilsCalls": 1,
+                    "access": "restricted",
+                    "publicRoute": false
+                }
+            ]
+        },
+        {
+            "module": "sample",
+            "class": "BrokenRulesController",
+            "path": "app/modules/sample/controllers/BrokenRulesController.php",
+            "loc": 17,
+            "hasFilters": false,
+            "hasAccessControl": false,
+            "hasAccessRules": true,
+            "hasExternalActions": false,
+            "actions": [
+                {
+                    "name": "actionIndex",
+                    "route": "sample/brokenrules/index",
+                    "loc": 4,
+                    "superglobals": {
+                        "total": 0,
+                        "counts": []
+                    },
+                    "rawSql": {
+                        "count": 0,
+                        "hasDynamicInterpolation": false
+                    },
+                    "jsonOutput": 0,
+                    "tagUtilsCalls": 0,
+                    "access": "none",
+                    "publicRoute": true
+                }
+            ]
+        },
+        {
+            "module": "sample",
+            "class": "DynamicRulesController",
+            "path": "app/modules/sample/controllers/DynamicRulesController.php",
+            "loc": 23,
+            "hasFilters": true,
+            "hasAccessControl": true,
+            "hasAccessRules": true,
+            "hasExternalActions": false,
+            "actions": [
+                {
+                    "name": "actionIndex",
+                    "route": "sample/dynamicrules/index",
+                    "loc": 4,
+                    "superglobals": {
+                        "total": 0,
+                        "counts": []
+                    },
+                    "rawSql": {
+                        "count": 0,
+                        "hasDynamicInterpolation": false
+                    },
+                    "jsonOutput": 1,
+                    "tagUtilsCalls": 0,
+                    "access": "unknown",
+                    "publicRoute": false
+                }
+            ]
+        },
+        {
+            "module": "sample",
+            "class": "OpenController",
+            "path": "app/modules/sample/controllers/OpenController.php",
+            "loc": 16,
+            "hasFilters": false,
+            "hasAccessControl": false,
+            "hasAccessRules": false,
+            "hasExternalActions": false,
+            "actions": [
+                {
+                    "name": "actionSearch",
+                    "route": "sample/open/search",
+                    "loc": 11,
+                    "superglobals": {
+                        "total": 2,
+                        "counts": {
+                            "$_GET": 1,
+                            "$_POST": 1
+                        }
+                    },
+                    "rawSql": {
+                        "count": 3,
+                        "hasDynamicInterpolation": true
+                    },
+                    "jsonOutput": 1,
+                    "tagUtilsCalls": 1,
+                    "access": "none",
+                    "publicRoute": true
+                }
+            ]
+        }
+    ]
+}

@@ -62,7 +62,8 @@
         "routes:generate": "docker exec tag-app php /app/scripts/generate-routes.php",
         "status:update": "docker exec tag-app php /app/scripts/generate-modernization-status.php",
         "agents:sync": "docker exec tag-app php /app/scripts/sync-agent-skills",
-        "agents:check": "docker exec tag-app php /app/scripts/sync-agent-skills --check"
+        "agents:check": "docker exec tag-app php /app/scripts/sync-agent-skills --check",
+        "inventory:actions": "docker exec tag-app php /app/scripts/inventory-actions.php"
     },
     "config": {
         "allow-plugins": {
