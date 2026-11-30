@@ -80,14 +80,16 @@ return [
         'ext.imc.IMC',
     ],
     'modules' => [
-        'gii' => [
-            'class' => 'system.gii.GiiModule',
-            'password' => 'p@s4tag',
-            'ipFilters' => ['*'],
-            'generatorPaths' => [
-
+        // gii escreve código em disco: só entra com debug ligado, GII_ENABLED e GII_PASSWORD definidos, e só
+        // aceita localhost. Com password false o gii liberaria sem senha, por isso a senha é exigida aqui.
+        ...(defined('TAG_DEBUG') && TAG_DEBUG && getenv('GII_ENABLED') && getenv('GII_PASSWORD') ? [
+            'gii' => [
+                'class' => 'system.gii.GiiModule',
+                'password' => getenv('GII_PASSWORD'),
+                'ipFilters' => ['127.0.0.1', '::1'],
+                'generatorPaths' => [],
             ],
-        ],
+        ] : []),
         'wizard',
         'school',
         'lunch',

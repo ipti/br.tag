@@ -231,8 +231,36 @@ class FoodNoticeController extends Controller
         }
     }
 
+    /**
+     * Header Authorization para a Cloud Function do br-nham, a partir de FOODS_API_TOKEN_OUT.
+     * Sem a variável não há chamada: devolve null e registra o motivo (nunca envia sem token).
+     */
+    private function nhamAuthorization(): ?string
+    {
+        $token = trim((string) getenv('FOODS_API_TOKEN_OUT'));
+        if ($token === '') {
+            Yii::log('FOODS_API_TOKEN_OUT não definido: envio do edital ao br-nham ignorado.', CLogger::LEVEL_ERROR, 'application');
+            return null;
+        }
+
+        return 'Bearer ' . $token;
+    }
+
+    /**
+     * Registra a falha do envio sem imprimir na resposta e sem a requisição (que carrega o token).
+     */
+    private function logNhamFailure(Throwable $e): void
+    {
+        Yii::log('Falha ao enviar o edital ao br-nham: ' . get_class($e) . ': ' . $e->getMessage(), CLogger::LEVEL_ERROR, 'application');
+    }
+
     private function updatePdfFile($noticeData, $existingId, $pdfUrl)
     {
+        $authorization = $this->nhamAuthorization();
+        if ($authorization === null) {
+            return;
+        }
+
         $fileUploaded = CUploadedFile::getInstanceByName('noticePdf');
         $file = fopen($fileUploaded->tempName, 'r');
         $fileStream = \GuzzleHttp\Psr7\Utils::streamFor($file);
@@ -240,7 +268,7 @@ class FoodNoticeController extends Controller
         try {
             $this->getClient()->put('/appNhamAgricultor/edit/pdf', [
                 'headers' => [
-                    'Authorization' => 'Bearer ' . '$2b$05$JjoO4oqoZeJF4ISTXvu/4ugg4KpdnjEAVgrdEXO9JBluQvu0vnck6'
+                    'Authorization' => $authorization
                 ],
                 'multipart' => [
                     ['name' => 'notice_pdf', 'Content-Type' => 'multipart/form-data', 'contents' => $fileStream, 'filename' => $fileUploaded->name],
@@ -252,22 +280,26 @@ class FoodNoticeController extends Controller
             ]);
             fclose($file);
         } catch (\GuzzleHttp\Exception\RequestException $e) {
-            $request = $e->getRequest();
-            CVarDumper::dump($request, 10, true);
+            $this->logNhamFailure($e);
         } catch (Exception $e) {
-            CVarDumper::dump($e, 10, true);
+            $this->logNhamFailure($e);
         }
     }
 
     private function uploadFile($fileUploaded, $id, $noticeData, $date)
     {
+        $authorization = $this->nhamAuthorization();
+        if ($authorization === null) {
+            return;
+        }
+
         $file = fopen($fileUploaded->tempName, 'r');
         $fileStream = \GuzzleHttp\Psr7\Utils::streamFor($file);
 
         try {
             $this->getClient()->post('/appNhamAgricultor/upload', [
                 'headers' => [
-                    'Authorization' => 'Bearer ' . '$2b$05$JjoO4oqoZeJF4ISTXvu/4ugg4KpdnjEAVgrdEXO9JBluQvu0vnck6'
+                    'Authorization' => $authorization
                 ],
                 'multipart' => [
                     [
@@ -293,10 +325,9 @@ class FoodNoticeController extends Controller
 
             fclose($file);
         } catch (\GuzzleHttp\Exception\RequestException $e) {
-            $request = $e->getRequest();
-            CVarDumper::dump($request, 10, true);
+            $this->logNhamFailure($e);
         } catch (Exception $e) {
-            CVarDumper::dump($e, 10, true);
+            $this->logNhamFailure($e);
         }
     }
 

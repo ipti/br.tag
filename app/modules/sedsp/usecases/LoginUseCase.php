@@ -10,7 +10,23 @@ Yii::import('application.modules.sedsp.datasources.tag.*');
  */
 class LoginUseCase
 {
+    public const MISSING_CREDENTIALS_MESSAGE = 'Credenciais da SED não configuradas (SEDSP_USER e SEDSP_PASSWORD).';
+
     private $UsuarioSEDDataSource;
+
+    /**
+     * Usuário e senha do TAG na SEDSP, vindos do ambiente (SEDSP_USER e SEDSP_PASSWORD).
+     * Sem as duas variáveis não há tentativa de login.
+     *
+     * @return array{user: string, password: string}|null
+     */
+    public static function credentialsFromEnv(): ?array
+    {
+        $user = (string) getenv('SEDSP_USER');
+        $password = (string) getenv('SEDSP_PASSWORD');
+
+        return $user === '' || $password === '' ? null : ['user' => $user, 'password' => $password];
+    }
 
     public function __construct($UsuarioSEDDataSource = null)
     {
@@ -45,7 +61,11 @@ class LoginUseCase
     {
         try {
             if (!isset(Yii::app()->request->cookies['SED_TOKEN'])) {
-                $this->exec('SME701', 'zyd780mhz1s5');
+                $credentials = self::credentialsFromEnv();
+                if ($credentials === null) {
+                    return self::MISSING_CREDENTIALS_MESSAGE;
+                }
+                $this->exec($credentials['user'], $credentials['password']);
             }
         } catch (\Throwable $th) {
             return $th->getMessage();
