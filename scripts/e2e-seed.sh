@@ -9,6 +9,9 @@
 #   TAG_TEST_PASSWORD='<senha de dev>' scripts/e2e-seed.sh [--recreate]
 #
 # Por segurança o script NÃO apaga um banco que já tenha tabelas: sem --recreate ele para.
+# ATENÇÃO: o instance.php mapeia localhost para demo.tag.ong.br, o banco de desenvolvimento local.
+# Com --recreate, num ambiente de desenvolvimento, é ESSE banco (e os dados dele) que é apagado.
+# Para não perder dados, rode numa stack descartável (como o e2e.yml faz).
 # Variáveis opcionais: DB_CONTAINER (mysql), APP_CONTAINER (tag-app), MYSQL_ROOT_PASSWORD (root),
 # DB_NAME (demo.tag.ong.br; o seedtestusers só aceita bancos que começam com "demo.").
 set -euo pipefail
@@ -40,6 +43,7 @@ if [ "${tables:-0}" -gt 0 ] && [ "$RECREATE" -ne 1 ]; then
   exit 1
 fi
 
+[ "$RECREATE" -eq 1 ] && echo "AVISO: --recreate apaga o banco '${DB_NAME}' em '${DB_CONTAINER}'." >&2
 echo "==> Criando o banco ${DB_NAME}"
 mysql_exec -e "DROP DATABASE IF EXISTS \`${DB_NAME}\`; CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 

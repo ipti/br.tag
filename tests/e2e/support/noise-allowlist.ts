@@ -25,14 +25,6 @@ export const NOISE_ALLOWLIST: NoiseEntry[] = [
       'themes/default/js/common.js (≈L222) chama Raven.captureMessage sem checar a existência; com o CDN do Sentry bloqueado, um erro AJAX vira ReferenceError.',
     removedBy: 'R1-FRONT-05',
   },
-  {
-    id: 'classdiary-reduce-undefined',
-    match: /Cannot read properties of undefined \(reading 'reduce'\)/,
-    reason:
-      'A tela do diário de classe chama .reduce numa lista que ainda não existe quando o professor não tem turma carregada (base semeada sem dados do diário).',
-    removedBy: 'R4-CLASSDIARY',
-    pages: ['classdiary-index'],
-  },
 ];
 
 export function isKnownNoise(message: string, pageId: string): NoiseEntry | undefined {
