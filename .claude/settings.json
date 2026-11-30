@@ -11,7 +11,20 @@
       "Bash(python -c ' *)",
       "Bash(grep -n '$this->createTable\\\\|CREATE TABLE\\\\|'\\\\''edcenso_professional_education_course'\\\\''' 'D:\\\\IPTI\\\\br.tag\\\\app\\\\migrations\\\\old_migrations\\\\m160408_124724_tabelas_auxiliares_2016.php')",
       "Bash(Get-ChildItem \"d:\\\\IPTI\\\\br.tag\" -Filter \"*.csv\")",
-      "Bash(Select-Object Name, Length)"
+      "Bash(Select-Object Name, Length)",
+      "mcp__codegraph__*"
+    ]
+  },
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "codegraph prompt-hook"
+          }
+        ]
+      }
     ]
   }
 }
