@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b388aa2c6af158f65ec8424b70ceba01",
+    "content-hash": "934ce0c0d2b9cb3bb9c41b166e31da52",
     "packages": [
         {
             "name": "bensontrent/firestore-php",
@@ -3639,16 +3639,16 @@
         },
         {
             "name": "yiisoft/yii",
-            "version": "1.1.31",
+            "version": "1.1.32",
             "source": {
                 "type": "git",
                 "url": "https://github.com/yiisoft/yii.git",
-                "reference": "34bac577947de8915bc9df8282ebd64d801b6032"
+                "reference": "e7728e20dd6901f449a6e7392037c37b029288e4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/yiisoft/yii/zipball/34bac577947de8915bc9df8282ebd64d801b6032",
-                "reference": "34bac577947de8915bc9df8282ebd64d801b6032",
+                "url": "https://api.github.com/repos/yiisoft/yii/zipball/e7728e20dd6901f449a6e7392037c37b029288e4",
+                "reference": "e7728e20dd6901f449a6e7392037c37b029288e4",
                 "shasum": ""
             },
             "require": {
@@ -3778,7 +3778,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-04-10T13:57:47+00:00"
+            "time": "2025-12-23T09:54:33+00:00"
         }
     ],
     "packages-dev": [

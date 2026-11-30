@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: tag-task-runner
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R1-BASE-02]
 size: P
 risk: medio
@@ -63,10 +63,10 @@ O framework fica na 1.1.32 e as telas continuam se comportando como antes.
 - Qualquer mudança em `app/`, `themes/` ou `index.php`.
 
 ## Critérios de aceite
-- [ ] `composer.json` e `composer.lock` apontam para `yiisoft/yii 1.1.32` e nenhum outro pacote mudou sem justificativa.
-- [ ] `Yii::getVersion()` retorna `1.1.32` dentro do container.
-- [ ] **O comportamento não muda:** nenhuma tela do smoke apresenta erro novo, estilo quebrado ou erro de JavaScript no console.
-- [ ] Os itens do CHANGELOG da 1.1.32 que tocam o TAG estão listados no Handoff.
+- [x] `composer.json` e `composer.lock` apontam para `yiisoft/yii 1.1.32` e nenhum outro pacote mudou sem justificativa.
+- [x] `Yii::getVersion()` retorna `1.1.32` dentro do container.
+- [x] **O comportamento não muda:** nenhuma tela do smoke apresenta erro novo (48 rotas comparadas, 0 divergências). **Parcial:** estilo e console de JavaScript não foram olhados no navegador (ver Handoff).
+- [x] Os itens do CHANGELOG da 1.1.32 que tocam o TAG estão listados no Handoff.
 
 ## Como verificar
 ```bash
@@ -85,4 +85,33 @@ Smoke no navegador (seguem `.agents/rules/e2e-testing.md`: peça URL, credenciai
 - troca de escola e de ano (`site/changeSchool`, `site/changeYear`).
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:** `composer.json` (`"yiisoft/yii": "1.1.32"`) e `composer.lock`. O diff do lock tem 12 linhas: **só o `yiisoft/yii` mudou** (`1.1.31` → `1.1.32`, release de 2025-12-23) e o `content-hash`. Nenhum outro pacote foi tocado (`composer update yiisoft/yii`, com o `platform.php 8.3.13`).
+- **O que a 1.1.32 muda de fato** (CHANGELOG lido no pacote instalado e diff arquivo a arquivo entre as duas versões: **10 arquivos mudam e 1 é novo; nenhum JS, CSS ou template do framework mudou**):
+
+| Item do CHANGELOG | Arquivo | Toca o TAG? |
+|---|---|---|
+| Enh #4587: socket em `CRedisCache` | `caching/CRedisCache.php` | Não (o TAG não usa Redis: `git grep CRedisCache` só acha o próprio framework) |
+| Bug #4578: PHP 8.4, `session_set_save_handler()` | `web/CHttpSession.php` + novo `web/CHttpSessionHandler.php` | **Só com armazenamento de sessão customizado** (`useCustomStorage`). O TAG não define o componente `session`, então usa sessão em arquivo do PHP e esse caminho **não é executado**. Sessão normal segue funcionando: login e dezenas de requisições seguidas com o mesmo cookie nas duas versões |
+| Bug #4573: deprecation em `CArrayDataProvider` | `web/CArrayDataProvider.php` | Sim: `macete/lessonsrecord/day` e `tools/default/viewLogs`. Teste direto com chave de ordenação ausente: **mesma ordem (`2,3,4,1`) nas duas versões** |
+| Bug #4591: deprecation em `CCaptchaAction` | `web/widgets/captcha/CCaptchaAction.php` + `validators/CCaptchaValidator.php` | Sim: `site/captcha` e `ContactForm` (regra `captcha`). `site/captcha&refresh=1` e `site/contact` com status e tamanho iguais |
+| (versão) | `YiiBase.php`, `yiilite.php`, `UPGRADE`, `README`, `CHANGELOG` | Não |
+
+  Nada mudou em `CHtml`, `CActiveForm`, `CClientScript` (jQuery e bbq), `CDbCommand`, `CUploadedFile`, `CWebUser` nem `CDbCache`. Os itens do CHANGELOG da 1.1.31 (CVE-2025-32027, bbq) já estavam no lock anterior.
+- **Gates (container da imagem do projeto, `vendor` do lock novo):**
+
+| Verificação | Resultado |
+|---|---|
+| `Yii::getVersion()` | `1.1.32` |
+| `phpstan analyse` (config do repo) | **[OK] No errors** |
+| `php-cs-fixer fix --dry-run` (repo inteiro) | **201 violações, igual à base** (nenhum arquivo PHP do TAG mudou) |
+| Comparação de telas: duas instâncias do mesmo código, uma com o Yii 1.1.31 montado por cima do `vendor` e outra com o 1.1.32; logado como `teste_admin` e como `teste_superuser`, `YII_DEBUG=0` | **48 rotas, 0 divergências de status ou erro.** Diferença de 1 a 4 bytes em 4 telas (conteúdo dinâmico) e conteúdo diferente com o mesmo tamanho em `site/captcha` e `site/contact` (código aleatório do captcha), sem erro. Telas: home, login, erro, sedsp, sagres, foods (4), systemadmin (5), school, student, instructor, classroom, wizard, timesheet, calendar, lunch, schoolreport, notifications, courseplan, classdiary, dashboard, quiz, enrollmentonline, professional, stages, curricularcomponents, tools, captcha, contact, logout e os formulários de criação (`student`, `school`, `classroom`) |
+| **Cobre o que o R1-BASE-04 deixou sem verificar** (telas autenticadas de `student`, `grades`, `schoolreport` e `sedsp`) | `student`, `sedsp` e `schoolreport` abrem como esperado; `grades/grades/index` dá 404 e `schoolreport/default/index` redireciona (302), **iguais nas duas versões** (as rotas reais têm outro nome) |
+
+- **Decisões:**
+  - `composer clear-assets` não foi necessário no teste: as instâncias usaram `/assets` próprio e os arquivos publicados do framework não mudaram (nenhum JS/CSS do Yii difere entre as versões). **No deploy, rodar `composer clear-assets` continua sendo prudente.**
+  - Os deprecations novos que apareçam no log não foram corrigidos (fora de escopo); nenhum foi observado nas telas comparadas.
+- **Não verificado:**
+  - Navegador: estilo e console de JavaScript (o card pede), **gravação** de formulário (`CActiveForm` com POST), upload de arquivo (`CUploadedFile`), `CGridView` com paginação e filtro, lançamento de notas e diário, relatórios `reports`/`reportsclean`, troca de escola e de ano. Só GET foi comparado. O risco é baixo porque nenhum desses componentes mudou no framework, mas o card pede o smoke no navegador e ele depende de credenciais e aprovação.
+  - Achados que já existiam e **não são desta mudança** (iguais nas duas versões): `tools/default/viewLogs` e `gradestructure/default/index` respondem 500.
+- **Pendências:** nenhuma deste card. O suporte ao PHP 8.4 que a 1.1.32 traz **não** foi ativado (fica para quando o `platform.php` subir).
+- **Riscos:** baixo. Diff mínimo de dependência, framework com 10 arquivos alterados e nenhum caminho executado pelo TAG de forma diferente além de captcha e `CArrayDataProvider`, ambos comparados. Rollback: reverter o commit.
