@@ -4,6 +4,11 @@ import { definePages } from '../support/define-pages';
 
 // Portal dos pais (schoolreport/default): login próprio por CPF do responsável (fictício, da seed) e senha com as
 // iniciais do nome dele; sessão separada da do TAG (`_schoolreport`). Usa o layout do módulo, não o fullmenu.
+//
+// IMPORTANTE: o grupo roda SEM o storageState do TAG (`unauthenticated`). O login do portal chama
+// `CWebUser::login`, que regenera o id da sessão do PHP e destrói a sessão antiga; se o teste herdasse o cookie
+// do TAG, ele derrubaria a sessão compartilhada por todos os testes seguintes (timesheet sem `user->school`
+// e os visuais todos diferentes, como aconteceu no primeiro run deste card).
 async function loginPortal(page: Page): Promise<void> {
   await page.goto('/?r=schoolreport/default/login', { waitUntil: 'domcontentloaded' });
   await page.locator('input[name="LoginForm[username]"]').fill(ids.guardianCpf);
@@ -30,4 +35,4 @@ definePages('schoolreport-portal', [
     query: { eid: ids.enrollmentId },
     prepare: loginPortal,
   },
-]);
+], { unauthenticated: true });
