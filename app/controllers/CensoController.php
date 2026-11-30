@@ -90,7 +90,7 @@ class CensoController extends Controller
         return [
             [
                 'allow',
-                'actions' => ['CreateUser', 'index', 'conflicts'],
+                'actions' => ['CreateUser', 'index'],
                 'users' => ['*'],
             ],
             [
@@ -105,9 +105,6 @@ class CensoController extends Controller
                     'exportStudentIdentify',
                     'syncExport',
                     'syncImport',
-                    'exportToMaster',
-                    'clearMaster',
-                    'importFromMaster',
                     'downloadexportfile',
                     'downloadexportfileidentification',
                     'ExportWithoutInepid'

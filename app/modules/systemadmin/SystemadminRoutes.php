@@ -39,7 +39,6 @@ class SystemadminRoutes
     public const DEFAULT_INSTANCECONFIG = 'systemadmin/default/instanceConfig';
     public const DEFAULT_MANAGEMODULES = 'systemadmin/default/manageModules';
     public const DEFAULT_MANAGEUSERS = 'systemadmin/default/manageUsers';
-    public const DEFAULT_PHPCONFIG = 'systemadmin/default/pHPConfig';
     public const DEFAULT_RESTORERBAC = 'systemadmin/default/restoreRBAC';
     public const DEFAULT_UPDATE = 'systemadmin/default/update';
 

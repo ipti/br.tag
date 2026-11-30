@@ -38,7 +38,6 @@ class DefaultController extends Controller
                 'actions' => [
                     'CreateUser',
                     'index',
-                    'conflicts',
                     'import',
                     'export',
                     'update',
@@ -49,12 +48,9 @@ class DefaultController extends Controller
                     'exportStudentIdentify',
                     'syncExport',
                     'syncImport',
-                    'exportToMaster',
                     'exportStudents',
                     'exportGrades',
                     'exportFaults',
-                    'clearMaster',
-                    'importFromMaster',
                     'instanceConfig',
                     'editInstanceConfigs',
                     'restoreRBAC',
@@ -212,6 +208,10 @@ SELECT
         Yii::app()->db->setActive(true);
 
         $dataEncoded = $adapter->export($loadedData);
+        // a pasta não é versionada: sem ela o file_put_contents falhava, filesize() devolvia false e o nginx respondia 502
+        if (!is_dir(dirname($pathFileJson)) && !mkdir(dirname($pathFileJson), 0775, true) && !is_dir(dirname($pathFileJson))) {
+            throw new CHttpException(500, 'Não foi possível criar a pasta de exportação.');
+        }
         file_put_contents($pathFileJson, $dataEncoded);
 
         header('Content-Disposition: attachment; filename="' . basename($pathFileJson) . '"');
