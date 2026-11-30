@@ -5,5 +5,7 @@
   "classroomId": 9001,
   "studentId": 9001,
   "instructorId": 9001,
-  "enrollmentId": 9001
+  "enrollmentId": 9001,
+  "guardianCpf": "52998224725",
+  "guardianPassword": "MTS"
 }
