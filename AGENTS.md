@@ -7,7 +7,7 @@ Start here:
 - Treat `.agents/rules/*.md` as stable constraints.
 - Treat `docs/arquitetura/plano-modernizacao.md` as the approved modernization plan (it supersedes `docs/namespaces.md` and `docs/php83_yii1_static_analysis_plan.md`).
 - Treat `.agents/tasks/` as the backlog: one card = one branch `task/<ID>`; respect the card's `write_scope`, `forbidden` and `acceptance`.
-- Treat `.agents/playbooks/*.md` as task-specific execution guides.
+- Use `.agents/skills/*/SKILL.md` as task-specific execution guides (`.agents/playbooks/*.md` and `.agents/workflows/*.md` remain only as compatibility pointers).
 - Treat `.agents/checklists/*.md` as completion criteria.
 
 ## Agentes especialistas (plano de modernização)
@@ -56,7 +56,7 @@ When instructions conflict:
 2. `.agents/rules/*`
 3. `docs/arquitetura/plano-modernizacao.md`
 4. The task card in `.agents/tasks/`
-5. `.agents/playbooks/*` (and `.agents/skills/*` once they exist)
+5. `.agents/skills/*` (legacy `.agents/playbooks/*` are pointers to skills)
 6. `.agents/checklists/*`
 
 <!-- CODEGRAPH_START -->

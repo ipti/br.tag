@@ -1,11 +1,25 @@
 {
     "source": ".agents/skills",
     "skills": [
+        "tag-bugfix",
+        "tag-code-quality",
+        "tag-database-migration",
+        "tag-e2e-testing",
+        "tag-module-migration",
+        "tag-release",
         "tag-secure-controller",
-        "tag-task-runner"
+        "tag-task-runner",
+        "tag-ui-refactor"
     ],
     "files": [
+        "tag-bugfix/SKILL.md",
+        "tag-code-quality/SKILL.md",
+        "tag-database-migration/SKILL.md",
+        "tag-e2e-testing/SKILL.md",
+        "tag-module-migration/SKILL.md",
+        "tag-release/SKILL.md",
         "tag-secure-controller/SKILL.md",
-        "tag-task-runner/SKILL.md"
+        "tag-task-runner/SKILL.md",
+        "tag-ui-refactor/SKILL.md"
     ]
 }

@@ -1,9 +1,6 @@
 ---
-description: Compatibility alias for .agents/playbooks/ui-refactor.md
+description: Compatibility pointer for skill tag-ui-refactor
 ---
 
-Use `.agents/playbooks/ui-refactor.md`.
-
-Important correction:
-- do not assume `form-control -> t-field-default`
-- search for verified TAG classes in the repo before mapping legacy markup
+Este workflow foi convertido na skill `tag-ui-refactor`.
+Leia `.agents/skills/tag-ui-refactor/SKILL.md`.

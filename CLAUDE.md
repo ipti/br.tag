@@ -25,19 +25,21 @@ Este projeto usa `.agents/` como mapa operacional. Leia as regras abaixo antes d
 
 - Fluxo de um card: `tag-qa` → `tag-refactorer` → `tag-qa` → `tag-plan-guardian` (de preferência em outro provedor) → aprovação humana.
 
-## Playbooks disponíveis
+## Skills e playbooks
 
-Antes de iniciar uma tarefa, identifique o playbook correspondente e siga-o:
+Antes de iniciar uma tarefa, identifique a skill correspondente (fonte única em `.agents/skills/`, espelhada em `.claude/skills/` via `composer agents:sync`; `.agents/playbooks/` mantém apenas ponteiros de compatibilidade para cards antigos):
 
-| Tarefa | Playbook |
+| Tarefa | Skill |
 |---|---|
-| Corrigir bug | `.agents/playbooks/bugfix.md` |
-| Verificar qualidade de código | `.agents/playbooks/code-quality.md` |
-| Criar ou aplicar migration SQL | `.agents/playbooks/database-migration.md` |
-| Migrar controller legado para módulo | `.agents/playbooks/module-migration.md` |
-| Refatorar UI para o design system TAG | `.agents/playbooks/ui-refactor.md` |
-| Preparar release / PR | `.agents/playbooks/release.md` |
-| Executar testes E2E | `.agents/playbooks/e2e-testing.md` |
+| Executar ou auditar card do backlog | `.agents/skills/tag-task-runner/SKILL.md` |
+| Proteger controller (acesso, SQL e CSRF) | `.agents/skills/tag-secure-controller/SKILL.md` |
+| Corrigir bug | `.agents/skills/tag-bugfix/SKILL.md` |
+| Verificar qualidade de código | `.agents/skills/tag-code-quality/SKILL.md` |
+| Criar ou aplicar migration SQL | `.agents/skills/tag-database-migration/SKILL.md` |
+| Migrar controller legado para módulo | `.agents/skills/tag-module-migration/SKILL.md` |
+| Refatorar UI para o design system TAG | `.agents/skills/tag-ui-refactor/SKILL.md` |
+| Preparar release / PR | `.agents/skills/tag-release/SKILL.md` |
+| Executar testes E2E | `.agents/skills/tag-e2e-testing/SKILL.md` |
 
 ## Checklists de encerramento
 

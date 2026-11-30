@@ -5,12 +5,12 @@ This folder helps AI agents (Claude Code, Codex, Antigravity) and people act con
 ## Layout
 
 - `rules/`: stable project facts and constraints (each file keeps the Antigravity `trigger` frontmatter)
-- `playbooks/`: how to execute common tasks (will become skills, see card R1-AGT-04)
+- `skills/`: canonical task-specific execution guides in the open Agent Skills format; Codex and Antigravity read them natively, and `scripts/sync-agent-skills` copies them to `.claude/skills/`
+- `playbooks/`: compatibility pointers to `.agents/skills/` (kept so existing card `skill:` paths continue to resolve)
 - `checklists/`: what "done" means for common task types
-- `workflows/`: compatibility aliases pointing to the playbooks (Antigravity workflows are deprecated in favor of skills)
+- `workflows/`: compatibility pointers to `.agents/skills/` (Antigravity workflows are deprecated in favor of skills)
 - `agents/`: canonical definitions of the specialist agents — plan guardian, refactorer, QA. Antigravity reads this folder natively; adapters live in `.claude/agents/` (Claude Code) and `.codex/agents/` (Codex)
 - `tasks/`: backlog of the modernization plan, organized in releases R0–R8 (start at `tasks/README.md`)
-- `skills/`: (from card R1-AGT-01) skills in the open Agent Skills format; Codex and Antigravity read them natively, and `scripts/sync-agent-skills` copies them to `.claude/skills/`
 
 The approved plan lives in `docs/arquitetura/plano-modernizacao.md`.
 
@@ -26,7 +26,7 @@ The approved plan lives in `docs/arquitetura/plano-modernizacao.md`.
 
 1. Read the relevant rule files first.
 2. If the work comes from the backlog, read the task card and the plan sections it cites.
-3. Pick the skill or playbook the card (or task) points to.
+3. Pick the skill in `.agents/skills/` that the card (or task) points to (legacy `.agents/playbooks/` paths redirect to the corresponding skill).
 4. Use a checklist before closing work.
 5. Prefer repository facts over generic framework advice.
 
