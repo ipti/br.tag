@@ -1,8 +1,104 @@
 parameters:
 	ignoreErrors:
 		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$cpf\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$edcenso_city_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$edcenso_nation_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$edcenso_uf_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$high_education_course_code_1_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$high_education_course_code_2_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$high_education_course_code_3_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$high_education_institution_code_1_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$high_education_institution_code_2_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$high_education_institution_code_3_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$id_indigenous_people\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$school_inep_id_fk\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Call to an undefined method CoursePlan\:\:getClassrooms\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
 			message: '#^Method DefaultController\:\:createUserSchool\(\) invoked with 2 parameters, 1 required\.$#'
 			identifier: arguments.count
+			count: 1
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Method DefaultController\:\:loadModel\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 12
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Variable \$modelInstructorDocumentsAndAddress in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 2
+			path: ../../app/modules/instructor/controllers/DefaultController.php
+
+		-
+			message: '#^Variable \$modelInstructorVariableData in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
 			count: 1
 			path: ../../app/modules/instructor/controllers/DefaultController.php
 

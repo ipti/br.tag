@@ -301,6 +301,12 @@ parameters:
 			path: ../../app/modules/sedsp/mappers/StudentMapper.php
 
 		-
+			message: '#^Access to an undefined property InManutencaoTurmaClasse\:\:\$inDiasDaSemana\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/models/Classroom/InManutencaoTurmaClasse.php
+
+		-
 			message: '#^Access to an undefined property Classroom\:\:\$gov_id\.$#'
 			identifier: property.notFound
 			count: 3
