@@ -8,6 +8,7 @@
 /app/vendor
 /node_modules
 /build
+/coverage
 /.git/
 /.codegraph/
 /dump.sql

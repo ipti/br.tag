@@ -1,0 +1,68 @@
+name: Frontend
+
+# Controles do JS e do CSS novos (frontend/) e congelamento do legado (plano, seção 7, F1 "Qualidade e CI").
+# A cobertura do Vitest que o Sonar lê é gerada no ci.yml (job frontend-coverage), no mesmo padrão das de PHP.
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  frontend:
+    name: Frontend (lint, tipos, testes, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0 # a catraca compara com a base do PR
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint (ESLint, com o legado congelado em eslint-suppressions.json)
+        run: npm run lint
+
+      - name: Format (Prettier, só frontend/)
+        run: npm run format:check
+
+      - name: Typecheck (tsc, checkJs e strict)
+        run: npm run typecheck
+
+      - name: Test (Vitest + jsdom)
+        run: npm test
+
+      - name: Build (Vite)
+        run: npm run build
+
+      - name: Entries check (as entradas pedidas pelas views existem no manifest)
+        run: npm run entries:check
+
+      - name: Setup PHP (catraca de métricas)
+        if: github.event_name == 'pull_request'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: none
+
+      - name: Check frontend debt (catraca)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: php scripts/frontend-metrics --base="origin/${BASE_REF}"

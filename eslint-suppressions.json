@@ -1,0 +1,953 @@
+{
+  "app/modules/aeerecord/resources/_initialization.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 14
+    }
+  },
+  "app/modules/calendar/resources/common/js/calendar.js": {
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 22
+    }
+  },
+  "app/modules/classdiary/resources/classDays/_initialization.js": {
+    "no-jquery/no-sizzle": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "app/modules/classdiary/resources/classDiary/functions.js": {
+    "no-restricted-syntax": {
+      "count": 11
+    }
+  },
+  "app/modules/classdiary/resources/index/_initialization.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "app/modules/classdiary/resources/index/functions.js": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "app/modules/classdiary/resources/legacy/classes/class-contents/_initialization.js": {
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-sizzle": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 12
+    }
+  },
+  "app/modules/classdiary/resources/legacy/classes/class-contents/functions.js": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "app/modules/classdiary/resources/legacy/classes/class-contents/validateFunctions.js": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "app/modules/classdiary/resources/legacy/classes/frequency/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-sizzle": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 11
+    }
+  },
+  "app/modules/classdiary/resources/legacy/classes/frequency/_initialization_instructor.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-sizzle": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 12
+    }
+  },
+  "app/modules/courseplan/resources/_initialization.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 23
+    }
+  },
+  "app/modules/courseplan/resources/functions.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 56
+    }
+  },
+  "app/modules/courseplan/resources/pagination.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 3
+    }
+  },
+  "app/modules/courseplan/resources/validations.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    }
+  },
+  "app/modules/curricularmatrix/resources/common/js/curricularmatrix.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "app/modules/dashboard/resources/powerbi.js": {
+    "@typescript-eslint/no-unnecessary-type-assertion": {
+      "count": 2
+    }
+  },
+  "app/modules/enrollmentonline/resources/functions.js": {
+    "no-alert": {
+      "count": 2
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 12
+    }
+  },
+  "app/modules/enrollmentonline/resources/pagination.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 3
+    }
+  },
+  "app/modules/enrollmentonline/resources/validations.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 4
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "app/modules/farmer/resources/farmer/_initialization.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 17
+    }
+  },
+  "app/modules/farmer/resources/farmer/activateFarmers.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/farmer/resources/farmer/functions.js": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "app/modules/foods/resources/_initialization.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/foods/resources/components.js": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "app/modules/foods/resources/functions.js": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "app/modules/foods/resources/inventory/_initialization.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 16
+    }
+  },
+  "app/modules/foods/resources/inventory/functions.js": {
+    "no-restricted-syntax": {
+      "count": 11
+    },
+    "no-unsanitized/property": {
+      "count": 3
+    }
+  },
+  "app/modules/foods/resources/mealsOfWeek/_initialization.js": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "app/modules/foods/resources/menuComponents.js": {
+    "no-restricted-syntax": {
+      "count": 25
+    }
+  },
+  "app/modules/foods/resources/notice/_initialization.js": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "app/modules/foods/resources/notice/activateNotice.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/foods/resources/notice/functions.js": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "app/modules/foods/resources/request/_initialization.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 18
+    }
+  },
+  "app/modules/foods/resources/request/functions.js": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "app/modules/gradeconcept/resources/_initialization.js": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "app/modules/grades/resources/_initialization.js": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "app/modules/grades/resources/legacy/grades/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "app/modules/grades/resources/legacy/grades/functions.js": {
+    "no-jquery/no-is-numeric": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "app/modules/grades/resources/legacy/gradesRelease/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    },
+    "no-jquery/no-is-numeric": {
+      "count": 2
+    },
+    "no-jquery/no-trim": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "app/modules/grades/resources/legacy/reportCard/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    },
+    "no-jquery/no-is-numeric": {
+      "count": 2
+    },
+    "no-jquery/no-trim": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "app/modules/inventory/resources/quotation/functions.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "app/modules/lunch/resources/common/js/lunch.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "app/modules/lunch/resources/common/js/stock.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "app/modules/macete/resources/lesson-plan.js": {
+    "no-jquery/no-is-array": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "app/modules/macete/resources/lesson-record-days.js": {
+    "no-restricted-syntax": {
+      "count": 10
+    }
+  },
+  "app/modules/macete/resources/lesson-record.js": {
+    "no-alert": {
+      "count": 2
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "app/modules/macete/resources/macete.js": {
+    "no-jquery/no-is-array": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/macete/resources/rich-text.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/professional/resources/common/js/allocation.js": {
+    "no-alert": {
+      "count": 10
+    },
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "app/modules/professional/resources/common/js/professional.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "app/modules/quiz/resources/common/js/quiz.js": {
+    "no-alert": {
+      "count": 17
+    },
+    "no-jquery/no-bind": {
+      "count": 2
+    },
+    "no-jquery/no-event-shorthand": {
+      "count": 26
+    },
+    "no-restricted-syntax": {
+      "count": 27
+    }
+  },
+  "app/modules/resultsmanagement/resources/common/js/frequency/filter.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 5
+    },
+    "no-jquery/no-load-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-unique": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/resultsmanagement/resources/common/js/index/loadMap.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    }
+  },
+  "app/modules/resultsmanagement/resources/common/js/performance/filterEvolution.js": {
+    "no-jquery/no-load-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-unique": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "app/modules/resultsmanagement/resources/common/js/performance/filterPerformance.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 7
+    },
+    "no-jquery/no-load-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-unique": {
+      "count": 5
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/resultsmanagement/resources/common/js/performance/filterProficiency.js": {
+    "no-jquery/no-load-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-unique": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/resultsmanagement/resources/common/js/resultsLayout.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "app/modules/sagres/resources/form/validations.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "app/modules/school/resources/js/form/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-load-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "app/modules/school/resources/js/form/functions.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 3
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/school/resources/js/form/pagination.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 3
+    }
+  },
+  "app/modules/school/resources/js/form/validations.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 21
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "app/modules/sedsp/resources/common/js/functions.js": {
+    "no-alert": {
+      "count": 1
+    },
+    "no-jquery/no-event-shorthand": {
+      "count": 3
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "app/modules/stages/resources/_initialization.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "app/modules/student/resources/health/functions.js": {
+    "no-alert": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "app/modules/student/resources/health/pagination.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 3
+    }
+  },
+  "app/modules/student/resources/js/form/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 7
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "app/modules/student/resources/js/form/functions.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/student/resources/js/form/pagination.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 3
+    }
+  },
+  "app/modules/student/resources/js/form/validations.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 31
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/student/resources/js/transfer/functions.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "app/modules/timesheet/resources/common/js/instructors.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    },
+    "no-jquery/no-parse-json": {
+      "count": 2
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "app/modules/timesheet/resources/common/js/substituteInstructors.js": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "app/modules/timesheet/resources/common/js/timesheet.js": {
+    "no-restricted-syntax": {
+      "count": 8
+    }
+  },
+  "js/admin/auditory.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/admin/form/validations.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 6
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "js/admin/grades-structure.js": {
+    "no-alert": {
+      "count": 4
+    },
+    "no-jquery/no-is-numeric": {
+      "count": 2
+    },
+    "no-jquery/no-sizzle": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "js/admin/index/dialogs.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    }
+  },
+  "js/admin/index/global.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "js/admin/instance-config.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "js/admin/manage-modules.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "js/classroom/form/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 6
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "js/classroom/form/dialogs.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "js/classroom/form/functions.js": {
+    "no-jquery/no-parse-json": {
+      "count": 2
+    },
+    "no-jquery/no-sizzle": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 16
+    }
+  },
+  "js/classroom/form/validations.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 8
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/classroom/index/functions.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    }
+  },
+  "js/datatables/init.js": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/enrollment/form/_initialization.js": {
+    "no-alert": {
+      "count": 3
+    },
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "js/enrollment/form/functions.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    }
+  },
+  "js/enrollment/form/validations.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 6
+    },
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "js/enrollment/grades/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    },
+    "no-jquery/no-trim": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "js/enrollment/grades/functions.js": {
+    "no-jquery/no-is-numeric": {
+      "count": 1
+    }
+  },
+  "js/enrollment/gradesRelease/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    },
+    "no-jquery/no-is-numeric": {
+      "count": 2
+    },
+    "no-jquery/no-trim": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "js/enrollment/reportCard/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    },
+    "no-jquery/no-is-numeric": {
+      "count": 2
+    },
+    "no-jquery/no-trim": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "js/instructor/form/_initialization.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    },
+    "no-jquery/no-load-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/instructor/form/functions.js": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "js/instructor/form/pagination.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 4
+    }
+  },
+  "js/instructor/form/updateEmails.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 2
+    }
+  },
+  "js/instructor/form/validations.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 7
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/instructor/frequency.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "js/layout/functions.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 3
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "js/notifications/notifications.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "js/reports/ConclusionCertification/_initialization.js": {
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/reports/ElectronicDiary/index.js": {
+    "no-restricted-syntax": {
+      "count": 10
+    },
+    "no-unsanitized/method": {
+      "count": 3
+    }
+  },
+  "js/reports/EnrollmentDeclarationReport/_initialization.js": {
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/reports/EnrollmentNotification/_initialization.js": {
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/reports/EnrollmentPerClassroomReport/_initialization.js": {
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/reports/EnrollmentStatisticsByYearReport/functions.js": {
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "js/reports/StudentsFileReport/_initialization.js": {
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/reports/TransferForm/_initialization.js": {
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/reports/TransferRequirement/_initialization.js": {
+    "no-jquery/no-parse-json": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "js/reports/index/functions.js": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "js/site/index.js": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "js/site/login.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    }
+  },
+  "themes/default/js/common.js": {
+    "no-jquery/no-bind": {
+      "count": 2
+    },
+    "no-jquery/no-event-shorthand": {
+      "count": 7
+    },
+    "no-jquery/no-ready-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-size": {
+      "count": 6
+    },
+    "no-jquery/no-sizzle": {
+      "count": 4
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "themes/default/js/util.js": {
+    "no-jquery/no-event-shorthand": {
+      "count": 1
+    },
+    "no-jquery/no-parse-json": {
+      "count": 4
+    },
+    "no-restricted-syntax": {
+      "count": 7
+    },
+    "no-unsanitized/property": {
+      "count": 1
+    }
+  }
+}
