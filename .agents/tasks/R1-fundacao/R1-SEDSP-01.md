@@ -6,7 +6,7 @@ module: sedsp
 type: refactor
 skill: .agents/playbooks/bugfix.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R1-BASE-05]
 size: P
 risk: baixo

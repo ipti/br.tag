@@ -6,7 +6,7 @@ module: plataforma
 type: css
 skill: tag-ui-refactor
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R1-FRONT-03]
 size: P
 risk: medio
