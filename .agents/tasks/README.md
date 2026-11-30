@@ -47,6 +47,14 @@ A definição de cada papel está em [`.agents/agents/`](../agents/). Têm revis
 - **Modelo de card:** [`_TEMPLATE.md`](_TEMPLATE.md). O card de referência é o [`R0-seguranca/R0-SYSADMIN-01.md`](R0-seguranca/R0-SYSADMIN-01.md).
 - **Épicos (R4 a R7):** nascem com `status: rascunho`. O card de refinamento de cada onda os quebra em cards executáveis com `scripts/inventory-actions.php` (card R1-AGT-03), porque até lá o código terá mudado.
 
+## Painel de status
+
+[`docs/arquitetura/status-modernizacao.html`](../../docs/arquitetura/status-modernizacao.html) mostra o andamento de todos os cards, por lançamento, status, módulo e prontidão para começar. Abra o arquivo no navegador.
+
+- **Não edite o arquivo, nem o inclua no PR de um card.** Ele é gerado a partir do frontmatter dos cards, e o workflow `modernization-status.yml` o regenera a cada push na `main` que muda os cards, as skills ou o gerador. Assim ele não gera conflito entre agentes.
+- Para ver o efeito de uma mudança local antes do merge: `composer run status:update` (o resultado não deve ser commitado).
+- O gerador é `scripts/generate-modernization-status.php`.
+
 ## Lançamentos
 
 Cada lançamento pode ir para produção sozinho. A numeração de versão fica a critério do time; uma sugestão é R0 → 3.15.x e R1 → 3.16.0.

@@ -1,0 +1,52 @@
+name: Painel de status da modernizacao
+
+# Regenera docs/arquitetura/status-modernizacao.html quando os cards (fonte de verdade do status),
+# as skills ou o gerador mudam na branch principal. So o bot grava o arquivo: as branches de card
+# nao o tocam, entao ele nunca gera conflito entre agentes.
+#
+# O commit feito com GITHUB_TOKEN nao dispara outros workflows (build do Docker, Sonar), e o arquivo
+# gerado esta fora de "paths", entao este workflow tambem nao se dispara de novo.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".agents/tasks/**"
+      - ".agents/skills/**"
+      - ".agents/playbooks/**"
+      - "scripts/generate-modernization-status.php"
+      - "scripts/modernization-status.template.html"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: modernization-status
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+
+      - name: Gerar o painel
+        run: php scripts/generate-modernization-status.php
+
+      - name: Commitar se mudou
+        run: |
+          if [ -z "$(git status --porcelain -- docs/arquitetura/status-modernizacao.html)" ]; then
+            echo "Painel ja esta atualizado."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/arquitetura/status-modernizacao.html
+          git commit -m "docs: atualiza o painel de status da modernizacao"
+          git push
