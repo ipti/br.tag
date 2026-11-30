@@ -15,3 +15,6 @@ docker/mysql/dbfiles
 node_modules
 app/import/*
 .codegraph/
+
+# Variaveis de ambiente locais (segredos): usar .env.example como modelo
+.env
