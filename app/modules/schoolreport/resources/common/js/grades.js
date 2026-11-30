@@ -74,5 +74,8 @@
                 badge.textContent = media + ' ' + (media >= 5 ? 'Aprovado' : 'Reprovado');
                 finalTd.appendChild(badge);
             });
+        })
+        .catch(function () {
+            // sessão expirada ou erro de rede: a tabela fica como veio do servidor (o $.getJSON antigo também falhava em silêncio)
         });
 })();

@@ -87,6 +87,13 @@ git grep -n -E "cdnjs|googleapis|maxcdn|semantic|class=\"ui " -- app/modules/sch
   | `ui breadcrumb` com `dropdown` | nav com `.portal-breadcrumb` e `.portal-tabs` (`layout.css`) |
   | `ui raised segments` (login e erro) | `.portal-card` (`layout.css`) |
 - **Melhorias de segurança:** as views passaram a escapar o nome do aluno, o da turma e o da disciplina com `CHtml::encode` (antes entravam sem escape), e o `grades.js` monta as linhas por DOM com `textContent`.
+- **Mudanças de comportamento que NÃO são paridade (declaradas para a revisão humana):**
+  - O zoom no celular passa a ser permitido (o layout antigo travava o viewport); os comentários condicionais e a meta tag do IE foram removidos.
+  - Nome do responsável e do aluno: `mb_strtolower` + `CHtml::encode` + maiúscula nas iniciais por CSS (antes entravam sem escape).
+  - Cores de situação mudam: "Cursando" é `t-badge-info` e "Concluído" é `t-badge-success`; as notas usam `t-badge-critical` (abaixo de 5) ou `t-badge-info`, e as cores da frequência vêm dos badges do design system.
+  - O login mostra a mensagem de erro só quando `$model->hasErrors()`.
+  - O `grades.js` ganhou `.catch` vazio: sessão expirada ou falha de rede deixa a tabela como veio do servidor (o `$.getJSON` antigo também falhava em silêncio).
+  - A média `NaN` (aluno sem notas) agora aparece com badge azul (`NaN Reprovado`), em vez do label antigo.
 - **Paridade de comportamento mantida de propósito:** a média final de um aluno sem notas continua mostrando `NaN Reprovado`, como antes (bug de regra de negócio fora de escopo).
 - **Gates** (stack descartável: mysql 8.0 + app com nginx e php-fpm da imagem do projeto + Playwright na imagem oficial):
 
@@ -105,4 +112,4 @@ git grep -n -E "cdnjs|googleapis|maxcdn|semantic|class=\"ui " -- app/modules/sch
   - Cobrir a página de erro do portal e o login com senha errada.
   - A média `NaN` para aluno sem notas.
   - `UserIdentity` do portal (CPF inexistente).
-- **Riscos:** a aparência das telas dos pais muda; o `sass/css/main.css` (design system) passa a ser carregado no portal e faz um pedido de fonte ao Google Fonts, como nas demais telas do TAG (se o host estiver indisponível, a fonte cai para Arial). Rollback: reverter o commit.
+- **Riscos:** a aparência das telas dos pais muda; o `sass/css/main.css` (design system) passa a ser carregado no portal e faz um pedido de fonte ao Google Fonts, como nas demais telas do TAG. **Isso não zera os hosts externos:** o `main.css` tem um `@import` bloqueante da fonte Inter; se o Google Fonts estiver fora do ar, a fonte cai para a sans-serif do sistema (o `layout.css` declara `Inter, Arial, sans-serif`) e o carregamento do CSS pode atrasar. Tirar o `@import` do design system é outro card (o `main.css` é proibido neste). Rollback: reverter o commit.

@@ -133,7 +133,8 @@ body.portal {
     margin: 0;
 }
 
-.portal-student__status {
+/* seletor mais específico: o design system define `.t-cards .t-cards-content span` com fonte de título */
+.portal-student .t-cards-content .portal-student__status {
     align-self: flex-start;
     margin: 0;
     font-size: 0.8rem;
@@ -224,7 +225,8 @@ body.portal {
     outline-offset: 1px;
 }
 
-.portal-form__submit {
+.portal-card .portal-form__submit {
+    display: block;
     width: 100%;
     box-sizing: border-box;
     margin: 0;
