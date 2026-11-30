@@ -17,7 +17,7 @@ $baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
             'enableAjaxValidation' => false,
             'htmlOptions' => ['class' => 'portal-form'],
         ]);
-        ?>
+?>
             <label class="portal-field">
                 <span>CPF do responsável</span>
                 <input class="t-field-text" maxlength="11" type="text" name="LoginForm[username]" placeholder="CPF" inputmode="numeric" autocomplete="username">

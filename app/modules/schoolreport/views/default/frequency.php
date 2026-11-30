@@ -31,7 +31,7 @@ $cs = Yii::app()->getClientScript();
         $dName = $f['name'];
         $months = $f['months'];
         echo "<tr did='" . (int) $did . "'>"
-                    . "<td class='left aligned'>" . CHtml::encode($dName) . '</td>';
+                        . "<td class='left aligned'>" . CHtml::encode($dName) . '</td>';
         foreach ($months as $month => $m) {
             $badge = '';
             if (isset($m['faults'], $m['classes'])) {
