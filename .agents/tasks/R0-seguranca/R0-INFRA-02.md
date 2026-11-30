@@ -6,7 +6,7 @@ module: plataforma
 type: seguranca
 skill: .agents/playbooks/bugfix.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: []
 size: P
 risk: alto
@@ -105,4 +105,59 @@ git ls-files index-test.php
 Faça também um upload de teste em `app/import/` com extensão `.php` (só em ambiente descartável) e confirme que `curl` nele devolve 403 ou 404. Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação; o roteiro mínimo é login, home e abrir 3 páginas internas, olhando o console por 404 de estático.
 
 ## Handoff
-_Preenchido por quem executar._
+- **⚠️ ENTREGA PARCIAL.** Passos 1 a 5 e 7 feitos. O **passo 6** (tirar `resultados.csv` e os exports da raiz web) ficou **pendente**: ele altera `app/modules/systemadmin/controllers/DefaultController.php`, o mesmo arquivo do R0-SYSADMIN-01, que ainda não foi integrado. É o que o próprio card prevê. Por isso os critérios "`resultados.csv` não é mais gravado na raiz" e "o export de usuários baixa por action autenticada" **não foram cumpridos**.
+- **Feito:**
+  - **`docker/nginx/default.conf` (novo)**, partindo do `default.conf` extraído da imagem `ipti/yii2:8.3-fpm`: `root /app`, timeouts de 2400 s e `client_max_body_size 512M` mantidos; só `index.php` executa PHP (`location = /index.php`); qualquer outro `.php`, `.phtml`, `.phps` ou `.inc` responde 404, **sem diferenciar maiúsculas**; negação (403) de `app/`, `vendor/`, `tests/`, `docker/`, `scripts/`, `db/`, `releases/`, `docs/` e `node_modules/`, de dotfiles (exceto `.well-known`), de arquivos da raiz por nome (manifestos, `Dockerfile`, `config.php`, `instance.php`, `resultados.csv` etc.) e das extensões `lock|neon|yml|yaml|md|sql|log|bak|dist|sh|bat|cache`. As negações vêm antes de qualquer regra que sirva estático ou encaminhe para o PHP.
+  - **`Dockerfile`:** o `sed` do nginx virou `COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf`; o `sed` do `memory_limit` foi mantido.
+  - **`index-test.php` removido** (`git ls-files index-test.php` vazio; nenhum código o referencia).
+- **Descobertas que mudaram o desenho** (o card não as previa):
+  - A página de changelog do systemadmin (aberta pelo banner que **todo usuário** vê depois do login) carrega `CHANGELOG.md` pelo navegador (`<zero-md src="CHANGELOG.md">`). Negar todos os `.md`, como o card manda, a quebraria. A conf libera **só** `/CHANGELOG.md`.
+  - As views do `foods` (`foodinventory/_form.php`, `foodrequest/_form.php`, `foodrequest/index.php`) e do `stages` (`default/_form.php`) carregam JS **direto** de `app/modules/<modulo>/resources/` (`registerScriptFile('app\modules\...')`). A conf libera só os estáticos de `app/modules/*/resources/` (js, css, imagens e fontes), e o restante de `app/` continua negado.
+  - O CSV de `app/modules/sedsp/numberOfStudentsCSV` só é lido pelo PHP; o Sagres entrega o ZIP por PHP (`Content-Disposition`). Nenhum fluxo de download aponta o navegador para `app/export`, `app/backup` ou `app/import`.
+  - Em sistema de arquivos sem distinção de caixa (bind mount do Windows no desenvolvimento), `/index.PHP` **devolvia o código-fonte** com a primeira versão da regra. Corrigido com `~*`. Achado do guardião, reproduzido e corrigido.
+- **Decisões:**
+  - `CHANGELOG.md` fica público (notas de versão de projeto open source). Alternativa: servir o changelog por uma action autenticada.
+  - `deny all` (403) para as negações e 404 para PHP não permitido.
+  - **Regressão conhecida e aceita:** o link `resultados.csv` do `actionExportCountUsers` passa a dar 403 até o passo 6. O arquivo continua sendo gravado na raiz, mas ninguém o acessa pela web.
+  - A medição do passo 1 foi feita na **stack de desenvolvimento** (imagem antiga com arquivos-canário), e não em homologação nem produção.
+- **Gates:**
+
+| Comando | Resultado |
+|---|---|
+| `docker build -t tag-nginx-test .` | Aprovado (cerca de 1 min) |
+| `docker run --rm tag-nginx-test nginx -t` | Aprovado; `nginx -t` também passa na imagem base com a conf nova |
+| Conf dentro da imagem × `docker/nginx/default.conf` | Idênticas (sha1) |
+| `git ls-files index-test.php` | Sem resultados |
+| `memory_limit=512M` dentro da imagem | Preservado |
+| Matriz de exposição (tabela abaixo) | Aprovada: 28 de 28 bloqueados e 13 de 13 funcionais |
+| Tentativas de contorno (16) | Todas 403 ou 404 |
+| Crawl logado como `teste_admin` em 7 páginas internas (38 a 44 estáticos cada) | Nenhum JS ou CSS com 403 ou 404; `CHANGELOG.md` responde 200 |
+| Scripts de `app/modules/foods` e `stages` (5 arquivos) | Idênticos byte a byte antes e depois |
+| `composer lint` | Não se aplica (nenhum PHP alterado) |
+| Teste de navegador (roteiro de login, home e 3 páginas internas) | **Não verificado** |
+| Matriz em homologação e produção | **Não verificado** |
+
+- **Matriz antes e depois** (instância de desenvolvimento, com arquivos-canário de conteúdo inventado):
+
+| Grupo | Antes (nginx atual) | Depois (nginx versionado) |
+|---|---|---|
+| Caminhos sensíveis (28) | **25 respondiam 200**; só `.git`, `releases/` e um `.php` inexistente estavam bloqueados | **28 bloqueados** (403 ou 404) |
+| Funcionais (13) | 13 ok | 13 ok |
+| Upload `app/import/canary.php` | **executou PHP** (RCE) | 403 |
+
+  Exemplos que respondiam 200 antes e hoje dão 403: logs (`app/runtime/...`), export (`app/export/InfoTagJSON/...`), `resultados.csv`, `index-test.php`, `composer.lock`, `config.php`, `instance.php`, `docker-compose.yml`, `AGENTS.md`, `docs/...`, `.claude/settings.json`, `.agents/README.md`, `app/commands/*.bak.json`, `app/controllers/SiteController.php`, `vendor/autoload.php` e `tests/acceptance.suite.yml`.
+  - Contornos testados: maiúsculas (`/APP/...`, `/CONFIG.PHP`, `/composer.JSON`, `/index.PHP`), `%2f`, `%61pp`, `..`, `..%2f`, barra dupla, `.php/x.jpg`, `.css/x.php` e dotfiles.
+- **Pendências e issues sugeridas:**
+  - **Passo 6:** depois do R0-SYSADMIN-01, `actionExportCountUsers` passa a enviar o CSV na resposta (sem gravar `resultados.csv`), e as actions do systemadmin que gravam em `./app/export/` e fazem `readfile` passam a usar `sys_get_temp_dir()`.
+  - **Card de acompanhamento** para as gravações em `app/export` de `AdministratorController`, `CensoController` e `sagres`.
+  - **`app/commands/io.escola.adefib.json.bak.json`** (479 KB, versionado): é um dump em PHP serializado, com uma chave `students` de **143 registros** e o nome de uma escola real. Provavelmente tem **dado pessoal de aluno no repositório e no histórico do git**. Não abri o conteúdo. Vale um card para removê-lo e decidir sobre o histórico (decisão humana).
+  - `/status` e `/ping` (status do php-fpm) seguem públicos, como na imagem base: restringir por IP (R1).
+  - A regex de estáticos original continua servindo `.zip`, `.pdf`, `.json`, `.xml`, `.txt` e `.csv` fora de `app/`: qualquer export novo deve ficar dentro de `app/` ou em `sys_get_temp_dir()`.
+  - Rodar a matriz do card em homologação e produção, depois do deploy.
+- **Riscos:**
+  - **O deploy exige rebuild da imagem**; a conf nova só vale depois disso. No desenvolvimento, `docker compose build`. O `docker-compose.yml` monta só `.:/app` e não sobrepõe `/etc/nginx`.
+  - Alguma integração externa que baixe arquivos direto de `/app/...` ou `/releases/...` passaria a receber 403. Não encontrei nenhuma no repositório, mas integrações externas não aparecem no código.
+  - A liberação de `resources/` cobre só módulos de primeiro nível (`app/modules/<modulo>/resources/`).
+  - Assets publicados em `assets/` com extensão negada (`.md`, `.yml` etc.) passam a dar 403, sem efeito funcional encontrado.
+- **Revisão do Guardião:** `tag-plan-guardian` (subagente independente): **aprovado com ressalvas**. Confirmou a ordem dos `location`, a liberação de `resources/`, os dotfiles, o roteamento do Yii e o `Dockerfile`. A ressalva da regex `.php` sensível a maiúsculas foi corrigida e reproduzida. As demais viraram as pendências acima.
+- **Revisão humana obrigatória antes do merge** (card de segurança, `risk: alto`), incluindo aceitar o `CHANGELOG.md` público e o 403 de `resultados.csv` em produção até o passo 6.
