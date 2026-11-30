@@ -1,0 +1,20 @@
+{
+  "name": "tag-e2e",
+  "private": true,
+  "description": "Suite Playwright do TAG (smoke de erros de JS e screenshots). Isolada do package.json da raiz.",
+  "scripts": {
+    "list": "playwright test --list",
+    "test": "playwright test",
+    "test:smoke": "playwright test --project=smoke",
+    "test:visual": "playwright test --project=visual",
+    "update-snapshots": "playwright test --project=visual --update-snapshots",
+    "typecheck": "tsc --noEmit",
+    "seed:generate": "node seed/generate-fixtures.mjs"
+  },
+  "devDependencies": {
+    "@faker-js/faker": "10.6.0",
+    "@playwright/test": "1.65.1",
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3"
+  }
+}

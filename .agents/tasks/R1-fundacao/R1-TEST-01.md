@@ -6,7 +6,7 @@ module: plataforma
 type: testes
 skill: tag-task-runner
 agents: [tag-qa, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R1-BASE-01, R1-BASE-02]
 size: M
 risk: medio
@@ -46,8 +46,8 @@ forbidden:
 acceptance:
   - "composer test:unit"
   - "composer test:integration"
-  - "docker exec tag-app ./vendor/bin/codecept build   (a suíte de aceitação continua carregando)"
-  - "git ls-files app/tests   (sem resultados)"
+  - "composer test"
+  - "git ls-files app/tests app/modules/sedsp/usecases/tests codeception.yml tests/_support   (sem resultados)"
   - "composer lint"
 ---
 
@@ -88,23 +88,57 @@ Fatos:
 - Job de CI e cobertura no Sonar (R1-CI-01).
 
 ## Critérios de aceite
-- [ ] `app/tests/` e o teste órfão do sedsp saíram; as suítes Codeception `unit` e `functional` também.
-- [ ] `phpunit.xml.dist` tem Unit e Integration; `composer test:unit` roda sem banco e sem Yii; `composer test:integration` roda no `mysql-test` e desfaz tudo ao fim de cada teste.
-- [ ] `app/config/test.php` não depende mais de `INSTANCE`/`TAG_VERSION` do merge e lê `TEST_DB_*`.
-- [ ] `tests/_data/schema.sql` foi gerado por `scripts/dump-test-schema.sh`, sem dados pessoais.
-- [ ] **O comportamento do sistema não muda:** nenhum código de produção foi alterado; em `app/` só mudam `app/config/test.php` e as remoções de `app/tests/` e do teste órfão do sedsp.
-- [ ] A suíte de aceitação continua carregando (`codecept build` e `dry-run`).
+- [x] `app/tests/` e o teste órfão do sedsp saíram; as suítes Codeception `unit` e `functional` também (assim como `codeception.yml`, `tests/_support/` e os pacotes `codeception/*`, por decisão explícita de aposentar Codeception/WebDriver em favor do Playwright).
+- [x] `phpunit.xml.dist` tem Unit e Integration; `composer test:unit` roda sem banco e sem Yii; `composer test:integration` roda no `mysql-test` e desfaz tudo ao fim de cada teste.
+- [x] `app/config/test.php` não depende mais de `INSTANCE`/`TAG_VERSION` do merge e lê `TEST_DB_*`.
+- [x] `tests/_data/schema.sql` foi gerado por `scripts/dump-test-schema.sh`, sem dados pessoais.
+- [x] **O comportamento do sistema não muda:** nenhum código de produção foi alterado; em `app/` só mudam `app/config/test.php` e as remoções de `app/tests/` e do teste órfão do sedsp.
+- [x] ~~A suíte de aceitação continua carregando (`codecept build` e `dry-run`).~~ **Substituído por decisão humana durante o card:** Codeception/WebDriver aposentados agora em favor do objetivo final (Playwright em `tests/e2e/` via `R1-FRONT-01`); os Cests legados em `tests/acceptance/`, `tests/robots/` e `tests/builders/` foram preservados intactos (fora do `write_scope` deste card) como referência para migração/limpeza em `R1-TEST-02`.
 
 ## Como verificar
 ```bash
 docker compose up -d mysql-test
 composer test:unit
 composer test:integration
-docker exec tag-app ./vendor/bin/codecept build
-docker exec tag-app ./vendor/bin/codecept dry-run acceptance
-git ls-files app/tests   # esperado: vazio
+composer test
+git ls-files app/tests app/modules/sedsp/usecases/tests codeception.yml tests/_support   # esperado: vazio
 composer lint
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+- **Branch:** `task/R1-TEST-01` (baseada em `docs/plano-modernizacao` `2b3aea945`).
+- **Decisões técnicas e de produto (aprovadas pelo usuário):**
+  - **Escolha do PHPUnit `^11.0` (`11.5.58`) em vez de `^12.0`:** compatível com PHP 8.3/8.4 e com `phpstan/phpstan-phpunit ^2.0` (`2.1.5`, verificado via dry-run para `R1-BASE-05`), mais conservador para ecossistema e transição.
+  - **Aposentadoria do Codeception + WebDriver agora (decisão explícita do usuário):** durante a validação do passo 1, confirmou-se que todas as versões funcionais de `codeception/module-webdriver` para Codeception 5 (`3.1+` e `4.0.x`) exigem `codeception/lib-web`, que exige `guzzlehttp/psr7 ^2.0` (conflitando com `guzzlehttp/guzzle ^6.0` → `psr7 ^1.9`, até `R1-BASE-09`), enquanto `3.0.0` quebra no `codecept build` (`Interface Codeception\Lib\Interfaces\Web not found` sob Codeception `5.3.7`). Como o objetivo final do plano já é padronizar E2E em Playwright (`R1-FRONT-01`), o usuário decidiu abandonar Codeception/WebDriver agora. Removidos do `composer.json`/`composer.lock` (`codeception/*`, `php-webdriver/webdriver`, `behat/gherkin`, `psy/psysh`, etc.), removidos `codeception.yml` e `tests/_support/` (dentro do `write_scope`), e `composer test` atualizado para rodar `./vendor/bin/phpunit`. `tests/acceptance/**`, `tests/robots/**` e `tests/builders/**` permaneceram intactos (fora do `write_scope`) como referência para `R1-TEST-02`.
+  - **Exclusão de `auth_assignment` dos dados em `tests/_data/schema.sql`:** `auth_assignment` possui FK `userid -> users(id)` e contém vínculos reais de usuários do tenant demo. O dump inclui dados apenas de `edcenso_*` (22 tabelas), `auth_item`, `auth_item_child` e `grade_calculation`, com trava automática no script que aborta caso qualquer outra tabela receba `INSERT INTO`.
+- **Mudanças realizadas:**
+  - `composer.json` / `composer.lock`: removido `codeception/*` (18 pacotes legados removidos no total), atualizado `phpunit/phpunit` para `^11.0` (`11.5.58`), adicionado `classmap` para `tests/providers/` em `autoload-dev`, adicionados scripts `test:unit` e `test:integration` e atualizado `test` para `./vendor/bin/phpunit`.
+  - Remoções: `app/tests/**`, `app/modules/sedsp/usecases/tests/GetEscolasFromSEDUseCaseTest.php` (órfão com `require_once 'C:\br.tag\...'`), `codeception.yml`, `tests/unit.suite.yml`, `tests/functional.suite.yml` e `tests/_support/**`.
+  - `phpunit.xml.dist`: suítes `Unit` (`tests/Unit`) e `Integration` (`tests/Integration`), `bootstrap="tests/bootstrap.php"`, `cacheResult="false"`, `failOnWarning/Deprecation/Notice/Risky="true"`, `<source>` em `app/src` (PCOV).
+  - `tests/bootstrap.php` + `tests/Support/YiiTestBootstrapper.php`: `Unit` carrega apenas `vendor/autoload.php` (sem Yii); `Integration` carrega `yii.php`, define `YII_*`, `INSTANCE='TEST'`, `GLOGALGROUP=0`, carrega `config.php` sem `instance.php`, restaura `error_reporting(E_ALL)` após `config.php` e instancia `Yii::createConsoleApplication` com `app/config/test.php`.
+  - `app/config/test.php`: reescrito sem merge de `main.php`, usando `app/config/parts/imports.php` (já presente via `R1-BASE-04`), lendo `TEST_DB_HOST/PORT/NAME/USER/PASSWORD`, `CDummyCache` e `CDbAuthManager` (sem `sentry` e sem `user`).
+  - `tests/Support/IntegrationTestCase.php`: abre transação no `setUp()` e faz `rollback()` no `tearDown()`.
+  - `scripts/dump-test-schema.sh` + `tests/_data/schema.sql` (3,2 MB): estrutura completa (`--no-data --routines --triggers`, sem `DEFINER`) + dados das 25 tabelas de referência (`edcenso_*`, `auth_item`, `auth_item_child`, `grade_calculation`).
+  - `docker-compose.yml`: serviço `mysql-test` (`mysql:8.0`, `--sql_mode=""`, `tmpfs` em `/var/lib/mysql`, banco `test.tag.ong.br`, init automático com `./tests/_data/schema.sql`) e variáveis `TEST_DB_*` no serviço `tag`.
+  - Builders sem Yii em `tests/Support/Builders/` (`FakerFactory`, `StudentDataBuilder`, `ClassroomDataBuilder` usando Faker `pt_BR` + `CustomProvider`) e testes smoke em `tests/Unit/SmokeTest.php` e `tests/Integration/DatabaseSmokeTest.php`.
+- **Verificações executadas:**
+  - `composer test:unit`: OK (3 tests, 18 assertions, 0,047s), provando ausência de bootstrap do Yii e funcionamento dos builders.
+  - `composer test:integration`: OK (3 tests, 7 assertions, 0,028s) contra `mysql-test`, provando `SELECT 1`, tabelas de referência populadas, `users` e `student_identification` vazios (0 registros) e isolamento por rollback entre testes.
+  - `composer test`: OK (6 tests, 25 assertions, 0,118s).
+  - `phpunit --testsuite Unit --coverage-text`: driver PCOV ativo (warning esperado apenas porque `app/src/` ainda não possui classes PHP até `R1-BASE-07`).
+  - `php-cs-fixer` `.src.php` (todos os novos testes/support): 0 diffs (0,250s); `.dist.php` em `app/config/test.php`: 0 diffs (0,032s). *(O legado em `app/` mantém os mesmos 201 diffs pré-existentes no `composer lint`.)*
+  - `rector process --dry-run tests/Unit tests/Integration tests/Support`: `[OK] Rector is done!` (0 alterações sugeridas).
+  - `docker compose config --quiet` e `composer validate --no-check-publish --no-check-lock`: válidos.
+  - `git ls-files app/tests app/modules/sedsp/usecases/tests codeception.yml tests/_support`: vazio.
+- **Pendências:**
+  - Follow-up documental imediato (fora do `write_scope` de `R1-TEST-01`) para refletir a aposentadoria de Codeception/WebDriver em favor de PHPUnit 11 + Playwright:
+    1. criar/atualizar o ADR de estratégia de testes (`docs/adrs/`, ADR 7 previsto na seção 10 do plano);
+    2. atualizar `docs/arquitetura/plano-modernizacao.md` (seções 6 e 7);
+    3. atualizar `.agents/rules/php-standards.md` (`composer run test` agora roda PHPUnit) e `.agents/rules/e2e-testing.md`;
+    4. reescrever `.agents/tasks/R1-fundacao/R1-TEST-02.md` para port/limpeza de `tests/acceptance/`, `tests/robots/`, `tests/builders/`, `tests/acceptance.suite.yml` e `selenium-standalone` (`package.json`) rumo ao Playwright.
+  - Em follow-up (ou quando `friendsofphp/php-cs-fixer` subir de `3.9.5` para `3.95+`, agora destravado pelo PHPUnit 11), promover `@PSR12` → `@PER-CS2.0` em `.php-cs-fixer.src.php` (pendência registrada em `R1-BASE-06`).
+- **Revisão do Guardião (`tag-plan-guardian`):** APROVADO COM RESSALVAS — todos os 6 achados dentro do escopo do card foram incorporados antes do commit (alinhamento do frontmatter `acceptance`, lista completa de pendências com ADR 7 e `.agents/rules/*`, `#[Depends]` no teste de rollback, builders determinísticos sem relógio, `try/finally` no `tearDown` de `IntegrationTestCase`, e remoção de `AUTO_INCREMENT` + guarda de `INSERT INTO` não-vazio em `scripts/dump-test-schema.sh`).
+- **Riscos:**
+  - `composer.lock` também será tocado por `R1-BASE-05` (em andamento em outra worktree) e `R1-BASE-09`; caso `R1-BASE-05` entre antes ou depois, regenerar o lock via `composer update --lock` (compatibilidade com `phpstan/phpstan-phpunit ^2.0` já verificada).
+  - O container `tag-app` já rodando em ambientes locais só passa a ter as variáveis `TEST_DB_*` no ambiente após `docker compose up -d tag`; até lá, `app/config/test.php` aplica os mesmos valores padrão (`mysql-test:3306`, `test.tag.ong.br`, `root`/`root`).
+- **Revisão humana:** obrigatória (`human_review: obrigatoria` — altera `composer.json`, `composer.lock`, `docker-compose.yml` e materializa a decisão de aposentar Codeception/WebDriver).

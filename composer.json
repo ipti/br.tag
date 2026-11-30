@@ -15,10 +15,6 @@
         "scssphp/scssphp": "^1.13.0"
     },
     "require-dev": {
-        "codeception/codeception": "^4.2",
-        "codeception/module-asserts": "^1.0.0",
-        "codeception/module-phpbrowser": "^1.0.0",
-        "codeception/module-webdriver": "^1.4",
         "friendsofphp/php-cs-fixer": "^3",
         "goetas-webservices/xsd2php": "^0.4",
         "phpmd/phpmd": "^2.13",
@@ -26,7 +22,7 @@
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-phpunit": "^2.1",
         "phpstan/phpstan-strict-rules": "^2.1",
-        "phpunit/phpunit": "^8.5",
+        "phpunit/phpunit": "^11.0",
         "rector/rector": "^2",
         "spaze/phpstan-disallowed-calls": "^4.15",
         "squizlabs/php_codesniffer": "^3.7"
@@ -44,7 +40,10 @@
     "autoload-dev": {
         "psr-4": {
             "Tag\\Tests\\": "tests/"
-        }
+        },
+        "classmap": [
+            "tests/providers/"
+        ]
     },
     "scripts": {
         "lint": [
@@ -69,7 +68,9 @@
         "sass": "./vendor/bin/pscss",
         "sass:build": "docker compose run --rm --entrypoint /opt/dart-sass/sass sass /sass/main.scss:/css/main.css --no-source-map --style=compressed",
         "sass:watch": "@docker compose up sass",
-        "test": "./vendor/bin/codecept run acceptance --steps",
+        "test": "docker exec tag-app ./vendor/bin/phpunit",
+        "test:unit": "docker exec tag-app ./vendor/bin/phpunit --testsuite Unit",
+        "test:integration": "docker exec tag-app ./vendor/bin/phpunit --testsuite Integration",
         "sagres-gen": "./vendor/bin/xsd2php convert app/modules/sagres/config.yml app/modules/sagres/soap/Educacao.xsd",
         "migrate": "docker exec tag-app php /app/app/yiic sqlmigration run",
         "migrate:dry": "docker exec tag-app php /app/app/yiic sqlmigration run",

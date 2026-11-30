@@ -108,7 +108,7 @@ Cada lançamento pode ir para produção sozinho. A numeração de versão fica 
 | sagres | R7-SAGRES |
 | school | R0-SQL-06 · R5-SCHOOL |
 | schoolreport | R0-SQL-07 · R3-SEC-03 · R6-SCHOOLREPORT |
-| sedsp | R0-INFRA-01 · R7-SEDSP |
+| sedsp | R0-INFRA-01 · R1-SEDSP-01 · R7-SEDSP |
 | student | R0-SQL-04 · R4-STUDENT |
 | systemadmin | R0-SYSADMIN-01 · R7-SYSTEMADMIN |
 | timesheet | R5-TIMESHEET |

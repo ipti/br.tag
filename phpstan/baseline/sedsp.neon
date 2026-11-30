@@ -479,27 +479,3 @@ parameters:
 			identifier: variable.undefined
 			count: 1
 			path: ../../app/modules/sedsp/usecases/Student/UpdateFichaAlunoInTAGUseCase.php
-
-		-
-			message: '#^Class GetEscolasFromSEDUseCase does not have a constructor and must be instantiated without any parameters\.$#'
-			identifier: new.noConstructor
-			count: 1
-			path: ../../app/modules/sedsp/usecases/tests/GetEscolasFromSEDUseCaseTest.php
-
-		-
-			message: '#^Class OutEscola constructor invoked with 0 parameters, 2 required\.$#'
-			identifier: arguments.count
-			count: 1
-			path: ../../app/modules/sedsp/usecases/tests/GetEscolasFromSEDUseCaseTest.php
-
-		-
-			message: '#^Path in require_once\(\) "C\:\\br\.tag\\app\\modules\\sedsp\\models\\School\\InEscola\.php" is not a file or it does not exist\.$#'
-			identifier: requireOnce.fileNotFound
-			count: 1
-			path: ../../app/modules/sedsp/usecases/tests/GetEscolasFromSEDUseCaseTest.php
-
-		-
-			message: '#^Path in require_once\(\) "C\:\\br\.tag\\app\\modules\\sedsp\\usecases\\School\\GetEscolasFromSEDUseCase\.php" is not a file or it does not exist\.$#'
-			identifier: requireOnce.fileNotFound
-			count: 1
-			path: ../../app/modules/sedsp/usecases/tests/GetEscolasFromSEDUseCaseTest.php

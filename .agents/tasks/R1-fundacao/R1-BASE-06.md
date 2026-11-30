@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: .agents/playbooks/code-quality.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R1-BASE-02]
 size: P
 risk: baixo

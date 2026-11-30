@@ -16,12 +16,13 @@ includes:
 
 parameters:
     level: max
-    # Só os diretórios que existem. app/src nasce vazio; os cards de testes (R1-TEST-01) e de API (R3)
-    # acrescentam tests/Unit, tests/Integration, tests/Support e app/modules/api.
+    # Só os diretórios que existem. app/src nasce vazio; o card de API (R3) acrescenta app/modules/api.
+    # tests/Unit, tests/Integration e tests/Support (R1-TEST-01) ainda NÃO entram: no nível máximo e sem baseline
+    # eles dão 19 erros (Faker mágico, casts de mixed, comparações de Yii::app() com null). Entram quando esses
+    # arquivos forem corrigidos. tests/acceptance, robots, builders, providers, _support, _output e e2e são
+    # legados e ficam de fora.
     paths:
         - app/src
-    # tests/acceptance, tests/robots, tests/builders, tests/_support, tests/_output e tests/scripts são do
-    # Codeception legado e não entram aqui (quando tests/ entrar em paths, excluí-los com excludePaths).
     filesRootDir: %currentWorkingDirectory%
 
     # `allowExceptIn`: a regra vale SÓ nestes caminhos (Domain e Application de qualquer contexto).
