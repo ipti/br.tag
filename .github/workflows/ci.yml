@@ -335,10 +335,48 @@ jobs:
           git diff -z --name-only --diff-filter=ACMR "origin/${BASE_REF}...HEAD" -- '*.php' \
             | xargs -0 semgrep scan --config .semgrep/ --config p/php --error --
 
+  scope:
+    name: Task Scope & Card Frontmatter
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-scripts
+
+      - name: Validate all task cards frontmatter and sections
+        run: php scripts/check-task-scope --validate-cards
+
+      - name: Validate changed files against card write_scope
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: php scripts/check-task-scope --base="origin/${BASE_REF}"
+
   build:
     name: Docker Build (and Push on main/dev)
     runs-on: ubuntu-latest
-    needs: [lint, phpstan, unit, integration, sonar, semgrep]
+    needs: [lint, phpstan, unit, integration, sonar, semgrep, scope]
     if: >-
       always() &&
       !contains(needs.*.result, 'failure') &&

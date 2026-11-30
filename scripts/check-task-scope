@@ -1,0 +1,22 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Tag\Scripts\TaskScope\TaskScopeRunner;
+
+$repoRoot = dirname(__DIR__);
+require_once $repoRoot . '/vendor/autoload.php';
+
+$runner = new TaskScopeRunner();
+$result = $runner->run($argv, $repoRoot);
+
+if ($result['stdout'] !== '') {
+    fwrite(STDOUT, $result['stdout']);
+}
+
+if ($result['stderr'] !== '') {
+    fwrite(STDERR, $result['stderr']);
+}
+
+exit($result['exitCode']);
