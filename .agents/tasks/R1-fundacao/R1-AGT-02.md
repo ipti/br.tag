@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: tag-task-runner
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R1-CI-01]
 size: P
 risk: baixo
@@ -74,12 +74,12 @@ Um script que, num PR de branch `task/<ID>`, falha se algum arquivo alterado est
 - Os demais jobs do CI (R1-CI-01) e as catracas de front (R1-FRONT-02).
 
 ## Critérios de aceite
-- [ ] `php scripts/check-task-scope --validate-cards` passa nos cards presentes na `main` e falha nos fixtures inválidos.
-- [ ] Numa branch `task/<ID>`, arquivo fora do `write_scope` ou dentro de `forbidden` faz o script sair com 1 e listar o arquivo.
-- [ ] Branch que não é `task/<ID>` sai com 0, com mensagem.
-- [ ] Testes unitários passam e o PHPStan `src` fica verde.
-- [ ] O job `scope` existe no `ci.yml` e roda só em PR.
-- [ ] **O sistema não muda:** nenhum arquivo de `app/` ou `themes/` foi alterado.
+- [x] `php scripts/check-task-scope --validate-cards` passa nos cards presentes na base (`122 cards validados com sucesso`) e falha nos fixtures inválidos.
+- [x] Numa branch `task/<ID>`, arquivo fora do `write_scope` ou dentro de `forbidden` faz o script sair com 1 e listar o arquivo (com o motivo ou glob mais próximo).
+- [x] Branch que não é `task/<ID>` sai com 0, com mensagem.
+- [x] Testes unitários passam (`TaskScopeTest`: 5 tests, 38 assertions) e o PHPStan `src` fica verde.
+- [x] O job `scope` existe no `ci.yml` e roda só em PR (`needs` incluído em `build`).
+- [x] **O sistema não muda:** nenhum arquivo de `app/` ou `themes/` foi alterado.
 
 ## Como verificar
 ```bash
@@ -88,8 +88,37 @@ composer test:unit -- --filter TaskScope
 composer analyse
 git switch -c task/R1-AGT-02
 echo "" >> app/yiic.php   # arquivo fora do write_scope, só para o teste (desfaça com git checkout)
-php scripts/check-task-scope --base=origin/main; echo "saída: $?"   # esperado: 1
+php scripts/check-task-scope --base=origin/docs/plano-modernizacao; echo "saída: $?"   # esperado: 1
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+- **Branch:** `task/R1-AGT-02` (baseada em `docs/plano-modernizacao` `03906b2b5`).
+- **Mudanças realizadas:**
+  - `scripts/check-task-scope`: CLI (`#!/usr/bin/env php`) delegando para `Tag\Scripts\TaskScope\TaskScopeRunner`.
+  - `scripts/lib/TaskScope/`:
+    - `GlobMatcher.php`: matching de globs com `**` (qualquer profundidade, incluindo `**/` com 0 diretórios), `*` (um segmento), `?`, caminhos exatos, normalização Windows (`\`) e `findClosestPattern()` para diagnóstico.
+    - `TaskCard.php` e `TaskCardParser.php`: parse de frontmatter YAML via `symfony/yaml` preservando ordem das chaves e extração de títulos `##` (ignorando blocos cercados por ```).
+    - `CardValidator.php`: valida os 18 campos obrigatórios na ordem de `_TEMPLATE.md`, `id === nome do arquivo`, `release === prefixo da pasta`, enums (`type`, `status`, `size`, `risk`, `human_review`), `depends_on` apontando para cards existentes, `write_scope` não vazio e sem caminho absoluto, `acceptance` não vazio e presença das 7 seções obrigatórias (aceitando qualificador entre parênteses como `## Passos (...)` encontrado em `R1-FRONT-03.md` e `R8-HIST-01.md`).
+    - `ScopeChecker.php` e `ScopeViolation.php`: extração do ID na branch `task/<ID>`, precedência de `forbidden` sobre `write_scope`, permissão permanente para o próprio arquivo do card e relatório de violações com glob mais próximo.
+    - `TaskScopeRunner.php`: modo padrão (escopo via `git diff --name-only --no-renames <base>...HEAD` + alterações locais não commitadas/untracked para uso local; sai com 0 se branch não casa `task/<ID>`) e modo `--validate-cards`.
+  - `tests/Unit/Tooling/TaskScopeTest.php` + fixtures em `tests/_data/task-scope/{valid,invalid}/`: testes unitários para globs, precedência de `forbidden`, próprio card, rename (`--no-renames`), branch fora de `task/<ID>`, cards válidos e cards inválidos.
+  - `composer.json` e `composer.lock`: declarado `symfony/yaml: ^7.0` em `require-dev`, adicionado `"Tag\\Scripts\\": "scripts/lib/"` em `autoload-dev` e criado o script `scope:check`.
+  - `.github/workflows/ci.yml`: adicionado o job `scope` (`if: github.event_name == 'pull_request'`, `fetch-depth: 0`, `setup-php` 8.3, cache Composer, `--validate-cards` e modo escopo com `--base="origin/${BASE_REF}"` via `env:`) e incluído `scope` no `needs` do job `build`.
+- **Verificações executadas:**
+  - `docker exec tag-app php scripts/check-task-scope --validate-cards`: **exit 0** (`OK: 122 cards validados com sucesso.`).
+  - `composer test:unit -- --filter TaskScope`: **exit 0** (`OK (7 tests, 46 assertions)`).
+  - `composer test`: **exit 0** (`OK (26 tests, 126 assertions)`).
+  - `docker exec -u root tag-app composer ci:lint`: **exit 0** (`parallel-lint` + `.php-cs-fixer.src.php` 0 diffs); `rector process --dry-run tests/Unit/Tooling`: `[OK] Rector is done!`.
+  - `composer analyse:src`: **exit 0** (`phpstan.src.neon`); `composer audit`: **0 security advisories**.
+  - `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest`: **exit 0** (0 erros/warnings).
+  - Teste end-to-end com `git` real (repositório temporário Linux em `task/R1-AGT-02` com o próprio `R1-AGT-02.md`):
+    - dentro do `write_scope` (`scripts/check-task-scope`): `EXIT=0` (`OK: 1 arquivo(s) alterado(s) dentro do write_scope do card R1-AGT-02`).
+    - tocando `app/yiic.php` (`forbidden: app/**`): `EXIT=1` (`- app/yiic.php: proibido por forbidden ('app/**')`).
+    - tocando `Makefile` (fora de `write_scope`): `EXIT=1` (`- Makefile: fora do write_scope (glob mais proximo: composer.lock)`).
+  - PR `#1263` no GitHub Actions: todos os 8 jobs do `ci.yml` (incluindo `Task Scope & Card Frontmatter`, `SonarCloud` e `Docker Build` sem push) + `security/snyk` passaram 100% verdes.
+- **Pendências:**
+  - Caso o time queira que o check `Task Scope & Card Frontmatter` também seja obrigatório na proteção da branch `main`, adicioná-lo junto aos 7 checks do `R1-CI-01`.
+- **Riscos:**
+  - No `docker-compose.yml` local, `/app/.git` é mascarado por um volume anônimo no container `tag-app`; portanto `composer scope:check -- --validate-cards` roda normalmente em `tag-app`, enquanto o modo escopo (que depende de `.git`) falha fechado (`exit 1`) dentro de `tag-app` e deve ser executado no host com PHP ou no runner do CI (onde `.git` está presente).
+- **Revisão do Guardião (`tag-plan-guardian`):** APROVADO COM RESSALVAS — todos os 2 achados importantes e 5 sugestões foram incorporados antes do commit (`2>NUL` portável no Windows, fail-closed quando `.git` ou `.agents/tasks` ausentes, `-c core.quotePath=false`, imports completos em `TaskCardParser`, novos testes unitários de ordem/campos extras/listas vazias/fail-closed e comando `composer scope:check -- --validate-cards`).
+- **Revisão humana:** obrigatória (`human_review: obrigatoria` — card do coordenador que altera `.github/workflows/ci.yml` e `composer.json`).
