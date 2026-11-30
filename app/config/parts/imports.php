@@ -23,6 +23,7 @@ return [
     'application.components.utils.TagUtils',
     'application.components.utils.TMenu',
     'application.components.utils.TUrlBridge',
+    'application.components.utils.TFrontend',
     'application.components.utils.AppRoutes',
     'application.components.auth.TFeature',
     'application.components.auth.TTask',

@@ -1,0 +1,18 @@
+{
+  "name": "tag-frontend",
+  "private": true,
+  "type": "module",
+  "description": "Toolchain do JS e do CSS novos do TAG (Vite). O legado continua em js/ e themes/default/js.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build -c vite.bridge.config.js",
+    "test": "echo \"sem testes ainda: o Vitest entra no R2-FRONT-02\""
+  },
+  "devDependencies": {
+    "sass-embedded": "^1.108.2",
+    "vite": "^8.4.0"
+  }
+}

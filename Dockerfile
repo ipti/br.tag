@@ -1,4 +1,19 @@
 # ==============================================================================
+# Estagio frontend: build do Vite (JS e CSS novos, ponte legada) => /app/build
+# Node e node_modules ficam so neste estagio; a imagem final recebe apenas o build/.
+# ==============================================================================
+FROM node:26-alpine AS frontend
+
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY vite.config.js vite.bridge.config.js ./
+COPY frontend ./frontend
+# O design system (SCSS) entra no build pelo R2-FRONT-03; a pasta ja fica disponivel.
+COPY sass/scss ./sass/scss
+RUN npm run build
+
+# ==============================================================================
 # Estagio base: runtime PHP 8.3 + nginx versionado + arquivos e permissoes
 # ==============================================================================
 FROM ipti/yii2:8.3-fpm AS base
@@ -18,6 +33,10 @@ RUN sed -i "s|memory_limit=128M|memory_limit=512M|g" /usr/local/etc/php/conf.d/b
 
 # Copiar arquivos da aplicacao para o diretorio raiz
 COPY . /app
+
+# Build do front (manifest em build/.vite/manifest.json). Vem do estagio frontend: o .dockerignore descarta o
+# build/ local, entao a imagem sempre carrega o build gerado a partir do codigo copiado acima.
+COPY --from=frontend /app/build /app/build
 
 # Ajustar permissoes para o usuario www-data
 RUN mkdir -p /app/app/runtime /app/assets /app/app/export /app/app/import \
@@ -56,6 +75,6 @@ RUN rm -f /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini /usr/local/etc/php
 WORKDIR /app
 RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && composer clear-cache \
-    && rm -rf /app/tests /app/docker /app/scripts /usr/local/bin/composer
+    && rm -rf /app/tests /app/docker /app/scripts /app/frontend /usr/local/bin/composer
 
 USER www-data

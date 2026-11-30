@@ -14,10 +14,16 @@ db
 !/app/src/**/Db/
 dump.sql
 vendor
+# Exceção: frontend/vendor/ é código nosso (o alias `jquery` do Vite aponta para lá). A regra `vendor` acima o
+# descartaria em silêncio e o build do Vite falharia no CI.
+!/frontend/vendor/
 docker/mysql/dbfiles
 node_modules
 app/import/*
 .codegraph/
+
+# Saída do build do Vite (npm run build) e o arquivo do servidor de desenvolvimento: gerados, nunca versionados.
+/build/
 
 # Variaveis de ambiente locais (segredos): usar .env.example como modelo
 .env

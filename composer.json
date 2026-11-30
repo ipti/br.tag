@@ -103,7 +103,13 @@
         "inventory:actions": "docker exec tag-app php /app/scripts/inventory-actions.php",
         "scope:check": "docker exec tag-app php /app/scripts/check-task-scope",
         "front:metrics": "docker exec tag-app php /app/scripts/frontend-metrics",
-        "front:metrics:update": "docker exec tag-app php /app/scripts/frontend-metrics --update"
+        "front:metrics:update": "docker exec tag-app php /app/scripts/frontend-metrics --update",
+        "front:dev": [
+            "Composer\\Config::disableProcessTimeout",
+            "docker compose run --rm --service-ports node sh -c \"npm ci --no-audit --no-fund && npm run dev\""
+        ],
+        "front:build": "docker compose run --rm node sh -c \"npm ci --no-audit --no-fund && npm run build\"",
+        "front:test": "docker compose run --rm node sh -c \"npm ci --no-audit --no-fund && npm run test\""
     },
     "config": {
         "allow-plugins": {
