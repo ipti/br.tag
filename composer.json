@@ -101,7 +101,9 @@
         "agents:sync": "docker exec tag-app php /app/scripts/sync-agent-skills",
         "agents:check": "docker exec tag-app php /app/scripts/sync-agent-skills --check",
         "inventory:actions": "docker exec tag-app php /app/scripts/inventory-actions.php",
-        "scope:check": "docker exec tag-app php /app/scripts/check-task-scope"
+        "scope:check": "docker exec tag-app php /app/scripts/check-task-scope",
+        "front:metrics": "docker exec tag-app php /app/scripts/frontend-metrics",
+        "front:metrics:update": "docker exec tag-app php /app/scripts/frontend-metrics --update"
     },
     "config": {
         "allow-plugins": {

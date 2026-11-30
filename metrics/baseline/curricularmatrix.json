@@ -1,0 +1,34 @@
+{
+    "files": {
+        "app/modules/curricularmatrix/resources/common/js/curricularmatrix.js": {
+            "jquery_legacy": 2,
+            "route_literal": 1
+        },
+        "app/modules/curricularmatrix/views/curricularmatrix/index.php": {
+            "bs2_btn": 4,
+            "bs2_row_fluid": 5,
+            "bs2_span": 4,
+            "bs2_widget": 1,
+            "inline_handler": 2,
+            "inline_script": 1,
+            "inline_style": 5,
+            "register_script_file": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 4,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 5,
+        "bs2_span": 4,
+        "bs2_widget": 1,
+        "dialogs": 0,
+        "inline_handler": 2,
+        "inline_script": 1,
+        "inline_style": 5,
+        "jquery_legacy": 2,
+        "js_toplevel": 0,
+        "register_script_file": 1,
+        "route_literal": 1
+    }
+}

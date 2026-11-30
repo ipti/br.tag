@@ -1,0 +1,66 @@
+{
+    "files": {
+        "app/modules/macete/resources/lesson-plan.js": {
+            "route_literal": 1
+        },
+        "app/modules/macete/resources/lesson-record-days.js": {
+            "route_literal": 4
+        },
+        "app/modules/macete/resources/lesson-record.js": {
+            "dialogs": 2,
+            "route_literal": 1
+        },
+        "app/modules/macete/resources/macete.js": {
+            "route_literal": 1
+        },
+        "app/modules/macete/views/lessonsplan/_form.php": {
+            "register_script_file": 4
+        },
+        "app/modules/macete/views/lessonsplan/index.php": {
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "bs2_widget": 1,
+            "inline_script": 1,
+            "route_literal": 2
+        },
+        "app/modules/macete/views/lessonsrecord/_form.php": {
+            "register_script_file": 4
+        },
+        "app/modules/macete/views/lessonsrecord/day.php": {
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "bs2_widget": 2,
+            "inline_style": 1
+        },
+        "app/modules/macete/views/lessonsrecord/index.php": {
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "register_script_file": 1
+        },
+        "app/modules/macete/views/templates/_form.php": {
+            "inline_script": 1,
+            "register_script_file": 4
+        },
+        "app/modules/macete/views/templates/index.php": {
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "bs2_widget": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 4,
+        "bs2_span": 4,
+        "bs2_widget": 4,
+        "dialogs": 2,
+        "inline_handler": 0,
+        "inline_script": 2,
+        "inline_style": 1,
+        "jquery_legacy": 0,
+        "js_toplevel": 0,
+        "register_script_file": 13,
+        "route_literal": 9
+    }
+}

@@ -1,0 +1,60 @@
+{
+    "files": {
+        "app/modules/school/resources/js/form/_initialization.js": {
+            "js_toplevel": 1
+        },
+        "app/modules/school/resources/js/form/functions.js": {
+            "route_literal": 1
+        },
+        "app/modules/school/views/school/MonthlySummary.php": {
+            "inline_style": 1
+        },
+        "app/modules/school/views/school/MonthlyTransaction.php": {
+            "inline_script": 1,
+            "inline_style": 4
+        },
+        "app/modules/school/views/school/Record.php": {
+            "inline_style": 1
+        },
+        "app/modules/school/views/school/_education_eja.php": {
+            "inline_style": 1
+        },
+        "app/modules/school/views/school/_form.php": {
+            "bs2_btn": 2,
+            "bs2_control_group": 1,
+            "bs2_widget": 2,
+            "dialogs": 1,
+            "inline_script": 2,
+            "inline_style": 4,
+            "js_toplevel": 6,
+            "register_script_file": 4
+        },
+        "app/modules/school/views/school/_regular_education.php": {
+            "inline_style": 1
+        },
+        "app/modules/school/views/school/head.php": {
+            "inline_style": 1
+        },
+        "app/modules/school/views/school/index.php": {
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "bs2_widget": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 2,
+        "bs2_control_group": 1,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 1,
+        "bs2_span": 1,
+        "bs2_widget": 3,
+        "dialogs": 1,
+        "inline_handler": 0,
+        "inline_script": 3,
+        "inline_style": 13,
+        "jquery_legacy": 0,
+        "js_toplevel": 7,
+        "register_script_file": 4,
+        "route_literal": 1
+    }
+}

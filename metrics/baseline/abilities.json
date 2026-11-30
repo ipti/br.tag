@@ -1,0 +1,25 @@
+{
+    "files": {
+        "app/modules/abilities/views/courseclassabilities/index.php": {
+            "bs2_row_fluid": 2,
+            "bs2_span": 2,
+            "bs2_widget": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 2,
+        "bs2_span": 2,
+        "bs2_widget": 1,
+        "dialogs": 0,
+        "inline_handler": 0,
+        "inline_script": 0,
+        "inline_style": 0,
+        "jquery_legacy": 0,
+        "js_toplevel": 0,
+        "register_script_file": 0,
+        "route_literal": 0
+    }
+}

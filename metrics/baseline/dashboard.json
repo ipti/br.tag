@@ -1,0 +1,28 @@
+{
+    "files": {
+        "app/modules/dashboard/resources/powerbi.js": {
+            "js_toplevel": 1
+        },
+        "app/modules/dashboard/views/default/index.php": {
+            "inline_script": 1,
+            "inline_style": 1,
+            "register_script_file": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 0,
+        "bs2_span": 0,
+        "bs2_widget": 0,
+        "dialogs": 0,
+        "inline_handler": 0,
+        "inline_script": 1,
+        "inline_style": 1,
+        "jquery_legacy": 0,
+        "js_toplevel": 1,
+        "register_script_file": 1,
+        "route_literal": 0
+    }
+}

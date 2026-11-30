@@ -1,0 +1,25 @@
+{
+    "files": {
+        "app/modules/gradeconcept/resources/_initialization.js": {
+            "jquery_legacy": 2,
+            "js_toplevel": 2,
+            "route_literal": 4
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 0,
+        "bs2_span": 0,
+        "bs2_widget": 0,
+        "dialogs": 0,
+        "inline_handler": 0,
+        "inline_script": 0,
+        "inline_style": 0,
+        "jquery_legacy": 2,
+        "js_toplevel": 2,
+        "register_script_file": 0,
+        "route_literal": 4
+    }
+}

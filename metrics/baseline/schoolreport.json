@@ -1,0 +1,754 @@
+{
+    "files": {
+        "app/modules/schoolreport/views/default/error.php": {
+            "inline_handler": 1
+        },
+        "app/modules/schoolreport/views/default/frequency.php": {
+            "inline_script": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/default/grades.php": {
+            "inline_script": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/AtaSchoolPerformance.php": {
+            "bs2_btn": 2,
+            "bs2_innerLR": 1,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_style": 9,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/CompromiseTerm.php": {
+            "inline_style": 2
+        },
+        "app/modules/schoolreport/views/forms/ConclusionCertification.php": {
+            "inline_style": 17,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/ConclusionDeclarationSaoJoaoBosco.php": {
+            "inline_style": 1
+        },
+        "app/modules/schoolreport/views/forms/EnrollmentDeclarationReport.php": {
+            "inline_script": 1,
+            "inline_style": 10,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/EnrollmentGradesReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 13,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 38,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/EnrollmentGradesReportBoquim.php": {
+            "bs2_span": 3,
+            "inline_script": 1,
+            "inline_style": 30,
+            "js_toplevel": 2,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/EnrollmentGradesReportBoquimCiclo.php": {
+            "bs2_span": 3,
+            "inline_style": 28,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/EnrollmentNotification.php": {
+            "inline_script": 1,
+            "inline_style": 4,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/FrequencyDeclarationSaoJoaoBosco.php": {
+            "inline_style": 1
+        },
+        "app/modules/schoolreport/views/forms/IndividualRecord.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 26,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/StudentFileForm.php": {
+            "bs2_span": 73,
+            "inline_style": 29,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/StudentFileSaoJoaoBosco.php": {
+            "inline_style": 4
+        },
+        "app/modules/schoolreport/views/forms/StudentGradesSaoJoaoBosco.php": {
+            "inline_style": 6
+        },
+        "app/modules/schoolreport/views/forms/StudentHistorySaoJoaoBosco.php": {
+            "inline_style": 8
+        },
+        "app/modules/schoolreport/views/forms/StudentIMCHistoryReport.php": {
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_style": 3
+        },
+        "app/modules/schoolreport/views/forms/StudentIMCReport.php": {
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_style": 3
+        },
+        "app/modules/schoolreport/views/forms/StudentStatementAttended.php": {
+            "inline_style": 6,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/StudentsDeclarationReport.php": {
+            "inline_style": 3,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/StudentsFileForm.php": {
+            "inline_style": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/SuspensionTerm.php": {
+            "inline_style": 8,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/TransferDeclarationSaoJoaoBosco.php": {
+            "inline_style": 1
+        },
+        "app/modules/schoolreport/views/forms/TransferForm.php": {
+            "inline_script": 1,
+            "inline_style": 84,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/TransferRequirement.php": {
+            "inline_script": 1,
+            "inline_style": 7,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/WarningTerm.php": {
+            "inline_style": 5,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/forms/footer.php": {
+            "inline_style": 1
+        },
+        "app/modules/schoolreport/views/forms/head.php": {
+            "inline_style": 1
+        },
+        "app/modules/schoolreport/views/layouts/schoolreport.php": {
+            "inline_handler": 2
+        },
+        "app/modules/schoolreport/views/reports/BFRStudentReport.php": {
+            "inline_style": 7,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/BFReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/ClassContentsReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 4,
+            "js_toplevel": 1,
+            "register_script_file": 2
+        },
+        "app/modules/schoolreport/views/reports/ClassroomWithoutInstructorRelationReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/ClocPerClassroom.php": {
+            "inline_style": 16,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/CnsReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 3,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/ComplementarActivityAssistantByClassroomReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/DisciplineAndInstructorRelationReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/EducationalAssistantPerClassroomReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/ElectronicDiary.php": {
+            "bs2_btn": 4,
+            "bs2_innerLR": 1,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_style": 8,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/EnrollmentComparativeAnalysisReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/EnrollmentPerClassroomReport.php": {
+            "inline_script": 1,
+            "inline_style": 117
+        },
+        "app/modules/schoolreport/views/reports/EnrollmentStatisticsByYearReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/HeadWithoutSchool.php": {
+            "inline_style": 1
+        },
+        "app/modules/schoolreport/views/reports/IncompatibleStudentAgeByClassroomReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/InfrequentStudentsReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_style": 3
+        },
+        "app/modules/schoolreport/views/reports/InstructorsPerClassroomReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/MaceteDiaryReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 4,
+            "js_toplevel": 1
+        },
+        "app/modules/schoolreport/views/reports/NumberOfClassesPerSchool.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 3,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/NumberOfStudentsEnrolledPerPeriod.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 4,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/NumberStudentsPerClassroomReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 4,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/OutOfTownStudentsReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 12,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/ReportOfStudentsBenefitingFromTheBF.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 3,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/SchoolProfessionalNumberByClassroomReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StatisticalData.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 6,
+            "js_toplevel": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentByClassroomReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 3,
+            "js_toplevel": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentCpfRgNis.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 3,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentInstructorNumbersRelationReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentPendingDocument.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 23,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentPerClassroom.php": {
+            "bs2_btn": 2,
+            "bs2_innerLR": 1,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_style": 8,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentSpecialFood.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 29,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentsBetween5And14YearsOldReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentsByClassroomReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentsInAlphabeticalOrderRelationReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentsUsingSchoolTransportationRelationReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentsWithDisabilitiesPerClassroom.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentsWithDisabilitiesPerSchool.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/StudentsWithDisabilitiesRelationReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/TeachersBySchool.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/TeachersByStage.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 2,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/TotalNumberOfStudentsEnrolled.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 4,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/TransferReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 4,
+            "js_toplevel": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/TeacherTraining.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 22,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/headers/head.php": {
+            "inline_style": 3
+        },
+        "app/modules/schoolreport/views/reports/buzios/headers/headBuziosI.php": {
+            "inline_style": 3
+        },
+        "app/modules/schoolreport/views/reports/buzios/headers/headBuziosII.php": {
+            "inline_style": 4
+        },
+        "app/modules/schoolreport/views/reports/buzios/headers/headBuziosIII.php": {
+            "inline_style": 7
+        },
+        "app/modules/schoolreport/views/reports/buzios/headers/headBuziosIV.php": {
+            "inline_style": 3
+        },
+        "app/modules/schoolreport/views/reports/buzios/headers/headBuziosV.php": {
+            "inline_style": 4
+        },
+        "app/modules/schoolreport/views/reports/buzios/headers/headBuziosVI.php": {
+            "inline_style": 3
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/EvaluationFollowUpReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 14,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyClassCouncil.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 2,
+            "inline_style": 23,
+            "js_toplevel": 2,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyClassCouncilHighSchool.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 15,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyClassCouncilSixNineYear.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 15,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyFollowUpReport.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 19,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyReportFirstYear.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 72,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyReportNurseryrII.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 45,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyReportNurseryrIII.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 46,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyReportNurseryrIV.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 46,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyReportPreI.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 45,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyReportPreII.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 46,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyReportSecondYear.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 73,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/buzios/quarterly/QuarterlyReportThreeYear.php": {
+            "bs2_btn": 2,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 73,
+            "js_toplevel": 1,
+            "register_script_file": 1
+        },
+        "app/modules/schoolreport/views/reports/head.php": {
+            "inline_style": 2
+        },
+        "app/modules/schoolreport/views/reports/index.php": {
+            "bs2_btn": 68,
+            "bs2_row_fluid": 19,
+            "bs2_span": 16,
+            "inline_script": 1,
+            "inline_style": 196,
+            "js_toplevel": 3,
+            "register_script_file": 1
+        },
+        "js/reports/ConclusionCertification/_initialization.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 2
+        },
+        "js/reports/ElectronicDiary/index.js": {
+            "js_toplevel": 2,
+            "route_literal": 4
+        },
+        "js/reports/EnrollmentDeclarationReport/_initialization.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 2
+        },
+        "js/reports/EnrollmentGradesReport/_initialization.js": {
+            "js_toplevel": 1
+        },
+        "js/reports/EnrollmentNotification/_initialization.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 2
+        },
+        "js/reports/EnrollmentPerClassroomReport/_initialization.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 2
+        },
+        "js/reports/StudentsFileReport/_initialization.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 2
+        },
+        "js/reports/TransferForm/_initialization.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 2
+        },
+        "js/reports/TransferRequirement/_initialization.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 2
+        },
+        "js/reports/index/functions.js": {
+            "route_literal": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 180,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 3,
+        "bs2_row_fluid": 76,
+        "bs2_span": 162,
+        "bs2_widget": 0,
+        "dialogs": 0,
+        "inline_handler": 57,
+        "inline_script": 61,
+        "inline_style": 1424,
+        "jquery_legacy": 7,
+        "js_toplevel": 74,
+        "register_script_file": 68,
+        "route_literal": 5
+    }
+}

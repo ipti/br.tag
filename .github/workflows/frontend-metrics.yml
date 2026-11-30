@@ -1,0 +1,23 @@
+name: Frontend Metrics
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: none
+      - name: Check frontend debt
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: php scripts/frontend-metrics --base="origin/${BASE_REF}"

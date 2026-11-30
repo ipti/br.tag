@@ -1,0 +1,115 @@
+{
+    "grades": {
+        "files": {
+            "js/enrollment/grades/functions.js": {
+                "js_toplevel": 1
+            }
+        },
+        "totals": {
+            "bs2_btn": 0,
+            "bs2_control_group": 0,
+            "bs2_innerLR": 0,
+            "bs2_row_fluid": 0,
+            "bs2_span": 0,
+            "bs2_widget": 0,
+            "dialogs": 0,
+            "inline_handler": 0,
+            "inline_script": 0,
+            "inline_style": 0,
+            "jquery_legacy": 0,
+            "js_toplevel": 1,
+            "register_script_file": 0,
+            "route_literal": 0
+        }
+    },
+    "plataforma": {
+        "files": {
+            "themes/default/js/common.js": {
+                "js_toplevel": 1,
+                "route_literal": 1
+            }
+        },
+        "totals": {
+            "bs2_btn": 0,
+            "bs2_control_group": 0,
+            "bs2_innerLR": 0,
+            "bs2_row_fluid": 0,
+            "bs2_span": 0,
+            "bs2_widget": 0,
+            "dialogs": 0,
+            "inline_handler": 0,
+            "inline_script": 0,
+            "inline_style": 0,
+            "jquery_legacy": 0,
+            "js_toplevel": 1,
+            "register_script_file": 0,
+            "route_literal": 1
+        }
+    },
+    "schoolreport": {
+        "files": {
+            "js/reports/table.js": {
+                "jquery_legacy": 1
+            }
+        },
+        "totals": {
+            "bs2_btn": 0,
+            "bs2_control_group": 0,
+            "bs2_innerLR": 0,
+            "bs2_row_fluid": 0,
+            "bs2_span": 0,
+            "bs2_widget": 0,
+            "dialogs": 0,
+            "inline_handler": 0,
+            "inline_script": 0,
+            "inline_style": 0,
+            "jquery_legacy": 1,
+            "js_toplevel": 0,
+            "register_script_file": 0,
+            "route_literal": 0
+        }
+    },
+    "student": {
+        "files": {
+            "app/modules/student/resources/classic.js": {
+                "dialogs": 1,
+                "jquery_legacy": 1,
+                "js_toplevel": 2
+            },
+            "app/modules/student/resources/module.js": {
+                "dialogs": 1
+            },
+            "app/modules/student/views/form.php": {
+                "bs2_btn": 3,
+                "bs2_control_group": 1,
+                "bs2_innerLR": 1,
+                "bs2_row_fluid": 1,
+                "bs2_span": 2,
+                "bs2_widget": 1,
+                "dialogs": 1,
+                "inline_handler": 2,
+                "inline_script": 2,
+                "inline_style": 2,
+                "js_toplevel": 1,
+                "register_script_file": 1,
+                "route_literal": 1
+            }
+        },
+        "totals": {
+            "bs2_btn": 3,
+            "bs2_control_group": 1,
+            "bs2_innerLR": 1,
+            "bs2_row_fluid": 1,
+            "bs2_span": 2,
+            "bs2_widget": 1,
+            "dialogs": 3,
+            "inline_handler": 2,
+            "inline_script": 2,
+            "inline_style": 2,
+            "jquery_legacy": 1,
+            "js_toplevel": 3,
+            "register_script_file": 1,
+            "route_literal": 1
+        }
+    }
+}

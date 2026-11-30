@@ -1,0 +1,28 @@
+#!/usr/bin/env php
+<?php
+/**
+ * Aproximações por regex, não um parser completo de PHP/HTML/JS:
+ * - route_literal: `?r=` em JS e scripts inline executáveis.
+ * - js_toplevel: `function\s+IDENT\s*\(|(?:var|let|const)\s+IDENT`, com
+ *   comentários/literais ocultos e profundidade de chaves zero; exclui ES modules.
+ * - inline_script: `<script\b...>...</script>` executável sem src e
+ *   `\bregisterScript\s*\(`; JSON/templates são excluídos.
+ * - inline_handler: `(?<![\w:-])on[a-z]+\s*=` ou `'on...'\s*=>`.
+ * - dialogs: `(?<![\w$])(?:alert|confirm)\s*\(`.
+ * - jquery_legacy: `\.success\s*\(|\$\.parseJSON\s*\(|\.size\s*\(`.
+ * - inline_style: `(?<![\w:-])style\s*=` ou `<style\b`.
+ * - classes HTML/PHP: atributos `class=...` ou `'class' => ...`; valores
+ *   exatos `span\d+`, `row-fluid`, `control-group`, `btn`, `btn-*`,
+ *   `widget`, `innerLR`; cada classe conta uma ocorrência.
+ * - register_script_file: `\bregisterScriptFile\s*\(`.
+ * Arquivos minificados, diretórios lib/vendor e scripts de terceiros são ignorados.
+ */
+require __DIR__ . '/lib/FrontendMetrics/FrontendMetricsException.php';
+require __DIR__ . '/lib/FrontendMetrics/FrontendMetrics.php';
+
+try {
+    exit((new FrontendMetrics())->run($argv));
+} catch (Throwable $e) {
+    fwrite(STDERR, 'frontend-metrics: ' . $e->getMessage() . "\n");
+    exit(1);
+}

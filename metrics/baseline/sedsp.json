@@ -1,0 +1,40 @@
+{
+    "files": {
+        "app/modules/sedsp/resources/common/js/functions.js": {
+            "dialogs": 1,
+            "js_toplevel": 6,
+            "route_literal": 1
+        },
+        "app/modules/sedsp/views/default/index.php": {
+            "bs2_btn": 16,
+            "bs2_row_fluid": 2,
+            "bs2_span": 2,
+            "inline_handler": 2,
+            "inline_script": 3,
+            "inline_style": 41,
+            "js_toplevel": 5,
+            "register_script_file": 1
+        },
+        "app/modules/sedsp/views/default/manageRA.php": {
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "register_script_file": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 16,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 3,
+        "bs2_span": 3,
+        "bs2_widget": 0,
+        "dialogs": 1,
+        "inline_handler": 2,
+        "inline_script": 3,
+        "inline_style": 41,
+        "jquery_legacy": 0,
+        "js_toplevel": 11,
+        "register_script_file": 2,
+        "route_literal": 1
+    }
+}

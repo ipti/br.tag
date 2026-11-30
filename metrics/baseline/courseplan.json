@@ -1,0 +1,68 @@
+{
+    "files": {
+        "app/modules/courseplan/resources/_initialization.js": {
+            "jquery_legacy": 3,
+            "js_toplevel": 11,
+            "route_literal": 10
+        },
+        "app/modules/courseplan/resources/functions.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 18,
+            "route_literal": 4
+        },
+        "app/modules/courseplan/resources/pagination.js": {
+            "js_toplevel": 5
+        },
+        "app/modules/courseplan/resources/validations.js": {
+            "js_toplevel": 2
+        },
+        "app/modules/courseplan/views/courseplan/_form.php": {
+            "bs2_btn": 8,
+            "bs2_control_group": 1,
+            "bs2_row_fluid": 2,
+            "bs2_span": 2,
+            "bs2_widget": 1,
+            "inline_style": 15,
+            "register_script_file": 5
+        },
+        "app/modules/courseplan/views/courseplan/formValidate.php": {
+            "bs2_btn": 4,
+            "bs2_control_group": 1,
+            "bs2_span": 2,
+            "bs2_widget": 1,
+            "inline_script": 1,
+            "inline_style": 10,
+            "register_script_file": 4
+        },
+        "app/modules/courseplan/views/courseplan/index.php": {
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "bs2_widget": 1,
+            "inline_style": 3,
+            "register_script_file": 4
+        },
+        "app/modules/courseplan/views/courseplan/pendingPlans.php": {
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "bs2_widget": 1,
+            "inline_style": 4,
+            "register_script_file": 4
+        }
+    },
+    "totals": {
+        "bs2_btn": 12,
+        "bs2_control_group": 2,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 4,
+        "bs2_span": 6,
+        "bs2_widget": 4,
+        "dialogs": 0,
+        "inline_handler": 0,
+        "inline_script": 1,
+        "inline_style": 32,
+        "jquery_legacy": 4,
+        "js_toplevel": 36,
+        "register_script_file": 17,
+        "route_literal": 14
+    }
+}

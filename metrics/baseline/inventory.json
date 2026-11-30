@@ -1,0 +1,64 @@
+{
+    "files": {
+        "app/modules/inventory/views/item/index.php": {
+            "bs2_widget": 1
+        },
+        "app/modules/inventory/views/movement/createEntry.php": {
+            "inline_script": 1
+        },
+        "app/modules/inventory/views/movement/createExit.php": {
+            "inline_script": 1
+        },
+        "app/modules/inventory/views/movement/history.php": {
+            "bs2_widget": 1,
+            "inline_script": 1,
+            "inline_style": 1
+        },
+        "app/modules/inventory/views/movement/index.php": {
+            "bs2_widget": 1,
+            "inline_style": 3
+        },
+        "app/modules/inventory/views/movement/transfer.php": {
+            "inline_script": 1
+        },
+        "app/modules/inventory/views/quotation/_form.php": {
+            "inline_script": 1,
+            "register_script_file": 1
+        },
+        "app/modules/inventory/views/quotation/index.php": {
+            "bs2_widget": 1
+        },
+        "app/modules/inventory/views/quotation/report.php": {
+            "inline_handler": 1
+        },
+        "app/modules/inventory/views/request/admin.php": {
+            "bs2_widget": 1,
+            "inline_style": 1
+        },
+        "app/modules/inventory/views/request/index.php": {
+            "bs2_widget": 1
+        },
+        "app/modules/inventory/views/request/view.php": {
+            "inline_style": 1
+        },
+        "app/modules/inventory/views/supplier/index.php": {
+            "bs2_widget": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 0,
+        "bs2_span": 0,
+        "bs2_widget": 7,
+        "dialogs": 0,
+        "inline_handler": 1,
+        "inline_script": 5,
+        "inline_style": 6,
+        "jquery_legacy": 0,
+        "js_toplevel": 0,
+        "register_script_file": 1,
+        "route_literal": 0
+    }
+}

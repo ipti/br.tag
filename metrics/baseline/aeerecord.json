@@ -1,0 +1,42 @@
+{
+    "files": {
+        "app/modules/aeerecord/resources/_initialization.js": {
+            "jquery_legacy": 5,
+            "js_toplevel": 2,
+            "route_literal": 7
+        },
+        "app/modules/aeerecord/views/default/_form.php": {
+            "register_script_file": 2
+        },
+        "app/modules/aeerecord/views/default/admin.php": {
+            "bs2_widget": 1,
+            "register_script_file": 2
+        },
+        "app/modules/aeerecord/views/default/index.php": {
+            "bs2_widget": 1,
+            "register_script_file": 2
+        },
+        "app/modules/aeerecord/views/reports/aeeRecordReport.php": {
+            "inline_handler": 1,
+            "inline_script": 1,
+            "inline_style": 1,
+            "js_toplevel": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 0,
+        "bs2_span": 0,
+        "bs2_widget": 2,
+        "dialogs": 0,
+        "inline_handler": 1,
+        "inline_script": 1,
+        "inline_style": 1,
+        "jquery_legacy": 5,
+        "js_toplevel": 3,
+        "register_script_file": 6,
+        "route_literal": 7
+    }
+}

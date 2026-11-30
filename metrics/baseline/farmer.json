@@ -1,0 +1,42 @@
+{
+    "files": {
+        "app/modules/farmer/resources/farmer/_initialization.js": {
+            "jquery_legacy": 7,
+            "js_toplevel": 2,
+            "route_literal": 10
+        },
+        "app/modules/farmer/resources/farmer/activateFarmers.js": {
+            "jquery_legacy": 1,
+            "route_literal": 2
+        },
+        "app/modules/farmer/resources/farmer/functions.js": {
+            "js_toplevel": 5
+        },
+        "app/modules/farmer/views/default/_form.php": {
+            "register_script_file": 2
+        },
+        "app/modules/farmer/views/default/activateFarmers.php": {
+            "inline_style": 4,
+            "register_script_file": 1
+        },
+        "app/modules/farmer/views/default/index.php": {
+            "bs2_widget": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 0,
+        "bs2_span": 0,
+        "bs2_widget": 1,
+        "dialogs": 0,
+        "inline_handler": 0,
+        "inline_script": 0,
+        "inline_style": 4,
+        "jquery_legacy": 8,
+        "js_toplevel": 7,
+        "register_script_file": 3,
+        "route_literal": 12
+    }
+}
