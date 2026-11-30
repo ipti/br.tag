@@ -43,10 +43,16 @@
         }
     },
     "scripts": {
-        "lint": "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --dry-run --diff",
-        "fix": "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix",
+        "lint": [
+            "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.src.php --dry-run --diff",
+            "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --dry-run --diff"
+        ],
+        "fix": [
+            "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.src.php",
+            "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php"
+        ],
         "analyse": "docker exec tag-app ./vendor/bin/phpstan analyse --memory-limit=512M",
-        "rector": "docker exec tag-app ./vendor/bin/rector process",
+        "rector": "docker exec tag-app ./vendor/bin/rector process --dry-run",
         "mess": "docker exec tag-app ./vendor/bin/phpmd app/ text ruleset.xml",
         "sass": "./vendor/bin/pscss",
         "sass:build": "docker compose run --rm --entrypoint /opt/dart-sass/sass sass /sass/main.scss:/css/main.css --no-source-map --style=compressed",
@@ -55,7 +61,10 @@
         "sagres-gen": "./vendor/bin/xsd2php convert app/modules/sagres/config.yml app/modules/sagres/soap/Educacao.xsd",
         "migrate": "docker exec tag-app php /app/app/yiic sqlmigration run",
         "migrate:dry": "docker exec tag-app php /app/app/yiic sqlmigration run",
-        "lint:fix": "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix",
+        "lint:fix": [
+            "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.src.php",
+            "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php"
+        ],
         "clear-assets": "docker exec tag-app sh -c \"find /app/assets -mindepth 1 -delete\"",
         "dedup:instructors": "docker exec tag-app php /app/app/yiic deduplicateinstructors",
         "dedup:instructors:commit": "docker exec tag-app php /app/app/yiic deduplicateinstructors --commit",

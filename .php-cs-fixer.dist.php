@@ -1,8 +1,10 @@
 <?php
 $finder = PhpCsFixer\Finder::create()
-    ->in(__DIR__ . '/app');
+    ->in(__DIR__ . '/app')
+    ->notPath('#^src/#');
 
 return (new PhpCsFixer\Config())
+    ->setCacheFile(__DIR__ . '/.php-cs-fixer.dist.cache')
     ->setRules([
         '@PSR12' => true,
         'array_indentation' => true,

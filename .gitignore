@@ -18,3 +18,7 @@ app/import/*
 
 # Variaveis de ambiente locais (segredos): usar .env.example como modelo
 .env
+
+# Caches locais do php-cs-fixer
+.php-cs-fixer.cache
+.php-cs-fixer.*.cache
