@@ -9,6 +9,9 @@ instance.php
 config.php
 instance.php
 db
+# Exceção: app/src/**/Db/ é código (Tag\Shared\Db). No Windows o git ignora maiúsculas e minúsculas e a regra
+# `db` acima o descartaria em silêncio, sem aparecer no git status.
+!/app/src/**/Db/
 dump.sql
 vendor
 docker/mysql/dbfiles

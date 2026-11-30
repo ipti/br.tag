@@ -9,6 +9,9 @@ use Sentry\Tracing\TransactionContext;
 use Sentry\SentrySdk;
 use Sentry\State\Hub;
 use Sentry\Event;
+use Tag\Shared\Auth\UserContext;
+use Tag\Shared\Infrastructure\Yii\ContainerComponent;
+use Tag\Shared\Infrastructure\Yii\UserContextFactory;
 
 class Controller extends CController
 {
@@ -95,5 +98,48 @@ class Controller extends CController
         }
 
         return parent::afterAction($action);
+    }
+
+    /**
+     * Resolve no container uma classe de app/src (service, repositório...) com as dependências já injetadas.
+     *
+     * @template T of object
+     * @param class-string<T> $class
+     * @return T
+     */
+    public function service(string $class): object
+    {
+        $container = Yii::app()->getComponent('container');
+        if (!$container instanceof ContainerComponent) {
+            throw new LogicException('O componente "container" não está configurado em app/config/main.php.');
+        }
+
+        return $container->get($class);
+    }
+
+    /**
+     * Quem está executando a ação, para passar aos services. Lança AccessDeniedException se não houver login.
+     */
+    public function userContext(): UserContext
+    {
+        return $this->service(UserContextFactory::class)->create();
+    }
+
+    /**
+     * Responde JSON e encerra a requisição. O status HTTP sai no cabeçalho e no corpo vai o JSON, para a falha
+     * não virar um "200 vazio".
+     *
+     * @param mixed $data qualquer valor serializável por json_encode (array, DTO com propriedades públicas...)
+     */
+    public function renderJson(mixed $data, int $status = 200): void
+    {
+        // Codifica antes de enviar qualquer cabeçalho: se falhar (ex.: texto com UTF-8 inválido vindo do banco), a
+        // exceção segue para o tratamento de erros normal e a página de erro não sai com Content-Type JSON.
+        $json = json_encode($data, JSON_THROW_ON_ERROR);
+
+        http_response_code($status);
+        header('Content-Type: application/json; charset=utf-8');
+        echo $json;
+        Yii::app()->end();
     }
 }
