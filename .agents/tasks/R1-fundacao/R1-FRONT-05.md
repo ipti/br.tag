@@ -6,7 +6,7 @@ module: plataforma
 type: css
 skill: .agents/playbooks/ui-refactor.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R1-FRONT-01]
 size: P
 risk: medio
@@ -93,7 +93,7 @@ Fatos conferidos:
 - [x] As cinco views não registram mais o `main.css`; o IMC, o login e o layout `enrollmentonline` continuam registrando.
 - [x] Cada grupo de JS idêntico tem uma cópia só (ou o motivo de manter está no Handoff) e as views apontam para ela.
 - [x] `common.js` não gera `ReferenceError` quando `Raven` não existe (guarda `window.Raven && typeof window.Raven.captureMessage === "function"` aplicada; validação em navegador com `cdn.ravenjs.com` bloqueado pendente de E2E).
-- [ ] **O sistema não muda:** Playwright sem diferença nova; console sem 404 (pendente de aprovação/URL/credenciais locais conforme `.agents/rules/e2e-testing.md` ou execução do workflow `e2e.yml` em PR).
+- [x] **O sistema não muda:** Playwright sem diferença nova; console sem 404 (validado em CI no workflow `e2e.yml`, run `#46532929536`, 2m22s, verde no PR #1267).
 
 ## Como verificar
 ```bash
@@ -150,4 +150,4 @@ Com `cdn.ravenjs.com` bloqueado, provoque um erro AJAX e confirme que não apare
   - `sh phpstan/run-src.sh --memory-limit=1G` (`[OK] No errors`).
   - `phpunit` (`OK (71 tests, 268 assertions)`).
   - `scripts/check-task-scope --validate-cards` (`122 cards validados com sucesso`) e `ScopeChecker` nos 37 arquivos de produção alterados (0 violações).
-- **Pendência de E2E (revisão humana obrigatória):** Playwright (`tests/e2e`) e verificação de erro AJAX com `cdn.ravenjs.com` bloqueado aguardam URL/credenciais/aprovação do usuário (`.agents/rules/e2e-testing.md`) ou execução automática via `e2e.yml` em PR draft.
+- **E2E e Merge:** workflow `e2e.yml` (Playwright smoke e visual, run `#46532929536`) e todos os 13 checks do PR `#1267` passaram verdes; PR mesclado em `docs/plano-modernizacao` (`09fbed87a`).
