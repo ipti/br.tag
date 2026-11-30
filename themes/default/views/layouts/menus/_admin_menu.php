@@ -227,6 +227,14 @@ $menuItems = [
         'roles' => [TRole::INSTRUCTOR],
         'feature' => TTask::TASK_DIARY_RECORD,
     ],
+    [
+        'label' => 'Diário de Classe MACETE',
+        'url' => ['macete/classdiary/index'],
+        'icon' => 't-classdiary',
+        'roles' => [TRole::INSTRUCTOR],
+        'feature' => TTask::TASK_DIARY_RECORD,
+        'condition' => fn () => Yii::app()->features->isEnable(TTask::TASK_MACETE),
+    ],
 
     [
         'label' => 'Relatórios',

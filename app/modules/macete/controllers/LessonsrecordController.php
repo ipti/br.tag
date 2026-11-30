@@ -234,6 +234,12 @@ class LessonsrecordController extends Controller
      */
     private function dayOrIndexUrl(MaceteLessonRecord $lessonRecord): string
     {
+        // Edição aberta pelo Diário de Classe MACETE volta para o diário.
+        $returnUrl = $this->safeReturnUrl();
+        if ($returnUrl !== null) {
+            return $returnUrl;
+        }
+
         if ($lessonRecord->classroom_fk && $lessonRecord->lesson_date) {
             // lesson_date pode chegar aqui em dois formatos, dependendo de
             // quem chamou: DD/MM/AAAA (exibição, ainda não salvo/convertido)
@@ -249,6 +255,31 @@ class LessonsrecordController extends Controller
         }
 
         return MaceteRoutes::url(MaceteRoutes::LESSONSRECORD_INDEX);
+    }
+
+    /**
+     * returnUrl só é aceito se for uma rota do próprio MACETE neste site
+     * (sem esquema, host ou "//"), para não virar redirecionamento aberto.
+     */
+    private function safeReturnUrl(): ?string
+    {
+        $returnUrl = Yii::app()->request->getParam('returnUrl');
+        if (!is_string($returnUrl) || $returnUrl === '') {
+            return null;
+        }
+
+        $parts = parse_url($returnUrl);
+        if (
+            $parts === false
+            || isset($parts['scheme']) || isset($parts['host'])
+            || strpos($returnUrl, '//') !== false
+            || preg_match('/[\r\n\\\\]/', $returnUrl)
+            || strpos($returnUrl, 'r=macete/') === false
+        ) {
+            return null;
+        }
+
+        return $returnUrl;
     }
 
     private function buildFormData(MaceteLessonRecord $lessonRecord, bool $dayContextLocked = false): array

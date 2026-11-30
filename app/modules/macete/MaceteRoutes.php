@@ -20,6 +20,15 @@ class MaceteRoutes
     public const ABILITY_NEXTSTRUCTURE = 'macete/ability/nextStructure';
     public const ABILITY_SEARCH = 'macete/ability/search';
 
+    // ClassdiaryController
+    public const CLASSDIARY_DAYS = 'macete/classdiary/days';
+    public const CLASSDIARY_DIARY = 'macete/classdiary/diary';
+    public const CLASSDIARY_GETDAYS = 'macete/classdiary/getDays';
+    public const CLASSDIARY_INDEX = 'macete/classdiary/index';
+    public const CLASSDIARY_SAVEFREQUENCY = 'macete/classdiary/saveFrequency';
+    public const CLASSDIARY_SAVERECORD = 'macete/classdiary/saveRecord';
+    public const CLASSDIARY_STUDENT = 'macete/classdiary/student';
+
     // LessonsplanController
     public const LESSONSPLAN_CREATE = 'macete/lessonsplan/create';
     public const LESSONSPLAN_DELETE = 'macete/lessonsplan/delete';

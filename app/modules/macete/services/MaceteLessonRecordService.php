@@ -35,10 +35,17 @@ class MaceteLessonRecordService
                 throw new CException('Turma não encontrada ou não disponível para o usuário atual.');
             }
 
-            $planStage = MaceteLessonPlanStage::model()->findByAttributes([
+            $planStageAttributes = [
                 'lesson_plan_fk' => $plan->id,
                 'edcenso_stage_vs_modality_fk' => $classroom->edcenso_stage_vs_modality_fk,
-            ]);
+            ];
+            // O Diário de Classe MACETE informa o componente do card: o plano
+            // pode ter mais de um componente na mesma etapa, e o registro
+            // precisa ficar no componente em que a aula foi dada.
+            if (!empty($request['discipline'])) {
+                $planStageAttributes['edcenso_discipline_fk'] = (int) $request['discipline'];
+            }
+            $planStage = MaceteLessonPlanStage::model()->findByAttributes($planStageAttributes);
             if ($planStage === null) {
                 throw new CException('A turma selecionada não pertence a uma etapa prevista no plano MACETE.');
             }
