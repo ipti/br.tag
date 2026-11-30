@@ -43,6 +43,13 @@ jobs:
           echo "TAG_TEST_PASSWORD=${password}" >> "$GITHUB_ENV"
           echo "TAG_TEST_USER=teste_superuser" >> "$GITHUB_ENV"
 
+      - name: Preparar as pastas gravaveis (bind mount do checkout)
+        # O compose monta o checkout em /app e o php-fpm roda como www-data; num runner Linux o checkout é do
+        # usuário "runner", então o Yii não consegue gravar em app/runtime (a aplicação responderia 500).
+        run: |
+          mkdir -p app/runtime app/export app/import assets
+          chmod -R a+rwX app/runtime app/export app/import assets
+
       - name: Subir a stack (tag + mysql)
         run: docker compose up -d --build tag mysql
 
@@ -67,8 +74,11 @@ jobs:
             [ "$code" = "200" ] && exit 0
             sleep 2
           done
-          echo "A aplicação não respondeu 200 em ?r=site/login" >&2
-          docker compose logs tag | tail -80
+          echo "A aplicação não respondeu 200 em ?r=site/login. Corpo da resposta (sem tags):" >&2
+          curl -s 'http://localhost/?r=site/login' | sed -e 's/<[^>]*>/ /g' | tr -s ' 
+' | head -c 2500 >&2 || true
+          echo >&2
+          docker compose logs tag | tail -40
           exit 1
 
       - name: Playwright (smoke e visual)
