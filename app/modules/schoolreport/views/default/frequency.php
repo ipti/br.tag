@@ -8,7 +8,7 @@ $cs = Yii::app()->getClientScript();
 
 ?>
 
-<table id="grades" class="ui compact selectable  table">
+<table id="grades" class="tag-table tag-table-primary portal-table">
     <thead>
     <tr>
         <th id="discipline" class="left aligned">Componente curricular/eixo</th>
@@ -30,33 +30,33 @@ $cs = Yii::app()->getClientScript();
     <?php foreach ($frequency as $did => $f) {
         $dName = $f['name'];
         $months = $f['months'];
-        echo "<tr did='$did'>"
-                    . "<td class='left aligned'>$dName</td>";
+        echo "<tr did='" . (int) $did . "'>";
+        echo "<td class='left aligned'>" . CHtml::encode($dName) . '</td>';
         foreach ($months as $month => $m) {
-            $color = '';
+            $badge = '';
             if (isset($m['faults'], $m['classes'])) {
                 $faults = $m['faults'];
                 $classes = $m['classes'];
                 $presence = $classes - $faults;
                 $percent = ceil($presence / $classes * 1000) / 10;
                 if ($percent >= 90) {
-                    $color = 'green';
+                    $badge = 't-badge-success';
                 }
                 if ($percent >= 75 && $percent < 90) {
-                    $color = 'blue';
+                    $badge = 't-badge-info';
                 }
                 if ($percent >= 50 && $percent < 75) {
-                    $color = 'yellow';
+                    $badge = 't-badge-warning';
                 }
                 if ($percent < 50) {
-                    $color = 'red';
+                    $badge = 't-badge-critical';
                 }
                 $percent .= '%';
             } else {
                 $percent = '-';
             }
 
-            echo "<td class='center aligned'><span class='ui $color label'>$percent</span></td>";
+            echo "<td class='center aligned'><span class='$badge'>$percent</span></td>";
         }
         echo '</tr>';
     }

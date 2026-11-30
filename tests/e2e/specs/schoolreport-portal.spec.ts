@@ -20,6 +20,7 @@ async function loginPortal(page: Page): Promise<void> {
 }
 
 definePages('schoolreport-portal', [
+  { id: 'portal-login', title: 'Portal dos pais: login', route: 'schoolreport/default/login' },
   { id: 'portal-select', title: 'Portal dos pais: escolha do aluno', route: 'schoolreport/default/select', prepare: loginPortal },
   {
     id: 'portal-grades',

@@ -1,58 +1,33 @@
-
-<div class="ui styled fluid accordion">
 <?php
-    foreach (array_reverse(yii::app()->user->enrollments, true) as $year => $enrolls) {
-        $active = '';
-        if ($year == date('Y')) {
-            $active = 'active';
-            $statusText = 'Cursando';
-            $statusColor = '';
-            $statusIcon = 'edit';
-        } else {
-            $statusText = 'Concluído';
-            $statusColor = 'teal';
-            $statusIcon = 'check';
-        }
-        echo '<div class="' . $active . ' title">
-                <i class="dropdown icon"></i>
-                    Ano ' . $year . '
-              </div>
-                <div class="' . $active . ' content ">
-                    <div class="ui cards">';
-        foreach ($enrolls as $eid => $info) {
-            $eName = ucwords(strtolower($info['name']));
-            $cid = $info['classroom_id'];
-            $cName = $info['classroom_name'];
-            echo '<div class="card">
-                <div class="content">
-                    <div class="ui small header">' . $eName . '</div>
-                    <div class="meta"></div>
-                    <div class="description">
-                        <p>Turma: ' . $cName . '</p>
-                    </div>
-                    <div class="ui ' . $statusColor . ' right ribbon label">
-                        <i class="' . $statusIcon . ' icon"></i> ' . $statusText . '
-                    </div>
-                </div>
-                <div class="extra ui inverted tag-blue segment content">
-                    <div class="left floated">
-                        <a href="' . Yii::app()->createUrl('schoolreport/default/frequency', ['eid' => $eid]) . '">
-                            <i class="wait icon"></i>
-                            Frequência
-                        </a>
-                    </div>
-                    <div class="right floated">
-                        <a href="' . Yii::app()->createUrl('schoolreport/default/grades', ['eid' => $eid]) . '">
-                            <i class="book icon"></i>
-                            Notas
-                        </a>
-                    </div>
-                </div>
-            </div>
-            ';
-        }
-        echo '</div>
-            </div>';
-    }
+/* @var $this DefaultController */
+
+// Um bloco por ano letivo (o ano corrente abre expandido); cada aluno é um card com os atalhos de frequência e notas.
+$enrollmentsByYear = array_reverse(Yii::app()->user->enrollments, true);
 ?>
+
+<div class="portal-years">
+<?php foreach ($enrollmentsByYear as $year => $enrolls) {
+    $current = ($year == date('Y'));
+    $statusText = $current ? 'Cursando' : 'Concluído';
+    $statusClass = $current ? 't-badge-info' : 't-badge-success'; ?>
+    <details class="portal-year"<?= $current ? ' open' : '' ?>>
+        <summary class="portal-year__title">Ano <?= (int) $year ?></summary>
+        <div class="portal-year__cards">
+        <?php foreach ($enrolls as $eid => $info) { ?>
+            <article class="t-cards portal-student">
+                <div class="t-cards-content">
+                    <div class="t-cards-title"><?= CHtml::encode(ucwords(strtolower($info['name']))) ?></div>
+                    <div class="t-cards-text clear-margin--left">Turma: <?= CHtml::encode($info['classroom_name']) ?></div>
+                    <span class="<?= $statusClass ?> portal-student__status"><?= $statusText ?></span>
+                    <div class="portal-student__links">
+                        <a class="t-button-secondary" href="<?= Yii::app()->createUrl('schoolreport/default/frequency', ['eid' => $eid]) ?>">Frequência</a>
+                        <a class="t-button-secondary" href="<?= Yii::app()->createUrl('schoolreport/default/grades', ['eid' => $eid]) ?>">Notas</a>
+                    </div>
+                </div>
+            </article>
+        <?php } ?>
+        </div>
+    </details>
+<?php
+} ?>
 </div>
