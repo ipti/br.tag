@@ -32,8 +32,8 @@ class MaceteLessonPlanTemplateResource extends TagModel
             ['lesson_plan_template_fk, resource_type, name', 'required'],
             ['lesson_plan_template_fk', 'numerical', 'integerOnly' => true],
             ['resource_type', 'length', 'max' => 30],
-            ['name', 'length', 'max' => 150],
-            ['amount', 'length', 'max' => 20],
+            ['name', 'length', 'max' => 255],
+            ['amount', 'length', 'max' => 255],
             ['description, created_at, updated_at', 'safe'],
             ['id, lesson_plan_template_fk, resource_type, name, amount, description, created_at, updated_at', 'safe', 'on' => 'search'],
         ];
