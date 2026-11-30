@@ -57,7 +57,7 @@ jobs:
           exit 1
 
       - name: Semear o banco (schema, referência, fixtures e usuários de teste)
-        run: scripts/e2e-seed.sh
+        run: bash scripts/e2e-seed.sh
 
       - name: Esperar a aplicação
         run: |
