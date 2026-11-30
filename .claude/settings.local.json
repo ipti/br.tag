@@ -7,5 +7,8 @@
       "Bash(rtk wc *)",
       "Bash(rtk find *)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "codegraph"
+  ]
 }
