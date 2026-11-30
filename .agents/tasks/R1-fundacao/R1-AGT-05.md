@@ -6,7 +6,7 @@ module: plataforma
 type: docs
 skill: tag-task-runner
 agents: [tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R1-AGT-04]
 size: P
 risk: baixo
