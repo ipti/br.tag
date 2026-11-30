@@ -80,14 +80,16 @@ return [
         'ext.imc.IMC',
     ],
     'modules' => [
-        'gii' => [
-            'class' => 'system.gii.GiiModule',
-            'password' => 'p@s4tag',
-            'ipFilters' => ['*'],
-            'generatorPaths' => [
-
+        // gii escreve código em disco: só entra com debug ligado, GII_ENABLED e GII_PASSWORD definidos, e só
+        // aceita localhost. Com password false o gii liberaria sem senha, por isso a senha é exigida aqui.
+        ...(defined('TAG_DEBUG') && TAG_DEBUG && getenv('GII_ENABLED') && getenv('GII_PASSWORD') ? [
+            'gii' => [
+                'class' => 'system.gii.GiiModule',
+                'password' => getenv('GII_PASSWORD'),
+                'ipFilters' => ['127.0.0.1', '::1'],
+                'generatorPaths' => [],
             ],
-        ],
+        ] : []),
         'wizard',
         'school',
         'lunch',
@@ -209,14 +211,6 @@ return [
                 'inbox/<action:\w+>' => 'notifications/inbox/<action>',
                 'inbox/<action:\w+>/<id:\d+>' => 'notifications/inbox/<action>',
             ],
-        ],
-        'db2' => [
-            'connectionString' => 'mysql:host=mariadb-s6vhx-mariadb.mariadb-s6vhx.svc.cluster.local;dbname=com.escola10',
-            'emulatePrepare' => true,
-            'username' => 'admin',
-            'password' => '123456',
-            'charset' => 'utf8',
-            'class' => 'CDbConnection'
         ],
         'db' => unserialize(DBCONFIG),
         'authManager' => [

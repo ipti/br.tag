@@ -17,17 +17,13 @@ class AppRoutes
 {
     // AdministratorController
     public const ADMINISTRATOR_ACL = 'administrator/aCL';
-    public const ADMINISTRATOR_CLEANMASTER = 'administrator/cleanMaster';
     public const ADMINISTRATOR_CREATEUSER = 'administrator/createUser';
     public const ADMINISTRATOR_DATA = 'administrator/data';
     public const ADMINISTRATOR_DOWNLOADEXPORTFILE = 'administrator/downloadExportFile';
     public const ADMINISTRATOR_EXPORT = 'administrator/export';
     public const ADMINISTRATOR_EXPORTSTUDENTIDENTIFY = 'administrator/exportStudentIdentify';
-    public const ADMINISTRATOR_EXPORTTOMASTER = 'administrator/exportToMaster';
     public const ADMINISTRATOR_IMPORT = 'administrator/import';
-    public const ADMINISTRATOR_IMPORTFROMMASTER = 'administrator/importFromMaster';
     public const ADMINISTRATOR_INDEX = 'administrator/index';
-    public const ADMINISTRATOR_LOADTOMASTER = 'administrator/loadToMaster';
     public const ADMINISTRATOR_MULTISTAGECLASSROOMVERIFY = 'administrator/multiStageClassroomVerify';
     public const ADMINISTRATOR_SAVEMULTISTAGE = 'administrator/saveMultiStage';
     public const ADMINISTRATOR_SYNCEXPORT = 'administrator/syncExport';

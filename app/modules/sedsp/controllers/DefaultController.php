@@ -183,8 +183,13 @@ class DefaultController extends Controller implements AuthenticateSEDTokenInterf
 
     public function actionLogin()
     {
+        $credentials = LoginUseCase::credentialsFromEnv();
+        if ($credentials === null) {
+            Yii::app()->user->setFlash('error', Yii::t('default', LoginUseCase::MISSING_CREDENTIALS_MESSAGE));
+            $this->redirect(['index']);
+        }
         $usecase = new LoginUseCase();
-        $token = $usecase->exec('SME701', 'zyd780mhz1s5');
+        $token = $usecase->exec($credentials['user'], $credentials['password']);
         $this->render('index', ['token' => $token]);
     }
 

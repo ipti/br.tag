@@ -15,15 +15,12 @@ class ExportModel
         $instructors = Yii::app()->db->createCommand($query)->queryAll();
 
         $instructorModel = new InstructorIdentification();
-        $instructorModel->setDb2Connection(false);
         $instructorModel->refreshMetaData();
 
         $instructorDocumentsModel = new InstructorDocumentsAndAddress();
-        $instructorDocumentsModel->setDb2Connection(false);
         $instructorDocumentsModel->refreshMetaData();
 
         $instructorVariableDataModel = new InstructorVariableData();
-        $instructorVariableDataModel->setDb2Connection(false);
         $instructorVariableDataModel->refreshMetaData();
 
         $arrayData = [];
@@ -73,7 +70,6 @@ class ExportModel
         $teachingData = Yii::app()->db->createCommand($query)->queryAll();
 
         $teachingDataModel = new InstructorTeachingData();
-        $teachingDataModel->setDb2Connection(false);
         $teachingDataModel->refreshMetaData();
 
         $teachingDataData = [];
@@ -94,7 +90,6 @@ class ExportModel
         $matrixes = Yii::app()->db->createCommand($query)->queryAll();
 
         $matrixModel = new TeachingMatrixes();
-        $matrixModel->setDb2Connection(false);
         $matrixModel->refreshMetaData();
 
         $matrixesData = [];
@@ -115,7 +110,6 @@ class ExportModel
         $schools = Yii::app()->db->createCommand($query)->queryAll();
 
         $schoolIdentificationModel = new SchoolIdentification();
-        $schoolIdentificationModel->setDb2Connection(false);
         $schoolIdentificationModel->refreshMetaData();
 
         $schoolsData = [];
@@ -137,7 +131,6 @@ class ExportModel
         $schoolStructures = Yii::app()->db->createCommand($query)->queryAll();
 
         $schoolStructureModel = new SchoolStructure();
-        $schoolStructureModel->setDb2Connection(false);
         $schoolStructureModel->refreshMetaData();
 
         $schoolStructuresData = [];
@@ -159,7 +152,6 @@ class ExportModel
         $classrooms = Yii::app()->db->createCommand($query)->queryAll();
 
         $classroomsModel = new Classroom();
-        $classroomsModel->setDb2Connection(false);
         $classroomsModel->refreshMetaData();
 
         $classroomsData = [];
@@ -181,7 +173,6 @@ class ExportModel
         $students = Yii::app()->db->createCommand($query)->queryAll();
 
         $studentIdentificationModel = new StudentIdentification();
-        $studentIdentificationModel->setDb2Connection(false);
         $studentIdentificationModel->refreshMetaData();
 
         $studentsData = [];
@@ -203,7 +194,6 @@ class ExportModel
         $documentsAndAddress = Yii::app()->db->createCommand($query)->queryAll();
 
         $studentModel = new StudentDocumentsAndAddress();
-        $studentModel->setDb2Connection(false);
         $studentModel->refreshMetaData();
 
         $studentDocumentsAndAddressData = [];

@@ -165,19 +165,38 @@ class FoodrequestController extends Controller
         return true;
     }
 
-    public function actionUpdateAcceptedFoods()
+    /**
+     * Autentica as chamadas do br-nham (Cloud Function) pelo header Authorization.
+     * O token esperado vem de FOODS_API_TOKEN_IN (aceita vários separados por vírgula, para a troca de token
+     * sem parada). Falha fechada: variável vazia rejeita sempre, inclusive o header "Bearer " vazio.
+     * As mensagens JSON e o status HTTP seguem os de antes, para não quebrar o cliente.
+     */
+    private function requireNhamToken(): void
     {
-        $authHeader = $_SERVER['HTTP_AUTHORIZATION'];
+        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
 
         if (!$authHeader) {
             echo json_encode(['error' => 'token nao informado']);
             Yii::app()->end();
         }
 
-        if ($authHeader != 'Bearer $2b$05$JjoO4oqoZeJF4ISTXvu/4ugg4KpdnjEAVgrdEXO9JBluQvu0vnck6') {
+        $expectedTokens = array_filter(array_map('trim', explode(',', (string) getenv('FOODS_API_TOKEN_IN'))));
+        $authorized = false;
+        foreach ($expectedTokens as $expectedToken) {
+            if (hash_equals('Bearer ' . $expectedToken, $authHeader)) {
+                $authorized = true;
+            }
+        }
+
+        if (!$authorized) {
             echo json_encode(['error' => 'token nao autorizado']);
             Yii::app()->end();
         }
+    }
+
+    public function actionUpdateAcceptedFoods()
+    {
+        $this->requireNhamToken();
 
         $referenceId = Yii::app()->request->getPost('requestId');
         $foodId = Yii::app()->request->getPost('foodId');
@@ -217,17 +236,7 @@ class FoodrequestController extends Controller
 
     public function actionUpdateReceivedFoods()
     {
-        $authHeader = $_SERVER['HTTP_AUTHORIZATION'];
-
-        if (!$authHeader) {
-            echo json_encode(['error' => 'token nao informado']);
-            Yii::app()->end();
-        }
-
-        if ($authHeader != 'Bearer $2b$05$JjoO4oqoZeJF4ISTXvu/4ugg4KpdnjEAVgrdEXO9JBluQvu0vnck6') {
-            echo json_encode(['error' => 'token nao autorizado']);
-            Yii::app()->end();
-        }
+        $this->requireNhamToken();
         $referenceId = Yii::app()->request->getPost('requestId');
         $foodId = Yii::app()->request->getPost('foodId');
         $amount = Yii::app()->request->getPost('amount');
