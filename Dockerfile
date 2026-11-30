@@ -9,10 +9,12 @@ COPY . /app
 
 COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
 
-# Criar diretórios e ajustar arquivos de configuração
-RUN sed -i "s|/app/web|/app|g" /etc/nginx/conf.d/default.conf \
-    && sed -i "s|memory_limit=128M|memory_limit=512M|g" /usr/local/etc/php/conf.d/base.ini \
-    && sed -i "s|fastcgi_pass 127.0.0.1:9000;|fastcgi_pass 127.0.0.1:9000;fastcgi_read_timeout 2400;proxy_read_timeout 2400;|g" /etc/nginx/conf.d/default.conf
+# nginx versionado: root /app, timeouts de 2400 s, só o index.php executa PHP e arquivos sensíveis negados.
+# Substitui o default.conf da imagem base (antes ajustado por sed).
+COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+
+# Ajustar o PHP
+RUN sed -i "s|memory_limit=128M|memory_limit=512M|g" /usr/local/etc/php/conf.d/base.ini
 
 # Voltar para o diretório principal (/app) e executar comandos adicionais
 WORKDIR /app
