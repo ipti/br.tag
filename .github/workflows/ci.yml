@@ -319,18 +319,21 @@ jobs:
           fetch-depth: 0
 
       - name: Run Semgrep on changed PHP files
+        shell: sh
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
-          set -euo pipefail
+          set -eu
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          mapfile -t CHANGED_PHP < <(git diff --name-only --diff-filter=ACMR "origin/${BASE_REF}...HEAD" -- '*.php')
-          if [ "${#CHANGED_PHP[@]}" -eq 0 ]; then
+          CHANGED_PHP="$(git diff --name-only --diff-filter=ACMR "origin/${BASE_REF}...HEAD" -- '*.php')"
+          if [ -z "$CHANGED_PHP" ]; then
             echo "Nenhum arquivo .php alterado neste PR; pulando Semgrep."
             exit 0
           fi
-          echo "Executando Semgrep em ${#CHANGED_PHP[@]} arquivo(s) .php alterado(s)..."
-          semgrep scan --config .semgrep/ --config p/php --error -- "${CHANGED_PHP[@]}"
+          echo "Executando Semgrep nos arquivos .php alterados:"
+          printf '%s\n' "$CHANGED_PHP"
+          git diff -z --name-only --diff-filter=ACMR "origin/${BASE_REF}...HEAD" -- '*.php' \
+            | xargs -0 semgrep scan --config .semgrep/ --config p/php --error --
 
   build:
     name: Docker Build (and Push on main/dev)
