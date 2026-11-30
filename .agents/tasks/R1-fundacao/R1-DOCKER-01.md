@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: tag-task-runner
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: []
 size: P
 risk: medio
