@@ -85,7 +85,7 @@ Cada lançamento pode ir para produção sozinho. A numeração de versão fica 
 | Módulo | Cards |
 |---|---|
 | plataforma | R0-INFRA-01 a 05 · todos os de R1 · R2-SEC-01 a 03 · R2-FRONT-01 a 05 · R3-SEC-01 e 02 · R3-API-01 a 04 · R3-FRONT-01 a 05 · R3-CSS-01 a 03 · R4-API-01 e 02 · R4-FRONT-01 · todos os de R8 |
-| raiz (Site, Administrator, Censo) | R0-ADMIN-01 · R0-ADMIN-02 · R0-SQL-01 · R0-SQL-02 · R3-SEC-03 · R7-CENSO · R7-ADMIN-SITE |
+| raiz (Site, Administrator, Censo) | R0-ADMIN-01 · R0-ADMIN-02 · R0-ADMIN-03 · R0-SQL-01 · R0-SQL-02 · R3-SEC-03 · R7-CENSO · R7-ADMIN-SITE |
 | abilities, aeerecord, curricularcomponents, dashboard, gradeconcept, gradestructure, stages, tag, tools | R6-PEQUENOS |
 | calendar | R6-CALENDAR |
 | classdiary | R4-CLASSDIARY · R5-API-01 |
