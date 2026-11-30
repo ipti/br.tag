@@ -6,7 +6,7 @@ module: plataforma
 type: testes
 skill: .agents/playbooks/e2e-testing.md
 agents: [tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: []
 size: M
 risk: baixo
@@ -90,4 +90,81 @@ docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest
 Entregue no Handoff: tabela página → rota → resultado (smoke e visual) e a lista do allowlist de ruído.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:**
+  - Suíte Playwright em `tests/e2e/` (`@playwright/test` 1.65.1 fixado, lockfile próprio) com os projetos `smoke` e `visual`, viewport 1280x960, `pt-BR`, fuso `America/Sao_Paulo`, animações desligadas e login por `storageState` (`global-setup.ts`, ano letivo fixo em 2026). Sem `TAG_TEST_USER`/`TAG_TEST_PASSWORD` a suíte falha com mensagem clara.
+  - 25 páginas, um spec por módulo (`specs/*.spec.ts`), cada uma vira um teste em cada projeto (`npx playwright test --list` lista 25 + 25).
+  - Smoke: falha em HTTP ≥ 400, `pageerror` e `console.error`; todo host que não é o da aplicação (Google Tag, Sentry/Raven, Hotjar, fontes) é bloqueado.
+  - Visual: `toHaveScreenshot` da página inteira, com `mask` em `canvas`, gráficos, `.dataTables_info`, `time` e `[data-e2e-mask]`, `maxDiffPixelRatio` 0.002. 23 snapshots-base versionados em `tests/e2e/specs/__snapshots__/`, gerados na imagem oficial `mcr.microsoft.com/playwright:v1.65.1-noble`.
+  - Seed reproduzível e sem dado real: `scripts/e2e-seed.sh` + `tests/e2e/seed/` (`schema.sql`, `reference.sql.gz`, `fixtures.sql` gerado por `generate-fixtures.mjs`, `ids.json`).
+  - `.github/workflows/e2e.yml` (stack `tag` + `mysql` do compose, seed com senha gerada na execução, Playwright na imagem oficial, relatório e traces como artefato) e `tests/e2e/README.md`.
+- **Decisões:**
+  - **Playwright isolado em `tests/e2e/`** com `package.json` e lockfile próprios; o `package.json` da raiz ficou intocado, como o card manda.
+  - **Seed gerada por script, não um dump** (aprovado pelo usuário): nenhum dado real de aluno, professor ou responsável entra no repositório. O banco local de desenvolvimento tem dado real (milhares de alunos e usuários) e não foi usado como fonte de dados. Só vieram dele o schema (DDL) e dados públicos de referência.
+  - **O schema vem de um banco com a migration 3.15.26 aplicada**, não do banco local, que está atrasado (faltam `school_identification.territory_context` e as tabelas `macete_lesson_plan_template*`). A 3.15.26 é idempotente e rodou limpa pelo `SqlMigrationCommand`.
+  - A migration cria a flag `TASK_MACETE` desativada; o gerador de fixtures a liga (`UPDATE feature_flags`), senão a página do MACETE responde 403.
+  - **Usuário do E2E:** `teste_superuser` (cobre `systemadmin`). A senha nunca fica no repositório: vem de `TAG_TEST_PASSWORD` (no CI, `openssl rand` na execução).
+  - `e2e-seed.sh` se recusa a apagar um banco que já tenha tabelas, a menos que receba `--recreate`, para não destruir um banco de desenvolvimento por engano.
+  - `knownIssue` por página: o smoke vira "falha esperada" (`test.fail`, que avisa quando a página for corrigida) e o visual é pulado, para não gravar uma página quebrada como snapshot-base. Usado em `resultsmanagement-index` (HTTP 500) e em `classdiary-index` (`pageerror` e corpo em branco). Os dois estão registrados nos cards de correção (ver Pendências).
+  - **Revisão do Guardião (APROVADO COM RESSALVAS):** o `classdiary-index` tinha entrado como ruído no allowlist e o snapshot-base era uma página em branco; passou a `knownIssue`, o snapshot foi apagado e a entrada saiu do allowlist. O `e2e-seed.sh` ganhou o aviso de que `--recreate` apaga o banco `demo.tag.ong.br` (que, num ambiente de desenvolvimento, é o banco local).
+  - `root`/`root` no `e2e-seed.sh` e no `e2e.yml` repetem o `MYSQL_ROOT_PASSWORD: root` do `docker-compose.yml` (senha descartável da stack local e do CI); não é segredo novo.
+- **Gates** (stack descartável: mysql 8.0 novo + app com nginx e php-fpm da imagem do projeto + Playwright na imagem oficial):
+
+  | Comando | Resultado |
+  |---|---|
+  | `npx playwright test --list` | 25 testes em `smoke` e 25 em `visual` |
+  | `npx tsc --noEmit` | sem erro |
+  | `scripts/e2e-seed.sh --recreate` (a partir só dos arquivos versionados) | ok em ≈ 24 s; 9 usuários `teste_*` criados |
+  | `playwright test --project=smoke` | 25 passaram (dois deles são falhas esperadas: `resultsmanagement-index` e `classdiary-index`) |
+  | `playwright test --project=visual --update-snapshots` | 24 gravados, 1 pulado (antes do `classdiary-index` virar `knownIssue`; o snapshot dele foi apagado) |
+  | `playwright test --project=visual` duas vezes seguidas, sem `--update-snapshots` (depois da correção) | 23 passaram nas duas, 2 pulados, diferença zero |
+  | `actionlint` em `e2e.yml` | sem erro |
+  | **Não verificado:** o `e2e.yml` rodando no GitHub Actions | só validado por `actionlint`; a stack do CI usa o `docker compose` (`tag` + `mysql`), e a local usei os mesmos containers com nomes próprios |
+  | Revisão humana dos 23 snapshots (passo 6) | aprovada pelo usuário em 2026-11-30 ("por mim pode dar merge"); o Guardião conferiu 7 por amostra |
+
+- **Página → rota → resultado (smoke / visual):**
+
+  | Página | Rota | Smoke | Visual |
+  |---|---|---|---|
+  | login | `site/login` (sem sessão) | ok | ok |
+  | home | `site/index` | ok | ok |
+  | student-list / student-form | `student/student/index` / `create` | ok / ok | ok / ok |
+  | instructor-list / instructor-form | `instructor/default/index` / `create` | ok / ok | ok / ok |
+  | school-form | `school/school/update&id=29999901` | ok | ok |
+  | classroom-list / classroom-form | `classroom/default/index` / `create` | ok / ok | ok / ok |
+  | grades-entry | `grades/entry/grades` | ok | ok |
+  | classdiary-frequency | `classdiary/classes/frequency` | ok | ok |
+  | classdiary-index | `classdiary/default/index` | **defeito conhecido**: `pageerror` de `.reduce` e corpo em branco (falha esperada) | pulado |
+  | courseplan-list | `courseplan/courseplan/index` | ok | ok |
+  | macete-lessonsplan | `macete/lessonsplan/index` | ok | ok |
+  | foods-menu | `foods/foodmenu/index` | ok | ok |
+  | inventory-item | `inventory/item/index` | ok | ok |
+  | timesheet-index | `timesheet/timesheet/index` | ok | ok |
+  | calendar-index | `calendar/default/index` | ok | ok |
+  | report-reports-layout | `schoolreport/reports/TotalNumberOfStudentsEnrolled` | ok | ok |
+  | report-reportsclean-layout | `foods/reports/ShoppingListReport` | ok | ok |
+  | notifications-index | `notifications/notifications/index` | ok | ok |
+  | systemadmin-index | `systemadmin/default/index` | ok | ok |
+  | resultsmanagement-index | `resultsmanagement/default/index` | **defeito conhecido**: HTTP 500 (falha esperada) | pulado |
+  | schoolreport-index | `schoolreport/reports/index` | ok | ok |
+  | enrollmentonline-index | `enrollmentonline/default/index` | ok | ok |
+
+- **Allowlist de ruído** (`tests/e2e/support/noise-allowlist.ts`, único lugar onde um erro pode ser ignorado):
+
+  | Entrada | Vale para | Motivo | Removida por |
+  |---|---|---|---|
+  | `raven-undefined` (`Raven is not defined`) | todas | `common.js` (≈L222) chama `Raven.captureMessage` sem checar; com o CDN do Sentry bloqueado, um erro AJAX vira `ReferenceError`. Entrada **preventiva** (prevista pelo card): não foi disparada nesta suíte | R1-FRONT-05 |
+
+- **Pendências e cards sugeridos:**
+    - **Rodar o `e2e.yml` no GitHub** e ajustar o que o ambiente do runner mostrar. O R1-CI-01 pode incorporá-lo ao `ci.yml`.
+  - **Defeito do `resultsmanagement/default/index`:** HTTP 500 com a resposta cortada antes do `sideInfoWidget`; a causa não foi investigada (o erro do PHP não chegou aos logs). Issue sugerida, a tratar em `R7-RESULTSMANAGEMENT`.
+  - **Defeito do `classdiary/default/index`:** `Cannot read properties of undefined (reading 'reduce')` e corpo em branco; a tratar em `R4-CLASSDIARY`.
+  - Os dois defeitos acima foram registrados, como achados de QA, nos cards de correção `R1-QA-01` (o 500 do `resultsmanagement`), `R7-RESULTSMANAGEMENT` e `R4-CLASSDIARY`; ao corrigir, tire o `knownIssue` da página em `tests/e2e/specs/` e grave o snapshot-base.
+  - Os snapshots de calendário, quadro de horários e diário são rasos porque a seed tem pouco dado, e os contadores da `home` (5, 1, 2, 0) não são mascarados (dependem da seed). Aprofundar a seed é trabalho de card de módulo.
+  - **O banco local de desenvolvimento está atrás das migrations** (sem a 3.15.26). Aplicar com `composer run migrate app/migrations/3.15.26/3.15.26.sql`, depois de um dry-run.
+  - **Manutenção do seed:** quando entrarem novas migrations, regenerar `schema.sql` e `reference.sql.gz` a partir de um banco migrado (passos no `tests/e2e/README.md`).
+  - O snapshot de `home` inclui contadores que dependem da seed (5 matrículas, 1 turma, 2 professores): se o `generate-fixtures.mjs` mudar, regrave os snapshots (por decisão humana).
+- **Riscos:**
+  - Os snapshots dependem da imagem do Playwright (versão fixada em dois lugares: `package.json` e `e2e.yml`); trocar a versão exige regravar os snapshots.
+  - `reference.sql.gz` e `schema.sql` somam ≈ 0,9 MB no repositório.
+  - O smoke ainda depende dos defeitos conhecidos acima: quando forem corrigidos, o `test.fail` os denuncia e a marca `knownIssue` deve sair.
+  - Rollback: reverter o commit; nada em `app/`, `themes/`, `composer.json`, `package.json` da raiz nem `docker-compose.yml` foi alterado.

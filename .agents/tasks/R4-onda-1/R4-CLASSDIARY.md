@@ -106,5 +106,16 @@ npx playwright test tests/e2e/classdiary
 ```
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
 
+## Achado de QA (R1-FRONT-01, 2026-11-30)
+`classdiary/default/index` dispara um `pageerror` e fica com o **corpo em branco** (só o título "Diário de Classe") na suíte E2E, com a base semeada e logado como `teste_superuser`:
+
+```
+Cannot read properties of undefined (reading 'reduce')
+```
+
+- Causa provável: a tela chama `.reduce` numa lista que ainda não existe quando não há turma carregada para o usuário (a seed não tem dados do diário). Falta confirmar se acontece também para um professor com turma.
+- A página está marcada como `knownIssue` em `tests/e2e/specs/classdiary.spec.ts` (`classdiary-index`): o smoke roda como **falha esperada** e o visual é pulado, para não gravar uma página em branco como baseline.
+- **Ao concluir este épico:** corrigir, tirar o `knownIssue`, rodar o smoke e gravar o snapshot-base. A página `classdiary/classes/frequency` já passa no smoke e tem snapshot-base.
+
 ## Handoff
 _Preenchido por quem executar._
