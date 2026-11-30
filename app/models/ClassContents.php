@@ -68,7 +68,7 @@ class ClassContents extends TagModel
             ['schedule_fk', 'required'],
             ['schedule_fk, course_class_fk, day, month, year, classroom_fk, discipline_fk, course_plan_id, course_plan_users_id, course_plan_stage_id, course_plan_discipline_id, class_order', 'numerical', 'integerOnly' => true],
             ['fkid', 'length', 'max' => 40],
-            ['course_plan_name', 'length', 'max' => 100],
+            ['course_plan_name', 'length', 'max' => 255],
             ['content, methodology, created_at, updated_at', 'safe'],
             ['id, schedule_fk, course_class_fk, fkid, created_at, updated_at, day, month, year, classroom_fk, discipline_fk', 'safe', 'on' => 'search'],
         ];

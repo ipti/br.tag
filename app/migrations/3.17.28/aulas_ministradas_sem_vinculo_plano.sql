@@ -55,7 +55,7 @@ SET @cc_snapshot_sql := IF(
     @cc_snapshot_exists = 0,
     'ALTER TABLE `class_contents`
         ADD COLUMN `course_plan_id` INT NULL COMMENT ''Id do plano (sem FK)'' AFTER `course_class_fk`,
-        ADD COLUMN `course_plan_name` VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL AFTER `course_plan_id`,
+        ADD COLUMN `course_plan_name` VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL AFTER `course_plan_id`,
         ADD COLUMN `course_plan_users_id` INT NULL COMMENT ''Dono do plano (sem FK)'' AFTER `course_plan_name`,
         ADD COLUMN `course_plan_stage_id` INT NULL COMMENT ''Etapa do plano (sem FK)'' AFTER `course_plan_users_id`,
         ADD COLUMN `course_plan_discipline_id` INT NULL COMMENT ''Componente do plano (sem FK)'' AFTER `course_plan_stage_id`,
@@ -141,7 +141,7 @@ SET @mr_snapshot_exists := (
 SET @mr_snapshot_sql := IF(
     @mr_snapshot_exists = 0,
     'ALTER TABLE `macete_lesson_record`
-        ADD COLUMN `plan_name` VARCHAR(150) NULL AFTER `lesson_plan_fk`,
+        ADD COLUMN `plan_name` VARCHAR(255) NULL AFTER `lesson_plan_fk`,
         ADD COLUMN `plan_code` VARCHAR(50) NULL AFTER `plan_name`,
         ADD COLUMN `plan_theme` VARCHAR(255) NULL AFTER `plan_code`,
         ADD COLUMN `plan_users_id` INT NULL COMMENT ''Dono do plano (sem FK)'' AFTER `plan_theme`,
