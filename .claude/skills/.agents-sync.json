@@ -1,0 +1,11 @@
+{
+    "source": ".agents/skills",
+    "skills": [
+        "tag-secure-controller",
+        "tag-task-runner"
+    ],
+    "files": [
+        "tag-secure-controller/SKILL.md",
+        "tag-task-runner/SKILL.md"
+    ]
+}

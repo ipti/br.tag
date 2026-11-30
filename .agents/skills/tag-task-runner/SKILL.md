@@ -69,7 +69,7 @@ Para cada card solicitado:
 1. **Implementar / corrigir (`Refatorador`):**
    - Na tentativa 1: execute os passos do card seguindo a skill/playbook indicado.
    - Nas tentativas 2–3: corrija exatamente os achados listados pelo QA e pelo Guardião na rodada anterior.
-   - Altere **somente** arquivos listados em `write_scope`. Nunca toque em `forbidden` nem em arquivos com dono (`composer.json`, `app/config/main.php`, `themes/default/views/layouts/`, `sass/scss/main.scss`, `.github/workflows/`, `app/models/`), exceto quando o card declarar explicitamente ser um **card do coordenador** com esses arquivos em `write_scope`.
+   - Altere **somente** arquivos listados em `write_scope`. Nunca toque em `forbidden` nem em arquivos com dono listados em `.agents/tasks/README.md` (`composer.json`, `app/config/main.php`, `themes/default/views/layouts/`, `sass/scss/main.scss`, `.github/workflows/`, `app/models/`), exceto quando o card declarar explicitamente ser um **card do coordenador** com esses arquivos em `write_scope`.
 2. **Testar e rodar gates (`QA`):**
    - Escreva/atualize os testes pedidos pelo card.
    - Rode cada comando listado em `acceptance` e `scripts/check-task-scope` (quando existir).
