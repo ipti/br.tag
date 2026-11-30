@@ -132,6 +132,42 @@ final class TFrontendTest extends TestCase
         TFrontend::registerStyle($entry);
     }
 
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function stylesheetNames(): iterable
+    {
+        yield 'scss' => ['styles/main.scss'];
+        yield 'css' => ['styles/legacy.css'];
+    }
+
+    #[DataProvider('stylesheetNames')]
+    public function testRegisterEntryRefusesAStylesheet(string $entry): void
+    {
+        $this->expectException(ViteManifestException::class);
+        $this->expectExceptionMessageMatches('~registerStyle~');
+
+        TFrontend::registerEntry($entry);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function scriptNames(): iterable
+    {
+        yield 'página' => ['pages/macete/x.js'];
+        yield 'entrada global' => ['entries/app.js'];
+    }
+
+    #[DataProvider('scriptNames')]
+    public function testRegisterStyleRefusesAScript(string $entry): void
+    {
+        $this->expectException(ViteManifestException::class);
+        $this->expectExceptionMessageMatches('~registerEntry~');
+
+        TFrontend::registerStyle($entry);
+    }
+
     public function testTheDevServerNeverTurnsOnByItselfInTests(): void
     {
         // build/hot só existe enquanto o `npm run dev` roda; sem ele (ou sem TAG_DEBUG) o modo desenvolvimento é null.

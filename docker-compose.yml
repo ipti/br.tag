@@ -114,6 +114,7 @@ services:
   # O serviço `sass` acima continua até o R2-FRONT-03: os layouts ainda leem /sass/css/main.css.
   node:
     image: node:26-alpine
+    profiles: [frontend] # `docker compose up` não o sobe (sairia na hora); `docker compose run node ...` o usa normalmente
     working_dir: /app
     volumes:
       - .:/app

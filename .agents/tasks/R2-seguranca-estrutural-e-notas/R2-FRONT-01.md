@@ -135,7 +135,8 @@ git status --short themes sass   # esperado: vazio
   - **`legacyBridgeTag` é sempre do build** (um script clássico não passa pelo servidor de desenvolvimento).
   - **nginx com `location ~ ^/build/(bridge/)?assets/`** (regex) e não `^~`: assim cobre também `build/bridge/assets/`, que tem hash no nome, e fica antes dos regex de estáticos (6 meses). O manifest (`build/.vite/`) segue negado pela regra de dotpastas.
   - **`.gitignore` ignorava `frontend/vendor/` em silêncio** (a regra `vendor` é solta, como a `db` do R1-BASE-07): o alias `jquery` quebraria o build do Docker no CI. Abri a exceção `!/frontend/vendor/`.
-  - **Dependência nova no `docker build`:** o estágio `frontend` roda `npm ci`, então o build da imagem passa a precisar do registro npm (o lock fixa as versões).
+  - **Dependência nova no `docker build`:** o estágio `frontend` roda `npm ci`, então o build da imagem passa a precisar do registro npm (o lock fixa as versões: 91 pacotes, todos com `integrity` e do `registry.npmjs.org`).
+  - **Do guardião, já aplicado:** `registerEntry` recusa um `.scss`/`.css` e `registerStyle` recusa um `.js` (a checagem é pelo nome, então falha igual em desenvolvimento e em produção; antes, em produção, um `.css` entraria como `<script type="module">`); o serviço `node` ganhou `profiles: [frontend]`, então `docker compose up` deixa de criar um container que sai na hora, e o `docker compose run node ...` dos atalhos continua funcionando (conferido). Consequência: `docker compose down -v` sem `--profile frontend` não remove o volume `node_modules` (inofensivo, é reaproveitado).
 
 - **Achados do experimento com o design system** (não entra no repositório; é insumo do R2-FRONT-03): o Vite compila `sass/scss/main.scss` inteiro (CSS de 57 kB). O Sass avisou que a depreciação `mixed-decls` é **obsoleta** e que silenciá-la "pode mudar o comportamento": não a silenciei; troquei por `if-function`, que era a que faltava, e o build ficou sem avisos com o mesmo CSS (mesmo hash). As imagens e fontes com caminho absoluto (`/themes/default/...`) ficam como estão; as relativas (`../../themes/default/img/...`) continuam certas porque o CSS sai de `/build/assets/`, dois níveis abaixo da raiz.
 
@@ -143,12 +144,12 @@ git status --short themes sass   # esperado: vazio
 
 | Verificação | Resultado |
 |---|---|
-| `phpunit` (Unit + Integration) | **OK, 117 testes, 347 asserções** |
+| `phpunit` (Unit + Integration) | **OK, 121 testes, 355 asserções** |
 | `phpstan -c phpstan.src.neon` (nível max, sem baseline) | **[OK] No errors** |
 | `phpstan -c phpstan.legacy.neon` (inclui o `TFrontend.php` novo) | **[OK] No errors**, baseline inalterada |
 | `php-cs-fixer` (config `src`, e `dist` nos arquivos alterados) | sem diferenças |
 | `docker build .` (estágio `prod`) | concluído; `/app/build` com `assets/`, `bridge/` e o manifest; `/app/frontend` removido |
-| nginx dentro dessa imagem | asset com hash: 200, `max-age=31536000` e `public, immutable`; `build/bridge/assets/`: igual; manifests: **403**; `build/hot`: não é servido como arquivo; asset inexistente: 404; estático de fora do build: segue em 6 meses; `nginx -t` ok |
+| nginx dentro dessa imagem | asset com hash: 200, `max-age=31536000` e `public, immutable`; `build/bridge/assets/`: igual; manifests: **403**; `build/hot`: não é servido como arquivo; asset inexistente: 404; estático de fora do build: segue em 6 meses; `nginx -t` ok. **Depois da revisão:** `/vite.config.js`, `/vite.bridge.config.js` e `/package.json` dão **403** (os dois `vite*.config.js` eram servidos publicamente, com cache de 6 meses; sem segredo, mas era exposição do toolchain) |
 | `docker compose config` e `docker compose run node ... npm run build` | ok; `build/` apareceu no host |
 | `docker compose run --rm --service-ports node ... npm run dev` | `build/hot` apareceu **no host**, `127.0.0.1:5173/@vite/client` deu 200 e serviu os módulos; ao parar, o `build/hot` sumiu e a porta fechou |
 | `TFrontend` numa requisição web real (sonda temporária só no container: duas entradas que compartilham um módulo com CSS, um `.scss`, a ponte, `jsonScript` e `layoutConfig`) | **produção:** `<link rel="modulepreload">` do chunk compartilhado, os 3 `<link rel="stylesheet">`, os 2 `<script type="module">` antes do `</body>`, a ponte clássica e o JSON com `</script>` escapado (`<\/script>`). **Desenvolvimento com `build/hot`:** `@vite/client` uma vez, o `.scss` e as entradas como módulos do servidor do Vite. Sem `hot`, ou com `hot` malicioso, usa o build. Em produção o `hot` é ignorado. Entrada inexistente e nome inválido dão mensagem clara |
@@ -161,5 +162,9 @@ git status --short themes sass   # esperado: vazio
   - **O estágio `dev` do `Dockerfile` não foi construído** (só o `prod`, que é o padrão); ele herda o `base`, onde entra o `build/`. No dev o compose monta `.:/app` por cima, então o `build/` vem do host (`composer front:build`).
   - **No Windows o bind mount não dispara eventos de arquivo:** o compose liga `VITE_USE_POLLING=true`. Não testei a recarga automática no navegador.
   - **`entries/app.js` é um módulo vazio** (só para o manifest não ficar vazio); o R3-FRONT-05 o preenche.
+  - **O `build/hot` pode se perder em dois casos que não verifiquei** (apontados pelo guardião): se o `vite.config.js` mudar com o servidor no ar, o Vite o reinicia e o `once('listening')` pode não regravar o arquivo (o PHP cai em silêncio para o `build/`); e um `npm run build` com o servidor no ar apaga o `build/hot` (`emptyOutDir`). Sintoma: a página volta a usar o build sem aviso. Reiniciar o `composer front:dev` resolve.
+  - **`jsonScript` lança `JsonException` com UTF-8 inválido** (como o `renderJson` do R1-BASE-07): texto de usuário com bytes inválidos viraria erro 500. Nenhuma view usa o método ainda; decidir entre `JSON_INVALID_UTF8_SUBSTITUTE` e tratar na origem quando o primeiro uso real aparecer.
+  - **Limites do ambiente de desenvolvimento:** o CORS do servidor do Vite assume que o app é acessado como `localhost` (outro hostname ou IP da rede falha); `node:26-alpine` é uma tag flutuante, sem digest (como `ipti/yii2:8.3-fpm`); em host Linux o `docker compose run node` roda como root e deixa `build/` com esse dono.
+  - **Decisões para quem revisa:** (1) o `write_scope` do card foi ampliado pelo próprio executor (lista na seção "Diferenças"); como o `check-task-scope` lê o card da branch, a checagem é circular, então vale conferir esse escopo contra o card da `docs/plano-modernizacao`; (2) o `docker build` depender do registro npm é aceitável, ou prefere um espelho ou cache?
   - **O `check-task-scope` não rodou aqui** (precisa do `vendor`); conferi o escopo à mão e o job do CI o confirma.
 - **Riscos:** médio-baixo. A mudança é aditiva (nenhuma página usa o novo código); os pontos sensíveis são o `Dockerfile` (agora com um estágio que depende do npm) e o nginx (um `location` novo antes das negações, validado com `nginx -t` e por HTTP). Rollback: reverter o commit.

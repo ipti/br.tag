@@ -43,6 +43,7 @@ class TFrontend
     public static function registerEntry(string $entry, int $position = CClientScript::POS_END): void
     {
         self::assertEntryName($entry);
+        self::assertKind($entry, false);
         $clientScript = self::clientScript();
         $devServer = self::devServerUrl();
 
@@ -74,6 +75,7 @@ class TFrontend
     public static function registerStyle(string $entry): void
     {
         self::assertEntryName($entry);
+        self::assertKind($entry, true);
         $clientScript = self::clientScript();
         $devServer = self::devServerUrl();
 
@@ -206,6 +208,22 @@ class TFrontend
         $app = Yii::app();
 
         return $app->getClientScript();
+    }
+
+    /**
+     * Uma entrada de estilo (`.scss`) vai num <link>; uma de JavaScript, num <script type="module">. Trocar uma pela
+     * outra registraria um `.css` como script (ou um `.js` como folha de estilo) em produção, e em desenvolvimento
+     * funcionaria por acaso. O nome decide, então a falha aparece igual nos dois modos.
+     */
+    private static function assertKind(string $entry, bool $expectStyle): void
+    {
+        $isStyle = preg_match('~\.s?css$~', $entry) === 1;
+
+        if ($isStyle !== $expectStyle) {
+            throw new ViteManifestException($expectStyle
+                ? 'A entrada "' . $entry . '" não é uma folha de estilo (.scss). Para JavaScript use TFrontend::registerEntry().'
+                : 'A entrada "' . $entry . '" é uma folha de estilo. Use TFrontend::registerStyle().');
+        }
     }
 
     /** O nome vira parte de uma URL e do manifest: só caminhos simples, sem `..`. */
