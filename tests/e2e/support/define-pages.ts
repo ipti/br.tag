@@ -13,6 +13,8 @@ export interface PageDef {
   mask?: string[];
   /** Seletor que indica que a página terminou de montar (opcional). */
   ready?: string;
+  /** Passo antes de abrir a página (por exemplo, entrar num portal com login próprio). */
+  prepare?: (page: import('@playwright/test').Page) => Promise<void>;
   /**
    * Defeito conhecido da aplicação (não do teste). O smoke vira "falha esperada" (`test.fail`): continua
    * rodando, e quando a página for corrigida o teste passa a falhar para você remover esta marca.
@@ -45,6 +47,7 @@ export function definePages(group: string, pages: PageDef[], options: { unauthen
         if (def.knownIssue) {
           test.fail(true, `Defeito conhecido (${def.knownIssue.removedBy}): ${def.knownIssue.reason}`);
         }
+        if (def.prepare) await def.prepare(page);
         const response = await page.goto(urlOf(def));
         expect(response?.status(), `status HTTP de ${urlOf(def)}`).toBeLessThan(400);
         if (def.ready) await page.locator(def.ready).first().waitFor();
@@ -60,6 +63,7 @@ export function definePages(group: string, pages: PageDef[], options: { unauthen
 
       test(`${def.id}: ${def.title} @visual`, async ({ page }) => {
         test.skip(!!def.knownIssue, `Defeito conhecido (${def.knownIssue?.removedBy}): sem snapshot-base de página quebrada`);
+        if (def.prepare) await def.prepare(page);
         await page.goto(urlOf(def));
         if (def.ready) await page.locator(def.ready).first().waitFor();
         await page.waitForLoadState('networkidle');

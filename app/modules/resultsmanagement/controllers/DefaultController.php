@@ -2,6 +2,8 @@
 
 class DefaultController extends Controller
 {
+    /** Layout com o menu do TAG (decisão do R1-FRONT-06; antes caía no padrão column1, o layout Blueprint). */
+    public $layout = 'webroot.themes.default.views.layouts.fullmenu';
     public $headerDescription = '';
 
     public function actionIndex()
