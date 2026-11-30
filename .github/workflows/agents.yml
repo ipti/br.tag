@@ -1,0 +1,29 @@
+name: Agent Skills Sync Check
+
+on:
+  pull_request:
+    paths:
+      - ".agents/skills/**"
+      - ".claude/skills/**"
+      - "scripts/sync-agent-skills"
+      - ".github/workflows/agents.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-skills-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: none
+
+      - name: Verify .agents/skills and .claude/skills are in sync
+        run: php scripts/sync-agent-skills --check

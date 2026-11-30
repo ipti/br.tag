@@ -6,7 +6,7 @@ module: plataforma
 type: docs
 skill: tag-task-runner
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: []
 size: P
 risk: baixo
@@ -82,11 +82,11 @@ Duas skills no padrão Agent Skills, um script que as copia para `.claude/skills
 - Os scripts `check-task-scope` e `inventory-actions` (R1-AGT-02 e R1-AGT-03).
 
 ## Critérios de aceite
-- [ ] Existem as duas skills em `.agents/skills/` com `name` e `description` válidos e todo o conteúdo mínimo acima.
-- [ ] `scripts/sync-agent-skills` copia para `.claude/skills/` e o `--check` sai com 0 depois da cópia e com 1 depois de uma alteração manual.
-- [ ] `composer agents:sync` e `agents:check` existem.
-- [ ] O workflow `agents.yml` falha quando as cópias divergem.
-- [ ] **O sistema não muda:** nenhum arquivo de `app/` ou `themes/` foi alterado.
+- [x] Existem as duas skills em `.agents/skills/` com `name` e `description` válidos e todo o conteúdo mínimo acima.
+- [x] `scripts/sync-agent-skills` copia para `.claude/skills/` e o `--check` sai com 0 depois da cópia e com 1 depois de uma alteração manual.
+- [x] `composer agents:sync` e `agents:check` existem.
+- [x] O workflow `agents.yml` falha quando as cópias divergem (validado com `actionlint` e execução local do comando exato em divergência; execução remota no GitHub Actions ocorre ao abrir o PR).
+- [x] **O sistema não muda:** nenhum arquivo de `app/` ou `themes/` foi alterado.
 
 ## Como verificar
 ```bash
@@ -99,4 +99,38 @@ composer agents:sync
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+### Feito
+- Revisada e mantida `.agents/skills/tag-task-runner/SKILL.md` (com referência explícita à lista de arquivos com dono em `.agents/tasks/README.md`, atendendo a todos os requisitos mínimos do card).
+- Criada `.agents/skills/tag-secure-controller/SKILL.md` cobrindo controle de acesso (`filters`/`accessRules`, `TagUtils::isAdmin()`/`isSuperuser()`/`checkAccess()`, proibição de `Yii::app()->user->checkAccess()`, `'users' => ['@']` na mesma regra da `'expression'`, rotas públicas), SQL injection (bind params, `addInCondition`, `FILTER_VALIDATE_INT`, `school`/`year` tratados como não confiáveis, validação de `Role` via `TRole::tryFrom()`), preparação para CSRF e matriz de verificação via `curl`.
+- Criado `scripts/sync-agent-skills` (PHP 8.3 puro, `#!/usr/bin/env php`, sem dependências): valida frontmatter YAML (`name` igual à pasta, `description` não vazia, com suporte a blocos multiline `>`/`>-`/`|`/`|-`), normaliza quebras de linha para LF, copia `.agents/skills/<skill>/` para `.claude/skills/<skill>/`, mantém o manifesto determinístico `.claude/skills/.agents-sync.json` e remove apenas órfãos gerenciados (preservando eventuais skills pessoais em `.claude/skills/`). No modo `--check`, não grava nada e sai com código `1` listando ausentes, diferentes, órfãos ou manifesto desatualizado.
+- Adicionados os scripts `agents:sync` e `agents:check` em `composer.json` (rodando em `tag-app`, com permissão de escrita confirmada no bind mount).
+- Criado `.github/workflows/agents.yml` (`pull_request` filtrado pelos caminhos de skills/script + `workflow_dispatch`, PHP 8.3 com `tools: none`, rodando `php scripts/sync-agent-skills --check`).
+- Executado `composer agents:sync` e geradas/atualizadas as cópias em `.claude/skills/` + `.claude/skills/.agents-sync.json`.
+
+### Decisões
+- **Manifesto determinístico sem timestamp:** `.claude/skills/.agents-sync.json` grava apenas `source`, `skills` e `files` ordenados alfabeticamente, evitando diffs espúrios em execuções repetidas de `composer agents:sync`.
+- **Integração futura no `R1-CI-01`:** `.github/workflows/agents.yml` foi criado como workflow enxuto dedicado (conforme passo 5); o `R1-CI-01` pode incorporá-lo como job do `ci.yml` unificado se desejar.
+- **Nota sobre `school` e `year` na skill `tag-secure-controller`:** o `R0-SQL-01` já endureceu `SiteController::actionChangeSchool/ChangeYear`, mas a skill mantém a diretriz de sempre parametrizar `user->school` e `user->year` em SQL (defesa em profundidade).
+
+### Gates
+| Comando / Verificação | Resultado |
+|---|---|
+| `docker exec tag-app php -l /app/scripts/sync-agent-skills` | **PASS** (`No syntax errors detected`) |
+| Validação JSON de `composer.json` | **PASS** |
+| `docker exec tag-app php /app/scripts/sync-agent-skills` (escrita como `www-data` no bind mount) | **PASS** (`exit 0`, 2 skills / 2 arquivos sincronizados) |
+| `docker exec tag-app php /app/scripts/sync-agent-skills --check` | **PASS** (`exit 0`) |
+| `composer run agents:sync` e `composer run agents:check` | **PASS** (`exit 0` em ambos) |
+| Teste negativo: alterar `.claude/skills/tag-task-runner/SKILL.md` e rodar `--check` | **PASS** (`exit 1`, listou `[diferente] .claude/skills/tag-task-runner/SKILL.md`; restauração voltou para `exit 0`) |
+| Testes de borda em `/tmp/sync-test` (CRLF→LF, preservação de skill pessoal, detecção/remoção de órfão gerenciado, erro em `name` divergente) | **PASS** (`EDGE_CASE_TESTS=ALL_PASSED`) |
+| `docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest .github/workflows/agents.yml` | **PASS** (`exit 0`, sem erros) |
+| `git status --short app themes` | **PASS** (vazio; zero alterações em código de produção) |
+| Execução do workflow `agents.yml` no GitHub Actions | **Não verificado localmente** (executa ao abrir PR) |
+| Revisão cruzada do Guardião (`tag-plan-guardian`) em outro provedor | **PENDENTE** (checagem local de `write_scope`/`forbidden`: APROVADO) |
+
+### Pendências e issues sugeridas
+- No `R1-CI-01`, avaliar incorporar o job `check-skills-sync` de `.github/workflows/agents.yml` ao `ci.yml` unificado.
+- Atenção no merge paralelo com `R1-BASE-02` e `R1-FRONT-02`: todos adicionam linhas em `composer.json` (seções distintas ou final de `scripts`), podendo exigir resolução trivial de merge.
+
+### Riscos
+- **Revisão humana obrigatória** (card do coordenador: edita `composer.json` e cria `.github/workflows/agents.yml`).
+- **Rollback:** reverter o commit da branch `task/R1-AGT-01`.

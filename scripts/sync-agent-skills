@@ -1,0 +1,417 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Sincroniza as skills de .agents/skills/ (fonte unica) para .claude/skills/
+ * (copias para o Claude Code, com normalizacao de quebras de linha para LF).
+ *
+ * Uso:
+ *   php scripts/sync-agent-skills           # valida e sincroniza .agents/skills -> .claude/skills
+ *   php scripts/sync-agent-skills --check   # valida e verifica divergencias sem gravar (exit 1 se divergir)
+ *
+ * Regras:
+ * - Valida todas as skills em .agents/skills/<skill>/SKILL.md (frontmatter com name == <skill> e description nao vazia).
+ * - Registra arquivos gerenciados em .claude/skills/.agents-sync.json para remover apenas copias orfas criadas pelo script,
+ *   preservando eventuais skills pessoais em .claude/skills/.
+ */
+
+$args = array_slice($argv, 1);
+$checkOnly = false;
+$rootDir = dirname(__DIR__);
+
+foreach ($args as $arg) {
+    if ($arg === '--check') {
+        $checkOnly = true;
+        continue;
+    }
+    if (str_starts_with($arg, '--root=')) {
+        $rootDir = rtrim(substr($arg, 7), '/\\');
+        continue;
+    }
+    if ($arg === '--help' || $arg === '-h') {
+        echo "Uso: php scripts/sync-agent-skills [--check] [--root=<dir>]\n";
+        exit(0);
+    }
+    fwrite(STDERR, "Opcao desconhecida: {$arg}\n");
+    exit(1);
+}
+
+$sourceBase = $rootDir . DIRECTORY_SEPARATOR . '.agents' . DIRECTORY_SEPARATOR . 'skills';
+$targetBase = $rootDir . DIRECTORY_SEPARATOR . '.claude' . DIRECTORY_SEPARATOR . 'skills';
+$manifestPath = $targetBase . DIRECTORY_SEPARATOR . '.agents-sync.json';
+
+if (!is_dir($sourceBase)) {
+    fwrite(STDERR, "Diretorio fonte nao encontrado: {$sourceBase}\n");
+    exit(1);
+}
+
+/**
+ * Normaliza quebras de linha para LF (\n).
+ */
+function normalizeLf(string $content): string
+{
+    return str_replace(["\r\n", "\r"], "\n", $content);
+}
+
+/**
+ * Analisa o frontmatter YAML minimo (name e description) de um SKILL.md.
+ * Suporta escalares de linha unica (com ou sem aspas) e blocos multiline (> / >- / | / |-).
+ *
+ * @return array{name: ?string, description: ?string, error: ?string}
+ */
+function parseSkillFrontmatter(string $content): array
+{
+    $normalized = normalizeLf($content);
+    if (!preg_match('/\A---\n(.*?)\n---(?:\n|\z)/s', $normalized, $matches)) {
+        return ['name' => null, 'description' => null, 'error' => 'frontmatter YAML ausente ou malformado'];
+    }
+
+    $lines = explode("\n", $matches[1]);
+    $fields = [];
+    $count = count($lines);
+
+    for ($i = 0; $i < $count; $i++) {
+        $line = $lines[$i];
+        if (trim($line) === '' || str_starts_with(ltrim($line), '#')) {
+            continue;
+        }
+        if (!preg_match('/^([A-Za-z0-9_-]+)\s*:\s*(.*)$/', $line, $m)) {
+            continue;
+        }
+
+        $key = $m[1];
+        $rawVal = trim($m[2]);
+
+        if (in_array($rawVal, ['>', '>-', '|', '|-'], true)) {
+            $blockLines = [];
+            while ($i + 1 < $count) {
+                $next = $lines[$i + 1];
+                if (trim($next) === '' || preg_match('/^[ \t]+/', $next)) {
+                    $blockLines[] = trim($next);
+                    $i++;
+                } else {
+                    break;
+                }
+            }
+            $fields[$key] = trim(implode(' ', array_filter($blockLines, static fn (string $l): bool => $l !== '')));
+        } else {
+            if (
+                (str_starts_with($rawVal, '"') && str_ends_with($rawVal, '"') && strlen($rawVal) >= 2)
+                || (str_starts_with($rawVal, "'") && str_ends_with($rawVal, "'") && strlen($rawVal) >= 2)
+            ) {
+                $rawVal = substr($rawVal, 1, -1);
+            }
+            $fields[$key] = trim($rawVal);
+        }
+    }
+
+    return [
+        'name' => $fields['name'] ?? null,
+        'description' => $fields['description'] ?? null,
+        'error' => null,
+    ];
+}
+
+/**
+ * Coleta todas as skills e seus arquivos relativos a partir de .agents/skills/.
+ *
+ * @return array{skills: array<string, list<string>>, files: array<string, string>, errors: list<string>}
+ */
+function scanSourceSkills(string $sourceBase): array
+{
+    $entries = scandir($sourceBase);
+    if ($entries === false) {
+        return ['skills' => [], 'files' => [], 'errors' => ["Nao foi possivel ler {$sourceBase}"]];
+    }
+
+    $skills = [];
+    $files = [];
+    $errors = [];
+
+    sort($entries, SORT_STRING);
+    foreach ($entries as $entry) {
+        if ($entry === '.' || $entry === '..' || str_starts_with($entry, '.')) {
+            continue;
+        }
+        $skillDir = $sourceBase . DIRECTORY_SEPARATOR . $entry;
+        if (!is_dir($skillDir)) {
+            continue;
+        }
+
+        $skillMdPath = $skillDir . DIRECTORY_SEPARATOR . 'SKILL.md';
+        if (!is_file($skillMdPath)) {
+            $errors[] = ".agents/skills/{$entry}: SKILL.md ausente";
+            continue;
+        }
+
+        $rawMd = file_get_contents($skillMdPath);
+        if ($rawMd === false) {
+            $errors[] = ".agents/skills/{$entry}/SKILL.md: erro ao ler arquivo";
+            continue;
+        }
+
+        $meta = parseSkillFrontmatter($rawMd);
+        if ($meta['error'] !== null) {
+            $errors[] = ".agents/skills/{$entry}/SKILL.md: {$meta['error']}";
+        } else {
+            if ($meta['name'] === null || $meta['name'] === '') {
+                $errors[] = ".agents/skills/{$entry}/SKILL.md: campo 'name' ausente ou vazio";
+            } elseif ($meta['name'] !== $entry) {
+                $errors[] = ".agents/skills/{$entry}/SKILL.md: 'name' ({$meta['name']}) difere do nome da pasta ({$entry})";
+            }
+            if ($meta['description'] === null || $meta['description'] === '') {
+                $errors[] = ".agents/skills/{$entry}/SKILL.md: campo 'description' ausente ou vazio";
+            }
+        }
+
+        $skillFiles = [];
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($skillDir, FilesystemIterator::SKIP_DOTS)
+        );
+        foreach ($iterator as $fileInfo) {
+            if (!$fileInfo->isFile()) {
+                continue;
+            }
+            $absPath = $fileInfo->getPathname();
+            $relFromSource = str_replace('\\', '/', substr($absPath, strlen($sourceBase) + 1));
+            $rawContent = file_get_contents($absPath);
+            if ($rawContent === false) {
+                $errors[] = ".agents/skills/{$relFromSource}: erro ao ler arquivo";
+                continue;
+            }
+            $files[$relFromSource] = normalizeLf($rawContent);
+            $skillFiles[] = $relFromSource;
+        }
+
+        sort($skillFiles, SORT_STRING);
+        $skills[$entry] = $skillFiles;
+    }
+
+    ksort($skills, SORT_STRING);
+    ksort($files, SORT_STRING);
+
+    return ['skills' => $skills, 'files' => $files, 'errors' => $errors];
+}
+
+/**
+ * Le o manifesto de arquivos gerenciados em .claude/skills/.agents-sync.json.
+ *
+ * @return array{exists: bool, valid: bool, skills: list<string>, files: list<string>}
+ */
+function readManifest(string $manifestPath): array
+{
+    if (!is_file($manifestPath)) {
+        return ['exists' => false, 'valid' => true, 'skills' => [], 'files' => []];
+    }
+    $raw = file_get_contents($manifestPath);
+    if ($raw === false) {
+        return ['exists' => true, 'valid' => false, 'skills' => [], 'files' => []];
+    }
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded) || !isset($decoded['files']) || !is_array($decoded['files'])) {
+        return ['exists' => true, 'valid' => false, 'skills' => [], 'files' => []];
+    }
+    $skills = isset($decoded['skills']) && is_array($decoded['skills']) ? array_values(array_map('strval', $decoded['skills'])) : [];
+    $files = array_values(array_map('strval', $decoded['files']));
+    sort($skills, SORT_STRING);
+    sort($files, SORT_STRING);
+
+    return ['exists' => true, 'valid' => true, 'skills' => $skills, 'files' => $files];
+}
+
+/**
+ * Serializa o manifesto de forma deterministica (LF no final).
+ *
+ * @param list<string> $skills
+ * @param list<string> $files
+ */
+function encodeManifest(array $skills, array $files): string
+{
+    sort($skills, SORT_STRING);
+    sort($files, SORT_STRING);
+
+    $payload = [
+        'source' => '.agents/skills',
+        'skills' => array_values($skills),
+        'files' => array_values($files),
+    ];
+
+    return json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+}
+
+/**
+ * Remove diretorios vazios sob $stopDir ao apagar arquivos orfaos.
+ */
+function pruneEmptyDirs(string $dir, string $stopDir): void
+{
+    $stopReal = realpath($stopDir);
+    while (is_dir($dir)) {
+        $dirReal = realpath($dir);
+        if ($dirReal === false || $stopReal === false || $dirReal === $stopReal) {
+            break;
+        }
+        $items = scandir($dir);
+        if ($items === false || count(array_diff($items, ['.', '..'])) > 0) {
+            break;
+        }
+        if (!@rmdir($dir)) {
+            break;
+        }
+        $dir = dirname($dir);
+    }
+}
+
+$scan = scanSourceSkills($sourceBase);
+if (count($scan['errors']) > 0) {
+    fwrite(STDERR, "Erros de validacao nas skills em .agents/skills/:\n");
+    foreach ($scan['errors'] as $err) {
+        fwrite(STDERR, "  - {$err}\n");
+    }
+    exit(1);
+}
+
+$sourceFiles = $scan['files'];
+$sourceSkillNames = array_keys($scan['skills']);
+$sourceRelList = array_keys($sourceFiles);
+$manifest = readManifest($manifestPath);
+$expectedManifestJson = encodeManifest($sourceSkillNames, $sourceRelList);
+
+// Identifica arquivos orfaos apenas entre os previamente gerenciados pelo manifesto
+// ou dentro de diretorios de skills atualmente gerenciadas.
+$managedSet = array_fill_keys($manifest['files'], true);
+$managedSkillDirs = array_unique(array_merge($manifest['skills'], $sourceSkillNames));
+
+$existingManagedFiles = [];
+foreach ($managedSkillDirs as $skillName) {
+    $targetSkillDir = $targetBase . DIRECTORY_SEPARATOR . $skillName;
+    if (!is_dir($targetSkillDir)) {
+        continue;
+    }
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($targetSkillDir, FilesystemIterator::SKIP_DOTS)
+    );
+    foreach ($iterator as $fileInfo) {
+        if (!$fileInfo->isFile()) {
+            continue;
+        }
+        $absPath = $fileInfo->getPathname();
+        $rel = str_replace('\\', '/', substr($absPath, strlen($targetBase) + 1));
+        $existingManagedFiles[$rel] = true;
+    }
+}
+foreach (array_keys($managedSet) as $rel) {
+    if (is_file($targetBase . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel))) {
+        $existingManagedFiles[$rel] = true;
+    }
+}
+
+$missing = [];
+$different = [];
+$orphaned = [];
+
+foreach ($sourceFiles as $rel => $expectedContent) {
+    $targetPath = $targetBase . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+    if (!is_file($targetPath)) {
+        $missing[] = $rel;
+        continue;
+    }
+    $actualRaw = file_get_contents($targetPath);
+    if ($actualRaw === false || normalizeLf($actualRaw) !== $expectedContent || $actualRaw !== $expectedContent) {
+        $different[] = $rel;
+    }
+}
+
+foreach (array_keys($existingManagedFiles) as $rel) {
+    if (!array_key_exists($rel, $sourceFiles)) {
+        $orphaned[] = $rel;
+    }
+}
+
+sort($missing, SORT_STRING);
+sort($different, SORT_STRING);
+sort($orphaned, SORT_STRING);
+
+$manifestOutOfDate = !$manifest['exists']
+    || !$manifest['valid']
+    || normalizeLf((string) @file_get_contents($manifestPath)) !== $expectedManifestJson;
+
+if ($checkOnly) {
+    $hasDivergence = count($missing) > 0 || count($different) > 0 || count($orphaned) > 0 || $manifestOutOfDate;
+    if ($hasDivergence) {
+        fwrite(STDERR, "Divergencias detectadas entre .agents/skills/ e .claude/skills/:\n");
+        foreach ($missing as $rel) {
+            fwrite(STDERR, "  [ausente]   .claude/skills/{$rel}\n");
+        }
+        foreach ($different as $rel) {
+            fwrite(STDERR, "  [diferente] .claude/skills/{$rel}\n");
+        }
+        foreach ($orphaned as $rel) {
+            fwrite(STDERR, "  [orfao]     .claude/skills/{$rel}\n");
+        }
+        if ($manifestOutOfDate) {
+            fwrite(STDERR, "  [manifesto] .claude/skills/.agents-sync.json ausente ou desatualizado\n");
+        }
+        fwrite(STDERR, "\nExecute 'php scripts/sync-agent-skills' (ou 'composer agents:sync') para sincronizar.\n");
+        exit(1);
+    }
+
+    echo sprintf(
+        "OK: %d skill(s) (%d arquivo(s)) sincronizadas entre .agents/skills/ e .claude/skills/.\n",
+        count($sourceSkillNames),
+        count($sourceRelList)
+    );
+    exit(0);
+}
+
+// Modo sincronizacao: grava arquivos normalizados em LF e limpa orfaos gerenciados
+if (!is_dir($targetBase) && !mkdir($targetBase, 0775, true) && !is_dir($targetBase)) {
+    fwrite(STDERR, "Nao foi possivel criar {$targetBase}\n");
+    exit(1);
+}
+
+$copied = 0;
+foreach ($sourceFiles as $rel => $expectedContent) {
+    $targetPath = $targetBase . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+    $dir = dirname($targetPath);
+    if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
+        fwrite(STDERR, "Nao foi possivel criar diretorio {$dir}\n");
+        exit(1);
+    }
+    $current = is_file($targetPath) ? file_get_contents($targetPath) : false;
+    if ($current !== $expectedContent) {
+        if (file_put_contents($targetPath, $expectedContent) === false) {
+            fwrite(STDERR, "Nao foi possivel gravar {$targetPath}\n");
+            exit(1);
+        }
+        $copied++;
+    }
+}
+
+$removed = 0;
+foreach ($orphaned as $rel) {
+    $targetPath = $targetBase . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
+    if (is_file($targetPath)) {
+        if (!unlink($targetPath)) {
+            fwrite(STDERR, "Nao foi possivel remover orfao {$targetPath}\n");
+            exit(1);
+        }
+        pruneEmptyDirs(dirname($targetPath), $targetBase);
+        $removed++;
+    }
+}
+
+if (file_put_contents($manifestPath, $expectedManifestJson) === false) {
+    fwrite(STDERR, "Nao foi possivel gravar manifesto {$manifestPath}\n");
+    exit(1);
+}
+
+echo sprintf(
+    "Sincronizado: %d skill(s), %d arquivo(s) no total (%d atualizado(s), %d orfao(s) removido(s)).\n",
+    count($sourceSkillNames),
+    count($sourceRelList),
+    $copied,
+    $removed
+);
+exit(0);
