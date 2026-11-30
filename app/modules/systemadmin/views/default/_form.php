@@ -68,8 +68,11 @@ $form = $this->beginWidget('CActiveForm', array(
                                 <div class="t-field-select">
                                     <?php echo CHtml::label(Yii::t('default', 'Role'), 's2id_Role', array('class' => 't-field-select__label required', 'required' => true)); ?>
                                     <?php
+                                    $roleCondition = TagUtils::isSuperuser()
+                                        ? 'type = 2 ORDER BY name'
+                                        : "type = 2 AND name <> 'superuser' ORDER BY name";
                                     $roles = CHtml::listData(
-                                        AuthItem::model()->findAll("type = 2 AND name <> 'superuser' ORDER BY name"),
+                                        AuthItem::model()->findAll($roleCondition),
                                         'name',
                                         'name'
                                     );
