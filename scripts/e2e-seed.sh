@@ -35,9 +35,10 @@ case "$DB_NAME" in
   *) echo "DB_NAME deve começar com 'demo.' (o seed só roda em base de desenvolvimento)." >&2; exit 1 ;;
 esac
 
-mysql_exec() { docker exec -i "$DB_CONTAINER" mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$@" 2>/dev/null; }
+# A senha vai por MYSQL_PWD (sem o aviso do -p na linha de comando), e os erros do mysql NÃO são escondidos.
+mysql_exec() { docker exec -i -e MYSQL_PWD="$MYSQL_ROOT_PASSWORD" "$DB_CONTAINER" mysql -uroot --default-character-set=utf8mb4 "$@"; }
 
-tables="$(mysql_exec -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}'" || echo 0)"
+tables="$(mysql_exec -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}'" 2>/dev/null || echo 0)"
 if [ "${tables:-0}" -gt 0 ] && [ "$RECREATE" -ne 1 ]; then
   echo "O banco '${DB_NAME}' já tem ${tables} tabelas. Para apagar e recriar, use --recreate (isso destrói os dados)." >&2
   exit 1
@@ -45,10 +46,20 @@ fi
 
 [ "$RECREATE" -eq 1 ] && echo "AVISO: --recreate apaga o banco '${DB_NAME}' em '${DB_CONTAINER}'." >&2
 echo "==> Criando o banco ${DB_NAME}"
-mysql_exec -e "DROP DATABASE IF EXISTS \`${DB_NAME}\`; CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+# Logo depois de subir, o mysql pode reiniciar uma vez (entrypoint da imagem): tenta de novo antes de desistir.
+created=0
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+  if mysql_exec -e "DROP DATABASE IF EXISTS \`${DB_NAME}\`; CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"; then
+    created=1
+    break
+  fi
+  echo "mysql ainda não aceitou o comando (tentativa ${attempt}/10); aguardando..." >&2
+  sleep 3
+done
+[ "$created" -eq 1 ] || { echo "Não foi possível criar o banco ${DB_NAME}." >&2; exit 1; }
 
 # sql_mode vazio, como o mysql do docker-compose (mysqld --sql_mode="")
-load() { docker exec -i "$DB_CONTAINER" mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 --init-command="SET SESSION sql_mode=''; SET FOREIGN_KEY_CHECKS=0; SET UNIQUE_CHECKS=0;" "$DB_NAME" 2>/dev/null; }
+load() { docker exec -i -e MYSQL_PWD="$MYSQL_ROOT_PASSWORD" "$DB_CONTAINER" mysql -uroot --default-character-set=utf8mb4 --init-command="SET SESSION sql_mode=''; SET FOREIGN_KEY_CHECKS=0; SET UNIQUE_CHECKS=0;" "$DB_NAME"; }
 
 echo "==> Schema"
 load < "$SEED_DIR/schema.sql"
