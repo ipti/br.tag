@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: tag-task-runner
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R1-CI-01]
 size: P
 risk: baixo
@@ -115,6 +115,7 @@ php scripts/check-task-scope --base=origin/docs/plano-modernizacao; echo "saída
     - dentro do `write_scope` (`scripts/check-task-scope`): `EXIT=0` (`OK: 1 arquivo(s) alterado(s) dentro do write_scope do card R1-AGT-02`).
     - tocando `app/yiic.php` (`forbidden: app/**`): `EXIT=1` (`- app/yiic.php: proibido por forbidden ('app/**')`).
     - tocando `Makefile` (fora de `write_scope`): `EXIT=1` (`- Makefile: fora do write_scope (glob mais proximo: composer.lock)`).
+  - PR `#1263` no GitHub Actions: todos os 8 jobs do `ci.yml` (incluindo `Task Scope & Card Frontmatter`, `SonarCloud` e `Docker Build` sem push) + `security/snyk` passaram 100% verdes.
 - **Pendências:**
   - Caso o time queira que o check `Task Scope & Card Frontmatter` também seja obrigatório na proteção da branch `main`, adicioná-lo junto aos 7 checks do `R1-CI-01`.
 - **Riscos:**
