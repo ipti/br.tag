@@ -6,7 +6,7 @@ module: plataforma
 type: frontend
 skill: tag-task-runner
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: []
 size: P
 risk: baixo
@@ -99,6 +99,8 @@ docker exec tag-app php /app/scripts/frontend-metrics --root=tests/_data/fronten
 ls metrics/baseline
 docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:latest
 ```
+
+Decisao confirmada: contar a classe `btn` e cada classe com prefixo `btn-` em `bs2_btn`.
 
 ## Handoff
 _Preenchido por quem executar._

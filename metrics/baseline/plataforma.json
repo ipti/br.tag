@@ -1,0 +1,65 @@
+{
+    "files": {
+        "js/datatables/config.js": {
+            "js_toplevel": 2,
+            "route_literal": 1
+        },
+        "js/datatables/init.js": {
+            "js_toplevel": 2,
+            "route_literal": 1
+        },
+        "themes/default/js/common.js": {
+            "jquery_legacy": 6,
+            "js_toplevel": 2
+        },
+        "themes/default/js/util.js": {
+            "jquery_legacy": 8,
+            "js_toplevel": 61,
+            "route_literal": 5
+        },
+        "themes/default/views/layouts/_session_timer.php": {
+            "inline_script": 1,
+            "js_toplevel": 3
+        },
+        "themes/default/views/layouts/fullmenu.php": {
+            "bs2_btn": 4,
+            "bs2_row_fluid": 1,
+            "bs2_span": 1,
+            "inline_handler": 2,
+            "inline_script": 2,
+            "inline_style": 9,
+            "js_toplevel": 1
+        },
+        "themes/default/views/layouts/login.php": {
+            "inline_script": 2,
+            "js_toplevel": 1
+        },
+        "themes/default/views/layouts/reports.php": {
+            "dialogs": 1,
+            "inline_script": 1,
+            "js_toplevel": 1,
+            "register_script_file": 2
+        },
+        "themes/default/views/layouts/resultsmanagement.php": {
+            "bs2_innerLR": 1,
+            "inline_script": 1,
+            "js_toplevel": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 4,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 1,
+        "bs2_row_fluid": 1,
+        "bs2_span": 1,
+        "bs2_widget": 0,
+        "dialogs": 1,
+        "inline_handler": 2,
+        "inline_script": 7,
+        "inline_style": 9,
+        "jquery_legacy": 14,
+        "js_toplevel": 74,
+        "register_script_file": 2,
+        "route_literal": 7
+    }
+}

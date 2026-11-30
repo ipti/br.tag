@@ -1,0 +1,1 @@
+var gradeGlobal = 1;

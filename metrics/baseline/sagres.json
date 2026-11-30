@@ -1,0 +1,39 @@
+{
+    "files": {
+        "app/modules/sagres/views/default/_form.php": {
+            "bs2_control_group": 4,
+            "bs2_row_fluid": 2,
+            "bs2_span": 2,
+            "bs2_widget": 1,
+            "register_script_file": 1
+        },
+        "app/modules/sagres/views/default/inconsistencys.php": {
+            "bs2_widget": 1,
+            "inline_handler": 1,
+            "inline_style": 2
+        },
+        "app/modules/sagres/views/default/index.php": {
+            "bs2_btn": 2,
+            "inline_script": 1,
+            "inline_style": 19,
+            "js_toplevel": 9,
+            "route_literal": 2
+        }
+    },
+    "totals": {
+        "bs2_btn": 2,
+        "bs2_control_group": 4,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 2,
+        "bs2_span": 2,
+        "bs2_widget": 2,
+        "dialogs": 0,
+        "inline_handler": 1,
+        "inline_script": 1,
+        "inline_style": 21,
+        "jquery_legacy": 0,
+        "js_toplevel": 9,
+        "register_script_file": 1,
+        "route_literal": 2
+    }
+}

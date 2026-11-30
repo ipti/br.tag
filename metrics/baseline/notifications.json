@@ -1,0 +1,39 @@
+{
+    "files": {
+        "app/modules/notifications/views/inbox/_notification_item.php": {
+            "inline_style": 12
+        },
+        "app/modules/notifications/views/inbox/index.php": {
+            "inline_style": 5
+        },
+        "app/modules/notifications/views/notifications/create.php": {
+            "inline_style": 3
+        },
+        "app/modules/notifications/views/notifications/index.php": {
+            "inline_handler": 1,
+            "inline_style": 13
+        },
+        "app/modules/notifications/views/notifications/view.php": {
+            "inline_style": 19
+        },
+        "js/notifications/notifications.js": {
+            "route_literal": 4
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 0,
+        "bs2_span": 0,
+        "bs2_widget": 0,
+        "dialogs": 0,
+        "inline_handler": 1,
+        "inline_script": 0,
+        "inline_style": 52,
+        "jquery_legacy": 0,
+        "js_toplevel": 0,
+        "register_script_file": 0,
+        "route_literal": 4
+    }
+}

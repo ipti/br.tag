@@ -1,0 +1,45 @@
+{
+    "files": {
+        "app/modules/timesheet/resources/common/js/instructors.js": {
+            "jquery_legacy": 4
+        },
+        "app/modules/timesheet/resources/common/js/substituteInstructors.js": {
+            "js_toplevel": 5,
+            "route_literal": 5
+        },
+        "app/modules/timesheet/resources/common/js/timesheet.js": {
+            "jquery_legacy": 6,
+            "js_toplevel": 9
+        },
+        "app/modules/timesheet/views/timesheet/index.php": {
+            "bs2_btn": 16,
+            "bs2_row_fluid": 13,
+            "bs2_span": 22,
+            "inline_script": 1,
+            "inline_style": 17,
+            "register_script_file": 1
+        },
+        "app/modules/timesheet/views/timesheet/substituteInstructor.php": {
+            "bs2_row_fluid": 3,
+            "bs2_span": 3,
+            "inline_style": 3,
+            "register_script_file": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 16,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 16,
+        "bs2_span": 25,
+        "bs2_widget": 0,
+        "dialogs": 0,
+        "inline_handler": 0,
+        "inline_script": 1,
+        "inline_style": 20,
+        "jquery_legacy": 10,
+        "js_toplevel": 14,
+        "register_script_file": 2,
+        "route_literal": 5
+    }
+}

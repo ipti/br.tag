@@ -1,0 +1,28 @@
+{
+    "files": {
+        "app/modules/tools/views/default/index.php": {
+            "inline_handler": 3,
+            "inline_script": 1,
+            "inline_style": 22
+        },
+        "app/modules/tools/views/default/viewLogs.php": {
+            "inline_style": 3
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 0,
+        "bs2_span": 0,
+        "bs2_widget": 0,
+        "dialogs": 0,
+        "inline_handler": 3,
+        "inline_script": 1,
+        "inline_style": 25,
+        "jquery_legacy": 0,
+        "js_toplevel": 0,
+        "register_script_file": 0,
+        "route_literal": 0
+    }
+}

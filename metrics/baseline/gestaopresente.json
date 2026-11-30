@@ -1,0 +1,26 @@
+{
+    "files": {
+        "app/modules/gestaopresente/views/default/index.php": {
+            "inline_script": 1,
+            "inline_style": 7,
+            "js_toplevel": 11,
+            "route_literal": 1
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 0,
+        "bs2_span": 0,
+        "bs2_widget": 0,
+        "dialogs": 0,
+        "inline_handler": 0,
+        "inline_script": 1,
+        "inline_style": 7,
+        "jquery_legacy": 0,
+        "js_toplevel": 11,
+        "register_script_file": 0,
+        "route_literal": 1
+    }
+}

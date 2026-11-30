@@ -1,0 +1,67 @@
+{
+    "files": {
+        "app/modules/resultsmanagement/resources/common/js/frequency/filter.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 6
+        },
+        "app/modules/resultsmanagement/resources/common/js/frequency/iniChart.js": {
+            "js_toplevel": 3
+        },
+        "app/modules/resultsmanagement/resources/common/js/index/loadMap.js": {
+            "js_toplevel": 7
+        },
+        "app/modules/resultsmanagement/resources/common/js/performance/filterEvolution.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 8
+        },
+        "app/modules/resultsmanagement/resources/common/js/performance/filterPerformance.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 8
+        },
+        "app/modules/resultsmanagement/resources/common/js/performance/filterProficiency.js": {
+            "jquery_legacy": 1,
+            "js_toplevel": 8
+        },
+        "app/modules/resultsmanagement/resources/common/js/performance/iniPerformanceChart.js": {
+            "js_toplevel": 5
+        },
+        "app/modules/resultsmanagement/views/default/index.php": {
+            "inline_script": 1,
+            "inline_style": 2,
+            "register_script_file": 3
+        },
+        "app/modules/resultsmanagement/views/managementschool/frequency.php": {
+            "inline_script": 1,
+            "inline_style": 1,
+            "register_script_file": 4
+        },
+        "app/modules/resultsmanagement/views/managementschool/index.php": {
+            "inline_script": 1,
+            "register_script_file": 1
+        },
+        "app/modules/resultsmanagement/views/managementschool/partialViews/_performance.php": {
+            "inline_style": 1
+        },
+        "app/modules/resultsmanagement/views/managementschool/performance.php": {
+            "bs2_widget": 1,
+            "inline_script": 1,
+            "register_script_file": 5
+        }
+    },
+    "totals": {
+        "bs2_btn": 0,
+        "bs2_control_group": 0,
+        "bs2_innerLR": 0,
+        "bs2_row_fluid": 0,
+        "bs2_span": 0,
+        "bs2_widget": 1,
+        "dialogs": 0,
+        "inline_handler": 0,
+        "inline_script": 4,
+        "inline_style": 4,
+        "jquery_legacy": 4,
+        "js_toplevel": 45,
+        "register_script_file": 13,
+        "route_literal": 0
+    }
+}
