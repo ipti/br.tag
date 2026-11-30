@@ -16,6 +16,9 @@
 --   4. as cópias são preenchidas a partir dos planos que existem hoje.
 --
 -- Idempotente: pode rodar mais de uma vez. Só preenche cópias ainda vazias.
+-- As tabelas do MACETE não existem em todos os bancos (5 de 44 em produção não
+-- têm): os passos 4 a 6 só rodam se macete_lesson_record existir.
+-- Os textos copiados usam MEDIUMTEXT, o mesmo tamanho dos textos do plano.
 -- class_contents é grande (centenas de milhares de linhas por município): rode
 -- fora do horário de uso.
 
@@ -60,8 +63,8 @@ SET @cc_snapshot_sql := IF(
         ADD COLUMN `course_plan_stage_id` INT NULL COMMENT ''Etapa do plano (sem FK)'' AFTER `course_plan_users_id`,
         ADD COLUMN `course_plan_discipline_id` INT NULL COMMENT ''Componente do plano (sem FK)'' AFTER `course_plan_stage_id`,
         ADD COLUMN `class_order` INT NULL AFTER `course_plan_discipline_id`,
-        ADD COLUMN `content` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL AFTER `class_order`,
-        ADD COLUMN `methodology` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL AFTER `content`,
+        ADD COLUMN `content` MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL AFTER `class_order`,
+        ADD COLUMN `methodology` MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL AFTER `content`,
         ADD KEY `idx_class_contents_course_plan` (`course_plan_id`),
         ADD KEY `idx_class_contents_plan_user` (`schedule_fk`, `course_plan_users_id`)',
     'SELECT 1'
@@ -126,7 +129,19 @@ SET @mr_fk_sql := IF(
 PREPARE mr_fk_statement FROM @mr_fk_sql;
 EXECUTE mr_fk_statement;
 
-ALTER TABLE `macete_lesson_record` MODIFY `lesson_plan_fk` INT NULL;
+SET @mr_table_exists := (
+    SELECT COUNT(*)
+    FROM information_schema.TABLES
+    WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME = 'macete_lesson_record'
+);
+SET @mr_nullable_sql := IF(
+    @mr_table_exists > 0,
+    'ALTER TABLE `macete_lesson_record` MODIFY `lesson_plan_fk` INT NULL',
+    'SELECT 1'
+);
+PREPARE mr_nullable_statement FROM @mr_nullable_sql;
+EXECUTE mr_nullable_statement;
 
 -- -----------------------------------------------------------------------------
 -- 5. macete_lesson_record: colunas com a cópia do plano MACETE
@@ -139,7 +154,7 @@ SET @mr_snapshot_exists := (
         AND COLUMN_NAME = 'plan_name'
 );
 SET @mr_snapshot_sql := IF(
-    @mr_snapshot_exists = 0,
+    @mr_table_exists > 0 AND @mr_snapshot_exists = 0,
     'ALTER TABLE `macete_lesson_record`
         ADD COLUMN `plan_name` VARCHAR(255) NULL AFTER `lesson_plan_fk`,
         ADD COLUMN `plan_code` VARCHAR(50) NULL AFTER `plan_name`,
@@ -150,12 +165,12 @@ SET @mr_snapshot_sql := IF(
         ADD COLUMN `plan_discipline_id` INT NULL COMMENT ''Componente do plano (sem FK)'' AFTER `plan_stage_id`,
         ADD COLUMN `plan_origin_template_id` INT NULL COMMENT ''Plano modelo de origem (sem FK)'' AFTER `plan_discipline_id`,
         ADD COLUMN `plan_school_year` INT NULL AFTER `plan_origin_template_id`,
-        ADD COLUMN `plan_unit` VARCHAR(50) NULL AFTER `plan_school_year`,
-        ADD COLUMN `plan_territory_context` TEXT NULL AFTER `plan_unit`,
-        ADD COLUMN `plan_knowledge_object` TEXT NULL AFTER `plan_territory_context`,
-        ADD COLUMN `plan_evaluation` TEXT NULL AFTER `plan_knowledge_object`,
-        ADD COLUMN `plan_adaptations` TEXT NULL AFTER `plan_evaluation`,
-        ADD COLUMN `plan_references_text` TEXT NULL AFTER `plan_adaptations`,
+        ADD COLUMN `plan_unit` VARCHAR(255) NULL AFTER `plan_school_year`,
+        ADD COLUMN `plan_territory_context` MEDIUMTEXT NULL AFTER `plan_unit`,
+        ADD COLUMN `plan_knowledge_object` MEDIUMTEXT NULL AFTER `plan_territory_context`,
+        ADD COLUMN `plan_evaluation` MEDIUMTEXT NULL AFTER `plan_knowledge_object`,
+        ADD COLUMN `plan_adaptations` MEDIUMTEXT NULL AFTER `plan_evaluation`,
+        ADD COLUMN `plan_references_text` MEDIUMTEXT NULL AFTER `plan_adaptations`,
         ADD COLUMN `plan_stages` JSON NULL COMMENT ''Etapas e componentes do plano'' AFTER `plan_references_text`,
         ADD COLUMN `plan_sections` JSON NULL COMMENT ''Seções do plano'' AFTER `plan_stages`,
         ADD COLUMN `plan_resources` JSON NULL COMMENT ''Recursos do plano'' AFTER `plan_sections`,
@@ -169,7 +184,9 @@ EXECUTE mr_snapshot_statement;
 -- -----------------------------------------------------------------------------
 -- 6. macete_lesson_record: preenche a cópia a partir dos planos que existem
 -- -----------------------------------------------------------------------------
-UPDATE `macete_lesson_record` r
+SET @mr_fill_sql := IF(
+    @mr_table_exists > 0,
+    'UPDATE `macete_lesson_record` r
 JOIN `macete_lesson_plan` p ON p.id = r.lesson_plan_fk
 SET r.plan_name = p.name,
     r.plan_code = p.code,
@@ -188,43 +205,68 @@ SET r.plan_name = p.name,
     r.plan_references_text = p.references_text,
     r.plan_stages = COALESCE((
         SELECT JSON_ARRAYAGG(JSON_OBJECT(
-            'stage_id', s.edcenso_stage_vs_modality_fk,
-            'discipline_id', s.edcenso_discipline_fk
+            ''stage_id'', s.edcenso_stage_vs_modality_fk,
+            ''discipline_id'', s.edcenso_discipline_fk
         ))
         FROM `macete_lesson_plan_stage` s WHERE s.lesson_plan_fk = p.id
     ), JSON_ARRAY()),
     r.plan_sections = COALESCE((
         SELECT JSON_ARRAYAGG(JSON_OBJECT(
-            'section_type', s.section_type,
-            'title', s.title,
-            'target_group', s.target_group,
-            'content', s.content,
-            'position', s.position
+            ''section_type'', s.section_type,
+            ''title'', s.title,
+            ''target_group'', s.target_group,
+            ''content'', s.content,
+            ''position'', s.position
         ))
         FROM `macete_lesson_plan_section` s WHERE s.lesson_plan_fk = p.id
     ), JSON_ARRAY()),
     r.plan_resources = COALESCE((
         SELECT JSON_ARRAYAGG(JSON_OBJECT(
-            'resource_type', s.resource_type,
-            'name', s.name,
-            'amount', s.amount,
-            'description', s.description
+            ''resource_type'', s.resource_type,
+            ''name'', s.name,
+            ''amount'', s.amount,
+            ''description'', s.description
         ))
         FROM `macete_lesson_plan_resource` s WHERE s.lesson_plan_fk = p.id
     ), JSON_ARRAY()),
     r.plan_materials = COALESCE((
         SELECT JSON_ARRAYAGG(JSON_OBJECT(
-            'title', s.title,
-            'material_type', s.material_type,
-            'description', s.description,
-            'file_path', s.file_path
+            ''title'', s.title,
+            ''material_type'', s.material_type,
+            ''description'', s.description,
+            ''file_path'', s.file_path
         ))
         FROM `macete_lesson_material` s WHERE s.lesson_plan_fk = p.id
     ), JSON_ARRAY()),
     r.plan_abilities = COALESCE((
-        SELECT JSON_ARRAYAGG(JSON_OBJECT('id', a.id, 'code', a.code, 'description', a.description))
+        SELECT JSON_ARRAYAGG(JSON_OBJECT(''id'', a.id, ''code'', a.code, ''description'', a.description))
         FROM `macete_lesson_plan_ability` s
         JOIN `course_class_abilities` a ON a.id = s.ability_fk
         WHERE s.lesson_plan_fk = p.id
     ), JSON_ARRAY())
-WHERE r.plan_name IS NULL;
+WHERE r.plan_name IS NULL',
+    'SELECT 1'
+);
+PREPARE mr_fill_statement FROM @mr_fill_sql;
+EXECUTE mr_fill_statement;
+
+-- -----------------------------------------------------------------------------
+-- 7. Onde esta migration já rodou com TEXT: textos da cópia em MEDIUMTEXT
+-- -----------------------------------------------------------------------------
+ALTER TABLE `class_contents`
+    MODIFY `content` MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+    MODIFY `methodology` MEDIUMTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL;
+
+SET @mr_text_sql := IF(
+    @mr_table_exists > 0,
+    'ALTER TABLE `macete_lesson_record`
+        MODIFY `plan_unit` VARCHAR(255) NULL,
+        MODIFY `plan_territory_context` MEDIUMTEXT NULL,
+        MODIFY `plan_knowledge_object` MEDIUMTEXT NULL,
+        MODIFY `plan_evaluation` MEDIUMTEXT NULL,
+        MODIFY `plan_adaptations` MEDIUMTEXT NULL,
+        MODIFY `plan_references_text` MEDIUMTEXT NULL',
+    'SELECT 1'
+);
+PREPARE mr_text_statement FROM @mr_text_sql;
+EXECUTE mr_text_statement;
