@@ -6,7 +6,7 @@ module: schoolreport
 type: frontend
 skill: tag-ui-refactor
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R1-FRONT-06]
 size: M
 risk: medio
@@ -59,7 +59,7 @@ Nenhuma dependência de CDN nem de Semantic UI no portal dos pais; as telas usam
 ## Critérios de aceite
 - [x] Nenhuma referência a CDN, Semantic UI ou classe `ui ...` no layout, nas views e nos recursos do portal.
 - [x] As 4 páginas do portal passam no smoke sem a entrada do allowlist.
-- [ ] Snapshots-base regravados e revisados por uma pessoa (a aparência das telas mudou).
+- [x] Snapshots-base regravados e revisados por uma pessoa (a aparência das telas mudou; PR #1261 mesclado pelo coordenador em 2026-11-30).
 
 ## Como verificar
 ```bash
