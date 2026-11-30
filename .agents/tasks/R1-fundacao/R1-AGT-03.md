@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: tag-task-runner
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R1-BASE-01]
 size: P
 risk: baixo
@@ -68,11 +68,11 @@ Um script PHP, sem dependências, que lê todos os controllers e escreve um JSON
 - Inventário de JS, CSS e views (catraca do R1-FRONT-02).
 
 ## Critérios de aceite
-- [ ] O script gera JSON válido com todos os controllers e actions, com os campos do passo 3.
-- [ ] A lista de controllers sem `accessControl` bate com a do README (24) ou a diferença está explicada.
-- [ ] A checagem por fixtures passa e as heurísticas de acesso estão documentadas no cabeçalho do script.
-- [ ] O script só lê arquivos: não altera nada em `app/`.
-- [ ] **O sistema não muda:** nenhum arquivo de `app/` ou `themes/` foi alterado.
+- [x] O script gera JSON válido com todos os controllers e actions, com os campos do passo 3.
+- [x] A lista de controllers sem `accessControl` bate com a do README (24) ou a diferença está explicada.
+- [x] A checagem por fixtures passa e as heurísticas de acesso estão documentadas no cabeçalho do script.
+- [x] O script só lê arquivos: não altera nada em `app/`.
+- [x] **O sistema não muda:** nenhum arquivo de `app/` ou `themes/` foi alterado.
 
 ## Como verificar
 ```bash
@@ -83,4 +83,40 @@ composer lint && composer analyse
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+### Feito
+- Criado `scripts/inventory-actions.php` (`#!/usr/bin/env php`, PHP 8.3 strict, sem dependências) com opções `--out=<arquivo|->`, `--root=<pasta>` e `--module=<id>`, e documentação completa das heurísticas de acesso no cabeçalho.
+- Criada a biblioteca em `scripts/lib/Inventory/`:
+  - `ControllerAnalyzer.php`: usa `token_get_all()` para isolar a classe `*Controller`, seus métodos `filters()`, `accessRules()`, `actions()` e cada `public function actionX`, medindo LOC, contagem de superglobais (`$_POST`, `$_GET`, `$_REQUEST`, `$_FILES`, `$_SERVER`, `$_SESSION`, `$_COOKIE`), SQL cru (`createCommand`, `query`, `queryAll`, `queryRow`, `execute`, `->condition`) com indicador `hasDynamicInterpolation`, saída JSON (`json_encode`, `CJSON::encode`) e chamadas `TagUtils::`.
+  - `AccessRuleEvaluator.php`: interpreta `accessRules()` por tokens e classifica cada action em `none`, `public`, `authenticated`, `restricted` ou `unknown`, preenchendo `publicRoute` (`true` para `none` e `public`).
+  - `InventoryRunner.php`: descobre controllers raiz e de módulos de forma determinística, agrega totais (`controllers`, `actions`, `loc`, `withoutAccessControl`, `publicRoutes`, `actionsWithRawSql`, `actionsWithDynamicSql`) e emite `generatedAt`/`gitCommit` (nulos quando `--root` não é repositório Git, garantindo determinismo para comparação por `diff` em fixtures).
+- Criados 4 controllers de fixture em `tests/_data/inventory-fixtures/` (`ProtectedController` com `actions()`, `OpenController` com SQL dinâmico/superglobais/JSON/`TagUtils`, `BrokenRulesController` com `accessRules()` sem `filters()` e `DynamicRulesController` com `actions` por variável → `unknown`) e `tests/_data/inventory-fixtures/expected.json`.
+- Adicionado o atalho `"inventory:actions"` em `composer.json` (sem versionar o JSON gerado no repo real).
+
+### Comparação com o README e o plano (repositório real)
+- **Totais obtidos:** `66` controllers, `652` actions, `27.858` LOC, **`24` controllers sem `accessControl`**, `317` `publicRoutes`, `124` actions com SQL cru (`8` com interpolação/concatenação dinâmica nos argumentos).
+- **Distribuição de acesso (652 actions):** `none: 245`, `authenticated: 282`, `public: 72`, `restricted: 52`, `unknown: 1` (`EnrollmentonlinestudentidentificationController::actionRenderStudentTable`).
+- **Controllers sem `accessControl` (24/24 — bate 100% com o README):** `root` (3: `AdministratorController`, `CensoController`, `SiteController`), `aeerecord` (1), `dashboard` (1), `enrollmentonline` (1), `foods` (4), `gestaopresente` (1), `lunch` (3), `quiz` (1), `resultsmanagement` (2), `sagres` (1), `schoolreport` (3), `sedsp` (1), `wizard` (2). *(Nota: `AdministratorController` foi protegido via `beforeAction()` no `R0-ADMIN-02`, sem `filters()`/`accessControl`.)*
+- **Controllers com `accessRules()` sem `filters()` (6/6 — bate 100% com o plano):** `AdministratorController`, `CensoController`, `SiteController`, `foods/FoodrequestController`, `schoolreport/FormsController`, `schoolreport/ReportsController`.
+- **Explicação da diferença `67/665` vs `66/652`:**
+  - `67` → `66` controllers: o 67º arquivo do grep simples era o template de gerador Gii `app/gii/iptimodule/templates/francisco-template/controllers/DefaultController.php` (não é um controller ativo).
+  - `665` → `652` actions: desde o levantamento de 2026-11-27 foram removidas 11 actions na R0 (incluindo `actionSyncExport`, `actionSyncImport`, `actionUpdateDB`, `actionData`, `actionACL` no `R0-ADMIN-03` e `actionPHPConfig` no `R0-SYSADMIN-01`), além de 2 ocorrências que vinham do template Gii / comentários no grep simples.
+
+### Gates
+| Comando / Verificação | Resultado |
+|---|---|
+| `php -l` em `scripts/inventory-actions.php` e `scripts/lib/Inventory/*.php` | **PASS** (4/4 sem erros) |
+| `php-cs-fixer --dry-run --diff` nos 4 arquivos PHP novos | **PASS** (`0` diffs) |
+| `docker exec tag-app php /app/scripts/inventory-actions.php --out=/tmp/inventory.json` | **PASS** (`exit 0`, JSON válido, 66 controllers / 652 actions / 24 sem `accessControl`) |
+| `docker exec tag-app php /app/scripts/inventory-actions.php --root=tests/_data/inventory-fixtures --out=- \| diff -u - tests/_data/inventory-fixtures/expected.json` | **PASS** (`FIXTURE_DIFF=OK`, `exit 0`) |
+| `composer run inventory:actions -- --module=grades --out=/tmp/inv-grades.json` | **PASS** (`exit 0`) |
+| `composer run analyse` | **PASS** (`[OK] No errors`, `exit 0`; `phpstan.neon` atual analisa `app/components`) |
+| `composer lint` (global em `app/`) | **Não re-executado globalmente** (`app/` não foi tocado; `scripts/` verificado diretamente com `php-cs-fixer`) |
+| Conformidade de `write_scope` / `forbidden` (`app/`, `themes/`, `.github/`, `composer.lock` intocados) | **PASS** (recomendada revisão cruzada do Guardião em outro provedor) |
+
+### Pendências e issues sugeridas
+- No `R1-TEST-01`, converter a checagem de `tests/_data/inventory-fixtures/` em teste PHPUnit automatizado.
+- Avaliar no R2/R7 as 8 actions sinalizadas com `hasDynamicInterpolation: true` (ex.: `AdministratorController::actionExportStudentIdentify/actionExport`, `farmer/DefaultController::actionGetFarmerFoods`, `instructor/DefaultController::actionSaveFrequency/actionPrintHistory`, `professional/DefaultController::actionUpdate`, `systemadmin/DefaultController::actionExportFaults`).
+
+### Riscos
+- **Revisão humana recomendada** (card do coordenador por adicionar 1 linha em `scripts` de `composer.json`).
+- **Rollback:** reverter o commit da branch `task/R1-AGT-03`.
