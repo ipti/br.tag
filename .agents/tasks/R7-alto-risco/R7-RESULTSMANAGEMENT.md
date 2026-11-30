@@ -93,5 +93,10 @@ curl -i "http://localhost/?r=resultsmanagement/managementschool/loadChartData"  
 ```
 Testes de navegador (painéis de frequência, desempenho e proficiência) seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
 
+## Achado de QA (R1-FRONT-01, 2026-11-30)
+`resultsmanagement/default/index` responde **HTTP 500** na suíte E2E, com a resposta cortada antes do `sideInfoWidget` (detalhes e a triagem da causa estão no `R1-QA-01`). A página está marcada como `knownIssue` em `tests/e2e/specs/islands.spec.ts` (`resultsmanagement-index`).
+- Ao migrar o módulo, a página precisa voltar a responder 200 com a base semeada: tire o `knownIssue`, rode o smoke e grave o snapshot-base (decisão humana).
+- Nenhum snapshot-base existe hoje para esta página.
+
 ## Handoff
 _Preenchido por quem executar._
