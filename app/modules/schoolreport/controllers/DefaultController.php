@@ -2,6 +2,14 @@
 
 class DefaultController extends Controller
 {
+    /**
+     * Portal dos pais (login por CPF do responsável, sessão própria `_schoolreport`): usa o layout do módulo
+     * (`SchoolreportModule::$layout`, em `views/layouts/schoolreport.php`). O `fullmenu` não serve aqui: ele
+     * lê `Yii::app()->user->loginInfos` e as permissões do usuário interno do TAG, que este portal não tem.
+     * Antes (R1-FRONT-06) a propriedade herdava `column1`, o layout Blueprint, e o layout do módulo nunca valia.
+     * `null` faz o Yii usar o layout do módulo; `login` e `error` o trocam nas próprias actions.
+     */
+    public $layout = null;
     public $headerDescription = '';
     public $showPrintButton = false;
     public $studentName = null;

@@ -25,6 +25,14 @@ export const NOISE_ALLOWLIST: NoiseEntry[] = [
       'themes/default/js/common.js (≈L222) chama Raven.captureMessage sem checar a existência; com o CDN do Sentry bloqueado, um erro AJAX vira ReferenceError.',
     removedBy: 'R1-FRONT-05',
   },
+  {
+    id: 'portal-jquery-cdn',
+    match: /\$ is not defined/,
+    reason:
+      'O layout do portal dos pais (schoolreport.php) carrega o jQuery de ajax.googleapis.com e o Semantic UI de cdnjs.cloudflare.com; o teste bloqueia todo host externo, então o jQuery não existe e o script da página falha.',
+    removedBy: 'R1-FRONT-07',
+    pages: ['portal-select', 'portal-grades', 'portal-frequency'],
+  },
 ];
 
 export function isKnownNoise(message: string, pageId: string): NoiseEntry | undefined {
