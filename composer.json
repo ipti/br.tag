@@ -3,16 +3,17 @@
     "prefer-stable": true,
     "require": {
         "php": "^8.3",
-        "yiisoft/yii": "1.1.32",
-        "guzzlehttp/guzzle": "^7.0",
-        "symfony/validator": "^6.4",
-        "jms/serializer": "3.29.1",
-        "goetas-webservices/xsd2php-runtime": "^0.2.2",
-        "fakerphp/faker": "^1.23",
         "bensontrent/firestore-php": "^3.1",
+        "fakerphp/faker": "^1.23",
+        "goetas-webservices/xsd2php-runtime": "^0.2.2",
+        "guzzlehttp/guzzle": "^7.0",
+        "jms/serializer": "3.29.1",
+        "php-di/php-di": "^7",
         "ramsey/uuid": "^4.2",
+        "scssphp/scssphp": "^1.13.0",
+        "symfony/validator": "^6.4",
         "websupport/yii-sentry": "0.x-dev@dev",
-        "scssphp/scssphp": "^1.13.0"
+        "yiisoft/yii": "1.1.32"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3",

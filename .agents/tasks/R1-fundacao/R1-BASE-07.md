@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: tag-task-runner
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R1-BASE-01, R1-TEST-01]
 size: M
 risk: medio
@@ -17,6 +17,8 @@ write_scope:
   - app/src/Shared/**
   - tests/Unit/Shared/**
   - tests/Integration/Shared/**
+  - tests/Support/Fakes/**
+  - .agents/tasks/R1-fundacao/R1-BASE-07.md
   - app/components/Controller.php
   - app/config/main.php
   - composer.json
@@ -74,11 +76,11 @@ Existe o conjunto mínimo de `Tag\Shared`, pronto para os services: container in
 - `ViteManifest` e `TFrontend` (F1).
 
 ## Critérios de aceite
-- [ ] `app/src/Shared/` tem container, `UserContext`, as cinco exceções, `ExceptionMapper` e `TransactionManager` com implementação Yii.
-- [ ] `Controller` ganhou `service()`, `userContext()` e `renderJson()` sem alterar o comportamento existente.
-- [ ] O PHPStan `src` passa em nível max, sem baseline e sem violar as regras do anel.
-- [ ] Testes unitários e de integração passam; o teste do container resolve todos os services de `app/src`.
-- [ ] **O comportamento não muda:** login, home e a troca de escola (`site/changeSchool`) continuam iguais; o componente `container` só é criado quando usado.
+- [x] `app/src/Shared/` tem container, `UserContext`, as cinco exceções, `ExceptionMapper` e `TransactionManager` com implementação Yii.
+- [x] `Controller` ganhou `service()`, `userContext()` e `renderJson()` sem alterar o comportamento existente (só acréscimos).
+- [x] O PHPStan `src` passa em nível max, sem baseline e sem violar as regras do anel.
+- [x] Testes unitários e de integração passam; o teste do container resolve todos os services de `app/src` (hoje nenhum, passa vazio).
+- [x] **O comportamento não muda:** login, home e a troca de escola (`site/changeSchool`) continuam iguais (A/B de 15 cenários, ver Handoff); o componente `container` só é criado quando usado.
 
 ## Como verificar
 ```bash
@@ -92,4 +94,62 @@ git diff --stat app/components/Controller.php app/config/main.php   # só acrés
 Smoke no navegador (seguem `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação antes): login, home, troca de escola e de ano, e uma tela de formulário qualquer, conferindo o console do navegador e `app/runtime/<INSTANCE>/` por erros novos.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:**
+
+| Onde | O que |
+|---|---|
+| `composer.json` e `composer.lock` | `php-di/php-di ^7` (7.1.1) e as duas dependências dele (`php-di/invoker`, `laravel/serializable-closure`). O `require` saiu reordenado porque o projeto usa `sort-packages` e o hash do lock depende da ordem |
+| `app/src/Shared/Exception/` | `TagException` (base, abstrata) e `NotFoundException`, `ValidationFailedException` (com `errors()` por campo e `forField()`), `AccessDeniedException`, `ConflictException`, `BusinessRuleException` |
+| `app/src/Shared/Auth/UserContext.php` | `final readonly`: `userId`, `isMachine`, `school`, `year`, `roles`, `scopes`, mais `hasRole()` e `hasScope()` |
+| `app/src/Shared/Db/TransactionManager.php` | interface `transactional(callable $work): mixed`, com `@template T` |
+| `app/src/Shared/Http/` | `ExceptionMapper`, `ErrorResponse`, `ExceptionReporter` |
+| `app/src/Shared/Infrastructure/Sentry/` | `SentryExceptionReporter` (`\Sentry\captureException`) |
+| `app/src/Shared/Infrastructure/Yii/` | `YiiTransactionManager`, `UserContextFactory`, `ContainerFactory`, `ContainerComponent` |
+| `app/components/Controller.php` | `service()`, `userContext()`, `renderJson()` (só acréscimos, após `afterAction`; mais 3 `use`) |
+| `app/config/main.php` | componente `container` (criado só quando usado) |
+| `tests/Unit/Shared/` e `tests/Integration/Shared/` | 9 classes de teste novas (5 unitárias e 4 de integração); `tests/Support/Fakes/` com `FakeTransactionManager` e `SpyExceptionReporter` |
+
+- **Decisões:**
+  - **Mapeamento HTTP** (pedido pelo card): NotFound 404, ValidationFailed 422 (com `errors`), AccessDenied 403, Conflict 409, BusinessRule 422, qualquer outra 500 genérica (`Erro interno do servidor.`, sem a mensagem original) e enviada ao Sentry. O corpo é `{"code","message"[,"errors"]}`, simples de propósito; o R3-API pode trocar para `application/problem+json` mexendo só no `ExceptionMapper`. Se o relatório ao Sentry falhar, a resposta ao usuário não muda.
+  - **O `ExceptionMapper` ainda não está ligado ao `Controller`:** o card pede só os três helpers e "não altere o resto". Uma action que usa service faz `try/catch` e `$this->service(ExceptionMapper::class)->map($e)` (foi o que a sonda do smoke fez). **Decisão para o primeiro card de service (R2-GRADES-05):** manter assim, criar um `renderException()` ou um gancho global.
+  - **`userContext()` sem login lança `AccessDeniedException`** (403). O id do usuário aceita texto numérico, porque o PDO com `emulatePrepare` devolve inteiros como texto.
+  - **Tipos:** `school` é `?string` (INEP, que o `UserIdentity` grava como texto ou número) e `year` é `?int` (o `LoginForm` e o `changeYear` gravam texto). Vazio, só espaços ou não numérico vira `null`. A senha (hash em `loginInfos`) nunca entra (há teste).
+  - **Achado: na web, `YII_DEBUG` é sempre falso.** O `index.php` carrega o `yii.php` antes do `config.php`, e o `YiiBase.php` já define `YII_DEBUG` (o `config.php` avisa isso em comentário). Meu primeiro `'compile' => !YII_DEBUG` teria compilado o container também em desenvolvimento. O `main.php` usa `defined('TAG_DEBUG') && !TAG_DEBUG` (o mesmo padrão do gii). O smoke pegou isso: em debug não compila, em produção compila.
+  - **Container compilado por versão:** `<runtime>/di/<TAG_VERSION>-<commit>/`, e a classe compilada leva um sufixo por pasta. Um deploy novo nunca reaproveita o compilado do anterior, mesmo que o `app/runtime` persista, e dois containers compilados convivem no mesmo processo (testes). A chave é sanitizada (`../` não escapa da pasta; há teste).
+  - **Definições sem closures** (`create()` e `factory([Classe, 'metodo'])`), para a compilação do PHP-DI não depender de serializar closures. As classes de Infrastructure só chamam `Yii::app()` no momento do uso, então o container também sobe nos testes unitários, sem Yii.
+  - **`renderJson()` codifica antes de enviar cabeçalhos** e usa `JSON_THROW_ON_ERROR`. O smoke mostrou que, com UTF-8 inválido, a ordem inicial (cabeçalho primeiro) mandava a página de erro HTML com `Content-Type: application/json`; corrigido.
+  - **PHPDoc do Yii errado:** `CDbConnection::getCurrentTransaction()` é documentado como nunca nulo, mas devolve `null` sem transação ativa. O `YiiTransactionManager` isola isso num método com parâmetro `mixed` em vez de ignorar a regra do PHPStan.
+  - **Escopo ampliado em dois arquivos de teste de apoio:** `tests/Support/Fakes/**` (o `FakeTransactionManager` pedido pelo card e o `SpyExceptionReporter`), para os cards de service reaproveitarem. O card fica no próprio `write_scope`.
+
+- **Gates** (rodados num container isolado com a cópia do worktree, sem tocar no checkout principal):
+
+| Verificação | Resultado |
+|---|---|
+| `phpunit` (Unit + Integration) | **OK, 64 testes, 222 asserções** (eram 19 antes do card) |
+| Teste de mutação no `YiiTransactionManager` (sem reaproveitar a transação; sem rollback) | os testes **falham** nos dois casos e voltam a passar ao restaurar |
+| `phpstan -c phpstan.src.neon` (nível max, sem baseline) | **[OK] No errors** |
+| `phpstan -c phpstan.legacy.neon` | **[OK] No errors** (baseline inalterada) |
+| `php-cs-fixer` com a config `src`, `--dry-run` | sem diferenças |
+| `php-cs-fixer` com a config `dist` em `Controller.php` e `main.php` | `Controller.php` limpo; `main.php` aponta só linhas antigas do bloco do Sentry (não alteradas) |
+| `composer validate` | válido; o modo `--strict` reclama de `name`, `description` e `license` ausentes (já era assim) |
+| `class_exists("DI\ContainerBuilder")` | `di-ok` |
+| `git diff` em `Controller.php` e `main.php` | só acréscimos |
+
+- **Smoke A/B** (HTTP, servidor embutido do PHP no container, banco `demo`, usuário `admin`; base = `origin/docs/plano-modernizacao`). 15 cenários, comparando status, tamanho e hash do corpo normalizado: página de login, rota protegida como visitante, 401 em AJAX de visitante, login com senha errada, login, home, troca de escola válida e inválida, troca de ano válida e inválida, JSON (`site/loadCylinderChartData`), lista de turmas, lista de alunos, logout e rota protegida depois do logout.
+  - **13 idênticos.** Os 2 que diferem são as páginas 403 (troca de escola e de ano inválidas) em modo debug: o rastro de pilha mostra o caminho da instalação (`/app` contra `/base`). Com o caminho normalizado, o corpo é o mesmo.
+  - **Sonda temporária** (um controller que só existiu no container, nunca no repositório) exercitou os helpers numa requisição web real: `service(ExceptionMapper::class)` resolve pelo componente `container`; `renderJson(..., 201)` devolve 201 com JSON; `userContext()` de visitante dá 403 `access_denied`; do usuário logado (escola `28016912`, ano 2025) devolve `userId`, `school`, `year`, `roles: ["admin"]` e `scopes: []`, sem senha; uma exceção inesperada vira 500 `internal_error` sem o texto `SQLSTATE`; UTF-8 inválido vira erro 500 em `text/html`.
+  - **Compilação:** com `YII_DEBUG=1` nada é criado em `runtime/di`; com `YII_DEBUG=0` surge `runtime/di/3.15.6-<commit>/CompiledContainer<hash>.php` e a segunda chamada reaproveita.
+
+- **Pendências e riscos:**
+  - **Smoke no navegador não feito** (só HTTP): o card pede conferir o console do navegador, que exige URL, credenciais e aprovação (`.agents/rules/e2e-testing.md`). Como o card só acrescenta código sem rota nova, o risco visual é baixo.
+  - **A escrita em `app/runtime/di` foi verificada como `root` no container.** Em produção o PHP roda como `www-data`, e o `Dockerfile` já dá a ele a pasta `app/runtime`; não foi testado com esse usuário. Se a escrita falhar, o PHP-DI lança erro ao montar o container (só quando um service é usado).
+  - **Cada versão deixa uma pasta em `runtime/di`:** pastas de versões antigas ficam. Pequeno; limpar no deploy se incomodar.
+  - **Decisão de deploy (achado do guardião):** a chave do container compilado é `TAG_VERSION-TAG_BUILD_COMMIT`. Se a imagem for construída sem commit real, o `app/config/build.php` cai num valor fixo (`1e78b7b3939c`), e dois deploys com a mesma `TAG_VERSION` reaproveitariam o compilado antigo, o que quebra quando um service muda o construtor. Isso só acontece se o `app/runtime` persistir entre deploys (o `Dockerfile` não declara volume para ele; `docker-compose.yml` e o ambiente de produção não foram verificados). Antes do primeiro service ir para produção: garantir `TAG_BUILD_COMMIT` real no build da imagem (variável de ambiente ou argumento de build) ou limpar `app/runtime/di` no deploy.
+  - **Visitante vira 403, não 401:** `userContext()` sem login lança `AccessDeniedException`, que o `ExceptionMapper` traduz em 403, enquanto o legado devolve 401 em AJAX de visitante (`Controller::init`). Decidir no R2-GRADES-05 se entra uma exceção "não autenticado" (401) ou se o tratamento de erro da action traduz.
+  - **`userContext()` não memoiza:** cada chamada monta o contexto e consulta o RBAC de novo. Se um service precisar dele mais de uma vez por requisição, a action o monta uma vez e repassa.
+  - **Rollback que falha:** se o `rollback()` lançar, o `YiiTransactionManager` preserva a exceção original (sem teste, porque simular essa falha de PDO exigiria um banco falso).
+  - **Ampliação do `write_scope` (para o revisor humano aceitar):** `tests/Support/Fakes/**` (o `FakeTransactionManager` que o card pedia dentro de `tests/Unit/Shared`, agora em `Support` para os próximos cards reaproveitarem, e o `SpyExceptionReporter`) e o próprio arquivo do card.
+  - **Dados com texto fora de UTF-8 no banco** (legado em latin1) fazem o `renderJson()` falhar com 500 em vez de mandar JSON truncado ou vazio. É deliberado (falha visível), mas o primeiro service que devolver texto de tabelas antigas deve testar isso.
+  - **Consulta já existente e lenta (fora do escopo):** `site/loadLineChartData` rodou mais de 198 s no banco `demo` (subconsultas correlacionadas em `log`, 26 mil linhas) e travou o servidor de teste. Não tem relação com este card; vale registrar para o R1-QA-01 ou um card de desempenho.
+  - O teste "resolve todos os services de `app/src`" passa vazio porque ainda não há nenhum `*Service` em `Application/`; a descoberta é por pasta e cobre os próximos sem alteração.
+- **Riscos:** médio-baixo. Dependência nova e dois arquivos com dono (`Controller.php`, `main.php`) alterados só com acréscimos; o componente `container` só é criado quando usado. Rollback: reverter o commit (e o `composer.lock`).
