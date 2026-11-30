@@ -1,0 +1,421 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property MaceteLessonPlan\:\:\$classroomFk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/controllers/LessonsplanController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/controllers/LessonsrecordController.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$classroom_fk\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/macete/controllers/LessonsrecordController.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$edcenso_discipline_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/controllers/LessonsrecordController.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/controllers/LessonsrecordController.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/macete/controllers/LessonsrecordController.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$lessonPlanFk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/controllers/LessonsrecordController.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$lesson_date\.$#'
+			identifier: property.notFound
+			count: 8
+			path: ../../app/modules/macete/controllers/LessonsrecordController.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$lesson_plan_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/controllers/LessonsrecordController.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlan\:\:\$abilities\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/models/MaceteLessonPlan.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlan\:\:\$planStages\.$#'
+			identifier: property.notFound
+			count: 4
+			path: ../../app/modules/macete/models/MaceteLessonPlan.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlan\:\:\$stageFk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/models/MaceteLessonPlan.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplate\:\:\$abilities\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/models/MaceteLessonPlanTemplate.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplate\:\:\$planStages\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/macete/models/MaceteLessonPlanTemplate.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplate\:\:\$stageFk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/models/MaceteLessonPlanTemplate.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$abilities\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/models/MaceteLessonRecord.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$calendarFk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteInstructionalDaysService.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$calendar_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteInstructionalDaysService.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_friday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteInstructionalDaysService.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_monday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteInstructionalDaysService.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_saturday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteInstructionalDaysService.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_sunday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteInstructionalDaysService.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_thursday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteInstructionalDaysService.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_tuesday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteInstructionalDaysService.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_wednesday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteInstructionalDaysService.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlan\:\:\$abilities\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlan\:\:\$planStages\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlan\:\:\$resources\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlan\:\:\$sections\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanAbility\:\:\$ability_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanAbility\:\:\$lesson_plan_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanResource\:\:\$lesson_plan_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanResource\:\:\$resource_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanSection\:\:\$content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanSection\:\:\$lesson_plan_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanSection\:\:\$position\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanSection\:\:\$section_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanSection\:\:\$target_group\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanSection\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplate\:\:\$abilities\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplate\:\:\$planStages\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplate\:\:\$resources\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplate\:\:\$sections\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateAbility\:\:\$ability_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateAbility\:\:\$lesson_plan_template_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateResource\:\:\$description\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateResource\:\:\$lesson_plan_template_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateResource\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateResource\:\:\$resource_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateSection\:\:\$content\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateSection\:\:\$lesson_plan_template_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateSection\:\:\$position\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateSection\:\:\$section_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateSection\:\:\$target_group\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlanTemplateSection\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonPlanTemplateService.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonPlan\:\:\$abilities\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$abilities\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$classroom_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$edcenso_discipline_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$lesson_plan_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$school_inep_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecord\:\:\$users_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecordAbility\:\:\$ability_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php
+
+		-
+			message: '#^Access to an undefined property MaceteLessonRecordAbility\:\:\$lesson_record_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/macete/services/MaceteLessonRecordService.php

@@ -1,0 +1,19 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method IAuthManager\:\:getRoles\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/components/Controller.php
+
+		-
+			message: '#^Call to an undefined method IAuthManager\:\:getRoles\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/components/utils/TagUtils.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: ../../app/components/utils/TagUtils.php

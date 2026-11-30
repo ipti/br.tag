@@ -80,6 +80,9 @@ for (let i = 0; i < 5; i++) {
       edcenso_uf_fk: null,
       deficiency: 0,
       send_year: ids.year,
+      // responsável do primeiro aluno: o portal dos pais (schoolreport) entra por CPF do responsável e senha
+      // com as iniciais do nome dele. CPF de exemplo conhecido, fictício; iniciais "MTS".
+      ...(i === 0 ? { responsable: 2, responsable_name: 'Maria Teste Souza', responsable_cpf: ids.guardianCpf } : {}),
     }),
     `INSERT INTO student_documents_and_address (school_inep_id_fk, id, residence_zone) VALUES (${q(ids.schoolInep)}, ${id}, 1);`,
     insert('student_enrollment', {

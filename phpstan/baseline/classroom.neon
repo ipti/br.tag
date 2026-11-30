@@ -1,0 +1,343 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$assistance_type\.$#'
+			identifier: property.notFound
+			count: 5
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$calendar_fk\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_1\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_2\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_3\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_4\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_5\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_6\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$final_hour\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$final_minute\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$gov_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$initial_hour\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$initial_minute\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$modality\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$school_inep_fk\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_acronym\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_classnumber\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_max_physical_capacity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_sync\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$studentEnrollments\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$turn\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_friday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_monday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_saturday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_sunday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_thursday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_tuesday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_wednesday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$assistance_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$calendar_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$final_hour\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$final_minute\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$gov_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$initial_hour\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$initial_minute\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$sedsp_acronym\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$sedsp_classnumber\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$sedsp_max_physical_capacity\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$sedsp_sync\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$studentEnrollments\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$turn\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_friday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_monday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_saturday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_sunday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_thursday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_tuesday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_wednesday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property GradeRules\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Call to an undefined method CoursePlan\:\:syncToSEDSP\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Method DefaultController\:\:loadModel\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 8
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Variable \$erro might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php
+
+		-
+			message: '#^Variable \$transaction in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: ../../app/modules/classroom/controllers/DefaultController.php

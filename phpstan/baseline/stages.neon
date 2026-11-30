@@ -1,0 +1,13 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$unified_frequency\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/stages/controllers/DefaultController.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: ../../app/modules/stages/controllers/DefaultController.php

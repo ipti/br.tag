@@ -15,8 +15,6 @@ return RectorConfig::configure()
         __DIR__ . '/tests/_support',
         __DIR__ . '/tests/_output',
         __DIR__ . '/tests/acceptance',
-        __DIR__ . '/tests/robots',
-        __DIR__ . '/tests/builders',
         __DIR__ . '/tests/scripts',
         __DIR__ . '/tests/_data',
         __DIR__ . '/vendor',

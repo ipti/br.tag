@@ -1,0 +1,19 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$edcenso_base_discipline_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/curricularcomponents/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$report_text\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/curricularcomponents/controllers/DefaultController.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: ../../app/modules/curricularcomponents/controllers/DefaultController.php

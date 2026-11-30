@@ -1,26 +1,32 @@
 {
-    "minimum-stability": "dev",
+    "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
         "php": "^8.3",
-        "yiisoft/yii": "1.1.32",
-        "guzzlehttp/guzzle": "^6.0",
-        "symfony/validator": "^4.0",
-        "jms/serializer": "3.29.1",
-        "goetas-webservices/xsd2php-runtime": "^0.2.2",
-        "fakerphp/faker": "^1.23",
         "bensontrent/firestore-php": "^3.1",
+        "fakerphp/faker": "^1.23",
+        "goetas-webservices/xsd2php-runtime": "^0.2.2",
+        "guzzlehttp/guzzle": "^7.0",
+        "jms/serializer": "3.29.1",
+        "php-di/php-di": "^7",
         "ramsey/uuid": "^4.2",
-        "websupport/yii-sentry": "0.x-dev",
-        "scssphp/scssphp": "^1.13.0"
+        "scssphp/scssphp": "^1.13.0",
+        "symfony/validator": "^6.4",
+        "websupport/yii-sentry": "0.x-dev@dev",
+        "yiisoft/yii": "1.1.32"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3",
         "goetas-webservices/xsd2php": "^0.4",
+        "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpmd/phpmd": "^2.13",
         "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
         "phpunit/phpunit": "^11.0",
         "rector/rector": "^2",
+        "spaze/phpstan-disallowed-calls": "^4.15",
         "squizlabs/php_codesniffer": "^3.7"
     },
     "autoload": {
@@ -50,7 +56,15 @@
             "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.src.php",
             "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php"
         ],
-        "analyse": "docker exec tag-app ./vendor/bin/phpstan analyse --memory-limit=512M",
+        "analyse": [
+            "@analyse:src",
+            "@analyse:legacy"
+        ],
+        "analyse:src": "docker exec tag-app sh phpstan/run-src.sh --memory-limit=1G",
+        "analyse:legacy": [
+            "Composer\\Config::disableProcessTimeout",
+            "docker exec tag-app php -d xdebug.mode=off ./vendor/bin/phpstan analyse -c phpstan.legacy.neon --no-progress --memory-limit=3G"
+        ],
         "rector": "docker exec tag-app ./vendor/bin/rector process --dry-run",
         "mess": "docker exec tag-app ./vendor/bin/phpmd app/ text ruleset.xml",
         "sass": "./vendor/bin/pscss",
@@ -59,6 +73,17 @@
         "test": "docker exec tag-app ./vendor/bin/phpunit",
         "test:unit": "docker exec tag-app ./vendor/bin/phpunit --testsuite Unit",
         "test:integration": "docker exec tag-app ./vendor/bin/phpunit --testsuite Integration",
+        "ci:lint": [
+            "vendor/bin/parallel-lint -j 4 --exclude vendor --exclude app/vendor --exclude app/runtime --exclude tests/e2e --exclude app/modules/instructor/usecases/importInstructorUserUseCase.php --exclude app/modules/resultsmanagement/components/views/sideInfo.php app tests scripts",
+            "PHP_CS_FIXER_IGNORE_ENV=1 vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.src.php --dry-run --diff"
+        ],
+        "ci:analyse": [
+            "Composer\\Config::disableProcessTimeout",
+            "sh phpstan/run-src.sh --memory-limit=1G",
+            "php -d xdebug.mode=off vendor/bin/phpstan analyse -c phpstan.legacy.neon --no-progress --memory-limit=3G"
+        ],
+        "ci:test:unit": "vendor/bin/phpunit --testsuite Unit",
+        "ci:test:integration": "vendor/bin/phpunit --testsuite Integration",
         "sagres-gen": "./vendor/bin/xsd2php convert app/modules/sagres/config.yml app/modules/sagres/soap/Educacao.xsd",
         "migrate": "docker exec tag-app php /app/app/yiic sqlmigration run",
         "migrate:dry": "docker exec tag-app php /app/app/yiic sqlmigration run",

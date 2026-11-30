@@ -6,7 +6,7 @@ module: plataforma
 type: seguranca
 skill: .agents/playbooks/bugfix.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R0-INFRA-01, R0-INFRA-02, R0-INFRA-03, R0-SYSADMIN-01]
 size: P
 risk: medio

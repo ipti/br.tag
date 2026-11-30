@@ -1,0 +1,61 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Cannot access property \$cod_unidade_gestora on null\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../../app/modules/sagres/controllers/DefaultController.php
+
+		-
+			message: '#^Variable \$memoryLimit might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/sagres/controllers/DefaultController.php
+
+		-
+			message: '#^Binary operation "\*" between non\-empty\-string and int\<1, 11\> results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: ../../app/modules/sagres/models/SagresConsultModel.php
+
+		-
+			message: '#^Cannot access property \$name on string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: ../../app/modules/sagres/models/SagresConsultModel.php
+
+		-
+			message: '#^Instantiated class SagresEdu\\Error not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/sagres/models/SagresConsultModel.php
+
+		-
+			message: '#^PHPDoc tag @throws with type SagresEdu\\Error is not subtype of Throwable$#'
+			identifier: throws.notThrowable
+			count: 1
+			path: ../../app/modules/sagres/models/SagresConsultModel.php
+
+		-
+			message: '#^Variable \$enrollmentType in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: ../../app/modules/sagres/models/SagresConsultModel.php
+
+		-
+			message: '#^Variable \$scheduleType in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: ../../app/modules/sagres/models/SagresConsultModel.php
+
+		-
+			message: '#^Variable \$serieType in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: ../../app/modules/sagres/models/SagresConsultModel.php
+
+		-
+			message: '#^Binary operation "\*" between string and int\<1, 11\> results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: ../../app/modules/sagres/models/SagresValidations.php

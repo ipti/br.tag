@@ -112,6 +112,15 @@ return [
         'features' => [
             'class' => 'application.components.FeaturesComponent'
         ],
+        // Container de injeção de dependência (PHP-DI) para as classes de app/src. Só é criado quando usado.
+        'container' => [
+            'class' => \Tag\Shared\Infrastructure\Yii\ContainerComponent::class,
+            // Compila fora do modo debug. Não use YII_DEBUG: na web ele é sempre falso (o yii.php carrega antes do
+            // config.php); TAG_DEBUG é quem reflete a variável de ambiente.
+            'compile' => defined('TAG_DEBUG') && !TAG_DEBUG,
+            // Uma pasta por versão e commit: um deploy novo nunca reaproveita o container compilado do anterior.
+            'cacheKey' => (defined('TAG_VERSION') ? TAG_VERSION : 'dev') . '-' . (defined('TAG_BUILD_COMMIT') ? TAG_BUILD_COMMIT : ''),
+        ],
         'assetManager' => [
             'forceCopy' => YII_DEBUG
         ],
@@ -214,12 +223,12 @@ return [
                 'before_send' => function (\Sentry\Event $event): \Sentry\Event {
                     \Sentry\configureScope(
                         function (\Sentry\State\Scope $scope): void {
-                        $scope->setUser([
-                            'id' => Yii::app()->user->loginInfos->id,
-                            'username' => Yii::app()->user->loginInfos->username,
-                            'role' => Yii::app()->authManager->getRoles(Yii::app()->user->loginInfos->id)
-                        ]);
-                    }
+                            $scope->setUser([
+                                'id' => Yii::app()->user->loginInfos->id,
+                                'username' => Yii::app()->user->loginInfos->username,
+                                'role' => Yii::app()->authManager->getRoles(Yii::app()->user->loginInfos->id)
+                            ]);
+                        }
                     );
                     return $event;
                 }

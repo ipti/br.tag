@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Food\:\:\$measurementUnit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/farmer/controllers/DefaultController.php

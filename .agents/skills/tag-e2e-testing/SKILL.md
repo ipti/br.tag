@@ -19,7 +19,7 @@ Do not execute browser tests before asking the user for:
 - test data or preconditions
 - approval of the test plan
 
-If the user gives no better environment hint, note that the automated acceptance suite in the repo (`tests/acceptance.suite.yml`) is configured for `http://localhost/`.
+If the user gives no better environment hint, point to the automated Playwright suite in `tests/e2e/` (see its README for the base URL and the seed script) and still ask before running it against any environment.
 
 ## Test plan template
 
@@ -45,7 +45,7 @@ If the user gives no better environment hint, note that the automated acceptance
 
 ## Do not touch
 
-- Do not run interactive browser tests or WebDriver suites before receiving URL, credentials, preconditions, and explicit approval.
+- Do not run interactive browser tests or the Playwright suite before receiving URL, credentials, preconditions, and explicit approval.
 - Do not modify production code while executing test validation.
 
 ## Verify / Report format
@@ -54,4 +54,4 @@ If the user gives no better environment hint, note that the automated acceptance
 - include failure notes
 - mention blocked scenarios explicitly
 - include screenshots when the testing tool supports them
-- distinguish between interactive browser validation and automated Codeception execution (`composer run test`) when both are relevant
+- distinguish between interactive browser validation and automated Playwright execution (`tests/e2e/`) when both are relevant

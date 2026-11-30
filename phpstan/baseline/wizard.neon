@@ -1,0 +1,67 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/wizard/controllers/ConfigurationController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$gov_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/wizard/controllers/ConfigurationController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/wizard/controllers/ConfigurationController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$inep_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/wizard/controllers/ConfigurationController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$modality\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/wizard/controllers/ConfigurationController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/wizard/controllers/ConfigurationController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$room_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/wizard/controllers/ConfigurationController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$school_year\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/wizard/controllers/ConfigurationController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_sync\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/wizard/controllers/ConfigurationController.php
+
+		-
+			message: '#^Variable \$save might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/wizard/controllers/ConfigurationController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 18
+			path: ../../app/modules/wizard/models/SchoolConfiguration.php

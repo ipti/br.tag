@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: .agents/playbooks/code-quality.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R1-BASE-01]
 size: M
 risk: baixo
@@ -79,12 +79,12 @@ Estado atual, conferido no código:
 - Reescrever Rector e php-cs-fixer (R1-BASE-06) e criar o job completo de CI (R1-CI-01).
 
 ## Critérios de aceite
-- [ ] `phpstan.src.neon` e `phpstan.legacy.neon` existem; `phpstan.neon` e `phpstan-baseline.neon` foram removidos.
-- [ ] Existe uma baseline por módulo em `phpstan/baseline/` e `reportUnmatchedIgnoredErrors` está `true` no legado.
-- [ ] `composer analyse` termina com sucesso nas duas configurações.
-- [ ] O teste negativo prova que `Yii::app()`, superglobal e `echo` em `*/Domain` ou `*/Application` quebram o `src`.
-- [ ] O CI (job `Quality`) roda as duas configurações.
-- [ ] Não há mudança de comportamento: nenhum arquivo de `app/` foi alterado.
+- [x] `phpstan.src.neon` e `phpstan.legacy.neon` existem; `phpstan.neon` e `phpstan-baseline.neon` foram removidos.
+- [x] Existe uma baseline por módulo em `phpstan/baseline/` (31 arquivos) e `reportUnmatchedIgnoredErrors` está `true` no legado.
+- [x] `composer analyse` termina com sucesso nas duas configurações (comandos equivalentes rodados no container; ver Handoff).
+- [x] O teste negativo prova que `Yii::app()`, superglobal e `echo` em `*/Domain` ou `*/Application` quebram o `src` (tabela no Handoff).
+- [x] O CI (job `Quality`) roda as duas configurações (não executado no GitHub; só a sintaxe do workflow foi validada).
+- [x] Não há mudança de comportamento: nenhum arquivo de `app/` foi alterado.
 
 ## Como verificar
 ```bash
@@ -97,4 +97,53 @@ git ls-files phpstan.neon phpstan-baseline.neon   # esperado: vazio
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito (tudo fora de `app/`):**
+  - **Dependências** (`composer.json` e `composer.lock`): `phpstan/phpstan-strict-rules 2.1.2`, `phpstan/phpstan-deprecation-rules 2.0.6`, `phpstan/phpstan-phpunit 2.1.5` e `spaze/phpstan-disallowed-calls v4.15.1`, incluídas por `includes:` (sem `extension-installer`). **Só esses 4 pacotes entraram no lock** (0 atualizados, 0 removidos). O `composer.json` ficou reordenado (`sort-packages` do BASE-01).
+  - **`phpstan.src.neon`** (`level: max`, sem baseline, só `app/src`) e **`phpstan.legacy.neon`** (nível 2, `reportUnmatchedIgnoredErrors: true`). A parte comum fica em `phpstan/common.neon` (bootstrap, stub e `scanDirectories`, que agora inclui o framework Yii e os `models/` e `components/` dos módulos).
+  - **Stub** `phpstan/stubs/yii.stub`: `Yii::app()` devolve `CWebApplication` com `user`, `utils`, `notifier`, `features`, `sentry` e `log`, e o `user` ganha os estados `school`, `year`, `loginInfos` (`Users`), `usersSchools`, `hardfoot`, `version` e `authTimeout`.
+  - **31 baselines** em `phpstan/baseline/` (**581 entradas, 1.072 erros**; maiores: grades 189, models 149, sedsp 144, macete 87, schoolreport 82), carregadas por `phpstan/baseline/_load.php`, mais `phpstan/split-baseline.php` e `phpstan/README.md` (como regenerar e os cuidados abaixo).
+  - **`phpstan/run-src.sh`**; `composer.json` (`analyse` = `analyse:src` + `analyse:legacy`, esta com `Composer\\Config::disableProcessTimeout`); e o passo `Run PHPStan` do CI trocado por dois passos. `phpstan.neon` e `phpstan-baseline.neon` removidos (a antiga baseline tinha 751 erros, 85% de `app/domain` e `app/repository`, que não existem).
+  - `phpstan-bootstrap.php`: `display_errors` e `log_errors` desligados, só no processo do PHPStan (o autoloader do Yii enchia a saída de `include(null.php)`).
+- **Decisões que se afastam do card (todas por um motivo medido):**
+  1. **`--allow-empty-paths` não existe** no PHPStan 2.3.7: com `app/src` vazio ele falha com "No files found to analyse". Sem criar classe falsa (proibido), criei `phpstan/run-src.sh`, que avisa e sai com sucesso enquanto não há PHP em `app/src`, e roda a análise de verdade assim que houver. **O comando `phpstan analyse -c phpstan.src.neon` direto falha por isso; o equivalente é `composer analyse:src`.**
+  2. **Stub:** um stub só sobrescreve PHPDoc de classes que já existem, e o PHPStan o valida isolado e acusa erro **não ignorável** ("unknown class") para tudo que ele referencia. Solução: o stub declara classes vazias para tudo o que referencia (`CWebUser`, `CApplicationComponent`, `Users`...). Na análise real elas se fundem com as verdadeiras. Detalhes em `phpstan/README.md`.
+  3. **A regra de ActiveRecord do card não casa subclasses:** `namespace: CActiveRecord` só pega o uso da classe pelo nome, e um model legado (`StudentIdentification`) passou sem erro no teste. Acrescentei `*::model()` (chamada estática) e os métodos de `CActiveRecord`, `TagModel` e `AltActiveRecord` (os models herdam de `TagModel`, que sobrescreve `save()`).
+  4. **Baseline: uma análise completa dividida por módulo**, em vez de uma análise por módulo (como o card sugere). Ao passar `app/modules/<m>` na linha de comando, as exclusões de `excludePaths` não se aplicam e a baseline sairia com erros de `views/`; além disso, 31 análises levariam 31 vezes o tempo de boot. O divisor (`split-baseline.php`) foi comparado com um script independente: **idêntico byte a byte**.
+  5. **A análise do legado roda com 1 processo** (`parallel.maximumNumberOfProcesses: 1`). **Medido:** o legado tem dezenas de classes de mesmo nome no namespace global (vários `DefaultController`) e constantes definidas por `define()`. Com 4 processos, a mesma árvore deu **4, 9 e 10 erros** em três rodadas idênticas (por exemplo `Method DefaultController::loadModel() invoked with 1 parameter, 2 required` em `stages`, que confunde com o `DefaultController` de outro módulo). Com 1 processo as rodadas são idênticas, e a rodada final com a baseline fechou com **0 erros nas 3 rodadas** (17 a 22 s cada, a partir do cache limpo).
+  6. **37 arquivos do `sedsp/models` ficaram em `excludePaths`** (lista comentada em `phpstan.legacy.neon`): `jsonSerialize()` sem tipo de retorno gera `method.tentativeReturnType` (PHP 8.1+), que é **erro não baselinável**. A correção real é `#[\ReturnTypeWillChange]` (ou `: mixed`) em cada classe, o que o card proíbe (`app/**`). **Card de acompanhamento sugerido.**
+  7. `excludePaths` com curinga precisa terminar em `/*` (`app/modules/*/views/*`); do contrário as views entravam na análise (6.354 erros em vez de 1.144 na primeira medição).
+- **Gates (container da imagem do projeto, repositório copiado com `docker cp`, `vendor` do lock):**
+
+| Verificação | Resultado |
+|---|---|
+| `phpstan analyse -c phpstan.legacy.neon` (3 rodadas, cache limpo, baseline ligada) | **[OK] No errors**, 3 de 3 |
+| Erros do legado em nível 2 antes da baseline | 1.103 (4 processos, não reproduzível) → **1.076** (1 processo, estável) → **1.072** depois do merge com a integração; 581 entradas |
+| `sh phpstan/run-src.sh` com `app/src` vazio | aviso e saída 0 |
+| Teste negativo (arquivos temporários em `app/src`, apagados depois) | tabela abaixo |
+| `php-cs-fixer --dry-run` nos PHP novos (`split-baseline.php`, `_load.php`, `phpstan-bootstrap.php`), com `.php-cs-fixer.dist.php` | sem diferenças |
+| `composer validate` | válido (os avisos restantes já existiam) |
+| Sintaxe do workflow (YAML) | válida |
+| `composer run analyse` literal (usa `docker exec tag-app`) | **não rodado**: o `tag-app` monta outro checkout. Rodei os comandos equivalentes |
+| Execução do job no GitHub Actions | **não verificado** |
+
+  **Teste negativo** (`phpstan.src.neon`, 26 erros no total):
+
+| Camada | Linhas | O que foi barrado |
+|---|---|---|
+| `Domain` | 11 a 20 | `Yii::app()`, `YiiBase::app()`, `$_POST`, `$_GET`, `$_SERVER`, `echo`, `print`, `new CDbCommand` e `CDbConnection`, `CDbCriteria`, `exit` |
+| `Domain` | 11 a 13 | `StudentIdentification::model()`, `findByPk()`, `TagModel::save()`, `getAttributes()` |
+| `Application` | 11 a 15 | `Yii::app()`, `$_REQUEST`, `echo`, `StudentIdentification::model()`, `die` |
+| `Infrastructure` | 11 a 16 | **permitido:** `Yii::app()`, `$_POST`, `CDbCriteria`, `echo`, `Model::model()`, `save()`. Só 4 erros de tipo, de propósito: método inexistente em `CWebUser`, `Users`, `CActiveRecord` e `TagUtils` (prova que o stub tipa `Yii::app()->user`, `->utils` etc.) |
+| `Domain` (classe limpa) | | 0 erros |
+
+- **Merge com a integração (2026-11-30):** o PR ficou com conflito porque o R1-TEST-01 passou o PHPUnit para `^11.0` e removeu o Codeception do `composer.json`. Resolvido mantendo o PHPUnit 11 e as minhas 4 extensões; o `composer.lock` foi tomado da integração e **só as 4 extensões foram acrescentadas por cima** (0 pacotes atualizados ou removidos). A baseline foi **regenerada na árvore mesclada** pelo roteiro do `phpstan/README.md`: só `phpstan/baseline/sedsp.neon` mudou (4 entradas do `GetEscolasFromSEDUseCaseTest.php`, que o R1-TEST-01 apagou). Reverificado: legado **0 erros em 3 rodadas** (18 a 42 s) e `src` barrando 6 violações em `Domain` e 0 em `Infrastructure`. Depois o R1-BASE-09 (Guzzle 7, psr7 2, validator 6.4) também entrou na integração e o lock conflitou de novo; mesmo procedimento (lock deles + só as 4 extensões) e nova reverificação: **0 erros em 3 rodadas** com o Guzzle 7, sem precisar regenerar a baseline.
+- **Pendências:**
+  - **`tests/Unit`, `tests/Integration` e `tests/Support` (R1-TEST-01) ainda não entram no `phpstan.src.neon`.** Tentei incluí-los: no nível máximo e sem baseline dão **19 erros** (métodos mágicos do Faker nos builders, casts de `mixed` no `DatabaseSmokeTest`, e comparações de `Yii::app()` com `null` em `IntegrationTestCase` e `YiiTestBootstrapper`, que o stub trata como não nulo). São arquivos de outro card e o `src` não aceita baseline; entram quando forem corrigidos (acrescentar as 3 pastas em `paths` de `phpstan.src.neon` e em `phpstan/run-src.sh`).
+  - Os 37 arquivos excluídos (decisão 6; card R1-SEDSP-01).
+  - O `phpstan.src.neon` só lista `app/src`; o R3 acrescenta `app/modules/api`.
+  - `docs/namespaces.md` (documento já substituído) ainda cita `phpstan.neon`.
+  - O CI roda a análise do legado em 1 processo: no runner do GitHub deve levar menos de um minuto, mas não foi medido lá.
+- **Riscos:**
+  - Em Windows com Docker Desktop, analisar de um **bind mount** falha de forma intermitente ("Could not read file", I/O error; 752 arquivos falharam numa cópia por `tar`). Para resultado confiável, copiar para dentro do container (`docker cp`). Registrado em `phpstan/README.md`.
+  - Uma baseline gerada com vários processos não é reproduzível. Quem regenerar deve seguir o roteiro do `phpstan/README.md` (1 processo, sem as baselines antigas, depois `split-baseline.php`).
+  - O gate do legado passa a **falhar quando um erro é corrigido** e a entrada da baseline sobra (`reportUnmatchedIgnoredErrors: true`); é intencional, e a mensagem diz qual entrada apagar.

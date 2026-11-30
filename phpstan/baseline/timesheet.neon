@@ -1,0 +1,163 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$calendarFk\.$#'
+			identifier: property.notFound
+			count: 7
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$calendar_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 6
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 6
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$schedules\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$turn\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_friday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_monday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_saturday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_sunday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_thursday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_tuesday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_wednesday\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$classroom Classroom\)\: Unexpected token "\$classroom", expected type at offset 20 on line 2$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$instructorDisciplines InstructorDisciplines\)\: Unexpected token "\$instructorDisciplines", expected type at offset 57 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Variable \$schedules might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/timesheet/controllers/TimesheetController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 4
+			path: ../../app/modules/timesheet/models/InstructorDisciplines.php
+
+		-
+			message: '#^Access to an undefined property InstructorIdentification\:\:\$disciplines\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/models/InstructorSchool.php
+
+		-
+			message: '#^Access to an undefined property InstructorIdentification\:\:\$stages\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/timesheet/models/InstructorSchool.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 2
+			path: ../../app/modules/timesheet/models/InstructorSchool.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 7
+			path: ../../app/modules/timesheet/models/Schedule.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 5
+			path: ../../app/modules/timesheet/models/TimesheetCurricularMatrix.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$sc Schedule\)\: Unexpected token "\$sc", expected type at offset 24 on line 2$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/timesheet/models/TimesheetInstructor.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$un Unavailability\)\: Unexpected token "\$un", expected type at offset 24 on line 2$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/timesheet/models/TimesheetInstructor.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 5
+			path: ../../app/modules/timesheet/models/Unavailability.php

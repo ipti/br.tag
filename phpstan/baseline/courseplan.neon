@@ -1,0 +1,25 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property CourseClass\:\:\$objective\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/courseplan/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CourseClass\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/courseplan/controllers/DefaultController.php
+
+		-
+			message: '#^Function date_create_from_format invoked with 1 parameter, 2\-3 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: ../../app/modules/courseplan/controllers/DefaultController.php
+
+		-
+			message: '#^Method DefaultController\:\:dataConverter\(\) invoked with 1 parameter, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: ../../app/modules/courseplan/controllers/DefaultController.php

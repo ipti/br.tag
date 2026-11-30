@@ -1,0 +1,83 @@
+rules:
+  - id: tag-php-sql-injection-command-or-query
+    languages: [php]
+    severity: ERROR
+    mode: taint
+    message: >-
+      Possivel SQL injection: entrada de requisicao ($_GET/$_POST/$_REQUEST) ou contexto de sessao
+      (user->school/user->year) concatenada ou interpolada em createCommand/query/queryAll.
+      Use parametros com bind (:param) em vez de montar a string SQL diretamente.
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      references:
+        - docs/arquitetura/plano-modernizacao.md
+    pattern-sources:
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_REQUEST
+      - pattern: $_GET[...]
+      - pattern: $_POST[...]
+      - pattern: $_REQUEST[...]
+      - pattern: Yii::app()->user->school
+      - pattern: Yii::app()->user->year
+      - pattern: $USER->school
+      - pattern: $USER->year
+    pattern-sanitizers:
+      - pattern: (int) $X
+      - pattern: intval($X)
+      - pattern: (float) $X
+      - pattern: floatval($X)
+    pattern-sinks:
+      - patterns:
+          - pattern: $DB->createCommand($SQL)
+          - focus-metavariable: $SQL
+      - patterns:
+          - pattern: $DB->query($SQL, ...)
+          - pattern-not: $DB->query([...], ...)
+          - focus-metavariable: $SQL
+      - patterns:
+          - pattern: $DB->queryAll($SQL, ...)
+          - pattern-not: $DB->queryAll([...], ...)
+          - pattern-not: $DB->queryAll($BOOL, [...])
+          - focus-metavariable: $SQL
+
+  - id: tag-php-sql-injection-cdb-criteria
+    languages: [php]
+    severity: ERROR
+    mode: taint
+    message: >-
+      Possivel SQL injection em CDbCriteria: entrada de requisicao ($_GET/$_POST/$_REQUEST) ou
+      user->school/user->year atribuida diretamente a $criteria->condition ou addCondition().
+      Use placeholders (:param) com $criteria->params ou addCondition(..., 'AND') com bind.
+    metadata:
+      category: security
+      cwe: "CWE-89: Improper Neutralization of Special Elements used in an SQL Command"
+      references:
+        - docs/arquitetura/plano-modernizacao.md
+    pattern-sources:
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_REQUEST
+      - pattern: $_GET[...]
+      - pattern: $_POST[...]
+      - pattern: $_REQUEST[...]
+      - pattern: Yii::app()->user->school
+      - pattern: Yii::app()->user->year
+      - pattern: $USER->school
+      - pattern: $USER->year
+    pattern-sanitizers:
+      - pattern: (int) $X
+      - pattern: intval($X)
+      - pattern: (float) $X
+      - pattern: floatval($X)
+    pattern-sinks:
+      - patterns:
+          - pattern: $CRITERIA->condition = $SQL
+          - focus-metavariable: $SQL
+      - patterns:
+          - pattern: $CRITERIA->condition .= $SQL
+          - focus-metavariable: $SQL
+      - patterns:
+          - pattern: $CRITERIA->addCondition($SQL, ...)
+          - focus-metavariable: $SQL

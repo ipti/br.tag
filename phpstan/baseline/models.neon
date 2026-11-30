@@ -1,0 +1,517 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$final_hour\.$#'
+			identifier: property.notFound
+			count: 8
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$final_minute\.$#'
+			identifier: property.notFound
+			count: 8
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$gov_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 6
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$inep_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$initial_hour\.$#'
+			identifier: property.notFound
+			count: 8
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$initial_minute\.$#'
+			identifier: property.notFound
+			count: 8
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$qualification_course_axis_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$register_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$schedules\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedspSchoolUnityFk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_acronym\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_classnumber\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_max_physical_capacity\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_sync\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$total_course_hours\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$turn\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_friday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_monday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_saturday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_thursday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_tuesday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_wednesday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''calendarFk'' \(''calendarFk'', ''calendarFk''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 6
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^Method Classroom\:\:getGivenClassesByDiscipline\(\) has invalid return type Classes\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/models/Classroom.php
+
+		-
+			message: '#^PHPDoc tag @property for property FoodIngredient\:\:\$foodIngredientAlternatives contains unknown class FoodIngredientAlternatives\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/models/FoodIngredient.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/Grade.php
+
+		-
+			message: '#^Access to an undefined property GradeRules\:\:\$gradeRulesStages\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/GradeRules.php
+
+		-
+			message: '#^Access to an undefined property EdcensoAlias\:\:\$stable\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Import.php
+
+		-
+			message: '#^Access to an undefined property InstructorIdentification\:\:\$censo_own_system_code\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Import.php
+
+		-
+			message: '#^Access to an undefined property SchoolIdentification\:\:\$id_difflocation\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/Import.php
+
+		-
+			message: '#^Access to an undefined property StudentIdentification\:\:\$censo_own_system_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/Import.php
+
+		-
+			message: '#^Access to an undefined property InstructorDocumentsAndAddress\:\:\$instructorIdentification\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/InstructorDocumentsAndAddress.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''edcenso_city_fk'' \(''edcenso_city_fk'', ''edcenso_city_fk''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: ../../app/models/ManagerIdentification.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''edcenso_nation_fk'' \(''edcenso_nation_fk'', ''edcenso_nation_fk''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: ../../app/models/ManagerIdentification.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''edcenso_uf_fk'' \(''edcenso_uf_fk'', ''edcenso_uf_fk''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: ../../app/models/ManagerIdentification.php
+
+		-
+			message: '#^PHPDoc tag @property for property SchoolIdentification\:\:\$lunchInventories contains unknown class LunchInventory\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/models/SchoolIdentification.php
+
+		-
+			message: '#^PHPDoc tag @property for property SchoolIdentification\:\:\$lunchMenus contains unknown class LunchMenu\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/models/SchoolIdentification.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$manager_cpf\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$manager_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$manager_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$manager_role\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_education_eja_fundamental_education\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_education_eja_fundamental_education_projovem\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_education_eja_high_school_education\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_regular_education_creche\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_regular_education_fundamental_eigth_years\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_regular_education_fundamental_nine_years\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_regular_education_high_school\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_regular_education_high_school_integrated\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_regular_education_high_school_normal_mastership\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_regular_education_high_school_preofessional_education\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_regular_education_preschool\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_special_education_creche\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_special_education_eja_fundamental_education\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_special_education_eja_high_school_education\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_special_education_fundamental_eigth_years\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_special_education_fundamental_nine_years\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_special_education_high_school\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_special_education_high_school_integrated\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_special_education_high_school_normal_mastership\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_special_education_high_school_professional_education\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property SchoolStructure\:\:\$stage_special_education_preschool\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/SchoolStructure.php
+
+		-
+			message: '#^Access to an undefined property StudentDocumentsAndAddress\:\:\$document_failure_lack\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentDocumentsAndAddress.php
+
+		-
+			message: '#^Access to an undefined property StudentDocumentsAndAddress\:\:\$rg_number_complement\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentDocumentsAndAddress.php
+
+		-
+			message: '#^Binary operation "\*" between string and int\<1, 11\> results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: ../../app/models/StudentDocumentsAndAddress.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$school_year\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Access to an undefined property Grade\:\:\$grade1\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Access to an undefined property Grade\:\:\$grade2\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Access to an undefined property Grade\:\:\$grade3\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Access to an undefined property Grade\:\:\$grade4\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Access to an undefined property Grade\:\:\$recovery_final_grade\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Access to an undefined property Grade\:\:\$recovery_grade1\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Access to an undefined property Grade\:\:\$recovery_grade2\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Access to an undefined property Grade\:\:\$recovery_grade3\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Access to an undefined property Grade\:\:\$recovery_grade4\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Binary operation "\-" between string and string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 3
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 3
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Deprecated in PHP 8\.0\: Required parameter \$classroom follows optional parameter \$finalMonth\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 2
+			path: ../../app/models/StudentEnrollment.php
+
+		-
+			message: '#^Variable \$enrollmentResult might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: ../../app/models/StudentIdentification.php
+
+		-
+			message: '#^Variable \$result might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/models/StudentIdentification.php
+
+		-
+			message: '#^Variable \$statusAdd might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/models/StudentIdentification.php

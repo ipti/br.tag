@@ -75,7 +75,7 @@ Fatos conferidos:
 2. **`main.scss`:** remova a primeira ocorrência de `_accordeon` (L23), mantenha a última (L35); remova `@import 'reports.scss'` (L30) e mantenha `_reports` (L32); como o `_field-multiselect.scss` reimporta `field-select2`, remova o import de L9 do `main.scss` (a última ocorrência passa a ser a de dentro do multiselect). **Antes de apagar o bloco antigo, confirme que ele é idêntico ao da última ocorrência**: se a primeira cópia tiver uma declaração ausente na última, apagá-la mudaria o resultado; nesse caso **não** remova e registre.
 3. `git rm` de `_filter-bar.scss` e `_sidebar.scss` (0 B), após grep confirmando que ninguém os importa.
 4. Rode `composer sass:build`, compile de novo em modo expandido (`_depois.css`) e **compare os seletores**: para cada seletor, o último bloco precisa ser idêntico antes e depois; só os blocos repetidos podem sumir. Registre o script usado e o resultado no Handoff, e commite o novo `sass/css/main.css`.
-5. **Views:** apague a linha `$cs->registerCssFile(... 'sass/css/main.css')` das cinco views do Contexto. Confirme em cada uma que o layout efetivo registra o `main.css` (a tabela de layouts do R1-FRONT-03 serve). Não toque nas views do IMC, no `login.php` nem no layout `enrollmentonline`.
+5. **Views:** apague a linha `$cs->registerCssFile(... 'sass/css/main.css')` das cinco views do Contexto. Confirme em cada uma que o layout efetivo registra o `main.css` (a auditoria de layouts do Handoff do R1-FRONT-03 e a decisão do R1-FRONT-06 servem: o padrão de `Controller::$layout` agora é o `fullmenu`, e o portal dos pais usa o layout do módulo `schoolreport`). Não toque nas views do IMC, no `login.php` nem no layout `enrollmentonline`.
 6. **JS idêntico:** para cada grupo, escolha o arquivo canônico e aponte os demais `registerScriptFile` para ele; depois apague as cópias.
    - Grupos de `js/reports`: crie uma pasta compartilhada (por exemplo `js/reports/_shared/`) com um arquivo por grupo e atualize o `registerScriptFile` de cada view de `app/modules/schoolreport/views/reports/`.
    - Grupo 2: mantenha `app/modules/grades/resources/legacy/` (publicado) e faça `entry/gradesRelease.php` e `entry/reportCard.php` usarem `$this->module->baseScriptUrl`, como as views `default/`; só então apague `js/enrollment/*/functions.js` e uma das cópias duplicadas, **sem mexer** nos `_initialization.js`, que não são idênticos.
@@ -85,7 +85,7 @@ Fatos conferidos:
 
 ## Fora de escopo
 - Editar layouts (`fullmenu.php`, `reports.php`, `reportsclean.php`; arquivos com dono).
-- Reorganizar o SCSS ou remover regras (só repetição); remover o BBQ, unificar jQuery (R2 e R8); os órfãos (R1-FRONT-04) e o Blueprint (R1-FRONT-03).
+- Reorganizar o SCSS ou remover regras (só repetição); remover o BBQ, unificar jQuery (R2 e R8); os órfãos (R1-FRONT-04) e o Blueprint (R1-FRONT-03 e R1-FRONT-06, já mergeados).
 
 ## Critérios de aceite
 - [ ] `main.scss` não repete `_accordeon`, `_reports` nem `field-select2`; `_filter-bar.scss` e `_sidebar.scss` saíram; `sass/css/main.css` foi regenerado.

@@ -6,7 +6,7 @@ module: schoolreport
 type: seguranca
 skill: .agents/playbooks/bugfix.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: []
 size: P
 risk: medio

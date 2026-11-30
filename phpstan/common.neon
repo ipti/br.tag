@@ -1,0 +1,42 @@
+# Parte comum das duas configurações do PHPStan (phpstan.src.neon e phpstan.legacy.neon).
+# Os caminhos usam %currentWorkingDirectory%: rode o PHPStan sempre da raiz do repositório.
+parameters:
+    bootstrapFiles:
+        - %currentWorkingDirectory%/phpstan-bootstrap.php
+    stubFiles:
+        - %currentWorkingDirectory%/phpstan/stubs/yii.stub
+    # Models e componentes legados ficam no namespace global e são carregados pelo autoloader do Yii:
+    # o PHPStan precisa varrê-los para conhecer os símbolos.
+    scanDirectories:
+        - %currentWorkingDirectory%/vendor/yiisoft/yii/framework
+        - %currentWorkingDirectory%/app/models
+        - %currentWorkingDirectory%/app/components
+        - %currentWorkingDirectory%/app/extensions
+        - %currentWorkingDirectory%/app/libraries
+        - %currentWorkingDirectory%/app/modules/aeerecord/models
+        - %currentWorkingDirectory%/app/modules/calendar/models
+        - %currentWorkingDirectory%/app/modules/calendar/components
+        - %currentWorkingDirectory%/app/modules/curricularmatrix/models
+        - %currentWorkingDirectory%/app/modules/enrollmentonline/models
+        - %currentWorkingDirectory%/app/modules/foods/models
+        - %currentWorkingDirectory%/app/modules/gestaopresente/components
+        - %currentWorkingDirectory%/app/modules/inventory/models
+        - %currentWorkingDirectory%/app/modules/lunch/models
+        - %currentWorkingDirectory%/app/modules/macete/models
+        - %currentWorkingDirectory%/app/modules/notifications/models
+        - %currentWorkingDirectory%/app/modules/professional/models
+        - %currentWorkingDirectory%/app/modules/quiz/models
+        - %currentWorkingDirectory%/app/modules/resultsmanagement/components
+        - %currentWorkingDirectory%/app/modules/sagres/models
+        - %currentWorkingDirectory%/app/modules/schoolreport/models
+        - %currentWorkingDirectory%/app/modules/schoolreport/components
+        - %currentWorkingDirectory%/app/modules/sedsp/models
+        - %currentWorkingDirectory%/app/modules/student/models
+        - %currentWorkingDirectory%/app/modules/tag/models
+        - %currentWorkingDirectory%/app/modules/tag/components
+        - %currentWorkingDirectory%/app/modules/timesheet/models
+        - %currentWorkingDirectory%/app/modules/wizard/models
+    excludePaths:
+        analyseAndScan:
+            - %currentWorkingDirectory%/vendor/yiisoft/yii/framework/yiilite.php
+            - %currentWorkingDirectory%/vendor/yiisoft/yii/framework/test

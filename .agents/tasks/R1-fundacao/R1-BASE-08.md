@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: .agents/playbooks/code-quality.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R1-BASE-05]
 size: P
 risk: medio
@@ -82,11 +82,11 @@ Cada tipo da lista fica em um arquivo com o seu nome, em pasta que o Yii já imp
 - Mexer em `CensoController` ou em `app/libraries/Educacenso/` sem decisão humana.
 
 ## Critérios de aceite
-- [ ] `Classroom.php` tem só `class Classroom`; os enums estão em arquivos próprios de `app/models/`.
-- [ ] O gestaopresente, o `CertidaoNasc` e os dois arquivos grandes (`grades` e `foods`) seguem a regra de um tipo por arquivo, em pasta importada.
-- [ ] `composer analyse` sem erro novo e `composer lint` verde.
-- [ ] **O comportamento não muda:** as telas abaixo abrem e gravam como antes.
-- [ ] O Handoff lista o que ficou de fora (libraries, opcache-gui, diferenças de caixa).
+- [x] `Classroom.php` tem só `class Classroom`; os enums estão em arquivos próprios de `app/models/`.
+- [x] O gestaopresente, o `CertidaoNasc` e os dois arquivos grandes (`grades` e `foods`) seguem a regra de um tipo por arquivo, em pasta importada.
+- [x] `composer analyse` sem erro novo (legado: 0 erros em 2 rodadas, baseline idêntica) e `php-cs-fixer` sem violações nos arquivos tocados.
+- [ ] **O comportamento não muda:** as telas abaixo abrem e gravam como antes. **Não verificado em navegador** (ver Handoff); no lugar, prova de que nenhuma linha mudou e de que os 14 tipos carregam por autoload.
+- [x] O Handoff lista o que ficou de fora (libraries, opcache-gui, diferenças de caixa).
 
 ## Como verificar
 ```bash
@@ -98,4 +98,36 @@ git diff --stat -M   # moves detectados, sem alteração de conteúdo além do n
 Smoke no navegador (seguem `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação antes): lista e formulário de turma (usa `PeriodOptions` e `OrganizationFormOptions`), a tela de notas por disciplina (`grades`), o cardápio (`foods/foodmenu`), a tela inicial do `gestaopresente` e a consulta de aluno do `sedsp`.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito (13 arquivos novos, 4 reduzidos, 1 renomeado; só movimento de código):**
+
+| Origem | Resultado |
+|---|---|
+| `app/models/Classroom.php` | só `class Classroom`; novos `app/models/PeriodOptions.php` e `app/models/OrganizationFormOptions.php` |
+| `gestaopresente/controllers/DefaultController.php` | só `class DefaultController`; novos `gestaopresente/models/EnrollemntStatusTAG.php` e `StudentEnrollmentStatusSGP.php` (a pasta `models/` não existia; o `GestaopresenteModule` já importava `gestaopresente.models.*`) |
+| `grades/usecases/GetStudentGradesByDisciplineUsecase.php` | só a classe do nome; novos `StructClassromGradeResult`, `StudentGradesResult`, `GradeUnityResult`, `GradePartialRecoveryResult` e `GradeByModalityResult` na mesma pasta (importada por `grades.usecases.*`) |
+| `foods/services/FoodMenuService.php` | só `FoodMenuService`; novos `FoodMenuObject`, `MealObject`, `MealComponentObject` e `IngredientObject` na mesma pasta (importada por `foods.services.*`) |
+| `sedsp/models/Student/InCertidaoNasc.php` | `git mv` para `CertidaoNasc.php` (a classe não é referenciada por mais ninguém além de `InDocumentos.php`) |
+
+- **Decisões:**
+  - **`CertidaoNasc` era um bug latente:** `InDocumentos.php` usa a classe, mas o autoload procura `CertidaoNasc.php` e o arquivo se chamava `InCertidaoNasc.php`, então ela só existia se alguém carregasse aquele arquivo antes. Com o `git mv` passa a carregar sozinha.
+  - **Docblock do `Classroom`:** o bloco com os `@property` estava colado no `enum PeriodOptions`; agora fica na `class Classroom`, que é a quem ele descreve. Isso não mudou nenhum erro do PHPStan (a baseline regenerada saiu idêntica).
+  - Não movi `app/libraries/Educacenso/RegisterIdentification.php` (o `enum RegisterIdentificationType` fica antes da classe): a pasta `libraries` não é importada pelo Yii, é carregada por `include` no `CensoController` (área do R7-CENSO), e o card manda não mexer sem decisão humana.
+- **Gates:**
+
+| Verificação | Resultado |
+|---|---|
+| Linhas de código antes × depois, nos 4 arquivos (comparação do multiconjunto de linhas não vazias, descontando uma linha `<?php` por arquivo novo) | **0 faltando, 0 acrescentadas** nos 4 |
+| `php -l` nos 18 arquivos tocados | 0 erros |
+| Autoload simulado com as pastas importadas por `main.php` e pelos módulos | os **14** tipos movidos carregam sozinhos, sem depender de outro arquivo antes |
+| `require`/`include` direto dos arquivos mexidos | nenhum |
+| `phpstan -c phpstan.legacy.neon`, 2 rodadas do zero | **[OK] No errors** |
+| Baseline regenerada | **idêntica** (1.137 erros, 0 arquivos diferentes) |
+| `php-cs-fixer --dry-run` (config dist) nos arquivos tocados | sem violações |
+| Smoke no navegador (turma, notas, cardápio, gestaopresente, sedsp) | **não verificado** |
+
+- **Registro pedido pelo card (não renomeado aqui):**
+  - **10 arquivos com diferença só de caixa** entre arquivo e classe: `extensions/Validator/InstructorTeachingDataValidation.php` (`instructorTeachingDataValidation`), `extensions/Validator/StudentIdentificationValidation.php` (`studentIdentificationValidation`), `extensions/Validator/register.php` (`Register`), `modules/abilities/controllers/CourseclassabilitiesController.php` (`CourseClassAbilitiesController`), `modules/aeerecord/AeerecordModule.php` (`AeeRecordModule`), `modules/foods/controllers/FoodnoticeController.php` (`FoodNoticeController`), `modules/instructor/usecases/importInstructorUserUseCase.php` (`ImportInstructorUserUseCase`), `modules/resultsmanagement/ResultsmanagementModule.php` (`ResultsManagementModule`), `modules/student/controllers/StudentimcController.php` (`StudentIMCController`) e `modules/student/models/StudentIMC.php` (`StudentImc`). Funcionam no Windows e quebram no Linux se o autoload for estrito.
+  - **`app/extensions/opcache-gui/index.php`** (painel de terceiros com vários tipos): provável exceção; decisão humana.
+  - **`RegisterIdentification.php`**: ver Decisões.
+- **Pendências:** a diferença de caixa e os 9 nomes de classe duplicados (próximas etapas do plano); smoke no navegador, que depende de credenciais e aprovação.
+- **Riscos:** baixo. Só mudou onde cada tipo mora; com o autoload do Yii por nome de arquivo, os tipos novos são achados nas mesmas pastas já importadas. Rollback: reverter o commit.

@@ -1,0 +1,25 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$characterization\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/aeerecord/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property CoursePlan\:\:\$learning_needs\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/aeerecord/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property StudentAeeRecord\:\:\$classroomName\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/aeerecord/models/StudentAeeRecord.php
+
+		-
+			message: '#^Access to an undefined property StudentAeeRecord\:\:\$studentName\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/aeerecord/models/StudentAeeRecord.php

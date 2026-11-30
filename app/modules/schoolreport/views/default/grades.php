@@ -8,7 +8,7 @@ $cs->registerCssFile($baseScriptUrl . '/common/css/grades.css');
 
 ?>
 
-<table id="grades" class="ui compact selectable  table">
+<table id="grades" class="tag-table tag-table-primary portal-table">
     <thead>
         <tr>
             <th id="discipline" class="left aligned">Componente curricular/eixo</th>
@@ -26,19 +26,8 @@ $cs->registerCssFile($baseScriptUrl . '/common/css/grades.css');
     </thead>
     <tbody>
     <?php foreach ($disciplines as $did => $name) {
-        echo "<tr did='$did'>"
-                    . "<td class='left aligned'>$name</td>"
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '<td></td>'
-                    . '</tr>';
+        $disciplineCell = "<td class='left aligned'>" . CHtml::encode($name) . '</td>';
+        echo "<tr did='" . (int) $did . "'>" . $disciplineCell . str_repeat('<td></td>', 10) . '</tr>';
     }
 ?>
     </tbody>
