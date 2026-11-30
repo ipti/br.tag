@@ -22,14 +22,7 @@ return [
     'name' => 'TAG',
     // preloading 'log' component
     'preload' => ['log'],
-    'import' => [
-        'application.models.*',
-        'application.controllers.*',
-        'application.components.*',
-        'application.modules.wizard.models.*',
-        'application.modules.calendar.models.*',
-        'application.modules.quiz.models.*',
-    ],
+    'import' => require __DIR__ . '/parts/imports.php',
     // Custom console commands
     'commandMap' => [
         'sqlmigration' => [
