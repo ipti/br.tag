@@ -6,7 +6,6 @@ class ImportModel
     {
         foreach ($jsonSchools as $school) {
             $schoolIdentificationModel = new SchoolIdentification();
-            $schoolIdentificationModel->setDb2Connection(true);
             $schoolIdentificationModel->refreshMetaData();
             $schoolIdentificationModel->attributes = $school;
             $schoolIdentificationModel->save();
@@ -17,7 +16,6 @@ class ImportModel
     {
         foreach ($schoolStructures as $schoolStructure) {
             $schoolStructureModel = new SchoolStructure();
-            $schoolStructureModel->setDb2Connection(true);
             $schoolStructureModel->refreshMetaData();
             $schoolStructureModel->attributes = $schoolStructure;
             $schoolStructureModel->save();
@@ -28,7 +26,6 @@ class ImportModel
     {
         foreach ($jsonClassrooms as  $classroom) {
             $classroomModel = new Classroom();
-            $classroomModel->setDb2Connection(true);
             $classroomModel->refreshMetaData();
             $classroomModel->attributes = $classroom;
             $classroomModel->id = $classroom['id'];
@@ -40,7 +37,6 @@ class ImportModel
     {
         foreach ($jsonDocumentsAddress as $documentsaddress) {
             $studentDocumentsAndAddress = new StudentDocumentsAndAddress();
-            $studentDocumentsAndAddress->setDb2Connection(true);
             $studentDocumentsAndAddress->refreshMetaData();
             $studentDocumentsAndAddress->attributes = $documentsaddress;
             $studentDocumentsAndAddress->id = $documentsaddress['id'];
@@ -52,7 +48,6 @@ class ImportModel
     {
         foreach ($jsonEnrollments as $enrollment) {
             $studentEnrollment = new StudentEnrollment();
-            $studentEnrollment->setDb2Connection(true);
             $studentEnrollment->refreshMetaData();
             $studentEnrollment->attributes = $enrollment;
             $studentEnrollment->id = $enrollment['id'];
@@ -64,7 +59,6 @@ class ImportModel
     {
         foreach ($studentIdentifications as $studentIdentification) {
             $studentIdentificationMode = new StudentIdentification();
-            $studentIdentificationMode->setDb2Connection(true);
             $studentIdentificationMode->refreshMetaData();
             $studentIdentificationMode->attributes = $studentIdentification;
             $studentIdentificationMode->id = $studentIdentification['id'];
@@ -76,7 +70,6 @@ class ImportModel
     {
         foreach ($jsonInstructorsTeachingDatas as $instructorsTeachingData) {
             $instructorTeachingData = new InstructorTeachingData();
-            $instructorTeachingData->setDb2Connection(true);
             $instructorTeachingData->refreshMetaData();
             $instructorTeachingData->attributes = $instructorsTeachingData;
             $instructorTeachingData->id = $instructorsTeachingData['id'];
@@ -92,7 +85,6 @@ class ImportModel
         // Criar instâncias dos modelos e associar os dados corretos
         foreach ($instructorIdentificationDatas as $instructorIdentificationData) {
             $instructorIdentificationModel = new InstructorIdentification();
-            $instructorIdentificationModel->setDb2Connection(true);
             $instructorIdentificationModel->refreshMetaData();
             $instructorIdentificationModel->attributes = $instructorIdentificationData;
             $instructorIdentificationModel->id = $instructorIdentificationData['id'];
@@ -103,7 +95,6 @@ class ImportModel
             foreach ($instructorVariableDatas as $instructorVariableData) {
                 if ($instructorIdentificationData['id'] == $instructorVariableData['id']) {
                     $instructorVariableDataModel = new InstructorVariableData();
-                    $instructorVariableDataModel->setDb2Connection(true);
                     $instructorVariableDataModel->refreshMetaData();
                     $instructorVariableDataModel->attributes = $instructorVariableData;
                     $instructorVariableDataModel->id = $instructorVariableData['id'];
@@ -116,7 +107,6 @@ class ImportModel
 
         foreach ($instructorDocumentsAndAddressDatas as $instructorDocumentsAndAddressData) {
             $instructorDocumentsAndAddressModel = new InstructorDocumentsAndAddress();
-            $instructorDocumentsAndAddressModel->setDb2Connection(true);
             $instructorDocumentsAndAddressModel->refreshMetaData();
             $instructorDocumentsAndAddressModel->attributes = $instructorDocumentsAndAddressData;
             $instructorDocumentsAndAddressModel->id = $instructorDocumentsAndAddressData['id'];
@@ -151,7 +141,6 @@ class ImportModel
     {
         foreach ($teachingMatrixes as $teachingMatrixe) {
             $teachingMatrixeModel = new TeachingMatrixes();
-            $teachingMatrixeModel->setDb2Connection(true);
             $teachingMatrixeModel->refreshMetaData();
             $teachingMatrixeModel->attributes = $teachingMatrixe;
             $teachingMatrixeModel->id = $teachingMatrixe['id'];

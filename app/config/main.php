@@ -210,14 +210,6 @@ return [
                 'inbox/<action:\w+>/<id:\d+>' => 'notifications/inbox/<action>',
             ],
         ],
-        'db2' => [
-            'connectionString' => 'mysql:host=mariadb-s6vhx-mariadb.mariadb-s6vhx.svc.cluster.local;dbname=com.escola10',
-            'emulatePrepare' => true,
-            'username' => 'admin',
-            'password' => '123456',
-            'charset' => 'utf8',
-            'class' => 'CDbConnection'
-        ],
         'db' => unserialize(DBCONFIG),
         'authManager' => [
             'class' => 'CDbAuthManager',
