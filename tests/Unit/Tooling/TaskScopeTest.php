@@ -12,7 +12,9 @@ use Tag\Scripts\TaskScope\TaskCardParser;
 use Tag\Scripts\TaskScope\TaskScopeRunner;
 
 use function dirname;
+use function getenv;
 use function implode;
+use function putenv;
 
 final class TaskScopeTest extends TestCase
 {
@@ -250,8 +252,16 @@ MD,
         self::assertSame(1, $missingTasks['exitCode']);
         self::assertStringContainsString('Diretorio de cards nao encontrado', $missingTasks['stderr']);
 
-        $missingGit = $runner->run(['check-task-scope', '--root=/tmp'], '/tmp');
-        self::assertSame(1, $missingGit['exitCode']);
-        self::assertStringContainsString('nao foi possivel determinar a branch atual', $missingGit['stderr']);
+        $previousHeadRef = getenv('GITHUB_HEAD_REF');
+        putenv('GITHUB_HEAD_REF');
+        try {
+            $missingGit = $runner->run(['check-task-scope', '--root=/tmp'], '/tmp');
+            self::assertSame(1, $missingGit['exitCode']);
+            self::assertStringContainsString('nao foi possivel determinar a branch atual', $missingGit['stderr']);
+        } finally {
+            if ($previousHeadRef !== false) {
+                putenv('GITHUB_HEAD_REF=' . $previousHeadRef);
+            }
+        }
     }
 }
