@@ -60,11 +60,10 @@ class CoursePlan extends TagModel
         return [
             ['name, school_inep_fk, modality_fk, situation, start_date', 'required'],
             ['modality_fk, discipline_fk, users_fk', 'numerical', 'integerOnly' => true],
-            ['name', 'length', 'max' => 100],
+            ['name', 'length', 'max' => 255],
             ['school_inep_fk', 'length', 'max' => 8],
             ['fkid', 'length', 'max' => 40],
             ['situation', 'length', 'max' => 9],
-            ['observation', 'length', 'max' => 500],
             ['creation_date', 'safe'],
             // The following rule is used by search().
             ['id, name, school_inep_fk, modality_fk, discipline_fk, users_fk, creation_date, fkid, situation, start_date, observation', 'safe', 'on' => 'search'],

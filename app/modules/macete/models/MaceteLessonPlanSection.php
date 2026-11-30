@@ -35,7 +35,7 @@ class MaceteLessonPlanSection extends TagModel
             ['lesson_plan_fk, section_type', 'required'],
             ['lesson_plan_fk, position', 'numerical', 'integerOnly' => true],
             ['section_type, target_group', 'length', 'max' => 50],
-            ['title', 'length', 'max' => 150],
+            ['title', 'length', 'max' => 255],
             ['content, created_at, updated_at', 'safe'],
             ['id, lesson_plan_fk, section_type, title, target_group, content, position, created_at, updated_at', 'safe', 'on' => 'search'],
         ];

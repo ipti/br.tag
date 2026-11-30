@@ -79,7 +79,7 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
                             <div class="column flex is-two-fifths">
                                 <div class="t-field-text">
                                     <?php echo CHtml::label(yii::t('default', 'Name'), 'name', ['class' => 'control-label t-field-text__label--required']); ?>
-                                    <?php echo $form->textField($coursePlan, 'name', ['size' => 400, 'maxlength' => 500, 'class' => 't-field-text__input', 'placeholder' => 'Digite o Nome do Plano', 'readonly' => true]); ?>
+                                    <?php echo $form->textField($coursePlan, 'name', ['size' => 400, 'maxlength' => 255, 'class' => 't-field-text__input', 'placeholder' => 'Digite o Nome do Plano', 'readonly' => true]); ?>
                                 </div>
                             </div>
                         </div>

@@ -29,7 +29,7 @@ class CourseClassResources extends TagModel
         // will receive user inputs.
         return [
             ['name', 'required'],
-            ['name', 'length', 'max' => 100],
+            ['name', 'length', 'max' => 255],
             ['id, name', 'safe', 'on' => 'search'],
         ];
     }

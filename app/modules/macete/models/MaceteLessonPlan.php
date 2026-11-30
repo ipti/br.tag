@@ -48,11 +48,11 @@ class MaceteLessonPlan extends TagModel
         return [
             ['name, theme, school_inep_fk, edcenso_stage_vs_modality_fk, users_fk, school_year', 'required'],
             ['classroom_fk, edcenso_stage_vs_modality_fk, edcenso_discipline_fk, users_fk, school_year, origin_template_fk', 'numerical', 'integerOnly' => true],
-            ['name', 'length', 'max' => 150],
+            ['name', 'length', 'max' => 255],
             ['code', 'length', 'max' => 50],
             ['theme', 'length', 'max' => 255],
             ['school_inep_fk', 'length', 'max' => 8],
-            ['unit', 'length', 'max' => 50],
+            ['unit', 'length', 'max' => 255],
             ['code, origin_template_fk, territory_context, knowledge_object, evaluation, adaptations, references_text, created_at, updated_at', 'safe'],
             ['id, name, code, origin_template_fk, theme, school_inep_fk, classroom_fk, edcenso_stage_vs_modality_fk, edcenso_discipline_fk, users_fk, school_year, unit, territory_context, knowledge_object, evaluation, adaptations, references_text, created_at, updated_at', 'safe', 'on' => 'search'],
         ];

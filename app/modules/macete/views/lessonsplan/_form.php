@@ -110,7 +110,7 @@ $selectedAbilitiesCount = count($selectedAbilities);
                                 <?php echo $form->label($lessonPlan, 'name', ['class' => 't-field-text__label--required']); ?>
                                 <?php echo $form->textField($lessonPlan, 'name', [
                                     'class' => 't-field-text__input js-macete-name',
-                                    'maxlength' => 150,
+                                    'maxlength' => 255,
                                     'placeholder' => 'Ex.: Inglês - Alfabeto no meu lugar',
                                 ]); ?>
                                 <?php echo $form->error($lessonPlan, 'name'); ?>
@@ -135,7 +135,7 @@ $selectedAbilitiesCount = count($selectedAbilities);
                                 <?php echo $form->labelEx($lessonPlan, 'unit', ['class' => 't-field-text__label']); ?>
                                 <?php echo $form->textField($lessonPlan, 'unit', [
                                     'class' => 't-field-text__input js-macete-unit',
-                                    'maxlength' => 50,
+                                    'maxlength' => 255,
                                     'placeholder' => 'Ex.: II Unidade',
                                 ]); ?>
                                 <?php echo $form->error($lessonPlan, 'unit'); ?>

@@ -32,7 +32,7 @@ class MaceteLessonMaterialTemplate extends TagModel
         return [
             ['lesson_plan_template_fk, title, material_type', 'required'],
             ['lesson_plan_template_fk', 'numerical', 'integerOnly' => true],
-            ['title', 'length', 'max' => 150],
+            ['title', 'length', 'max' => 255],
             ['material_type', 'length', 'max' => 30],
             ['file_path', 'length', 'max' => 255],
             ['description, created_at, updated_at', 'safe'],
