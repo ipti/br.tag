@@ -4,7 +4,7 @@ Confere, por perfil, que cada action exige o nivel definido em AdministratorCont
 visitante -> 302 para o login; perfil sem o nivel -> 403; perfil com o nivel -> passa da guarda (qualquer status que
 nao seja 302 nem 403; hoje 500, porque nao ha views de administrator versionadas).
 
-NAO executa actions com efeito (syncImport, updateDB, ACL, data, export, syncExport...) quando o perfil tem permissao:
+NAO executa actions com efeito (import, export, exportStudentIdentify...) quando o perfil tem permissao:
 so confere que as negacoes acontecem. Rode contra um ambiente de desenvolvimento semeado com `seedtestusers`
 (docs/seed_usuarios_teste.md).
 
@@ -32,17 +32,12 @@ ACTIONS = {  # nome na URL -> nivel esperado
     "multiStageClassroomVerify&id=1": "login",
     "saveMultiStage": "login",
     "createUser": "admin",
-    "syncExport": "admin",
     "export": "admin",
     "exportStudentIdentify": "admin",
     "downloadExportFile": "admin",
     "import": "superuser",
-    "syncImport": "superuser",
-    "updateDB": "superuser",
-    "ACL": "superuser",
-    "data": "superuser",
-    "backup": "superuser",
 }
+REMOVED = ["syncExport", "syncImport", "updateDB", "ACL", "data", "backup"]  # R0-ADMIN-03: actions legadas removidas (404 para todos)
 SAFE_WHEN_ALLOWED = {"index", "multiStageClassroomVerify&id=1", "downloadExportFile"}  # leitura; as demais nao sao executadas
 ROLES = [("teste_instructor", 0), ("teste_manager", 0), ("teste_admin", 1), ("teste_superuser", 2)]
 
@@ -85,6 +80,10 @@ for action in ACTIONS:
     status, location = request(session(), "/?r=administrator/" + action)
     check("visitante %s -> login" % action, status == 302 and "login" in location.lower(), "%s %s" % (status, location[:50]))
 
+for action in REMOVED:
+    status, _ = request(session(), "/?r=administrator/" + action)
+    check("visitante %s removida -> 404" % action, status == 404, "status %s" % status)
+
 for username, rank in ROLES:
     opener = login(username)
     if opener is None:
@@ -99,6 +98,12 @@ for username, rank in ROLES:
         else:
             status, _ = request(opener, "/?r=administrator/" + action)
             check("%s %s nega (%s)" % (username, action, level), status == 403, "status %s" % status)
+
+superuser = login("teste_superuser")
+if superuser is not None:
+    for action in REMOVED:
+        status, _ = request(superuser, "/?r=administrator/" + action)
+        check("teste_superuser %s removida -> 404" % action, status == 404, "status %s" % status)
 
 print("\n%s: %d falha(s)" % ("REPROVADO" if failures else "APROVADO", failures))
 sys.exit(1 if failures else 0)
