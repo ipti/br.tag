@@ -1,3 +1,7 @@
+## [Versão 3.15.8]
+- Novo Diário de Classe MACETE, no menu do professor (só quando o MACETE está habilitado para o município). Funciona como o Diário de Classe do TAG: o professor escolhe a turma/componente, o mês e o dia (os dias letivos vêm do Calendário Escolar da turma) e, no diário do dia, registra as aulas ministradas e a frequência. A diferença é que as aulas são escolhidas entre os planos MACETE do professor para a etapa e o componente da turma, e ficam gravadas como Registros MACETE, com as anotações de aula e as habilidades. A frequência, a justificativa de falta e a observação do aluno são as mesmas do Diário de Classe do TAG e dependem do Quadro de Horário do dia
+- Registros MACETE: ao editar ou excluir um registro aberto pelo Diário de Classe MACETE, a tela volta para o diário do dia
+
 ## [Versão 3.15.6]
 - Impressão do Diário Eletrônico (Notas por Aluno e Frequência) (TCDA-1270): o nome da Prefeitura, o nome da Escola e o endereço passam a ficar centralizados na página, logo acima do título "Diário Eletrônico". Antes ficavam alinhados à direita. O logo da escola continua à esquerda
 
