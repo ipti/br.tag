@@ -1,0 +1,13 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Food\:\:\$measurementUnit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/farmer/controllers/DefaultController.php
+
+		-
+			message: '#^Method DefaultController\:\:loadModel\(\) invoked with 1 parameter, 2 required\.$#'
+			identifier: arguments.count
+			count: 2
+			path: ../../app/modules/farmer/controllers/DefaultController.php

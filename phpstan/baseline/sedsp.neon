@@ -1,0 +1,481 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/controllers/DefaultController.php
+
+		-
+			message: '#^Call to an undefined method AddStudentToSED\:\:exec\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/modules/sedsp/controllers/DefaultController.php
+
+		-
+			message: '#^Method CreateRA\:\:exec\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: ../../app/modules/sedsp/controllers/DefaultController.php
+
+		-
+			message: '#^Method CreateStudent\:\:exec\(\) invoked with 2 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: ../../app/modules/sedsp/controllers/DefaultController.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$httpMethod$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/datasources/sed/BasicData/BasicDataSEDDataSource.php
+
+		-
+			message: '#^Caught class ClientException not found\.$#'
+			identifier: class.notFound
+			count: 2
+			path: ../../app/modules/sedsp/datasources/sed/ClassStudentsRelation/ClassStudentsRelationSEDDataSource.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$httpMethod$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/datasources/sed/Classroom/ClassroomSEDDataSource.php
+
+		-
+			message: '#^Caught class ClientException not found\.$#'
+			identifier: class.notFound
+			count: 9
+			path: ../../app/modules/sedsp/datasources/sed/Enrollment/EnrollmentSEDDataSource.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$httpMethod$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/datasources/sed/School/SchoolSEDDataSource.php
+
+		-
+			message: '#^Variable \$url on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: ../../app/modules/sedsp/datasources/sed/SedDataSource.php
+
+		-
+			message: '#^Class OutErro constructor invoked with 0 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: ../../app/modules/sedsp/datasources/sed/Student/StudentSEDDataSource.php
+
+		-
+			message: '#^Method StudentSEDDataSource\:\:editStudent\(\) should return OutHandleApiResult but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: ../../app/modules/sedsp/datasources/sed/Student/StudentSEDDataSource.php
+
+		-
+			message: '#^Method StudentSEDDataSource\:\:getStudentRA\(\) invoked with 3 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: ../../app/modules/sedsp/datasources/sed/Student/StudentSEDDataSource.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(InResponsavelAluno\)\: Unexpected token "\\n     \* ", expected variable at offset 83 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/sedsp/datasources/sed/Student/StudentSEDDataSource.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$assistance_type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$final_hour\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$final_minute\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$gov_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$initial_hour\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$initial_minute\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$modality\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$pedagogical_mediation_type\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$school_inep_fk\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$school_year\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$schooling\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_acronym\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_classnumber\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_max_physical_capacity\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_school_unity_fk\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$sedsp_sync\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$turn\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_friday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_monday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_saturday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_sunday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_thursday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_tuesday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$week_days_wednesday\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$inNumClassrom$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$outFormacaoClasse$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$tiposEnsino$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/mappers/ClassroomMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/sedsp/mappers/EnrollmentMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$gov_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/sedsp/mappers/EnrollmentMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$inep_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/sedsp/mappers/EnrollmentMapper.php
+
+		-
+			message: '#^Access to an undefined property SchoolIdentification\:\:\$id_difflocation\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/sedsp/mappers/SchoolMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/sedsp/mappers/StudentMapper.php
+
+		-
+			message: '#^Variable \$inRecursoAvaliacao might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/sedsp/mappers/StudentMapper.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$gov_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/usecases/ClassStudentsRelation/GetFormacaoClasseFromSEDUseCase.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/usecases/ClassStudentsRelation/GetFormacaoClasseFromSEDUseCase.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$school_inep_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/ClassStudentsRelation/GetFormacaoClasseFromSEDUseCase.php
+
+		-
+			message: '#^Access to an undefined property GetFormacaoClasseFromSEDUseCase\:\:\$classStudentsRelationSEDDataSource\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/usecases/ClassStudentsRelation/GetFormacaoClasseFromSEDUseCase.php
+
+		-
+			message: '#^Access to an undefined property GetFormacaoClasseFromSEDUseCase\:\:\$getExibirFichaAlunoFromSEDUseCase\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/sedsp/usecases/ClassStudentsRelation/GetFormacaoClasseFromSEDUseCase.php
+
+		-
+			message: '#^Access to an undefined property StudentEnrollment\:\:\$sedsp_sync\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/usecases/ClassStudentsRelation/GetFormacaoClasseFromSEDUseCase.php
+
+		-
+			message: '#^Deprecated in PHP 8\.0\: Required parameter \$inSiglaUFRA follows optional parameter \$inDigitoRA\.$#'
+			identifier: parameter.requiredAfterOptional
+			count: 1
+			path: ../../app/modules/sedsp/usecases/ClassStudentsRelation/GetFormacaoClasseFromSEDUseCase.php
+
+		-
+			message: '#^Method GetFormacaoClasseFromSEDUseCase\:\:createEnrollment\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: ../../app/modules/sedsp/usecases/ClassStudentsRelation/GetFormacaoClasseFromSEDUseCase.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$inNumClasse$#'
+			identifier: parameter.notFound
+			count: 2
+			path: ../../app/modules/sedsp/usecases/ClassStudentsRelation/GetFormacaoClasseFromSEDUseCase.php
+
+		-
+			message: '#^Access to an undefined property CreateClassroomUsecase\:\:\$classroomSEDDatasource\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/sedsp/usecases/Classroom/CreateClassroomUsecase.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$RA$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/Classroom/CreateClassroomUsecase.php
+
+		-
+			message: '#^Call to an undefined method AddStudentToSED\:\:exec\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/CreateRA.php
+
+		-
+			message: '#^Method CreateRA\:\:exec\(\) has invalid return type DadosAluno\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/CreateRA.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$force$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/CreateRA.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$tag_student_id$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/CreateRA.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$RA$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/CreateSchool.php
+
+		-
+			message: '#^Access to property \$outErro on an unknown class DadosAluno\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/GenRA.php
+
+		-
+			message: '#^Call to method getCode\(\) on an unknown class DadosAluno\.$#'
+			identifier: class.notFound
+			count: 2
+			path: ../../app/modules/sedsp/usecases/GenRA.php
+
+		-
+			message: '#^Call to method getHasResponse\(\) on an unknown class DadosAluno\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/GenRA.php
+
+		-
+			message: '#^Call to method getoutAluno\(\) on an unknown class DadosAluno\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/GenRA.php
+
+		-
+			message: '#^Call to method getoutErro\(\) on an unknown class DadosAluno\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/GenRA.php
+
+		-
+			message: '#^Method GenRA\:\:exec\(\) has invalid return type DadosAluno\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/GenRA.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$tag_student_id$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/GenRA.php
+
+		-
+			message: '#^Call to an undefined static method StudentMapper\:\:parseToTAGAlunoFicha\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/GetStudentFromSED.php
+
+		-
+			message: '#^Class OutRelacaoClasses constructor invoked with 1 parameter, 6 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: ../../app/modules/sedsp/usecases/IdentifyAllClassroomRABySchool.php
+
+		-
+			message: '#^Method IdentifyMultipleStudentRACode\:\:exec\(\) has invalid return type DadosAluno\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/IdentifyMultipleStudentRACode.php
+
+		-
+			message: '#^Method IdentifyStudentRACode\:\:exec\(\) has invalid return type DadosAluno\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/IdentifyStudentRACode.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$schoolAttributes$#'
+			identifier: parameter.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/School/GetEscolasFromSEDUseCase.php
+
+		-
+			message: '#^Access to an undefined property StudentEnrollment\:\:\$sedsp_sync\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/sedsp/usecases/Student/UpdateFichaAlunoInTAGUseCase.php
+
+		-
+			message: '#^Variable \$mapperStudentIdentification might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/sedsp/usecases/Student/UpdateFichaAlunoInTAGUseCase.php

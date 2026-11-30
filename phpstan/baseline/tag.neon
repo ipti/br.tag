@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/tag/models/ImportModel.php

@@ -1,0 +1,79 @@
+# PHPStan do código legado (global namespace, controllers, models, módulos).
+# Nível 2, com uma baseline por módulo em phpstan/baseline/. O nível sobe aos poucos (um por trimestre).
+#
+#   composer analyse:legacy
+#   docker exec tag-app ./vendor/bin/phpstan analyse -c phpstan.legacy.neon --no-progress --memory-limit=2G
+#
+# Para regenerar a baseline de um módulo (só depois de corrigir ou de aceitar o erro, nunca para esconder um novo):
+#   phpstan analyse -c phpstan.legacy.neon app/modules/<m> --generate-baseline phpstan/baseline/<m>.neon
+includes:
+    - phpstan/common.neon
+    - phpstan/baseline/_load.php
+
+parameters:
+    level: 2
+    paths:
+        - app/components
+        - app/models
+        - app/controllers
+        - app/commands
+        - app/modules
+    excludePaths:
+        analyse:
+            # Padrões com curinga casam por fnmatch no caminho completo: precisam terminar em /*.
+            # Views são templates (usam $this e variáveis do controller) e não entram na análise.
+            - app/components/widgets/*
+            - app/modules/*/views/*
+            - app/modules/*/components/views/*
+            - app/modules/*/resources/*
+            - app/modules/*/messages/*
+            - app/modules/sagres/soap/*
+            # JsonSerializable::jsonSerialize() sem tipo de retorno: no PHP 8.1+ o tipo de retorno é "tentativo" e o
+            # PHPStan o reporta como erro que NÃO pode entrar em baseline. A correção é acrescentar
+            # #[\ReturnTypeWillChange] (ou : mixed) em cada classe, o que está fora do escopo do R1-BASE-05
+            # (proibido mexer em app/**). Ao corrigir um arquivo, tirá-lo desta lista.
+            - app/modules/sedsp/models/Classroom/InConsultaTurmaClasse.php
+            - app/modules/sedsp/models/Classroom/InDiasDaSemana.php
+            - app/modules/sedsp/models/Classroom/InExcluirTurmaClasse.php
+            - app/modules/sedsp/models/Classroom/InFormacaoClasse.php
+            - app/modules/sedsp/models/Classroom/InIncluirTurmaClasse.php
+            - app/modules/sedsp/models/Classroom/InManutencaoTurmaClasse.php
+            - app/modules/sedsp/models/Classroom/InNivelEnsino.php
+            - app/modules/sedsp/models/Enrollment/InBaixarMatricula.php
+            - app/modules/sedsp/models/Enrollment/InExcluirMatricula.php
+            - app/modules/sedsp/models/Enrollment/InExibirMatriculaClasseRA.php
+            - app/modules/sedsp/models/Enrollment/InInscricao.php
+            - app/modules/sedsp/models/Enrollment/InMatricula.php
+            - app/modules/sedsp/models/Enrollment/InMatriculaRemanejar.php
+            - app/modules/sedsp/models/Enrollment/InMatriculaTrocar.php
+            - app/modules/sedsp/models/Enrollment/InMatricularAluno.php
+            - app/modules/sedsp/models/Enrollment/InReclassificarMatricula.php
+            - app/modules/sedsp/models/Enrollment/InRemanejarMatricula.php
+            - app/modules/sedsp/models/Enrollment/InTrocarAlunoEntreClasses.php
+            - app/modules/sedsp/models/Enrollment/InscreverAluno.php
+            - app/modules/sedsp/models/OutHandleApiResult.php
+            - app/modules/sedsp/models/School/InEscola.php
+            - app/modules/sedsp/models/Student/InAluno.php
+            - app/modules/sedsp/models/Student/InCertidaoAntiga.php
+            - app/modules/sedsp/models/Student/InCertidaoNova.php
+            - app/modules/sedsp/models/Student/InDadosPessoais.php
+            - app/modules/sedsp/models/Student/InDeficiencia.php
+            - app/modules/sedsp/models/Student/InDocumentos.php
+            - app/modules/sedsp/models/Student/InEnderecoResidencial.php
+            - app/modules/sedsp/models/Student/InFichaAluno.php
+            - app/modules/sedsp/models/Student/InFiltrosNomes.php
+            - app/modules/sedsp/models/Student/InListarAlunos.php
+            - app/modules/sedsp/models/Student/InManutencao.php
+            - app/modules/sedsp/models/Student/InNivelEnsino.php
+            - app/modules/sedsp/models/Student/InRastreio.php
+            - app/modules/sedsp/models/Student/InRecursoAvaliacao.php
+            - app/modules/sedsp/models/Student/InResponsavelAluno.php
+            - app/modules/sedsp/models/Student/InTelefone.php
+    # UM processo, de propósito: o legado tem classes de nome repetido no namespace global (dezenas de
+    # DefaultController) e constantes definidas com define(). Com vários processos, o resultado depende de qual
+    # processo viu qual arquivo antes, e a análise passa a dar erros diferentes a cada rodada (4, 9 e 10 erros
+    # na mesma árvore). Com um processo a ordem dos arquivos é fixa e o resultado é reproduzível.
+    parallel:
+        maximumNumberOfProcesses: 1
+    # Uma entrada da baseline que deixa de casar precisa ser apagada: assim a dívida só diminui.
+    reportUnmatchedIgnoredErrors: true

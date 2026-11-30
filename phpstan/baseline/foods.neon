@@ -1,0 +1,79 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method DefaultController\:\:createFoodMenuRelations\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/modules/foods/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Food\:\:\$measurementUnit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/foods/controllers/FoodinventoryController.php
+
+		-
+			message: '#^Access to an undefined property FoodInventory\:\:\$foodRelation\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/foods/controllers/FoodinventoryController.php
+
+		-
+			message: '#^Access to an undefined property FoodInventory\:\:\$status\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/foods/controllers/FoodinventoryController.php
+
+		-
+			message: '#^Access to an undefined property FoodInventoryReceived\:\:\$foodInventoryFk\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/foods/controllers/FoodinventoryController.php
+
+		-
+			message: '#^Access to an undefined property FoodInventoryReceived\:\:\$food_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/foods/controllers/FoodinventoryController.php
+
+		-
+			message: '#^Call to an undefined method CHttpRequest\:\:sendStatusCode\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: ../../app/modules/foods/controllers/FoodinventoryController.php
+
+		-
+			message: '#^Access to an undefined property Food\:\:\$measurementUnit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/foods/controllers/FoodmenuController.php
+
+		-
+			message: '#^Access to an undefined property Food\:\:\$alias_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/foods/controllers/FoodnoticeController.php
+
+		-
+			message: '#^Access to an undefined property Food\:\:\$measurementUnit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/foods/controllers/FoodrequestController.php
+
+		-
+			message: '#^PHPDoc tag @property for property FoodIngredient\:\:\$foodIngredientAlternatives contains unknown class FoodIngredientAlternatives\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/foods/models/FoodIngredient.php
+
+		-
+			message: '#^Call to an undefined method MrShan0\\PHPFirestore\\FirestoreClient\:\:authenticator\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/modules/foods/services/FireBaseService.php
+
+		-
+			message: '#^Access to an undefined property FoodIngredient\:\:\$amount_for_unit\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/foods/services/FoodMenuService.php

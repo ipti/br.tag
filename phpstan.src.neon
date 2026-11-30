@@ -1,0 +1,98 @@
+# PHPStan do código novo (app/src, PSR-4 Tag\): nível máximo, SEM baseline.
+# Cada erro é do código novo e precisa ser corrigido na hora.
+#
+#   composer analyse:src
+#   docker exec tag-app ./vendor/bin/phpstan analyse -c phpstan.src.neon --no-progress --allow-empty-paths
+#
+# Regras do anel (plano, seção 3): Domain/ e Application/ não usam Yii::app(), superglobais, echo/exit,
+# nem ActiveRecord e acesso direto a banco. Infrastructure/ e tests/ podem.
+includes:
+    - phpstan/common.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+    - vendor/spaze/phpstan-disallowed-calls/extension.neon
+
+parameters:
+    level: max
+    # Só os diretórios que existem. app/src nasce vazio; o card de API (R3) acrescenta app/modules/api.
+    # tests/Unit, tests/Integration e tests/Support (R1-TEST-01) ainda NÃO entram: no nível máximo e sem baseline
+    # eles dão 19 erros (Faker mágico, casts de mixed, comparações de Yii::app() com null). Entram quando esses
+    # arquivos forem corrigidos. tests/acceptance, robots, builders, providers, _support, _output e e2e são
+    # legados e ficam de fora.
+    paths:
+        - app/src
+    filesRootDir: %currentWorkingDirectory%
+
+    # `allowExceptIn`: a regra vale SÓ nestes caminhos (Domain e Application de qualquer contexto).
+    disallowedStaticCalls:
+        -
+            method: 'Yii::app()'
+            message: 'Domain e Application não conhecem o framework: receba o que precisa pelo construtor (UserContext, repositórios).'
+            allowExceptIn:
+                - app/src/*/Domain/*
+                - app/src/*/Application/*
+        -
+            method: 'YiiBase::app()'
+            message: 'Domain e Application não conhecem o framework: receba o que precisa pelo construtor.'
+            allowExceptIn:
+                - app/src/*/Domain/*
+                - app/src/*/Application/*
+        -
+            method: '*::model()'
+            message: 'Domain e Application não usam ActiveRecord: use um repositório de Infrastructure.'
+            allowExceptIn:
+                - app/src/*/Domain/*
+                - app/src/*/Application/*
+    disallowedSuperglobals:
+        -
+            superglobal:
+                - '$_GET'
+                - '$_POST'
+                - '$_REQUEST'
+                - '$_FILES'
+                - '$_SERVER'
+                - '$_SESSION'
+                - '$_COOKIE'
+            message: 'Domain e Application não leem a requisição: o controller monta o Input DTO.'
+            allowExceptIn:
+                - app/src/*/Domain/*
+                - app/src/*/Application/*
+    disallowedFunctionCalls:
+        -
+            function:
+                - 'echo()'
+                - 'print()'
+                - 'exit()'
+                - 'die()'
+            message: 'Domain e Application não escrevem na saída nem encerram a requisição: devolva um Result DTO.'
+            allowExceptIn:
+                - app/src/*/Domain/*
+                - app/src/*/Application/*
+    # ActiveRecord: `namespace` só casa o uso da classe pelo nome; um model legado (StudentIdentification etc.) é
+    # subclasse de CActiveRecord, então ele é pego pelo idioma `Model::model()` e pelos métodos herdados.
+    disallowedMethodCalls:
+        -
+            method:
+                - 'CActiveRecord::*()'
+                - 'TagModel::*()'
+                - 'AltActiveRecord::*()'
+                - 'CDbCommand::*()'
+                - 'CDbConnection::*()'
+            message: 'Domain e Application não usam ActiveRecord nem banco: use um repositório de Infrastructure.'
+            allowExceptIn:
+                - app/src/*/Domain/*
+                - app/src/*/Application/*
+    # ActiveRecord e acesso direto a banco ficam em Infrastructure. `namespace` casa a classe e suas subclasses.
+    disallowedNamespaces:
+        -
+            namespace:
+                - 'CActiveRecord'
+                - 'CDbCommand'
+                - 'CDbConnection'
+                - 'CDbCriteria'
+            message: 'Domain e Application não usam ActiveRecord nem banco: use um repositório de Infrastructure.'
+            allowExceptIn:
+                - app/src/*/Domain/*
+                - app/src/*/Application/*

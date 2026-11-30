@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method InitialDbMigrationCommand\:\:run\(\) should return int but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: ../../app/commands/InitialDbMigrationCommand.php

@@ -1,0 +1,181 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method AdministratorController\:\:actionExport\(\) has invalid return type redirecrToIndex\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/controllers/AdministratorController.php
+
+		-
+			message: '#^Method AdministratorController\:\:actionExport\(\) should return redirecrToIndex but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: ../../app/controllers/AdministratorController.php
+
+		-
+			message: '#^Parameter \$registerLines of method AdministratorController\:\:getInsertValues\(\) has invalid type type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/controllers/AdministratorController.php
+
+		-
+			message: '#^Variable \$insertValue might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/controllers/AdministratorController.php
+
+		-
+			message: '#^Variable \$instructorInepIds might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/controllers/AdministratorController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$aee\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$assistance_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$instructorTeachingDatas\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$studentEnrollments\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Access to an undefined property StudentIdentification\:\:\$studentDisorders\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value 20 \(''20'', ''20''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Binary operation "\*" between 10\|int\<min, 8\> and non\-empty\-string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Binary operation "\*" between int\<min, 10\> and non\-empty\-string results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Cannot call method save\(\) on array\<CActiveRecord\>\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 3
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Class instructorTeachingDataValidation referenced with incorrect case\: InstructorTeachingDataValidation\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Class studentIdentificationValidation referenced with incorrect case\: StudentIdentificationValidation\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Method CensoController\:\:validateClassroom\(\) invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Variable \$allowedSchoolInepIds might not be defined\.$#'
+			identifier: variable.undefined
+			count: 7
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Variable \$field in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Variable \$lineFields might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Variable \$pos might not be defined\.$#'
+			identifier: variable.undefined
+			count: 3
+			path: ../../app/controllers/CensoController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$calendarFk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/controllers/SiteController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$instructorTeachingDatas\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/controllers/SiteController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 7
+			path: ../../app/controllers/SiteController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$schedules\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/controllers/SiteController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$studentEnrollments\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/controllers/SiteController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 3
+			path: ../../app/controllers/SiteController.php
+
+		-
+			message: '#^Inner named functions are not supported by PHPStan\. Consider refactoring to an anonymous function, class method, or a top\-level\-defined function\. See issue \#165 \(https\://github\.com/phpstan/phpstan/issues/165\) for more details\.$#'
+			identifier: function.inner
+			count: 1
+			path: ../../app/controllers/SiteController.php

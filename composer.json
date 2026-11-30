@@ -19,8 +19,12 @@
         "goetas-webservices/xsd2php": "^0.4",
         "phpmd/phpmd": "^2.13",
         "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
         "phpunit/phpunit": "^11.0",
         "rector/rector": "^2",
+        "spaze/phpstan-disallowed-calls": "^4.15",
         "squizlabs/php_codesniffer": "^3.7"
     },
     "autoload": {
@@ -50,7 +54,15 @@
             "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.src.php",
             "docker exec -u root -e PHP_CS_FIXER_IGNORE_ENV=1 tag-app ./vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php"
         ],
-        "analyse": "docker exec tag-app ./vendor/bin/phpstan analyse --memory-limit=512M",
+        "analyse": [
+            "@analyse:src",
+            "@analyse:legacy"
+        ],
+        "analyse:src": "docker exec tag-app sh phpstan/run-src.sh --memory-limit=1G",
+        "analyse:legacy": [
+            "Composer\\Config::disableProcessTimeout",
+            "docker exec tag-app php -d xdebug.mode=off ./vendor/bin/phpstan analyse -c phpstan.legacy.neon --no-progress --memory-limit=3G"
+        ],
         "rector": "docker exec tag-app ./vendor/bin/rector process --dry-run",
         "mess": "docker exec tag-app ./vendor/bin/phpmd app/ text ruleset.xml",
         "sass": "./vendor/bin/pscss",

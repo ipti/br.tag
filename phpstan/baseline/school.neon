@@ -1,0 +1,19 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^PHPDoc tag @param has invalid value \(CModel the model to be validated\)\: Unexpected token "the", expected variable at offset 62 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/school/controllers/SchoolController.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(integer the ID of the model to be loaded\)\: Unexpected token "the", expected variable at offset 181 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/school/controllers/SchoolController.php
+
+		-
+			message: '#^Variable \$school might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: ../../app/modules/school/controllers/SchoolController.php

@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property QuestionOption\:\:\$complement\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/quiz/models/QuestionOption.php

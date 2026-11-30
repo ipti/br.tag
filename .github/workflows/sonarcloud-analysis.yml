@@ -29,8 +29,11 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-scripts
 
-      - name: Run PHPStan
-        run: vendor/bin/phpstan analyse --no-progress --error-format=github
+      - name: Run PHPStan src (código novo, nível máximo, sem baseline)
+        run: sh phpstan/run-src.sh --error-format=github --memory-limit=1G
+
+      - name: Run PHPStan legacy (nível 2, baseline por módulo)
+        run: vendor/bin/phpstan analyse -c phpstan.legacy.neon --no-progress --error-format=github --memory-limit=3G
 
       - name: Analyze with SonarCloud
         uses: SonarSource/sonarqube-scan-action@master

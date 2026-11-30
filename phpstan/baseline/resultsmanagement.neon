@@ -1,0 +1,31 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/resultsmanagement/controllers/ManagementschoolController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/resultsmanagement/controllers/ManagementschoolController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 20
+			path: ../../app/modules/resultsmanagement/controllers/ManagementschoolController.php
+
+		-
+			message: '#^Variable \$bimesters in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: ../../app/modules/resultsmanagement/controllers/ManagementschoolController.php
+
+		-
+			message: '#^Variable \$ids in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: ../../app/modules/resultsmanagement/controllers/ManagementschoolController.php
