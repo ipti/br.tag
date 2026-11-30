@@ -1,7 +1,5 @@
 <?php
 
-use PHPUnit\Extensions\Selenium2TestCase\ElementCommand\Value;
-
 /* @var $this StudentIMCController */
 /* @var $dataProvider CActiveDataProvider */
 
