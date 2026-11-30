@@ -23,12 +23,21 @@ class DefaultController extends Controller
         return [
             [
                 'allow',
-                'actions' => ['CreateUser', 'index', 'conflicts'],
-                'users' => ['*'],
+                'actions' => ['index'],
+                'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess(TRole::READER)',
+            ],
+            [
+                'allow',
+                'actions' => ['editPassword'],
+                'users' => ['@'],
             ],
             [
                 'allow',
                 'actions' => [
+                    'CreateUser',
+                    'index',
+                    'conflicts',
                     'import',
                     'export',
                     'update',
@@ -53,7 +62,6 @@ class DefaultController extends Controller
                     'exportMaster',
                     'importMaster',
                     'activeDisableUser',
-                    'PHPConfig',
                     'disableUser',
                     'activeUser',
                     'deleteUser',
@@ -64,6 +72,7 @@ class DefaultController extends Controller
                     'getAuditoryLogs',
                 ],
                 'users' => ['@'],
+                'expression' => 'TagUtils::isAdmin() || TagUtils::isSuperuser()',
             ],
             [
                 'allow',
@@ -71,6 +80,7 @@ class DefaultController extends Controller
                     'managemodules',
                     'editManagemodules',
                 ],
+                'users' => ['@'],
                 'expression' => 'TagUtils::isSuperuser()',
             ],
             [
@@ -876,6 +886,9 @@ SELECT
 
     public function actionCreateUser()
     {
+        if (isset($_POST['Users'])) {
+            $this->assertAssignableRole($_POST['Role'] ?? null);
+        }
         $model = new Users();
 
         $modelValidate = Users::model()->findByAttributes(
@@ -943,14 +956,10 @@ SELECT
         $this->render('activeDisableUser', ['users' => $users]);
     }
 
-    public function actionPHPConfig()
-    {
-        echo phpinfo();
-    }
-
     public function actionDisableUser($id)
     {
         $model = Users::model()->findByPk($id);
+        $this->assertCanModifySuperuser($model);
 
         $model->active = 0;
 
@@ -966,6 +975,7 @@ SELECT
     public function actionActiveUser($id)
     {
         $model = Users::model()->findByPk($id);
+        $this->assertCanModifySuperuser($model);
 
         $model->active = 1;
 
@@ -981,6 +991,7 @@ SELECT
     public function actionDeleteUser($id)
     {
         $user = Users::model()->findByPk($id);
+        $this->assertCanModifySuperuser($user);
         $userSchool = UsersSchool::model()->findAllByAttributes(['user_fk' => $id]);
         $authAssign = AuthAssignment::model()->findByAttributes(['userid' => $id]);
         $instructorId = InstructorIdentification::model()->findByAttributes(['users_fk' => $id]);
@@ -1016,7 +1027,12 @@ SELECT
 
     public function actionEditPassword($id)
     {
+        if (!TagUtils::isAdmin() && !TagUtils::isSuperuser() &&
+            (string) $id !== (string) Yii::app()->user->loginInfos->id) {
+            throw new CHttpException(403, 'Você não tem permissão para alterar esta senha.');
+        }
         $model = Users::model()->findByPk($id);
+        $this->assertCanModifySuperuser($model);
 
         if (isset($_POST['Users'], $_POST['Confirm'])) {
             $passwordHasher = new PasswordHasher();
@@ -1077,6 +1093,7 @@ SELECT
     public function actionUpdate($id)
     {
         $model = Users::model()->findByPk($id);
+        $this->assertCanModifySuperuser($model);
         $actualRole = $model->getRole();
         $userSchools = UsersSchool::model()->findAllByAttributes(['user_fk' => $id]);
         $users = Yii::app()->request->getPost('Users');
@@ -1085,6 +1102,7 @@ SELECT
         $role = Yii::app()->request->getPost('Role');
 
         if (isset($users)) {
+            $this->assertAssignableRole($role);
             $model->name = $users['name'];
             $model->username = $users['username'];
             $model->active = $users['active'];
@@ -1150,6 +1168,24 @@ SELECT
                 'selectedInstructor' => $selectedInstructor
             ]
         );
+    }
+
+    private function assertAssignableRole($role)
+    {
+        if (!is_string($role) || TRole::tryFrom($role) === null) {
+            throw new CHttpException(400, 'Perfil inválido.');
+        }
+        if ($role === TRole::SUPERUSER->value && !TagUtils::isSuperuser()) {
+            throw new CHttpException(403, 'Somente um superusuário pode atribuir este perfil.');
+        }
+    }
+
+    private function assertCanModifySuperuser($user)
+    {
+        if ($user !== null && !TagUtils::isSuperuser() &&
+            Yii::app()->getAuthManager()->checkAccess(TRole::SUPERUSER->value, $user->id)) {
+            throw new CHttpException(403, 'Somente um superusuário pode alterar esta conta.');
+        }
     }
 
     public function actionImportBNCC()

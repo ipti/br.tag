@@ -6,7 +6,7 @@ module: systemadmin
 type: seguranca
 skill: .agents/playbooks/bugfix.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: []
 size: P
 risk: alto
@@ -97,5 +97,36 @@ composer lint && composer analyse
 ```
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
 
+## Decisões humanas autorizadas durante a execução
+
+- Perfis autenticados continuam podendo alterar somente a própria senha; admin e superuser mantêm o gerenciamento autorizado pelo módulo.
+- O perfil leitor continua podendo acessar a tela inicial da Administração. As demais ações administrativas permanecem restritas a admin e superuser, exceto a troca da própria senha.
+- A validação do papel e a restrição de atribuição de superuser também devem proteger a edição de usuários, além da criação.
+
+- Apenas superusuário pode modificar contas superusuárias já existentes, inclusive editar dados, trocar senha, ativar, desativar ou excluir a conta.
+
+Estas decisões do usuário substituem o critério literal de negar qualquer action a perfis comuns. A revisão humana deve verificar também os fluxos existentes dos perfis atendidos.
+
 ## Handoff
-_Preenchido por quem executar._
+
+- **Feito:** acesso administrativo restrito, com as exceções autorizadas abaixo; removida a action PHPConfig e a chamada phpinfo. Papéis são validados antes de criar ou editar usuários. Atribuir superusuário e alterar contas superusuárias existentes exige superusuário.
+- **Decisões:** o usuário autorizou manter leitor na tela inicial da Administração e os demais perfis na troca da própria senha, sem acesso à senha de terceiros. Também autorizou proteger a atribuição de superusuário na edição e impedir administradores de modificar, ativar, desativar ou excluir contas superusuárias. O formulário oferece o papel superusuário somente a superusuários.
+- **Caracterização:** testes sintéticos escritos antes do refactor preservaram os cenários válidos e documentaram o acesso anterior. O golden master não foi regravado.
+- **Gates:**
+
+| Verificação | Resultado |
+|---|---|
+| Caracterizações de acesso e criação/edição | Aprovadas antes e depois; regras Yii e persistência dublada. |
+| Testes de acesso, ações e opções do formulário | Aprovados com identidades, modelos e autorização sintéticos. |
+| Lint do controller | Aprovado em verificação direcionada. |
+| Sintaxe PHP e diff --check | Aprovados para os arquivos de produção. |
+| git grep phpinfo em app | Nenhuma ocorrência. |
+| Lint global (php-cs-fixer local, sem cache) | Falhou: 202 arquivos. A view alterada já falhava no baseline; controller passou na verificação direcionada. |
+| Lint direcionado à view | Falhou; a mesma view sem a alteração também falha. |
+| PHPStan global | Pendente: Docker indisponível nesta retomada; execução anterior isolada parou em app/domain inexistente. |
+| Testes HTTP e navegador com aplicação completa | Não verificados; Docker e superfície de navegador indisponíveis nesta retomada. |
+
+- **Pendências e issues sugeridas:** o menu de leitor continua exibindo links de ações que podem negar acesso; revisar a apresentação em card específico se necessário. A constante gerada para PHPConfig permanece em SystemadminRoutes, fora do write_scope. O GET de CreateUser lê índices POST ausentes e gera avisos; correção fora do escopo.
+- **Riscos:** dublês não comprovam RBAC, persistência e bootstrap reais. Na configuração atual de produção, CHttpException pode gerar HTTP 500 em vez de 403/404 até R0-INFRA-03. O plano e o backlog ainda não estavam integrados à main ao criar esta branch.
+- **Revisão:** Guardião aprovou com ressalvas; revisão humana de segurança obrigatória antes de merge. Rollback: reverter o commit do card.
+- **Decisão da pessoa responsável:** autorizou encaminhar para revisão humana com as ressalvas registradas, sem alterar os arquivos preexistentes ou enfraquecer os gates.

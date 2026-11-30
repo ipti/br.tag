@@ -1,0 +1,14 @@
+{
+    "admin_index": true,
+    "admin_create_get": true,
+    "admin_create_post": true,
+    "admin_users": true,
+    "admin_export": true,
+    "admin_changelog": true,
+    "admin_modules_denied": false,
+    "superuser_index": true,
+    "superuser_create_post": true,
+    "superuser_users": true,
+    "superuser_modules": true,
+    "superuser_edit_modules": true
+}
