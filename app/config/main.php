@@ -223,12 +223,12 @@ return [
                 'before_send' => function (\Sentry\Event $event): \Sentry\Event {
                     \Sentry\configureScope(
                         function (\Sentry\State\Scope $scope): void {
-                        $scope->setUser([
-                            'id' => Yii::app()->user->loginInfos->id,
-                            'username' => Yii::app()->user->loginInfos->username,
-                            'role' => Yii::app()->authManager->getRoles(Yii::app()->user->loginInfos->id)
-                        ]);
-                    }
+                            $scope->setUser([
+                                'id' => Yii::app()->user->loginInfos->id,
+                                'username' => Yii::app()->user->loginInfos->username,
+                                'role' => Yii::app()->authManager->getRoles(Yii::app()->user->loginInfos->id)
+                            ]);
+                        }
                     );
                     return $event;
                 }
