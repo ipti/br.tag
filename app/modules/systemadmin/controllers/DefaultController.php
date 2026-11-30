@@ -162,23 +162,27 @@ SELECT
             }
         }
 
+        // Com ?csv=1 o CSV sai direto na resposta. Antes ele era gravado em resultados.csv na raiz do
+        // repositório (web root) e o link apontava para esse arquivo.
+        if (isset($_GET['csv'])) {
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename="resultados.csv"');
+            $fp = fopen('php://output', 'w');
+            fputcsv($fp, ['Database', 'Professores', 'Alunos', 'Secretários Escolares', 'Coordenadores Pedagógicos']);
+            foreach ($results as $result) {
+                fputcsv($fp, [$result['database'], $result['professores'], $result['alunos'], $result['secretarios'], $result['coordenadores']]);
+            }
+            fclose($fp);
+            Yii::app()->end();
+        }
+
         echo "<table border='1'><tr><th>Database</th><th>Professores</th><th>Alunos</th><th>Secreátios Escolares</th><th>Coordenadores Pedagógicos</th></tr>";
         foreach ($results as $result) {
-            echo '<tr><td>' . $result['database'] . '</td><td>' . $result['professores'] . '</td><td>' . $result['alunos'] . '</td><td>' . $result['secretarios'] . '</td><td>' . $result['coordenadores'] . '</td></tr>';
+            echo '<tr><td>' . CHtml::encode($result['database']) . '</td><td>' . $result['professores'] . '</td><td>' . $result['alunos'] . '</td><td>' . $result['secretarios'] . '</td><td>' . $result['coordenadores'] . '</td></tr>';
         }
         echo '</table>';
 
-        $csvFile = 'resultados.csv';
-        $fp = fopen($csvFile, 'w');
-        fputcsv($fp, ['Database', 'Professores', 'Alunos', 'Secretários Escolares', 'Coordenadores Pedagógicos']);
-
-        foreach ($results as $result) {
-            fputcsv($fp, [$result['database'], $result['professores'], $result['alunos'], $result['secretarios'], $result['coordenadores']]);
-        }
-
-        fclose($fp);
-
-        echo "<p><a href='$csvFile' download>Baixar CSV</a></p>";
+        echo '<p><a href="' . CHtml::encode($this->createUrl('exportCountUsers', ['csv' => 1])) . '">Baixar CSV</a></p>';
     }
 
     public function actionExportMaster()
@@ -219,7 +223,7 @@ SELECT
 
     public function actionExportStudents()
     {
-        $pathFile = './app/export/InfoTagCSV/students_' . Yii::app()->user->year . '.csv';
+        $fileName = 'students_' . Yii::app()->user->year . '.csv';
 
         $sql = "select
             if (si.inep_id is null, '', si.inep_id) inep_aluno,
@@ -279,7 +283,7 @@ SELECT
             }
         }
 
-        $this->exportToCSV($result, $pathFile);
+        $this->exportToCSV($result, $fileName);
     }
 
     public function actionExportGrades()
@@ -407,8 +411,8 @@ SELECT
             }
         }
 
-        $zipPath = './app/export/InfoTagCSV/' . $zipBaseName . '.zip';
-        $this->createDirectoriesIfNotExist($zipPath);
+        // ZIP em arquivo temporário do sistema (fora do web root), apagado depois do envio.
+        $zipPath = tempnam(sys_get_temp_dir(), 'tag_notas_zip_');
 
         $zip = new ZipArchive();
         $zip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE);
@@ -431,6 +435,7 @@ SELECT
         header('Content-Length: ' . filesize($zipPath));
         header('Connection: close');
         readfile($zipPath);
+        unlink($zipPath);
 
         $this->redirect(['exports']);
     }
@@ -708,7 +713,7 @@ SELECT
 
     public function actionExportFaults()
     {
-        $pathFile = './app/export/InfoTagCSV/faults_' . Yii::app()->user->year . '.csv';
+        $fileName = 'faults_' . Yii::app()->user->year . '.csv';
 
         $result = [];
 
@@ -721,7 +726,7 @@ SELECT
         )->queryAll(true, [':school_year' => Yii::app()->user->year]);
 
         if (empty($classrooms)) {
-            $this->exportToCSV($result, $pathFile);
+            $this->exportToCSV($result, $fileName);
             return;
         }
 
@@ -793,15 +798,23 @@ SELECT
                 }
             }
         }
-        $this->exportToCSV($result, $pathFile);
+        $this->exportToCSV($result, $fileName);
     }
 
-    private function exportToCSV($result, $path)
+    /**
+     * O CSV é montado em arquivo temporário do sistema (fora do web root) e apagado depois do envio.
+     * Antes ia para ./app/export/InfoTagCSV/ e ficava lá com dados de alunos.
+     */
+    private function exportToCSV($result, $fileName)
     {
+        $tempPath = null;
         try {
-            $this->createDirectoriesIfNotExist($path);
+            $tempPath = tempnam(sys_get_temp_dir(), 'tag_export_');
+            if ($tempPath === false) {
+                throw new CException('Falha ao criar arquivo temporário.');
+            }
 
-            $output = fopen($path, 'w');
+            $output = fopen($tempPath, 'w');
 
             if ($output !== false) {
                 if (!empty($result)) {
@@ -815,26 +828,21 @@ SELECT
                 fclose($output);
             }
 
-            header('Content-Disposition: attachment; filename="' . basename($path) . '"');
+            header('Content-Disposition: attachment; filename="' . basename($fileName) . '"');
             header('Content-Type: application/force-download');
-            header('Content-Length: ' . filesize($path));
+            header('Content-Length: ' . filesize($tempPath));
             header('Connection: close');
-            readfile($path);
+            readfile($tempPath);
+            unlink($tempPath);
+            $tempPath = null;
 
             $this->redirect(['exports']);
         } catch (Exception $e) {
+            if ($tempPath !== null && is_file($tempPath)) {
+                unlink($tempPath);
+            }
             Yii::app()->user->setFlash('error', Yii::t('default', 'Error na exportação: ' . $e->getMessage()));
             $this->redirect(['exports']);
-        }
-        Yii::app()->user->setFlash('error', Yii::t('default', 'Error na importação: ' . $e->getMessage()));
-    }
-
-    private function createDirectoriesIfNotExist($filePath)
-    {
-        $directoryPath = dirname($filePath);
-
-        if (!is_dir($directoryPath) && !mkdir($directoryPath, 0777, true)) {
-            throw new Exception("Falha ao criar diretórios: $directoryPath");
         }
     }
 
