@@ -219,29 +219,31 @@ $(document).ajaxError(function (event, jqxhr, ajaxSettings, thrownError) {
         return;
     }
 
-    Raven.captureMessage(errorMessage, {
-        tags: {
-            url: urlPath,
-            method: ajaxSettings?.type || "GET",
-            status: jqxhr?.status || "unknown",
-        },
-        extra: {
-            method: ajaxSettings?.type,
-            url: urlPath,
-            data: ajaxSettings?.data,
-            status: jqxhr?.status,
-            statusText: jqxhr?.statusText,
-            readyState: jqxhr?.readyState,
-            headers: jqxhr?.getAllResponseHeaders?.() || "N/A",
-            responseSnippet: safeSubstring(jqxhr?.responseText, 0, 200),
-            fullResponse: safeSubstring(jqxhr?.responseText, 0, 1000),
-            requestId,
-            durationMs: ajaxSettings?._startTime
-                ? Date.now() - ajaxSettings._startTime
-                : null,
-            timestamp: new Date().toISOString(),
-        },
-    });
+    if (window.Raven && typeof window.Raven.captureMessage === "function") {
+        window.Raven.captureMessage(errorMessage, {
+            tags: {
+                url: urlPath,
+                method: ajaxSettings?.type || "GET",
+                status: jqxhr?.status || "unknown",
+            },
+            extra: {
+                method: ajaxSettings?.type,
+                url: urlPath,
+                data: ajaxSettings?.data,
+                status: jqxhr?.status,
+                statusText: jqxhr?.statusText,
+                readyState: jqxhr?.readyState,
+                headers: jqxhr?.getAllResponseHeaders?.() || "N/A",
+                responseSnippet: safeSubstring(jqxhr?.responseText, 0, 200),
+                fullResponse: safeSubstring(jqxhr?.responseText, 0, 1000),
+                requestId,
+                durationMs: ajaxSettings?._startTime
+                    ? Date.now() - ajaxSettings._startTime
+                    : null,
+                timestamp: new Date().toISOString(),
+            },
+        });
+    }
 });
 
 $(function () {

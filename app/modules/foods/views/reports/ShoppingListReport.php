@@ -1,8 +1,4 @@
 <?php
-$baseUrl = Yii::app()->baseUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerCssFile($baseUrl . '/sass/css/main.css');
-
 $turns = ['Manhã', 'Tarde', 'Noite', 'Integral'];
 ?>
 <style>

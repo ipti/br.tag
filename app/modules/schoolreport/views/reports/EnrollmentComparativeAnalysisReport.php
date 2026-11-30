@@ -4,10 +4,6 @@
 /* @var $matricula1 mixed */
 /* @var $matricula2 mixed */
 
-
-$baseUrl = Yii::app()->baseUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseUrl . '/js/reports/EnrollmentComparativeAnalysisReport/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
 ?>
 
@@ -25,11 +21,11 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
     <p> <b>Escola:</b> <?php echo $school->inep_id ?>-<?php echo $school->name ?> </p>
     <p> <b>Estado:</b> <?php echo $school->edcensoUfFk->name; ?> </p>
     <p> <b>Munic&iacute;pio:</b> <?php echo $school->edcensoCityFk->name; ?> </p>
-    <p> <b>Localiza&ccedil;&atilde;o:</b> <?php echo $school->location == 0 ? "Rural" : "Urbana" ?> </p>
+    <p> <b>Localiza&ccedil;&atilde;o:</b> <?php echo $school->location == 0 ? 'Rural' : 'Urbana' ?> </p>
     <p> <b>Depend&ecirc;ncia Administrativa:</b>
      <?php
-        echo ($school->administrative_dependence == 1 ? "Federal" : ($school->administrative_dependence == 2 ? "Estadual" : ($school->administrative_dependence == 3 ? "Municipal" : "Estadual")));
-        ?>
+        echo($school->administrative_dependence == 1 ? 'Federal' : ($school->administrative_dependence == 2 ? 'Estadual' : ($school->administrative_dependence == 3 ? 'Municipal' : 'Estadual')));
+?>
     </p>
 
     <table class="table table-bordered table-striped">
@@ -41,46 +37,46 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
         </tr>
 
         <?php
-        $contador1 = 0;
-        $contador2 = 0;
-        $html = '';
-        foreach ($classrooms as $classroom) {
-            foreach ($matricula1 as $m) {
-                if ($m['classe_id'] == $classroom['id']) {
-                    $contador1 += $m['contador'];
-                }
-            }
-
-            foreach ($matricula2 as $n) {
-                if ($n['classe_id'] == $classroom['id']) {
-                    $contador2 += $n['contador'];
-                }
-            }
+$contador1 = 0;
+$contador2 = 0;
+$html = '';
+foreach ($classrooms as $classroom) {
+    foreach ($matricula1 as $m) {
+        if ($m['classe_id'] == $classroom['id']) {
+            $contador1 += $m['contador'];
         }
+    }
+
+    foreach ($matricula2 as $n) {
+        if ($n['classe_id'] == $classroom['id']) {
+            $contador2 += $n['contador'];
+        }
+    }
+}
+$producao = 0;
+if ($contador1 == 0) {
+    if ($contador2 == 0) {
         $producao = 0;
-        if ($contador1 == 0) {
-            if ($contador2 == 0) {
-                $producao = 0;
-            } else {
-                $producao = 100;
-            }
-        } else {
-            if ($contador2 == 0) {
-                $producao = -$contador2 * 100 / $contador1;
-            } else {
-                $producao = $contador2 * 100 / $contador1;
-            }
-        }
+    } else {
+        $producao = 100;
+    }
+} else {
+    if ($contador2 == 0) {
+        $producao = -$contador2 * 100 / $contador1;
+    } else {
+        $producao = $contador2 * 100 / $contador1;
+    }
+}
 
-        $html .= "<tr>"
-            . "<td>" . $contador1 . "</td>"
-            . "<td>" . $contador2 . "</td>"
-            . "<td>" . round($producao) . "%"  . "</td>"
+$html .= '<tr>'
+    . '<td>' . $contador1 . '</td>'
+    . '<td>' . $contador2 . '</td>'
+    . '<td>' . round($producao) . '%' . '</td>'
 
-            . "</tr>";
+    . '</tr>';
 
-        echo $html;
-        ?>
+echo $html;
+?>
     </table>
 
     <br> Comparativo de matriculas por modalidade e etapa-serie <?php echo Yii::app()->user->year - 1 ?> e <?php echo Yii::app()->user->year ?> </br>
@@ -97,87 +93,86 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
 
         </tr>
         <?php
-        $ordem = 1;
-        $html = "";
-        $contadorMatricula1 = 0;
-        $contadorMatricula2 = 0;
-        $totalMatricula1 = 0;
-        $totalMatricula2 = 0;
-        $totalDiferenca = 0;
+$ordem = 1;
+$html = '';
+$contadorMatricula1 = 0;
+$contadorMatricula2 = 0;
+$totalMatricula1 = 0;
+$totalMatricula2 = 0;
+$totalDiferenca = 0;
 
+foreach ($classrooms as $classroom) {
+    foreach ($matricula1 as $m) {
+        if ($m['classe_id'] == $classroom['id']) {
+            $contadorMatricula1 = $m['contador'];
+        }
+    }
+    foreach ($matricula2 as $n) {
+        if ($n['classe_id'] == $classroom['id']) {
+            $contadorMatricula2 = $n['contador'];
+        }
+    }
+    $diferenca = $contadorMatricula2 - $contadorMatricula1;
+    $producao = 0;
 
-        foreach ($classrooms as $classroom) {
-            foreach ($matricula1 as $m) {
-                if ($m['classe_id'] == $classroom['id']) {
-                    $contadorMatricula1 = $m['contador'];
-                }
-            }
-            foreach ($matricula2 as $n) {
-                if ($n['classe_id'] == $classroom['id']) {
-                    $contadorMatricula2 = $n['contador'];
-                }
-            }
-            $diferenca = $contadorMatricula2 - $contadorMatricula1;
+    if ($contadorMatricula1 == 0) {
+        if ($contadorMatricula2 == 0) {
             $producao = 0;
-
-            if ($contadorMatricula1 == 0) {
-                if ($contadorMatricula2 == 0) {
-                    $producao = 0;
-                } else {
-                    $producao = 100;
-                }
-            } else {
-                if ($contadorMatricula2 == 0) {
-                    $producao = - ($contadorMatricula2 * 100 / $contadorMatricula1);
-                } else {
-                    $producao = $contadorMatricula2 * 100 / $contadorMatricula1;
-                }
-            }
-            $html .= "<tr>"
-                . "<td>" . $ordem . "</td>"
-                . "<td>" . $classroom['modality'] . "</td>"
-                . "<td>" . $classroom['stage'] . "</td>"
-                . "<td>" .  $contadorMatricula1 . "</td>"
-                . "<td>" .  $contadorMatricula2 . "</td>"
-                . "<td>" . round($producao) . "%"  . "</td>"
-                . "<td>" .  $diferenca . "</td>"
-
-                . "</tr>";
-            $ordem++;
-            $totalMatricula1 += $contadorMatricula1;
-            $totalMatricula2 += $contadorMatricula2;
-            $contadorMatricula1 = 0;
-            $contadorMatricula2 = 0;
-        }
-        $totalProducao = 0;
-        if ($totalMatricula1 == 0) {
-            if ($totalMatricula2 == 0) {
-                $totalProducao = 0;
-            } else {
-                $totalProducao = 100;
-            }
         } else {
-            if ($totalMatricula2 == 0) {
-                $totalProducao = - ($totalMatricula2 * 100 / $totalMatricula1);
-            } else {
-                $totalProducao = $totalMatricula2 * 100 / $totalMatricula1;
-            }
+            $producao = 100;
         }
+    } else {
+        if ($contadorMatricula2 == 0) {
+            $producao = -($contadorMatricula2 * 100 / $contadorMatricula1);
+        } else {
+            $producao = $contadorMatricula2 * 100 / $contadorMatricula1;
+        }
+    }
+    $html .= '<tr>'
+        . '<td>' . $ordem . '</td>'
+        . '<td>' . $classroom['modality'] . '</td>'
+        . '<td>' . $classroom['stage'] . '</td>'
+        . '<td>' . $contadorMatricula1 . '</td>'
+        . '<td>' . $contadorMatricula2 . '</td>'
+        . '<td>' . round($producao) . '%' . '</td>'
+        . '<td>' . $diferenca . '</td>'
 
-        $totalDiferenca = $totalMatricula2 - $totalMatricula1;
-        echo $html;
-        $html = "";
+        . '</tr>';
+    $ordem++;
+    $totalMatricula1 += $contadorMatricula1;
+    $totalMatricula2 += $contadorMatricula2;
+    $contadorMatricula1 = 0;
+    $contadorMatricula2 = 0;
+}
+$totalProducao = 0;
+if ($totalMatricula1 == 0) {
+    if ($totalMatricula2 == 0) {
+        $totalProducao = 0;
+    } else {
+        $totalProducao = 100;
+    }
+} else {
+    if ($totalMatricula2 == 0) {
+        $totalProducao = -($totalMatricula2 * 100 / $totalMatricula1);
+    } else {
+        $totalProducao = $totalMatricula2 * 100 / $totalMatricula1;
+    }
+}
 
-        $html .= "<tr>"
-            . "<td colspan=3>Totalizacao</td>"
-            . "<td>" . $totalMatricula1 . "</td>"
-            . "<td>" .  $totalMatricula2 . "</td>"
-            . "<td>" . round($totalProducao) . "%"  . "</td>"
-            . "<td>" .  $totalDiferenca  . "</td>"
-            . "</tr>";
+$totalDiferenca = $totalMatricula2 - $totalMatricula1;
+echo $html;
+$html = '';
 
-        echo $html;
-        ?>
+$html .= '<tr>'
+    . '<td colspan=3>Totalizacao</td>'
+    . '<td>' . $totalMatricula1 . '</td>'
+    . '<td>' . $totalMatricula2 . '</td>'
+    . '<td>' . round($totalProducao) . '%' . '</td>'
+    . '<td>' . $totalDiferenca . '</td>'
+    . '</tr>';
+
+echo $html;
+?>
     </table>
 
     <br> Comparativo de matriculas por tipo de atendimento da turma <?php echo Yii::app()->user->year - 1 ?> e <?php echo Yii::app()->user->year ?> </br>
@@ -194,104 +189,103 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
 
         <?php
 
-        $html = "";
-        $matriculasAnoAnterior = array(
-            'tipo0' => 0,
-            'tipo1' => 0,
-            'tipo2' => 0,
-            'tipo3' => 0,
-            'tipo4' => 0,
-            'tipo5' => 0
-        );
-        $matriculasAnoAtual = array(
-            'tipo0' => 0,
-            'tipo1' => 0,
-            'tipo2' => 0,
-            'tipo3' => 0,
-            'tipo4' => 0,
-            'tipo5' => 0
-        );
+$html = '';
+$matriculasAnoAnterior = [
+    'tipo0' => 0,
+    'tipo1' => 0,
+    'tipo2' => 0,
+    'tipo3' => 0,
+    'tipo4' => 0,
+    'tipo5' => 0
+];
+$matriculasAnoAtual = [
+    'tipo0' => 0,
+    'tipo1' => 0,
+    'tipo2' => 0,
+    'tipo3' => 0,
+    'tipo4' => 0,
+    'tipo5' => 0
+];
 
-        foreach ($classrooms as $classroom) {
-            foreach ($matricula1 as $m1) {
-                if ($m1['classe_id'] == $classroom['id']) {
-                    if ($classroom["assistance_type"] == 0) {
-                        $matriculasAnoAnterior['tipo0'] += $m1['contador'];
-                    } elseif ($classroom["assistance_type"] == 1) {
-                        $matriculasAnoAnterior['tipo1'] += $m1['contador'];
-                    } elseif ($classroom["assistance_type"] == 2) {
-                        $matriculasAnoAnterior['tipo2'] += $m1['contador'];
-                    } elseif ($classroom["assistance_type"] == 3) {
-                        $matriculasAnoAnterior['tipo3'] += $m1['contador'];
-                    } elseif ($classroom["assistance_type"] == 4) {
-                        $matriculasAnoAnterior['tipo4'] += $m1['contador'];
-                    } elseif ($classroom["assistance_type"] == 5) {
-                        $matriculasAnoAnterior['tipo5'] += $m1['contador'];
-                    }
-                }
-            }
-
-            foreach ($matricula2 as $m2) {
-                if ($m2['classe_id'] == $classroom['id']) {
-                    if ($classroom["assistance_type"] == 0) {
-                        $matriculasAnoAtual['tipo0'] += $m2['contador'];
-                    } elseif ($classroom["assistance_type"] == 1) {
-                        $matriculasAnoAtual['tipo1'] += $m2['contador'];
-                    } elseif ($classroom["assistance_type"] == 2) {
-                        $matriculasAnoAtual['tipo2'] += $m2['contador'];
-                    } elseif ($classroom["assistance_type"] == 3) {
-                        $matriculasAnoAtual['tipo3'] += $m2['contador'];
-                    } elseif ($classroom["assistance_type"] == 4) {
-                        $matriculasAnoAtual['tipo4'] += $m2['contador'];
-                    } elseif ($classroom["assistance_type"] == 5) {
-                        $matriculasAnoAtual['tipo5'] += $m2['contador'];
-                    }
-                }
+foreach ($classrooms as $classroom) {
+    foreach ($matricula1 as $m1) {
+        if ($m1['classe_id'] == $classroom['id']) {
+            if ($classroom['assistance_type'] == 0) {
+                $matriculasAnoAnterior['tipo0'] += $m1['contador'];
+            } elseif ($classroom['assistance_type'] == 1) {
+                $matriculasAnoAnterior['tipo1'] += $m1['contador'];
+            } elseif ($classroom['assistance_type'] == 2) {
+                $matriculasAnoAnterior['tipo2'] += $m1['contador'];
+            } elseif ($classroom['assistance_type'] == 3) {
+                $matriculasAnoAnterior['tipo3'] += $m1['contador'];
+            } elseif ($classroom['assistance_type'] == 4) {
+                $matriculasAnoAnterior['tipo4'] += $m1['contador'];
+            } elseif ($classroom['assistance_type'] == 5) {
+                $matriculasAnoAnterior['tipo5'] += $m1['contador'];
             }
         }
-        $tipoDeAtendimento = [
-            0 => "N&atilde;o se Aplica",
-            1 => "Classe hospitalar",
-            2 => "Unidade de interna&ccedil;&atilde;o socioeducativa",
-            3 => "Unidade prisional",
-            4 => "Atividade complementar",
-            5 => "Atendimento Educacional Especializado"];
+    }
 
-
-        $ordem = 0;
-        for ($i = 0; $i < 6; $i++) {
-            if (!($matriculasAnoAnterior['tipo' . strval($i)] == 0 && $matriculasAnoAtual['tipo' . strval($i)] == 0)) {
-                    $producao = 0;
-
-                    if ($matriculasAnoAnterior['tipo' . strval($i)] == 0) {
-                        if ($matriculasAnoAtual['tipo' . strval($i)] == 0) {
-                            $producao = 0;
-                        } else {
-                            $producao = 100;
-                        }
-                    } else {
-                        if ($matriculasAnoAtual['tipo' . strval($i)] == 0) {
-                            $producao = - ($matriculasAnoAtual['tipo' . strval($i)] * 100 / $matriculasAnoAnterior['tipo' . strval($i)]);
-                        } else {
-                            $producao = $matriculasAnoAtual['tipo' . strval($i)] * 100 / $matriculasAnoAnterior['tipo' . strval($i)];
-                        }
-                    }
-
-                    $diferenca = $matriculasAnoAtual['tipo' . strval($i)] - $matriculasAnoAnterior['tipo' . strval($i)];
-                    $html = "";
-                    $ordem++;
-                    $html .= "<tr>"
-                        . "<td>" . $ordem . "</td>"
-                        . "<td>" . $tipoDeAtendimento[$i] . "</td>"
-                        . "<td>" . $matriculasAnoAnterior['tipo' . strval($i)] . "</td>"
-                        . "<td>" . $matriculasAnoAtual['tipo' . strval($i)] . "</td>"
-                        . "<td>" . round($producao) . "%" . "</td>"
-                        . "<td>" . $diferenca . "</td>"
-                        . "</tr>";
-                    echo $html;
-                }
+    foreach ($matricula2 as $m2) {
+        if ($m2['classe_id'] == $classroom['id']) {
+            if ($classroom['assistance_type'] == 0) {
+                $matriculasAnoAtual['tipo0'] += $m2['contador'];
+            } elseif ($classroom['assistance_type'] == 1) {
+                $matriculasAnoAtual['tipo1'] += $m2['contador'];
+            } elseif ($classroom['assistance_type'] == 2) {
+                $matriculasAnoAtual['tipo2'] += $m2['contador'];
+            } elseif ($classroom['assistance_type'] == 3) {
+                $matriculasAnoAtual['tipo3'] += $m2['contador'];
+            } elseif ($classroom['assistance_type'] == 4) {
+                $matriculasAnoAtual['tipo4'] += $m2['contador'];
+            } elseif ($classroom['assistance_type'] == 5) {
+                $matriculasAnoAtual['tipo5'] += $m2['contador'];
             }
-        ?>
+        }
+    }
+}
+$tipoDeAtendimento = [
+    0 => 'N&atilde;o se Aplica',
+    1 => 'Classe hospitalar',
+    2 => 'Unidade de interna&ccedil;&atilde;o socioeducativa',
+    3 => 'Unidade prisional',
+    4 => 'Atividade complementar',
+    5 => 'Atendimento Educacional Especializado'];
+
+$ordem = 0;
+for ($i = 0; $i < 6; $i++) {
+    if (!($matriculasAnoAnterior['tipo' . strval($i)] == 0 && $matriculasAnoAtual['tipo' . strval($i)] == 0)) {
+        $producao = 0;
+
+        if ($matriculasAnoAnterior['tipo' . strval($i)] == 0) {
+            if ($matriculasAnoAtual['tipo' . strval($i)] == 0) {
+                $producao = 0;
+            } else {
+                $producao = 100;
+            }
+        } else {
+            if ($matriculasAnoAtual['tipo' . strval($i)] == 0) {
+                $producao = -($matriculasAnoAtual['tipo' . strval($i)] * 100 / $matriculasAnoAnterior['tipo' . strval($i)]);
+            } else {
+                $producao = $matriculasAnoAtual['tipo' . strval($i)] * 100 / $matriculasAnoAnterior['tipo' . strval($i)];
+            }
+        }
+
+        $diferenca = $matriculasAnoAtual['tipo' . strval($i)] - $matriculasAnoAnterior['tipo' . strval($i)];
+        $html = '';
+        $ordem++;
+        $html .= '<tr>'
+                . '<td>' . $ordem . '</td>'
+                . '<td>' . $tipoDeAtendimento[$i] . '</td>'
+                . '<td>' . $matriculasAnoAnterior['tipo' . strval($i)] . '</td>'
+                . '<td>' . $matriculasAnoAtual['tipo' . strval($i)] . '</td>'
+                . '<td>' . round($producao) . '%' . '</td>'
+                . '<td>' . $diferenca . '</td>'
+                . '</tr>';
+        echo $html;
+    }
+}
+?>
     </table>
     <div id="rodape"><?php $this->renderPartial('footer'); ?></div>
 </div>

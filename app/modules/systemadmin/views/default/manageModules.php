@@ -12,8 +12,6 @@ $themeUrl = Yii::app()->theme->baseUrl;
 $cs = Yii::app()->getClientScript();
 $cs->registerScriptFile($baseUrl . '/js/admin/manage-modules.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
-$cs->registerCssFile($baseUrl . 'sass/css/main.css');
-
 $this->setPageTitle('TAG - Gerenciar Módulos');
 
 ?>
