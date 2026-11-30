@@ -12,7 +12,8 @@ $log_config = [
         [
             'class' => 'CFileLogRoute',
             'levels' => 'error,warning,info,trace',
-            'categories' => 'application,system.*',
+            // exception.*: o CApplication registra toda exceção (inclusive 403/404) com a categoria exception.<Classe>[.<status>]
+            'categories' => 'application,system.*,exception.*',
             'logPath' => $LOG_PATH,
             'maxFileSize' => 10240,
             'maxLogFiles' => 5,
@@ -27,6 +28,8 @@ $log_config = [
         [
             'class' => \Websupport\YiiSentry\LogRoute::class,
             'levels' => 'error,warning',
+            // 400/403/404 são respostas esperadas do sistema (rota inexistente, sem permissão): não viram evento
+            'except' => ['exception.CHttpException.4*'],
             'enabled' => !YII_DEBUG,
         ],
     ],

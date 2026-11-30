@@ -1,9 +1,14 @@
 <?php
 
-// Normaliza YII_DEBUG como boolean
-$debugEnv = (bool) getenv('YII_DEBUG') ?? '';
-$debug = filter_var($debugEnv, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE);
-defined('YII_DEBUG') or define('YII_DEBUG', $debug ?? false);
+// Normaliza YII_DEBUG como boolean. O texto vai direto para o filter_var: (bool) "false" é true.
+$debug = filter_var(getenv('YII_DEBUG'), FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) ?? false;
+defined('YII_DEBUG') or define('YII_DEBUG', $debug);
+
+// ATENÇÃO: o index.php carrega o yii.php ANTES deste arquivo, e o YiiBase.php já define YII_DEBUG (false) e
+// YII_ENABLE_EXCEPTION_HANDLER/YII_ENABLE_ERROR_HANDLER (true). Por isso os defined()/define() de YII_* neste
+// arquivo não têm efeito na aplicação web. TAG_DEBUG reflete a variável de ambiente e é o que as páginas de
+// erro usam para decidir se mostram detalhes técnicos (nunca em produção).
+defined('TAG_DEBUG') or define('TAG_DEBUG', $debug);
 
 // Sessão (1h por padrão)
 defined('SESSION_MAX_LIFETIME') or define('SESSION_MAX_LIFETIME', 3600);
