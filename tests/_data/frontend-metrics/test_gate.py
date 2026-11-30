@@ -172,6 +172,29 @@ def scenario_symlink_replace(repo, base):
     assert 'classic.js' in result.stdout + result.stderr, 'substituição de arquivo por link simbólico não foi identificada'
 
 
+def scenario_symlink_whole_directory(repo, base):
+    # Trocar a pasta inteira (sem barra final no caminho) por um link: o conteúdo sairia da medição e o total cairia.
+    external = repo / 'fora-do-frontend-views'
+    external.mkdir()
+    (external / 'view.php').write_text("<?php echo '<div class=\"span6\"></div>'; ?>\n", encoding='utf-8')
+    views = repo / 'app/modules/student/views'
+    shutil.rmtree(views)
+    os.symlink(external, views, target_is_directory=True)
+    result = metric(repo, '--base=' + base, expected='failure')
+    assert 'app/modules/student/views' in result.stdout + result.stderr, 'troca da pasta inteira por link simbólico não foi identificada'
+
+
+def scenario_symlink_whole_js_directory(repo, base):
+    external = repo / 'fora-do-frontend-js'
+    external.mkdir()
+    (external / 'script.js').write_text("alert('nao seguir');\n", encoding='utf-8')
+    js = repo / 'js'
+    shutil.rmtree(js)
+    os.symlink(external, js, target_is_directory=True)
+    result = metric(repo, '--base=' + base, expected='failure')
+    assert 'js' in result.stdout + result.stderr, 'troca de js/ por link simbólico não foi identificada'
+
+
 if not CLI.is_file():
     raise SystemExit('Implemente scripts/frontend-metrics antes de executar os testes.')
 scenario_inline_module()
@@ -185,6 +208,8 @@ for name, scenario in [
     ('link simbólico de arquivo', scenario_symlink_file),
     ('link simbólico de diretório', scenario_symlink_directory),
     ('substituição por link simbólico', scenario_symlink_replace),
+    ('pasta de módulo inteira como link', scenario_symlink_whole_directory),
+    ('js/ inteira como link', scenario_symlink_whole_js_directory),
 ]:
     with tempfile.TemporaryDirectory(prefix='tag-front-metrics-') as directory:
         repo = Path(directory)

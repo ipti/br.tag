@@ -17,6 +17,7 @@
  * - register_script_file: `\bregisterScriptFile\s*\(`.
  * Arquivos minificados, diretórios lib/vendor e scripts de terceiros são ignorados.
  */
+require __DIR__ . '/lib/FrontendMetrics/FrontendMetricsException.php';
 require __DIR__ . '/lib/FrontendMetrics/FrontendMetrics.php';
 
 try {
