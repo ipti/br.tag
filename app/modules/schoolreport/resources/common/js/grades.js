@@ -1,44 +1,78 @@
-$.getJSON(getGradesUrl, {}, function (json) {
-    $.each(json, function (i, v) {
-        let discipline = i;
-        let color = function (grade) {
-            if (grade < 5) return 'red';
-            if (grade >= 5) return 'blue';
-            //if(grade >= 5 && grade < 7) return 'yellow';
-            //if(grade >= 7 && grade < 9) return 'blue';
-            //if(grade >= 9) return 'green';
-        };
+// Notas do portal dos pais: busca o JSON do boletim e preenche a tabela (JS puro, sem jQuery; texto sempre via textContent).
+(function () {
+    'use strict';
 
-        let text = function (grade) {
-            if (grade == null) return "<td></td>";
-            else return '<td class="center aligned"><span class="ui ' + color(grade) + ' label">' + grade + '</span></td>';
+    var gradeBadge = function (grade) {
+        // abaixo de 5: crítico; 5 ou mais: informação (mesma regra de antes, agora com os badges do design system)
+        return grade < 5 ? 't-badge-critical' : 't-badge-info';
+    };
+
+    var cell = function (tr, text, className) {
+        var td = document.createElement('td');
+        if (className) {
+            td.className = className;
         }
-
-        let gradeTR = $("#grades tbody tr[did=" + v.discipline_fk + "]");
-        let grade1 = (v.grade1 >= 5) ? v.grade1 : (v.recovery_grade1 > v.grade1 ? v.recovery_grade1 : v.grade1);
-        let grade2 = (v.grade2 >= 5) ? v.grade2 : (v.recovery_grade2 > v.grade2 ? v.recovery_grade2 : v.grade2);
-        let grade3 = (v.grade3 >= 5) ? v.grade3 : (v.recovery_grade3 > v.grade3 ? v.recovery_grade3 : v.grade3);
-        let grade4 = (v.grade4 >= 5) ? v.grade4 : (v.recovery_grade4 > v.grade4 ? v.recovery_grade4 : v.grade4);
-        let media = (parseInt(grade1) + parseInt(grade2) + parseInt(grade3) + parseInt(grade4)) / 4;
-        media = media >= 5 ? media : (v.recovery_final_grade > media ? v.recovery_final_grade : media);
-
-        if (gradeTR.size() === 0) {
-            $("#grades").append("<tr did='" + v.discipline_fk + "'></tr>");
-            gradeTR = $("#grades tbody tr[did=" + v.discipline_fk + "]");
+        if (text !== null) {
+            td.textContent = text;
         }
-        //gradeTR.append('<tr>');
-        gradeTR.html("");
-        gradeTR.append('<td did="' + v.discipline_fk + '" class="left aligned">' + discipline + '</td>');
-        gradeTR.append(text(v.grade1));
-        gradeTR.append(text(v.recovery_grade1));
-        gradeTR.append(text(v.grade2));
-        gradeTR.append(text(v.recovery_grade2));
-        gradeTR.append(text(v.grade3));
-        gradeTR.append(text(v.recovery_grade3));
-        gradeTR.append(text(v.grade4));
-        gradeTR.append(text(v.recovery_grade4));
-        gradeTR.append(text(v.recovery_final_grade));
-        gradeTR.append('<td class="center aligned"><a class="ui ' + color(media) + ' image label">' + media + '<div class="detail">' + (media >= 5 ? "Aprovado" : "Reprovado") + '</div></td>');
-        //gradeTR.append('</tr>');
-    });
-});
+        tr.appendChild(td);
+        return td;
+    };
+
+    var gradeCell = function (tr, grade) {
+        if (grade === null || grade === undefined) {
+            cell(tr, null);
+            return;
+        }
+        var td = cell(tr, null, 'center aligned');
+        var span = document.createElement('span');
+        span.className = gradeBadge(grade);
+        span.textContent = grade;
+        td.appendChild(span);
+    };
+
+    var best = function (grade, recovery) {
+        return grade >= 5 ? grade : (recovery > grade ? recovery : grade);
+    };
+
+    fetch(getGradesUrl, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then(function (response) { return response.json(); })
+        .then(function (json) {
+            var tbody = document.querySelector('#grades tbody');
+            Object.keys(json).forEach(function (discipline) {
+                var v = json[discipline];
+                var tr = tbody.querySelector('tr[did="' + parseInt(v.discipline_fk, 10) + '"]');
+                if (tr === null) {
+                    tr = document.createElement('tr');
+                    tr.setAttribute('did', v.discipline_fk);
+                    tbody.appendChild(tr);
+                }
+                tr.textContent = '';
+
+                var grade1 = best(v.grade1, v.recovery_grade1);
+                var grade2 = best(v.grade2, v.recovery_grade2);
+                var grade3 = best(v.grade3, v.recovery_grade3);
+                var grade4 = best(v.grade4, v.recovery_grade4);
+                var media = (parseInt(grade1) + parseInt(grade2) + parseInt(grade3) + parseInt(grade4)) / 4;
+                media = media >= 5 ? media : (v.recovery_final_grade > media ? v.recovery_final_grade : media);
+
+                var name = cell(tr, discipline, 'left aligned');
+                name.setAttribute('did', v.discipline_fk);
+                gradeCell(tr, v.grade1);
+                gradeCell(tr, v.recovery_grade1);
+                gradeCell(tr, v.grade2);
+                gradeCell(tr, v.recovery_grade2);
+                gradeCell(tr, v.grade3);
+                gradeCell(tr, v.recovery_grade3);
+                gradeCell(tr, v.grade4);
+                gradeCell(tr, v.recovery_grade4);
+                gradeCell(tr, v.recovery_final_grade);
+
+                var finalTd = cell(tr, null, 'center aligned');
+                var badge = document.createElement('span');
+                badge.className = gradeBadge(media);
+                badge.textContent = media + ' ' + (media >= 5 ? 'Aprovado' : 'Reprovado');
+                finalTd.appendChild(badge);
+            });
+        });
+})();

@@ -6,7 +6,7 @@ module: schoolreport
 type: frontend
 skill: tag-ui-refactor
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: rascunho
+status: em-andamento
 depends_on: [R1-FRONT-06]
 size: P
 risk: baixo

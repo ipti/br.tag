@@ -1,89 +1,261 @@
-body {
+/*
+ * Portal dos pais (schoolreport/default): estrutura da página sobre o design system TAG (sass/css/main.css).
+ * Só o esqueleto (cabeçalho, container, card de login e erro); botões, tabelas, cards e badges vêm do design system.
+ */
+
+body.portal {
+    margin: 0;
     background: #f1f1f1;
+    font-family: 'Inter', Arial, sans-serif;
+    color: #1f2937;
 }
 
-header {
-    background: #19224D;
+.portal-container {
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+/* Cabeçalho */
+.portal-header {
+    background: #19224d;
     padding: 10px 0;
-    box-shadow: inset 0px -2px 3px rgb(15, 20, 45);
+    box-shadow: inset 0 -2px 3px rgb(15, 20, 45);
 }
 
-header h1 {
+.portal-header__content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.portal-header__brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.portal-header__brand h1 {
     margin: 0;
     color: #fff;
     font-size: 20px;
 }
 
-header a.button {
-    margin-top: 11px !important;
+.portal-header__actions {
+    display: flex;
+    gap: 8px;
 }
 
-section#info {
+/* Barra de navegação (responsável > aluno > seção) */
+.portal-info {
     background: #fff;
     padding: 10px 0;
-    height: 58px;
+    min-height: 58px;
 }
 
-section#info .container {
-
+.portal-info__content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
-section#info h2 {
+
+.portal-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
     font-size: 1.214rem;
-    margin-bottom: 0;
     text-transform: capitalize;
 }
 
-section#info button {
-    margin-top: 2px;
+.portal-breadcrumb a {
+    color: #19224d;
+    text-decoration: none;
+    font-weight: 700;
 }
 
-section#reports{
+.portal-breadcrumb__separator {
+    color: #8a94a6;
+}
+
+.portal-tabs {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.portal-tabs a {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-weight: 400;
+}
+
+.portal-tabs a.is-active {
+    background: #19224d;
+    color: #fff;
+}
+
+/* Conteúdo */
+.portal-reports {
+    display: block;
     border-top: 1px solid rgb(214, 214, 214);
     padding: 20px 0;
     margin-top: -1px;
 }
 
-.ui.inverted.tag-blue.segment{
-    background-color: #19224D!important;
-    color: #fff!important;
-}
-.ui.inverted.tag-blue.segment a{
-    color: #fff!important;
-}
-.ui.inverted.tag-blue.segment a:hover {
-    color: #BEBEBE!important;
-}
-.ui.tag-blue{
-    color:#19224D!important;
-}
-.ui.inverted.tag-blue.button, .ui.inverted.tag-blue.buttons .button{
-    background-color: transparent;
-    box-shadow: 0 0 0 2px #19224D inset!important;
-    color: #19224D;
-
-}
-.ui.inverted.tag-blue.button:hover, .ui.inverted.tag-blue.buttons .button:hover {
-    background-color: #19224D;
-    color: #fff!important;
+.portal-year {
+    margin-bottom: 16px;
 }
 
-.ui.cards .card{
-    margin-right: 20px;
+.portal-year__title {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 12px 16px;
+    background: #fff;
+    border-radius: 8px;
 }
 
-.card > .content {
-    padding: 1em !important;
+.portal-year__cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 16px 0;
 }
 
-.ui.cards .card .description {
-    margin-bottom: 10px;
+.portal-student.t-cards {
+    width: 280px;
+    min-width: 0;
+    margin: 0;
 }
-.ui.cards .card .header {
-    margin-bottom: 0px;
+
+.portal-student__status {
+    align-self: flex-start;
+    margin: 0;
+    font-size: 0.8rem;
 }
 
+.portal-student__links {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
 
+.portal-table {
+    width: 100%;
+}
 
-h2.ui.breadcrumb{
-    margin-top: 10px!important;
+.portal-table th,
+.portal-table td {
+    text-align: center;
+}
+
+.portal-table th:first-child,
+.portal-table td:first-child {
+    text-align: left;
+    max-width: 200px;
+}
+
+/* Card central (login e erro) */
+.portal-card {
+    max-width: 450px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+.portal-card__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #19224d;
+    color: #fff;
+}
+
+.portal-card__header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: #fff;
+}
+
+.portal-card__header img {
+    height: 36px;
+}
+
+.portal-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 16px;
+}
+
+.portal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.portal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.9rem;
+}
+
+.portal-field input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #c7cbd4;
+    border-radius: 6px;
+    font: inherit;
+    background: #fff;
+}
+
+.portal-field input:focus {
+    outline: 2px solid #19224d;
+    outline-offset: 1px;
+}
+
+.portal-form__submit {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.portal-message {
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+
+.portal-message--error {
+    background: #fdecec;
+    border: 1px solid #f1b7b7;
+    color: #8a1c1c;
+}
+
+.portal-message p {
+    margin: 6px 0 0;
+}
+
+.portal-technical {
+    max-height: 300px;
+    overflow: auto;
+    font-size: 0.85rem;
+    word-break: break-word;
+}
+
+@media print {
+    .portal-header,
+    .portal-info__print,
+    .portal-tabs {
+        display: none;
+    }
 }
