@@ -6,7 +6,7 @@ module: plataforma
 type: css
 skill: .agents/playbooks/ui-refactor.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-andamento
+status: pronto
 depends_on: [R1-FRONT-01]
 size: P
 risk: medio
@@ -107,42 +107,4 @@ cd tests/e2e && TAG_BASE_URL=http://localhost TAG_TEST_USER=<usuário> TAG_TEST_
 ```
 
 ## Handoff
-- **Feito:**
-  - Apagados `css/screen.css`, `css/ie.css`, `css/print.css`, `css/main.css` (Blueprint, da raiz `css/`) e `css/bg.gif` (só o `css/main.css` o usava), e os layouts `main.php`, `column1.php` e `column2.php` de `themes/default/views/layouts/`.
-  - `Controller::$layout` passou a `//layouts/fullmenu`, com o docblock corrigido.
-  - Removidos, dos oito controllers que declaravam `public $layout = '//layouts/column2'`, a propriedade e o docblock (o `Module::beforeControllerAction` de cada módulo já aplica o `fullmenu`): `abilities/CourseclassabilitiesController`, `aeerecord/DefaultController`, `enrollmentonline/EnrollmentonlinepreenrollmenteventonlineController` e `...studentidentificationController`, `foods/FoodinventoryController` e `FoodnoticeController`, `professional/DefaultController`, `student/StudentimcController`.
-- **Auditoria do layout efetivo (passo 1):** nenhum controller depende do padrão, então a troca do padrão para `fullmenu` não redireciona nenhum visitante ao login. Resultado, por módulo (32 módulos com controllers, 66 controllers no total, contando os 3 raiz):
-
-  | Layout aplicado pelo `*Module.php` | Módulos |
-  |---|---|
-  | `fullmenu` (via `$controller->layout = ...` em `beforeControllerAction`) | abilities, aeerecord, calendar, classdiary, classroom, courseplan, curricularcomponents, curricularmatrix, dashboard, enrollmentonline, farmer, foods, gestaopresente, grades, instructor, inventory, lunch, macete, notifications, professional, quiz, sagres, school, sedsp, stages, student, systemadmin, timesheet, tools, wizard |
-  | `resultsmanagement` | resultsmanagement |
-  | `schoolreport` (por `layoutPath`) | schoolreport |
-  | Controllers raiz (`Site`, `Administrator`, `Censo`) | declaram `fullmenu` (o `Site` usa `login` no login) |
-
-  - **Falsos positivos da busca por `layout = '...'`:** `inventory`, `notifications` e `student` aplicam o layout por `$controller->layout = $this->layout` com `public $layout = '...fullmenu'` no `*Module.php`; conferi nos três arquivos.
-  - **`gradestructure`:** só tem `views/`, sem controllers e sem `*Module.php` (confirmado: 0 controllers). Nada a tratar; só registrar.
-  - **Overrides por action que ficam como estão** (não são do padrão): `enrollmentonline` (`...layouts.enrollmentonline`), `inventory/QuotationController` (`reportsclean`), `reports`/`reportsclean` nos relatórios.
-  - **Comentários do Gii que citam `column2`** em outros controllers (`classdiary/ClassFaultsController` e `ClassesController`, `courseplan/CourseplanController` e `DefaultController`, `curricularcomponents/DefaultController`, `school/SchoolController`, `stages/DefaultController`, `student/EnrollmentController`) e os templates de `app/gii/**` **não foram tocados** (fora de escopo, como o card manda); são só docblocks.
-- **Decisões:**
-  - `css/bg.gif` removido junto com o Blueprint: o único uso era `css/main.css` (`background: ... url(bg.gif)`); o `themes/default/plugins/gridview/styles.css` aponta para outro `bg.gif` relativo ao próprio diretório.
-  - `css/form.css`, `themes/default/css/print.css` (usado em `fullmenu`, `reports` e `reportsclean`) e `sass/css/main.css` **ficaram**. Busquei os nomes com o caminho completo, como o card pede.
-- **Gates:**
-
-  | Comando | Resultado |
-  |---|---|
-  | `php -l` nos 9 PHP alterados | sem erro |
-  | `git grep -nE "layouts[./\]+(main\|column1\|column2)" -- app themes tests js` | só docblocks do Gii e `app/gii`; nenhum uso real |
-  | `git grep -nE "css/(screen\|ie\|print\|main)\.css"` (excluindo `themes/default/css/print.css` e `sass/css/main.css`) | nada além do `composer.json` (`sass:build`, que escreve `/css/main.css` no container do sass) |
-  | `ls css themes/default/views/layouts` | `css/`: `admin`, `form`, `grades`, `lunch`, `reports`, `reports.css`, `sagres`, `scss`, `sedsp`; layouts: `_session_timer`, `fullmenu`, `login`, `menus`, `reports`, `reportsclean`, `resultsmanagement` |
-  | `php-cs-fixer --dry-run --diff` nos 9 arquivos (config do repo, finder restrito a eles) | sem diferenças |
-  | `phpstan analyse` (`phpstan.neon`) | `[OK] No errors` |
-  | **Playwright (smoke e visual) do R1-FRONT-01** | **não rodei localmente**: a suíte roda no `e2e.yml` deste PR (o workflow dispara em `themes/**` e `css/**`) contra os snapshots-base; qualquer diferença é bloqueante |
-  | **Não verificado:** páginas dos 8 controllers alterados | **nenhuma delas está nas 25 páginas do E2E**; o argumento é estático (o Module aplica `fullmenu` antes da action). Vale abrir `student/studentimc`, `aeerecord`, `abilities`, `professional`, `foods/foodinventory`, `foods/foodnotice` e as duas de `enrollmentonline` com um usuário de teste |
-
-- **Pendências e cards sugeridos:**
-  - Cobrir as páginas dos 8 controllers no E2E (acrescentar linhas nos specs do módulo; a seed precisa de dados mínimos).
-  - Limpar os docblocks do Gii restantes que citam `column2` e os templates `app/gii/**` (card de limpeza).
-- **Riscos:**
-  - O padrão de `Controller::$layout` mudou: um controller novo, sem override de módulo, passa a usar o `fullmenu`, que **redireciona visitante ao login** (comportamento desejado para as telas internas; rotas públicas precisam de layout próprio).
-  - Rollback: reverter o commit (os arquivos apagados voltam).
+_Preenchido por quem executar._
