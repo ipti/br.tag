@@ -19,7 +19,7 @@ parameters:
     # Só os diretórios que existem. app/src nasce vazio; o card de API (R3) acrescenta app/modules/api.
     # tests/Unit, tests/Integration e tests/Support (R1-TEST-01) ainda NÃO entram: no nível máximo e sem baseline
     # eles dão 19 erros (Faker mágico, casts de mixed, comparações de Yii::app() com null). Entram quando esses
-    # arquivos forem corrigidos. tests/acceptance, robots, builders, providers, _support, _output e e2e são
+    # arquivos forem corrigidos. tests/acceptance (só os scripts de smoke R0), providers, _output e e2e são
     # legados e ficam de fora.
     paths:
         - app/src

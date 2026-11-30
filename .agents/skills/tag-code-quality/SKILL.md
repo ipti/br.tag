@@ -32,8 +32,9 @@ If styles changed, also run `composer run sass:build`.
 ## Environment notes
 
 - `lint`, `analyse`, and `mess` already route through Dockerized commands in `composer.json`.
-- `test` currently runs local Codeception acceptance tests and depends on a working WebDriver/browser environment.
-- If acceptance automation is unavailable, say that clearly instead of implying full verification.
+- `test` runs PHPUnit inside the `tag-app` container (the Integration suite also needs the test database).
+- Browser E2E is Playwright (`tests/e2e/`) and is not part of `composer run test`.
+- If a suite could not run, say that clearly instead of implying full verification.
 
 ## Heuristics
 
