@@ -19,11 +19,11 @@ Se duas fontes se contradisserem, aponte o conflito no relatório. Não escolha 
 
 ## Entradas
 - O ID do card (por exemplo, `R0-SQL-03`), a branch ou o PR a revisar, ou os três.
-- Sem indicação, revise a branch atual contra a `main` (`git diff main...HEAD`).
+- Sem indicação, revise a branch atual contra a `docs/plano-modernizacao` (`git diff docs/plano-modernizacao...HEAD`).
 
 ## Como trabalhar
 1. Leia o card inteiro e as seções do plano citadas em `plan_ref`.
-2. Liste o que mudou com `git diff --name-status main...HEAD` e depois leia o diff completo.
+2. Liste o que mudou com `git diff --name-status docs/plano-modernizacao...HEAD` e depois leia o diff completo.
 3. Passe pelo checklist abaixo, arquivo por arquivo.
 4. Rode as verificações disponíveis, só de leitura:
    - `composer lint` e `composer analyse`;
@@ -88,14 +88,14 @@ Se duas fontes se contradisserem, aponte o conflito no relatório. Não escolha 
 
 ## Atalhos de verificação (só leitura)
 ```bash
-git diff --name-status main...HEAD
+git diff --name-status docs/plano-modernizacao...HEAD
 git grep -n "Yii::app()" -- 'app/src/*/Domain/*' 'app/src/*/Application/*'
 git grep -nE '\$_(POST|GET|REQUEST|FILES)' -- 'app/src/*'
 git grep -L "declare(strict_types=1)" -- 'app/src/*.php'
-git diff main...HEAD -- app/models app/controllers 'app/modules/*/models' | grep '^+namespace'
-git diff main...HEAD | grep -nE '^\+.*createCommand\(.*(\$_|\. *\$|\{\$)'
+git diff docs/plano-modernizacao...HEAD -- app/models app/controllers 'app/modules/*/models' | grep '^+namespace'
+git diff docs/plano-modernizacao...HEAD | grep -nE '^\+.*createCommand\(.*(\$_|\. *\$|\{\$)'
 git grep -n "?r=" -- 'frontend/*'
-git diff main...HEAD -- '*.php' | grep -nE '^\+.*style="'
+git diff docs/plano-modernizacao...HEAD -- '*.php' | grep -nE '^\+.*style="'
 ```
 
 ## Limites

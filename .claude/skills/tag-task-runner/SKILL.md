@@ -41,7 +41,7 @@ Para cada card solicitado:
 1. Leia o card inteiro em `.agents/tasks/`, as seções indicadas em `plan_ref` e as regras aplicáveis em `.agents/rules/`.
 2. Verifique:
    - `status` é `pronto`;
-   - todas as `depends_on` estão com `status: concluido` e já integradas na `main`;
+   - todas as `depends_on` estão com `status: concluido` e já integradas na `docs/plano-modernizacao` (branch de base até o fim da migração);
    - se houver vários cards na mesma rodada, os `write_scope` não se cruzam (se cruzarem, execute em sequência, nunca em paralelo);
    - se for `type: refactor` em regra crítica (notas, frequência, aprovação, matrícula, exportações), existe golden master ou teste de caracterização antes de alterar produção.
 3. Se qualquer pré-condição falhar, **pare** aquele card e informe o motivo ao usuário.
@@ -53,7 +53,7 @@ Para cada card solicitado:
 ---
 
 ## Passo 2 — Preparação (modo execução)
-1. Crie a branch `task/<ID>` a partir da `main` atualizada (ou uma worktree isolada se rodar mais de um card em paralelo).
+1. Crie a branch `task/<ID>` a partir da `docs/plano-modernizacao` atualizada (ou uma worktree isolada se rodar mais de um card em paralelo).
 2. Mude o frontmatter `status` do card para `em-andamento`.
 3. Todo commit deve levar o ID do card no início da mensagem (ex.: `R0-SQL-01: usa bind nos gráficos do SiteController`).
 

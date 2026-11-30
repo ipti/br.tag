@@ -33,6 +33,7 @@ A definição de cada papel está em [`.agents/agents/`](../agents/). Têm revis
 ## Convenções
 - **ID:** `R<lançamento>-<ÁREA ou MÓDULO>-<nn>`, por exemplo `R0-SQL-03` ou `R2-GRADES-05`. Épicos de módulo não levam número (`R4-CLASSDIARY`). O nome do arquivo é o ID.
 - **Branch e commits:** a branch é `task/<ID>`, e todo commit traz o ID na mensagem.
+- **Branch de base:** até o fim da migração, toda branch `task/<ID>` sai de `docs/plano-modernizacao` e volta para ela por PR (não para a `main`). "Integrada" e "mergeada" significam nela. Ao terminar a migração, ela é mergeada na `main` e a base volta a ser a `main`.
 - **Status:** `rascunho → pronto → em-andamento → em-revisao → concluido`, ou `bloqueado` (com o motivo no Handoff).
   - A fonte de verdade do status é o frontmatter do card. As tabelas deste README são só índice.
 - **Tipos:** `seguranca`, `fundacao`, `refactor`, `testes`, `api`, `frontend`, `css`, `docs`, `epico`, `refinamento`.

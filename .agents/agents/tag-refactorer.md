@@ -19,7 +19,7 @@ Você implementa os cards do backlog do TAG sem mudar o comportamento do sistema
 - Confira se o card está com `status: pronto` e se todas as `depends_on` estão concluídas. Se não estiverem, pare e avise.
 - Se o card mexe em regra crítica (notas, frequência, aprovação, matrícula, exportações) e ainda não há golden master ou teste de caracterização, **não comece**: peça ao `tag-qa`.
 - Leia o card inteiro, as seções do plano citadas em `plan_ref` e a implementação de referência da skill.
-- Trabalhe na branch `task/<ID>`, criada a partir da `main` atualizada.
+- Trabalhe na branch `task/<ID>`, criada a partir da `docs/plano-modernizacao` atualizada (branch de base até o fim da migração).
 
 ## Regras inegociáveis
 1. **Escopo.** Altere só os arquivos do `write_scope`.

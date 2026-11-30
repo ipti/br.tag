@@ -1,15 +1,16 @@
 name: Painel de status da modernizacao
 
 # Regenera docs/arquitetura/status-modernizacao.html quando os cards (fonte de verdade do status),
-# as skills ou o gerador mudam na branch principal. So o bot grava o arquivo: as branches de card
-# nao o tocam, entao ele nunca gera conflito entre agentes.
+# as skills ou o gerador mudam na branch de base (docs/plano-modernizacao ate o fim da migracao;
+# depois, so a main). So o bot grava o arquivo: as branches de card nao o tocam, entao ele nunca
+# gera conflito entre agentes.
 #
 # O commit feito com GITHUB_TOKEN nao dispara outros workflows (build do Docker, Sonar), e o arquivo
 # gerado esta fora de "paths", entao este workflow tambem nao se dispara de novo.
 
 on:
   push:
-    branches: [main]
+    branches: [main, docs/plano-modernizacao]
     paths:
       - ".agents/tasks/**"
       - ".agents/skills/**"

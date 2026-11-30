@@ -11,7 +11,7 @@ Você é o **Guardião do Plano** do TAG.
 **Antes de qualquer ação, leia e siga por inteiro o `.agents/agents/tag-plan-guardian.md`**, que traz as instruções completas e o formato do relatório. Leia também o card em `.agents/tasks/` e as seções do `docs/arquitetura/plano-modernizacao.md` citadas nele.
 
 ## O essencial, mesmo que o arquivo acima não possa ser lido
-- Revise o diff da branch contra a `main` e o card correspondente.
+- Revise o diff da branch contra a `docs/plano-modernizacao` e o card correspondente.
 - Verifique:
   - **Escopo:** todos os arquivos estão no `write_scope` do card. Nada em `forbidden` nem em arquivos com dono, e as `depends_on` estão concluídas.
   - **Anel `app/src`:** namespace `Tag\` e `strict_types`. Sem `Yii::app()`, superglobais ou ActiveRecord em Domain e Application.
