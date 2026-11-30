@@ -1,0 +1,112 @@
+// Vite do TAG: JS e CSS novos, em frontend/. O legado (js/, themes/default/js) não passa por aqui.
+//
+// - root: frontend/. As entradas são descobertas por pasta, sem arquivo central de registro, para dois
+//   agentes em módulos diferentes não editarem o mesmo arquivo:
+//     pages/**/*.js   uma página (entra pelo TFrontend::registerEntry('pages/macete/x.js'))
+//     entries/*.js    scripts globais do layout
+//     styles/*.scss   folhas de estilo (TFrontend::registerStyle('styles/main.scss'))
+// - saída: build/ (fora do git), com o manifest em build/.vite/manifest.json. Quem lê é o PHP
+//   (app/src/Shared/Frontend/ViteManifest.php).
+// - a ponte legada (script clássico) é outro build: vite.bridge.config.js.
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+
+const repoRoot = dirname(fileURLToPath(import.meta.url));
+const frontendRoot = resolve(repoRoot, 'frontend');
+const hotFile = resolve(repoRoot, 'build', 'hot');
+
+/** Arquivos de uma pasta de frontend/ que casam com `pattern`, como caminhos absolutos. */
+function filesIn(folder, pattern, recursive) {
+  const base = join(frontendRoot, folder);
+  let names;
+  try {
+    names = readdirSync(base, { recursive, withFileTypes: true });
+  } catch {
+    return [];
+  }
+
+  return names
+    .filter((entry) => entry.isFile() && pattern.test(entry.name))
+    .map((entry) => join(entry.parentPath, entry.name));
+}
+
+function discoverEntries() {
+  const found = [
+    ...filesIn('pages', /\.js$/, true),
+    ...filesIn('entries', /\.js$/, false),
+    ...filesIn('styles', /^[^_].*\.scss$/, false), // parciais (_nome.scss) não são entradas
+  ];
+
+  return found.sort().map((file) => relative(frontendRoot, file).split(sep).join('/'));
+}
+
+/**
+ * Grava build/hot com a URL do servidor de desenvolvimento enquanto ele estiver no ar. O PHP (TFrontend) usa esse
+ * arquivo para apontar os módulos para o servidor do Vite em vez de build/.
+ */
+function hotFilePlugin() {
+  const devServerUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
+  const remove = () => rmSync(hotFile, { force: true });
+
+  return {
+    name: 'tag-hot-file',
+    apply: 'serve',
+    configureServer(server) {
+      server.httpServer?.once('listening', () => {
+        mkdirSync(dirname(hotFile), { recursive: true });
+        writeFileSync(hotFile, devServerUrl);
+      });
+      server.httpServer?.once('close', remove);
+      process.once('exit', remove);
+      for (const signal of ['SIGINT', 'SIGTERM']) {
+        process.once(signal, () => {
+          remove();
+          process.exit(0);
+        });
+      }
+    },
+  };
+}
+
+export default defineConfig(({ command }) => ({
+  root: frontendRoot,
+  // No servidor de desenvolvimento os módulos saem da raiz do servidor; no build, de /build/ (nginx).
+  base: command === 'serve' ? '/' : '/build/',
+  publicDir: false,
+  plugins: [hotFilePlugin()],
+  resolve: {
+    alias: {
+      // Os módulos importam 'jquery' e recebem a mesma instância que o legado usa (window.jQuery).
+      jquery: resolve(frontendRoot, 'vendor', 'jquery-global.js'),
+    },
+  },
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: 'modern-compiler',
+        // O design system (sass/scss) ainda usa @import, funções globais e a sintaxe antiga de if(); migrar é o
+        // R3-CSS-02. Não silencie `mixed-decls`: é obsoleto e o Sass avisa que o código pode mudar de comportamento.
+        silenceDeprecations: ['import', 'global-builtin', 'slash-div', 'color-functions', 'if-function'],
+      },
+    },
+  },
+  server: {
+    host: true, // dentro do container o servidor precisa escutar em 0.0.0.0
+    port: 5173,
+    strictPort: true,
+    watch: {
+      // Bind mount no Windows não dispara eventos de arquivo: no compose, VITE_USE_POLLING=true liga o polling.
+      usePolling: process.env.VITE_USE_POLLING === 'true',
+    },
+  },
+  build: {
+    outDir: resolve(repoRoot, 'build'),
+    emptyOutDir: true,
+    manifest: true,
+    rollupOptions: {
+      input: discoverEntries().map((entry) => resolve(frontendRoot, entry)),
+    },
+  },
+}));
