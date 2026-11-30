@@ -22,7 +22,9 @@ class DefaultController extends Controller
         $this->layout = 'login';
         if ($error = Yii::app()->errorHandler->error) {
             if (Yii::app()->request->isAjaxRequest) {
-                echo $error['message'];
+                // a mensagem de uma CDbException traz o SQL: fora de desenvolvimento só sai o texto seguro
+                $safe = SiteController::safeErrorView($error);
+                echo $safe['technical']['message'] ?? ($safe['detail'] !== '' ? $safe['detail'] : $safe['title']);
             } else {
                 $this->render('error', ['error' => $error]);
             }
