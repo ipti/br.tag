@@ -44,7 +44,7 @@ Este card depende do R0-ADMIN-01 porque os dois mexem no mesmo arquivo. Esse car
 
 Pontos do mesmo arquivo que concatenam variáveis em SQL (varridos com `git grep -nE '(\$sql|\$where|condition|->join|createCommand|BySql)[^;]*\$[a-zA-Z_]'` e leitura):
 - `getSimilarRows($table, $column, $distance)` (≈L1529–1538): `$table` vem de `Model::tableName()`, `$column` e `$distance` são constantes nas chamadas (≈L1570, ≈L1591). Não é entrada de requisição.
-- `getTableRow($object, $value, $where)` (≈L1540–1563): `$value` e `$where` vêm de linhas lidas do banco master (`db2`), montadas em ≈L1574–1598. É segunda ordem, sem entrada direta.
+- `getTableRow($object, $value, $where)` (≈L1540–1563): `$value` e `$where` vêm de linhas lidas do banco master (`db2`), montadas em ≈L1574–1598. É segunda ordem, sem entrada direta. **Atualização (2026-11-30): o `db2` e todo o pipeline de master foram removidos no R0-INFRA-01; esse ponto deixou de existir.**
 - A montagem dinâmica de `INSERT` de `actionExportToMaster` (≈L1412–1468) e o `actionImport` (≈L919–937) trabalham dados de arquivo e de banco; são o pipeline de sincronização, fora deste recorte.
 
 ## Objetivo
@@ -135,7 +135,7 @@ Atenção: em produção hoje todo `CHttpException` vira 500 em branco (R0-INFRA
 | `actionMultiStageClassroomVerify` (≈L63–72) | Corrigido |
 | `actionSyncExport` (≈L106–109): `user->school` e `user->year` | Corrigido com `(int)` |
 | `getSimilarRows` (≈L1529–1538): `$table` vem de `tableName()`, `$column` e `$distance` são constantes | Sem entrada de requisição; não alterado |
-| `getTableRow` (≈L1540–1563) e `INSERT` dinâmico de `actionExportToMaster` (≈L1412–1541): dados lidos do master (`db2`) | Segunda ordem, é o pipeline de sincronização; não alterado (R7-ADMIN-SITE) |
+| `getTableRow` (≈L1540–1563) e `INSERT` dinâmico de `actionExportToMaster` (≈L1412–1541): dados lidos do master (`db2`) | Segunda ordem, é o pipeline de sincronização; não alterado. **Removido depois, no R0-INFRA-01 (2026-11-30)** |
 | `actionImport` (≈L910+) e SQL montado a partir do conteúdo do arquivo (≈L519–525, ≈L978–988) | Fora do recorte. O `actionImport` agora exige superuser (R0-ADMIN-01); decisão do conteúdo do arquivo fica para o R7-ADMIN-SITE |
 | `areThereByModalitie($sql)` (≈L1153) | Método público, não é action, sem chamador no arquivo; não alterado |
 | `bindValues` (≈L290–312) | Já parametrizado, seguro |

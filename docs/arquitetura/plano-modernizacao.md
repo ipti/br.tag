@@ -73,7 +73,7 @@ Todos foram verificados no código.
 | 6 | `Yii::app()->user->checkAccess()` sempre retorna falso, porque `user->id` é o username e `auth_assignment.userid` é numérico. | inventory: `MovementController` L32/44/104, `InventoryMovement`, `InventoryStock` |
 | 7 | **Ferramentas e credenciais expostas:** gii com `ipFilters ['*']`, `db2` com credencial fixa, Bearer fixo no código (foods) e basic auth fixo (SED). | `main.php` L80–87 e ~L210; `FoodrequestController` L168–272; `FoodnoticeController` L243/270; `sedsp/datasources/sed/UsuarioSEDDataSource.php` L9 |
 | 8 | **Provavelmente** o nginx expõe o repositório inteiro: o Dockerfile troca o root para `/app`, o que deixa acessíveis logs, exports JSON com dados de alunos e o `index-test.php`. **Confirmar com curl.** | `Dockerfile` (sed no `default.conf`) |
-| 9 | Em produção `YII_ENABLE_EXCEPTION_HANDLER=false`, então todo 400/403/404 vira 500 em branco. | `config.php` |
+| 9 | **Premissa revista (R0-INFRA-03, 2026-11-30):** o plano supunha `YII_ENABLE_EXCEPTION_HANDLER=false` em produção, com todo 400/403/404 virando 500 em branco. Não procede: o `index.php` carrega o `yii.php` antes do `config.php`, e o `YiiBase.php` já define `YII_ENABLE_EXCEPTION_HANDLER=true` e `YII_DEBUG=false`, então os `define` de `YII_*` do `config.php` não têm efeito na web e o handler já está ligado. **O problema real era o vazamento:** com `YII_DEBUG=0` as páginas de erro imprimiam `file`, `line`, `trace` e o SQL de uma `CDbException`, e o AJAX devolvia o SQL. Além disso, `YII_DEBUG=false` (texto) ligava o debug. | `config.php`, `SiteController::actionError`, views de erro |
 
 **Bugs de negócio encontrados no caminho.** Cada um vira uma issue com decisão de produto. Nenhum é corrigido em silêncio durante o refactor.
 - `grades/DefaultController.php` L374–379 passa `$frequency` na posição de `$stage` do `ChageStudentStatusByGradeUsecase`. Na L28 desse usecase há `$this->$stage = …`. Resultado: a frequência é ignorada nesse fluxo.
@@ -226,13 +226,13 @@ Legenda: P ≈ dias · M ≈ 1–4 semanas · G ≈ mais de 1 mês, para 1–2 p
 
 **0.3 Segredos e infraestrutura**
 - gii só com `YII_DEBUG && GII_ENABLED` e acesso de IP local.
-- `db2`, Bearer do foods e basic auth do SED vão para env **e são rotacionados**, porque já estão no histórico do git.
+- Bearer do foods e basic auth do SED vão para env **e são rotacionados**, porque já estão no histórico do git. O `db2` (banco master) foi **removido por inteiro**, por decisão do responsável de que a lógica é depreciada (R0-INFRA-01); a credencial dele também deve ser revogada.
 - nginx versionado em `docker/nginx/default.conf`:
   - só `index.php` e `api.php` executam PHP;
   - `deny` para `app/`, `vendor/`, `tests/`, `docker/`, `scripts/`, `db/`, dotfiles e `*.lock|*.neon|*.yml|*.md|*.sql|*.log`.
 - Remover o `index-test.php`.
 - Exports saem do web root e passam a ser baixados por uma action autenticada.
-- Ligar o exception handler do Yii em produção. Com `YII_DEBUG=false` ele não vaza stack trace.
+- Páginas de erro sem vazamento técnico fora de desenvolvimento (`SiteController::safeErrorView()` e a constante `TAG_DEBUG`). O exception handler do Yii **já estava ligado** (ver achado 9, premissa revista).
 
 ### B1 — Fundação: autoload, análise estática, CI e infraestrutura de testes
 
