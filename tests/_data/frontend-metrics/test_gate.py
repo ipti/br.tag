@@ -4,6 +4,7 @@ Uso: python tests/_data/frontend-metrics/test_gate.py
 Requer PHP e Git no PATH. O script frontend-metrics deve existir no checkout.
 """
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -130,11 +131,45 @@ def scenario_inline_module():
             '<script>\n// import algo from "ignorado";\nvar globalClassico = 1;\n</script>\n',
             encoding='utf-8',
         )
+        resources = repo / 'app/modules/student/resources'
+        resources.mkdir(parents=True)
+        (resources / 'export-compact.js').write_text('const coisa = 1;\nexport{coisa};\n', encoding='utf-8')
+        (resources / 'import-compact.js').write_text('import{coisa}from "fixture";\nconst local = coisa;\n', encoding='utf-8')
         result = json.loads(metric(repo, '--out=-').stdout)
         counts = result['student']['files']['app/modules/student/views/scripts.php']
         assert counts.get('inline_script') == 2, 'os dois scripts executáveis devem ser contados'
         assert counts.get('js_toplevel') == 1, 'script module não é global e import comentado não transforma clássico em módulo'
+        assert result['student']['totals']['js_toplevel'] == 1, 'import/export compactos não devem gerar globais'
     print('scripts inline clássico e module: aprovado')
+
+
+def scenario_symlink_file(repo, base):
+    external = repo / 'fora-do-frontend.js'
+    external.write_text("alert('nao seguir');\n", encoding='utf-8')
+    link = repo / 'app/modules/student/resources/linked.js'
+    os.symlink(external, link)
+    result = metric(repo, '--base=' + base, expected='failure')
+    assert 'linked.js' in result.stdout + result.stderr, 'link simbólico de arquivo não foi identificado'
+
+
+def scenario_symlink_directory(repo, base):
+    external = repo / 'fora-do-frontend'
+    external.mkdir()
+    (external / 'script.js').write_text("alert('nao seguir');\n", encoding='utf-8')
+    link = repo / 'app/modules/student/resources/linked-directory'
+    os.symlink(external, link, target_is_directory=True)
+    result = metric(repo, '--base=' + base, expected='failure')
+    assert 'linked-directory' in result.stdout + result.stderr, 'link simbólico de diretório não foi identificado'
+
+
+def scenario_symlink_replace(repo, base):
+    target = repo / 'app/modules/student/resources/classic.js'
+    external = repo / 'fora-do-frontend.js'
+    external.write_text("console.log('externo');\n", encoding='utf-8')
+    target.unlink()
+    os.symlink(external, target)
+    result = metric(repo, '--base=' + base, expected='failure')
+    assert 'classic.js' in result.stdout + result.stderr, 'substituição de arquivo por link simbólico não foi identificada'
 
 
 if not CLI.is_file():
@@ -147,6 +182,9 @@ for name, scenario in [
     ('baseline reduzida', scenario_reduced_baseline),
     ('baseline inflada', scenario_inflated_baseline),
     ('commit e working tree', scenario_commit_and_working_tree),
+    ('link simbólico de arquivo', scenario_symlink_file),
+    ('link simbólico de diretório', scenario_symlink_directory),
+    ('substituição por link simbólico', scenario_symlink_replace),
 ]:
     with tempfile.TemporaryDirectory(prefix='tag-front-metrics-') as directory:
         repo = Path(directory)

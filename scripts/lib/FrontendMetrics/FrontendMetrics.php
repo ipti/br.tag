@@ -288,7 +288,9 @@ final class FrontendMetrics
         }
         $untracked = $this->git($root, ['ls-files', '--others', '--exclude-standard', '-z']);
         foreach (array_filter(explode("\0", $untracked), 'strlen') as $path) {
-            if ($this->moduleFor($path) !== null) $result[$path] = 'A';
+            $monitoredLink = is_link($root . '/' . $path)
+                && preg_match('~^(?:app/modules/[^/]+/(?:views|layouts|resources)/|js/|themes/default/(?:js|views)/)~', $path);
+            if ($this->moduleFor($path) !== null || $monitoredLink) $result[$path] = 'A';
         }
         // Um arquivo novo no conjunto de commits continua novo, mesmo se editado localmente.
         foreach ($result as $path => $status) {
