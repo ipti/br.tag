@@ -39,7 +39,13 @@ if (!existsSync(manifestPath)) {
     process.exit(2);
 }
 
-const manifestKeys = Object.keys(JSON.parse(readFileSync(manifestPath, 'utf8')));
+let manifestKeys;
+try {
+    manifestKeys = Object.keys(JSON.parse(readFileSync(manifestPath, 'utf8')));
+} catch (error) {
+    console.error(`entries:check: o manifest não é um JSON válido (${error.message}). Rode "npm run build" de novo.`);
+    process.exit(2);
+}
 const problems = [];
 const dynamic = [];
 let checked = 0;

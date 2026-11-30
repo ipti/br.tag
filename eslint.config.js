@@ -63,9 +63,12 @@ const jqueryHtmlSink = {
         'ou use .text()/.val(). Se o HTML vier de outro lugar e for seguro, justifique com eslint-disable-next-line.',
 };
 
-/** Atribuir a `window.*` cria global implícito: só a ponte legada pode (frontend/legacy-bridge/**). */
+/**
+ * Atribuir a `window.*` cria global implícito: só a ponte legada pode (frontend/legacy-bridge/**). `self` fica de fora
+ * porque `const self = this; self.x = ...` é um idioma comum do jQuery e não cria global.
+ */
 const windowAssignment = {
-    selector: "AssignmentExpression[left.type='MemberExpression'][left.object.name=/^(window|globalThis|self)$/]",
+    selector: "AssignmentExpression[left.type='MemberExpression'][left.object.name=/^(window|globalThis)$/]",
     message: 'Não atribua a window.* (global implícito). Exporte do módulo; só frontend/legacy-bridge/** pode expor globais.',
 };
 
@@ -85,7 +88,10 @@ export default [
             'coverage/**',
             '**/node_modules/**',
             '**/*.min.js',
-            '**/lib/**', // cópias de bibliotecas de terceiros dentro dos módulos
+            // Cópias de bibliotecas de terceiros no legado. Restrito ao legado de propósito: um `**/lib/**` geral
+            // também desligaria o lint em scripts/lib e em qualquer frontend/**/lib que alguém criar.
+            'js/**/lib/**',
+            'app/modules/*/resources/**/lib/**',
         ],
     },
 
@@ -114,7 +120,14 @@ export default [
                 'error',
                 {
                     publicOnly: true,
-                    require: { FunctionDeclaration: true, ClassDeclaration: true, MethodDefinition: true },
+                    require: {
+                        FunctionDeclaration: true,
+                        ClassDeclaration: true,
+                        MethodDefinition: true,
+                        // `export const f = () => {}` também é função exportada.
+                        ArrowFunctionExpression: true,
+                        FunctionExpression: true,
+                    },
                 },
             ],
             'jsdoc/require-param': 'error',
