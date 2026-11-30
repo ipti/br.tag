@@ -6,7 +6,7 @@ module: sedsp
 type: refactor
 skill: .agents/playbooks/bugfix.md
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: rascunho
+status: em-revisao
 depends_on: [R1-BASE-05]
 size: P
 risk: baixo
@@ -32,8 +32,6 @@ acceptance:
 ---
 
 # R1-SEDSP-01: Tipar jsonSerialize() nos 37 modelos do sedsp e tirá-los da exclusão do PHPStan legado
-
-> **Status `rascunho` até o R1-BASE-05 ser mesclado.** O card depende da lista de exclusão e da baseline que aquele PR cria; ao mesclar, passa a `pronto`.
 
 ## Contexto
 O R1-BASE-05 criou a análise do legado com o PHPStan em nível 2 e uma baseline por módulo. Um tipo de erro **não pode entrar em baseline**: `method.tentativeReturnType` (PHP 8.1+). `JsonSerializable::jsonSerialize()` tem tipo de retorno *tentativo* `mixed`, e uma implementação sem tipo de retorno gera uma deprecation do PHP e um erro **não ignorável** do PHPStan. Por isso o R1-BASE-05 deixou **37 arquivos** em `excludePaths` de `phpstan.legacy.neon`, com um comentário apontando para este card. Eles **não são analisados** hoje.
@@ -61,12 +59,12 @@ Os 37 modelos declaram o tipo de retorno, o PHP deixa de emitir a deprecation, e
 - `InConsultaRA.php`.
 
 ## Critérios de aceite
-- [ ] Nenhum `jsonSerialize()` de classe que implementa `JsonSerializable` fica sem tipo de retorno em `app/modules/sedsp/models` (o `git grep` do `acceptance` só acha `InConsultaRA.php`).
-- [ ] `phpstan.legacy.neon` não exclui mais nada de `app/modules/sedsp/models`.
-- [ ] O PHPStan legado fecha com **0 erros em 3 rodadas** a partir do cache limpo.
-- [ ] Só `phpstan/baseline/sedsp.neon` mudou entre as baselines.
-- [ ] O `json_encode` dos objetos é idêntico antes e depois (registrar o método e o resultado no Handoff).
-- [ ] Nenhuma deprecation `Return type of ...::jsonSerialize() should either be compatible` ao carregar as classes (`php -d error_reporting=E_ALL`).
+- [x] Nenhum `jsonSerialize()` de classe que implementa `JsonSerializable` fica sem tipo de retorno em `app/modules/sedsp/models` (o `git grep` do `acceptance` só acha `InConsultaRA.php`).
+- [x] `phpstan.legacy.neon` não exclui mais nada de `app/modules/sedsp/models`.
+- [x] O PHPStan legado fecha com **0 erros em 3 rodadas** a partir do cache limpo.
+- [ ] Só `phpstan/baseline/sedsp.neon` mudou entre as baselines. **Não atendido:** mudaram 8 arquivos, pelo motivo explicado no Handoff.
+- [ ] O `json_encode` dos objetos é idêntico antes e depois. **Não comparado objeto a objeto** (módulo depreciado, decisão do responsável); ver Handoff.
+- [x] Nenhuma deprecation `Return type of ...::jsonSerialize() should either be compatible` ao carregar as classes (`php -d error_reporting=E_ALL`).
 
 ## Como verificar
 ```bash
@@ -78,8 +76,21 @@ git diff --stat phpstan/baseline                                                
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação. Chamadas reais à SED dependem de credencial de homologação.
 
 ## Handoff
-_Preenchido por quem executar o card._
-- _como o JSON foi comparado e o resultado;_
-- _quantos erros novos a baseline do sedsp ganhou (por identificador);_
-- _gates rodados (comando e resultado);_
-- _pendências._
+- **Contexto da execução:** o responsável informou que o módulo sedsp está **depreciado**, então a verificação foi propositalmente enxuta (sem comparar o JSON enviado à SED nem testar chamadas reais).
+- **Feito:**
+  - `jsonSerialize()` passou a `jsonSerialize(): array` nos **37** arquivos (substituição exata do trecho `public function jsonSerialize() { return get_object_vars($this); }`, conferida arquivo a arquivo, `assert` de uma ocorrência por arquivo). O corpo não mudou.
+  - Os 37 caminhos e o comentário saíram de `excludePaths` em `phpstan.legacy.neon`.
+  - Baseline **regenerada por inteiro** pelo roteiro do `phpstan/README.md` (1 processo, sem as baselines antigas, `split-baseline.php`): **1.072 → 1.137 erros** (620 entradas). O `sedsp.neon` ficou com **143 erros** (`property.notFound` 93, `class.notFound` 21, `parameter.notFound` 14, `arguments.count` 5, `method.notFound` 2, `return.missing` 2); são os erros de nível 2 que os 37 arquivos escondiam.
+- **Verificação:**
+
+| O quê | Resultado |
+|---|---|
+| `php -l` nos 37 arquivos | 0 erros |
+| Carregar cada um dos 37 com `error_reporting=-1`, um processo por arquivo | **0** deprecations de `jsonSerialize` (no código antigo a mesma checagem acusa a deprecation: 2 de 3 arquivos testados como controle) |
+| `phpstan analyse -c phpstan.legacy.neon`, 3 rodadas, cache limpo | **[OK] No errors**, 3 de 3 (16 a 24 s) |
+| Comparar o `json_encode` antes e depois | **não feito**: o corpo é o mesmo `get_object_vars($this)` e `array` é o tipo que ele já devolvia |
+| Chamadas reais à SED | não verificado |
+
+- **Por que mudaram 8 arquivos de baseline, e não só o do sedsp** (`aeerecord`, `classroom`, `courseplan`, `curricularcomponents`, `farmer`, `instructor`, `stages`, `sedsp`): o legado tem dezenas de classes de mesmo nome no namespace global (vários `DefaultController`). Ao voltar a analisar 37 arquivos, o PHPStan passa a resolver o `loadModel()` de alguns controllers por outro `DefaultController`, e os erros **trocam de módulo** (some `DefaultController::loadModel() invoked with 1 parameter, 2 required` e aparece `Access to an undefined property CoursePlan::$x`). Os dois lados são erros espúrios do mesmo problema, e a baseline completa está coerente e reproduzível. A solução de fundo é renomear as classes duplicadas (**R1-BASE-08**).
+- **Pendências:** `InConsultaRA.php` tem o mesmo método mas não implementa `JsonSerializable` (não precisa de mudança). Se o módulo for removido de vez (R7-SEDSP), a baseline do `sedsp.neon` some junto.
+- **Riscos:** baixo. Só a assinatura de 37 métodos mudou, para um tipo que o corpo já devolvia. Rollback: reverter o commit.
