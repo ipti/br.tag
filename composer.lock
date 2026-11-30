@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "988444cfa7aa1a9dd4df95e57fb673f7",
+    "content-hash": "f7bf4d8386fb53a41bd42c242704ff56",
     "packages": [
         {
             "name": "bensontrent/firestore-php",
