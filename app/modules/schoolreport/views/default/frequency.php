@@ -30,8 +30,8 @@ $cs = Yii::app()->getClientScript();
     <?php foreach ($frequency as $did => $f) {
         $dName = $f['name'];
         $months = $f['months'];
-        echo "<tr did='" . (int) $did . "'>"
-                        . "<td class='left aligned'>" . CHtml::encode($dName) . '</td>';
+        echo "<tr did='" . (int) $did . "'>";
+        echo "<td class='left aligned'>" . CHtml::encode($dName) . '</td>';
         foreach ($months as $month => $m) {
             $badge = '';
             if (isset($m['faults'], $m['classes'])) {

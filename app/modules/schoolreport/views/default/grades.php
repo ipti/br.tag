@@ -26,19 +26,8 @@ $cs->registerCssFile($baseScriptUrl . '/common/css/grades.css');
     </thead>
     <tbody>
     <?php foreach ($disciplines as $did => $name) {
-        echo "<tr did='" . (int) $did . "'>"
-                        . "<td class='left aligned'>" . CHtml::encode($name) . '</td>'
-                        . '<td></td>'
-                        . '<td></td>'
-                        . '<td></td>'
-                        . '<td></td>'
-                        . '<td></td>'
-                        . '<td></td>'
-                        . '<td></td>'
-                        . '<td></td>'
-                        . '<td></td>'
-                        . '<td></td>'
-                        . '</tr>';
+        $disciplineCell = "<td class='left aligned'>" . CHtml::encode($name) . '</td>';
+        echo "<tr did='" . (int) $did . "'>" . $disciplineCell . str_repeat('<td></td>', 10) . '</tr>';
     }
 ?>
     </tbody>
