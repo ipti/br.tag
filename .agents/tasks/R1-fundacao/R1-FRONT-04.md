@@ -110,7 +110,7 @@ cd tests/e2e && TAG_BASE_URL=http://localhost TAG_TEST_USER=<usuário> TAG_TEST_
 - **Feito:** 115 arquivos removidos, em 4 commits separados por grupo (para reverter um grupo só):
   1. **CSS compilado órfão:** `css/scss/main.css`, `sass/css/main.map`.
   2. **CSS sem referência:** `themes/default/css/template.min.css`, `select2-bootstrap.css`, `jquery.dataTables.min.css`, `dataTables.fontAwesome.css` e `app/modules/schoolreport/resources/common/css/style.css`.
-  3. **Cópias de bibliotecas:** os 5 `lib/jquery/` (`calendar`, `curricularmatrix`, `lunch`, `quiz`, `timesheet`, cada um com só o `jquery-1.11.3.min.js`) e o `app/modules/lunch/resources/lib/semantic/` (≈ 100 arquivos).
+  3. **Cópias de bibliotecas:** os 5 `lib/jquery/` (`calendar`, `curricularmatrix`, `lunch`, `quiz`, `timesheet`, cada um com só o `jquery-1.11.3.min.js`) e o `app/modules/lunch/resources/lib/semantic/` (91 arquivos).
   4. **JS órfão:** `themes/default/js/jquery/jquery.dataTables.min.js` (DataTables 1.10.7), `fullcalendar/fullcalendar.js`, `fullcalendar/gcal.js`, `js/datatables/config.js`, `js/courseplan/form/` (4 arquivos) e os `_initialization.js` de 4 relatórios.
 - **Ficaram, por serem usados ou fora do escopo:** `sass/css/main.css`, `sass/css/notifications.css`, `themes/default/css/template.css`, `themes/default/js/datatables.min.js`, `fullcalendar.min.js`, `fullcalendar.css`, `fullcalendar.print.css`, `js/datatables/init.js`, `app/modules/resultsmanagement/resources/common/css/style.css` e tudo de `app/gii/**`.
 - **Prova de que são órfãos** (`git grep -F`, por nome e por caminho, em `app`, `themes`, `js`, `sass`, `css`, `index.php`, `tests`, `composer.json`, `package.json` e `docker`, fora de `app/gii`, `docs` e `.agents`):
@@ -118,12 +118,12 @@ cd tests/e2e && TAG_BASE_URL=http://localhost TAG_TEST_USER=<usuário> TAG_TEST_
   | Arquivo(s) removido(s) | Padrões buscados | Resultado |
   |---|---|---|
   | `css/scss/main.css` | `css/scss/main` | 0 ocorrências |
-  | `sass/css/main.map` | `main.map`, `sourceMappingURL` | só comentários de `powerbi.js` (sourcemaps dele); `sass:build` usa `--no-source-map` e `sass/css/main.css` tem 0 `sourceMappingURL` |
+  | `sass/css/main.map` | `main.map`, `sourceMappingURL` | `main.map` não aparece em lugar nenhum; só há comentários `sourceMappingURL` de arquivos de terceiros (`powerbi.js`, alguns `*.min.*`); `sass:build` usa `--no-source-map` e `sass/css/main.css` tem 0 `sourceMappingURL` |
   | `template.min.css` | `template.min.css` | 0 (o `fullmenu.php` registra `template.css`) |
   | `select2-bootstrap.css` | `select2-bootstrap` | 0 |
   | `jquery.dataTables.min.css`, `dataTables.fontAwesome.css`, `jquery/jquery.dataTables.min.js` | nome e caminho | só linhas **comentadas** de `app/modules/courseplan/views/courseplan/_form.php` (L16–18); comentário não conta e o arquivo não foi editado |
   | `fullcalendar.js`, `gcal.js` | `fullcalendar/fullcalendar.js`, `fullcalendar.js`, `gcal.js`, `fullcalendar/gcal` | 0 (só o `.min.js`, que fica, é referenciado) |
-  | `schoolreport/.../common/css/style.css` | `common/css/style.css`, `schoolreport/resources/common/css/style` | 1: `themes/default/views/layouts/resultsmanagement.php` L34, que usa `$baseScriptUrl` do **módulo resultsmanagement** (`controller->module->baseScriptUrl`); esse layout só é usado por `ResultsmanagementModule`. As views do schoolreport só carregam `layout.css`, `login.css` e `grades.css`. As duas cópias de `style.css` **não são idênticas** (94 632 bytes diferem), mas a do schoolreport não tem referência nenhuma, então a diferença não é usada |
+  | `schoolreport/.../common/css/style.css` | `common/css/style.css`, `schoolreport/resources/common/css/style` | 1: `themes/default/views/layouts/resultsmanagement.php` L34, que usa `$baseScriptUrl` do **módulo resultsmanagement** (`controller->module->baseScriptUrl`); esse layout só é usado por `ResultsmanagementModule`. As views do schoolreport só carregam `layout.css`, `login.css` e `grades.css`. As duas cópias de `style.css` **não são idênticas** (a única diferença de conteúdo é a linha `border-color:blueviolet ;`, só na cópia do resultsmanagement, mais espaços em branco no fim de linhas; a do schoolreport era uma versão antiga), mas a do schoolreport não tem referência nenhuma, então a diferença não é usada |
   | 5 × `lib/jquery/jquery-1.11.3.min.js` | `jquery-1.11.3`, `lib/jquery/` | 0 (os 5 têm o mesmo md5, `895323ed…`); a única citação é de `app/gii` |
   | `lunch/resources/lib/semantic/` | `lib/semantic`, `semantic.min`, `semantic.css` | só os `.import` dentro do próprio diretório e os CDNs do portal dos pais (`cdnjs`/`maxcdn`, não são este arquivo) |
   | `js/courseplan/form/**` | `js/courseplan`, `courseplan/form` | 0 |
