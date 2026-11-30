@@ -6,7 +6,7 @@ $this->pageTitle = 'TAG - ' . Yii::t('default', 'Changelog');
 <script type="module" src="<?php echo Yii::app()->theme->baseUrl; ?>/js/zero-md.min.js"></script>
 
 <div id="mainPage" class="main" style="padding: 60px 50px 0;">
-    <zero-md src="CHANGELOG.md"></zero-md>
+    <zero-md src="<?php echo CHtml::encode($this->createUrl('changelog', ['raw' => 1])); ?>"></zero-md>
 </div>
 
 <script>

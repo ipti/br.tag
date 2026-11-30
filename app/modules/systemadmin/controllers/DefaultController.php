@@ -1212,6 +1212,19 @@ SELECT
 
     public function actionChangelog()
     {
+        // Com ?raw=1 a action entrega o Markdown que a página renderiza (zero-md). O nginx não serve mais o
+        // CHANGELOG.md da raiz: o arquivo só sai por aqui, com a mesma autorização da página.
+        if (isset($_GET['raw'])) {
+            $file = realpath(Yii::app()->basePath . '/../CHANGELOG.md');
+            if ($file === false) {
+                throw new CHttpException(404, 'Changelog não encontrado.');
+            }
+            header('Content-Type: text/markdown; charset=utf-8');
+            header('Cache-Control: private, max-age=300');
+            readfile($file);
+            Yii::app()->end();
+        }
+
         $this->render('changelog');
     }
 

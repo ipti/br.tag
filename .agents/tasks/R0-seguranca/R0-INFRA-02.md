@@ -110,13 +110,14 @@ Faça também um upload de teste em `app/import/` com extensão `.php` (só em a
   - **`docker/nginx/default.conf` (novo)**, partindo do `default.conf` extraído da imagem `ipti/yii2:8.3-fpm`: `root /app`, timeouts de 2400 s e `client_max_body_size 512M` mantidos; só `index.php` executa PHP (`location = /index.php`); qualquer outro `.php`, `.phtml`, `.phps` ou `.inc` responde 404, **sem diferenciar maiúsculas**; negação (403) de `app/`, `vendor/`, `tests/`, `docker/`, `scripts/`, `db/`, `releases/`, `docs/` e `node_modules/`, de dotfiles (exceto `.well-known`), de arquivos da raiz por nome (manifestos, `Dockerfile`, `config.php`, `instance.php`, `resultados.csv` etc.) e das extensões `lock|neon|yml|yaml|md|sql|log|bak|dist|sh|bat|cache`. As negações vêm antes de qualquer regra que sirva estático ou encaminhe para o PHP.
   - **`Dockerfile`:** o `sed` do nginx virou `COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf`; o `sed` do `memory_limit` foi mantido.
   - **`index-test.php` removido** (`git ls-files index-test.php` vazio; nenhum código o referencia).
+  - **Changelog autenticado:** `actionChangelog` ganhou `?raw=1`, que entrega o `CHANGELOG.md` (`text/markdown`) com a mesma autorização da página, e a view passa a usar `createUrl('changelog', ['raw' => 1])` no `<zero-md>`. O `location = /CHANGELOG.md` foi removido do nginx; o arquivo cai na negação de `.md`.
 - **Descobertas que mudaram o desenho** (o card não as previa):
-  - A página de changelog do systemadmin (aberta pelo banner que **todo usuário** vê depois do login) carrega `CHANGELOG.md` pelo navegador (`<zero-md src="CHANGELOG.md">`). Negar todos os `.md`, como o card manda, a quebraria. A conf libera **só** `/CHANGELOG.md`.
+  - A página de changelog do systemadmin (aberta pelo banner que **todo usuário** vê depois do login) carregava `CHANGELOG.md` pelo navegador (`<zero-md src="CHANGELOG.md">`). Negar todos os `.md`, como o card manda, a quebraria. **Resolvido por decisão do responsável:** o Markdown passa a ser entregue por uma action autenticada (item "Feito" abaixo), e o `/CHANGELOG.md` da raiz dá 403.
   - As views do `foods` (`foodinventory/_form.php`, `foodrequest/_form.php`, `foodrequest/index.php`) e do `stages` (`default/_form.php`) carregam JS **direto** de `app/modules/<modulo>/resources/` (`registerScriptFile('app\modules\...')`). A conf libera só os estáticos de `app/modules/*/resources/` (js, css, imagens e fontes), e o restante de `app/` continua negado.
   - O CSV de `app/modules/sedsp/numberOfStudentsCSV` só é lido pelo PHP; o Sagres entrega o ZIP por PHP (`Content-Disposition`). Nenhum fluxo de download aponta o navegador para `app/export`, `app/backup` ou `app/import`.
   - Em sistema de arquivos sem distinção de caixa (bind mount do Windows no desenvolvimento), `/index.PHP` **devolvia o código-fonte** com a primeira versão da regra. Corrigido com `~*`. Achado do guardião, reproduzido e corrigido.
 - **Decisões:**
-  - `CHANGELOG.md` fica público (notas de versão de projeto open source). Alternativa: servir o changelog por uma action autenticada.
+  - `CHANGELOG.md` **não é mais público** (decisão do responsável): é servido por `systemadmin/default/changelog&raw=1`, com a mesma autorização da página. Isso ampliou o escopo além do `write_scope` do card, com autorização do responsável: mexe também em `app/modules/systemadmin/views/default/changelog.php`.
   - `deny all` (403) para as negações e 404 para PHP não permitido.
   - **Regressão conhecida e aceita:** o link `resultados.csv` do `actionExportCountUsers` passa a dar 403 até o passo 6. O arquivo continua sendo gravado na raiz, mas ninguém o acessa pela web.
   - A medição do passo 1 foi feita na **stack de desenvolvimento** (imagem antiga com arquivos-canário), e não em homologação nem produção.
@@ -131,9 +132,12 @@ Faça também um upload de teste em `app/import/` com extensão `.php` (só em a
 | `memory_limit=512M` dentro da imagem | Preservado |
 | Matriz de exposição (tabela abaixo) | Aprovada: 28 de 28 bloqueados e 13 de 13 funcionais |
 | Tentativas de contorno (16) | Todas 403 ou 404 |
-| Crawl logado como `teste_admin` em 7 páginas internas (38 a 44 estáticos cada) | Nenhum JS ou CSS com 403 ou 404; `CHANGELOG.md` responde 200 |
+| Crawl logado como `teste_admin` em 7 páginas internas (38 a 44 estáticos cada), feito **antes** da troca do changelog | Nenhum JS ou CSS com 403 ou 404 |
 | Scripts de `app/modules/foods` e `stages` (5 arquivos) | Idênticos byte a byte antes e depois |
-| `composer lint` | Não se aplica (nenhum PHP alterado) |
+| Changelog autenticado (HTTP): visitante em `raw` recebe 302 para o login; `teste_admin` e `teste_instructor` recebem o Markdown completo (79.240 B, igual ao arquivo) e a página aponta para a URL nova; `/CHANGELOG.md` dá 403 para visitante e logado | Aprovado |
+| `php -l` no controller e na view do changelog; `nginx -t` | Aprovado |
+| `composer lint` no controller do systemadmin | **Não rodado** nesta rodada |
+| Renderização do `<zero-md>` no navegador | **Não verificado**: só o HTML e a resposta da action |
 | Teste de navegador (roteiro de login, home e 3 páginas internas) | **Não verificado** |
 | Matriz em homologação e produção | **Não verificado** |
 
@@ -160,4 +164,4 @@ Faça também um upload de teste em `app/import/` com extensão `.php` (só em a
   - A liberação de `resources/` cobre só módulos de primeiro nível (`app/modules/<modulo>/resources/`).
   - Assets publicados em `assets/` com extensão negada (`.md`, `.yml` etc.) passam a dar 403, sem efeito funcional encontrado.
 - **Revisão do Guardião:** `tag-plan-guardian` (subagente independente): **aprovado com ressalvas**. Confirmou a ordem dos `location`, a liberação de `resources/`, os dotfiles, o roteamento do Yii e o `Dockerfile`. A ressalva da regex `.php` sensível a maiúsculas foi corrigida e reproduzida. As demais viraram as pendências acima.
-- **Revisão humana obrigatória antes do merge** (card de segurança, `risk: alto`), incluindo aceitar o `CHANGELOG.md` público e o 403 de `resultados.csv` em produção até o passo 6.
+- **Revisão humana obrigatória antes do merge** (card de segurança, `risk: alto`), incluindo aceitar o 403 de `resultados.csv` em produção até o passo 6.
