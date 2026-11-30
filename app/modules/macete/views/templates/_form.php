@@ -105,7 +105,7 @@ $selectedAbilitiesCount = count($selectedAbilities);
                                 <?php echo $form->label($template, 'name', ['class' => 't-field-text__label--required']); ?>
                                 <?php echo $form->textField($template, 'name', [
                                     'class' => 't-field-text__input js-macete-name',
-                                    'maxlength' => 150,
+                                    'maxlength' => 255,
                                     'placeholder' => 'Ex.: Inglês - Alfabeto no meu lugar',
                                 ]); ?>
                                 <?php echo $form->error($template, 'name'); ?>

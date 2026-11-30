@@ -1,3 +1,6 @@
+## [Versão 3.15.9]
+- Nome do plano de aula, nome do recurso do plano de aula e nome do plano MACETE (e do plano modelo) passam a aceitar até 255 caracteres. Antes o nome do plano de aula e o do recurso aceitavam só 100 no banco, mas a tela deixava digitar 500: com um nome maior que 100, o plano inteiro não era salvo (aparecia "Erro ao salvar plano de aula!") e o recurso não era cadastrado. O nome do plano MACETE aceitava 150, e nomes de planos modelo maiores que isso estavam sendo cortados
+
 ## [Versão 3.15.8]
 - Novo Diário de Classe MACETE, no menu do professor (só quando o MACETE está habilitado para o município). Funciona como o Diário de Classe do TAG: o professor escolhe a turma/componente, o mês e o dia (os dias letivos vêm do Calendário Escolar da turma) e, no diário do dia, registra as aulas ministradas e a frequência. A diferença é que as aulas são escolhidas entre os planos MACETE do professor para a etapa e o componente da turma, e ficam gravadas como Registros MACETE, com as anotações de aula e as habilidades. A frequência, a justificativa de falta e a observação do aluno são as mesmas do Diário de Classe do TAG e dependem do Quadro de Horário do dia
 - Registros MACETE: ao editar ou excluir um registro aberto pelo Diário de Classe MACETE, a tela volta para o diário do dia

@@ -44,7 +44,7 @@ class MaceteLessonPlanTemplate extends TagModel
         return [
             ['name, theme, edcenso_stage_vs_modality_fk', 'required'],
             ['edcenso_stage_vs_modality_fk, edcenso_discipline_fk, school_year, created_by_users_fk', 'numerical', 'integerOnly' => true],
-            ['name', 'length', 'max' => 150],
+            ['name', 'length', 'max' => 255],
             ['code', 'length', 'max' => 50],
             ['theme', 'length', 'max' => 255],
             ['unit', 'length', 'max' => 50],

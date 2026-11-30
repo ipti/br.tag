@@ -87,7 +87,7 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
                                     <?php echo $form->textField(
         $coursePlan,
         'name',
-        ['size' => 400, 'maxlength' => 500, 'class' => 't-field-text__input',
+        ['size' => 400, 'maxlength' => 255, 'class' => 't-field-text__input',
             'placeholder' => 'Digite o Nome do Plano', 'readonly' => $readonly]
     ); ?>
                                 </div>
@@ -280,7 +280,7 @@ echo $form->textField($coursePlan, 'situation', ['size' => 400, 'maxlength' => 5
                 <div class="row">
                     <?php
                         $newResource = new CourseClassResources();
-echo $form->textField($newResource, 'name', ['size' => 400, 'maxlength' => 500,
+echo $form->textField($newResource, 'name', ['size' => 400, 'maxlength' => 255,
     'class' => 't-field-text__input new-resource',
     'placeholder' => 'Digite o Nome do Recurso']);
 ?>
