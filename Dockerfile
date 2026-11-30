@@ -1,39 +1,61 @@
-FROM ipti/yii2:8.3-fpm
+# ==============================================================================
+# Estagio base: runtime PHP 8.3 + nginx versionado + arquivos e permissoes
+# ==============================================================================
+FROM ipti/yii2:8.3-fpm AS base
 
-# Definir o diretório principal
 WORKDIR /app
 USER root
 
-# Copiar arquivos para o contêiner no diretório raiz da aplicação
-COPY . /app
+# Composer fixado na linha 2.x (evita regressoes de composer:latest)
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
-
-# nginx versionado: root /app, timeouts de 2400 s, só o index.php executa PHP e arquivos sensíveis negados.
+# nginx versionado: root /app, timeouts de 2400 s, so o index.php executa PHP e arquivos sensiveis negados.
 # Substitui o default.conf da imagem base (antes ajustado por sed).
 COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 
 # Ajustar o PHP
 RUN sed -i "s|memory_limit=128M|memory_limit=512M|g" /usr/local/etc/php/conf.d/base.ini
 
-# Voltar para o diretório principal (/app) e executar comandos adicionais
-WORKDIR /app
-# Instala as versões do composer.lock: o composer update resolvia tudo de
-# novo a cada build e passou a falhar com os bloqueios de segurança do Composer
-RUN composer install --no-interaction
+# Copiar arquivos da aplicacao para o diretorio raiz
+COPY . /app
 
-# Conctruir arquivos css do sass
-# RUN vendor/scssphp/scssphp/bin/pscss --no-source-map --style=compressed sass/scss:sass/css
-
-# Ajustar permissões para o usuário www-data
-RUN chown -R www-data:www-data /app/app/runtime \
-    && mkdir -p /app/assets && chown -R www-data:www-data /app/assets \
-    && chown -R www-data:www-data /app/app/export \
-    && chown -R www-data:www-data /app/app/import
-
-
-RUN chmod +x /usr/local/bin/docker-run.sh \
+# Ajustar permissoes para o usuario www-data
+RUN mkdir -p /app/app/runtime /app/assets /app/app/export /app/app/import \
+    && chown -R www-data:www-data /app/app/runtime /app/assets /app/app/export /app/app/import \
+    && chmod +x /usr/local/bin/docker-run.sh \
     && chown www-data:www-data /usr/local/bin/docker-run.sh
 
-# Mudar para o usuário não-root
+# ==============================================================================
+# Estagio dev: dependencias de desenvolvimento + pcov + xdebug desligado por padrao
+# ==============================================================================
+FROM base AS dev
+
+USER root
+
+# Desliga xdebug por padrao antes de instalar pcov (evita timeouts durante o build e conflito com pcov)
+COPY docker/php/conf.d/xdebug-dev-off.ini /usr/local/etc/php/conf.d/xdebug.ini
+RUN install-php-extensions pcov
+
+# Instala as versoes do composer.lock (incluindo require-dev)
+WORKDIR /app
+RUN composer install --no-interaction
+
+USER www-data
+
+# ==============================================================================
+# Estagio prod (ultimo estagio = padrao para `docker build .` no CI)
+# ==============================================================================
+FROM base AS prod
+
+USER root
+
+# Desativa o xdebug herdado da imagem base em producao
+RUN rm -f /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini /usr/local/etc/php/conf.d/xdebug.ini
+
+# Instala apenas dependencias de producao com autoloader otimizado e remove pastas de dev
+WORKDIR /app
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && composer clear-cache \
+    && rm -rf /app/tests /app/docker /app/scripts /usr/local/bin/composer
+
 USER www-data

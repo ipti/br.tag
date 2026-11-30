@@ -1,6 +1,8 @@
 services:
   tag:
-    build: .
+    build:
+      context: .
+      target: dev
     container_name: tag-app
     restart: always
     ports:
