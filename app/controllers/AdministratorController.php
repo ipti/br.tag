@@ -58,18 +58,22 @@
 
         public function actionMultiStageClassroomVerify($id)
         {
-            $year = Yii::app()->user->year;
+            if (!ctype_digit((string) $id)) {
+                throw new CHttpException(400, 'Requisição inválida.');
+            }
+
+            $year = (int) Yii::app()->user->year;
 
             $sql = "SELECT b.name AS studentName, b.id AS studentId , c.name AS className, d.`name` as stage FROM student_enrollment a
 							JOIN student_identification b ON(a.student_fk=b.`id`)
 							JOIN classroom c ON(c.`id`=a.`classroom_fk`)
 							JOIN edcenso_stage_vs_modality d ON(c.`edcenso_stage_vs_modality_fk`=d.`id`)
 							WHERE
-							c.school_inep_fk = $id AND
-							c.school_year = $year AND
+							c.school_inep_fk = :id AND
+							c.school_year = :year AND
 							(c.edcenso_stage_vs_modality_fk IN('22','24','12') OR c.edcenso_stage_vs_modality_fk > 43)";
-            $student = Yii::app()->db->createCommand($sql)->queryAll();
-            $school = SchoolIdentification::model()->findByPk($_GET['id']);
+            $student = Yii::app()->db->createCommand($sql)->queryAll(true, [':id' => (int) $id, ':year' => $year]);
+            $school = SchoolIdentification::model()->findByPk((string) $id);
 
             $sql1 = 'SELECT * FROM edcenso_stage_vs_modality where id in(1,2,14,15,16,17,18,19,20,21,41)';
 
@@ -99,8 +103,8 @@
             //Arquivo Json para adcionar no ZIP
             $json = [];
 
-            $school = yii::app()->user->school;
-            $year = yii::app()->user->year;
+            $school = (int) yii::app()->user->school;
+            $year = (int) yii::app()->user->year;
             $filterStudent = 'school_inep_id_fk = ' . $school;
             $filterClassroom = 'school_inep_fk = ' . $school . ' and school_year = ' . $year;
 
@@ -829,11 +833,49 @@
             }
         }
 
+        private function requireRole(bool $superuserOnly): void
+        {
+            if (Yii::app()->user->isGuest || !isset(Yii::app()->user->loginInfos->id)) {
+                Yii::app()->user->loginRequired();
+                return;
+            }
+
+            if (TagUtils::isSuperuser()) {
+                return;
+            }
+
+            if (!$superuserOnly && TagUtils::isAdmin()) {
+                return;
+            }
+
+            throw new CHttpException(403, 'Você não tem permissão para acessar esta funcionalidade.');
+        }
+
         public function actionCreateUser()
         {
+            $this->requireRole(false);
+
             $model = new Users();
 
             if (isset($_POST['Users'], $_POST['Confirm'])) {
+                $rawRole = isset($_POST['Role']) && is_string($_POST['Role']) ? $_POST['Role'] : '';
+                $role = TRole::tryFrom($rawRole);
+                if ($role === null) {
+                    throw new CHttpException(400, 'Papel inválido.');
+                }
+
+                $allowedRoles = [];
+                foreach (TRole::cases() as $case) {
+                    if ($case === TRole::SUPERUSER && !TagUtils::isSuperuser()) {
+                        continue;
+                    }
+                    $allowedRoles[] = $case;
+                }
+
+                if (!in_array($role, $allowedRoles, true)) {
+                    throw new CHttpException(403, 'Você não tem permissão para atribuir este papel.');
+                }
+
                 $model->attributes = $_POST['Users'];
                 if ($model->validate()) {
                     $password = ($_POST['Users']['password']);
@@ -843,7 +885,8 @@
                         $model->password = $passwordHasher->bcriptHash($password);
                         if ($model->save()) {
                             $save = true;
-                            foreach ($_POST['schools'] as $school) {
+                            $schools = isset($_POST['schools']) && is_array($_POST['schools']) ? $_POST['schools'] : [];
+                            foreach ($schools as $school) {
                                 $userSchool = new UsersSchool();
                                 $userSchool->user_fk = $model->id;
                                 $userSchool->school_fk = $school;
@@ -851,7 +894,7 @@
                             }
                             if ($save) {
                                 $auth = Yii::app()->authManager;
-                                $auth->assign($_POST['Role'], $model->id);
+                                $auth->assign($role->value, $model->id);
                                 Yii::app()->user->setFlash('success', Yii::t('default', 'Usuário cadastrado com sucesso!'));
                                 $this->redirect(['index']);
                             }
@@ -866,6 +909,8 @@
 
         public function actionImport()
         {
+            $this->requireRole(true);
+
             set_time_limit(0);
             ignore_user_abort();
             $path = Yii::app()->basePath;
@@ -873,7 +918,13 @@
                 $fileDir = $path . '/import/IMPORTAR.TXT';
             } else {
                 $myfile = $_FILES['file'];
-                $uploadfile = $path . '/import/' . basename($myfile['name']);
+                $filename = is_string($myfile['name']) ? basename($myfile['name']) : '';
+                $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+                $baseName = pathinfo($filename, PATHINFO_FILENAME);
+                if ($baseName === '' || $extension !== 'txt' || str_contains($filename, "\0")) {
+                    throw new CHttpException(400, 'Apenas arquivos .txt são permitidos para importação.');
+                }
+                $uploadfile = $path . '/import/' . $filename;
                 move_uploaded_file($myfile['tmp_name'], $uploadfile);
                 $fileDir = $uploadfile;
             }

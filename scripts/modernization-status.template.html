@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status da Modernização do TAG</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1c2330; --muted: #5d6779; --line: #e1e5ec;
+    --accent: #2457d6;
+    --s-concluido: #1f8a4c; --s-em-revisao: #2f6fe0; --s-em-andamento: #d08a00;
+    --s-bloqueado: #c8372d; --s-pronto: #0f8a8a; --s-rascunho: #98a1b0;
+    --chip-bg: #eef1f6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f131a; --panel: #171c26; --ink: #e8ecf3; --muted: #9aa4b6; --line: #28303e;
+      --accent: #7aa2ff;
+      --s-concluido: #3ec47a; --s-em-revisao: #6b9bff; --s-em-andamento: #f0b429;
+      --s-bloqueado: #ff6b61; --s-pronto: #35c2c2; --s-rascunho: #6d7788;
+      --chip-bg: #212837;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f131a; --panel: #171c26; --ink: #e8ecf3; --muted: #9aa4b6; --line: #28303e;
+    --accent: #7aa2ff;
+    --s-concluido: #3ec47a; --s-em-revisao: #6b9bff; --s-em-andamento: #f0b429;
+    --s-bloqueado: #ff6b61; --s-pronto: #35c2c2; --s-rascunho: #6d7788;
+    --chip-bg: #212837;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: flex-end; margin-bottom: 20px; }
+  h1 { font-size: 24px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .meta code { background: var(--chip-bg); padding: 1px 6px; border-radius: 4px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; border-top: 4px solid var(--c, var(--line)); }
+  .kpi b { display: block; font-size: 28px; line-height: 1.1; }
+  .kpi span { color: var(--muted); font-size: 13px; }
+  .bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--chip-bg); }
+  .bar i { display: block; height: 100%; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .rel { display: grid; grid-template-columns: 220px 1fr 70px; gap: 6px 14px; align-items: center; padding: 10px 6px; border-top: 1px solid var(--line); cursor: pointer; border-radius: 6px; }
+  .rel:first-of-type { border-top: 0; }
+  .rel:hover, .rel:focus-visible { background: var(--chip-bg); outline: none; }
+  .rel .name { font-weight: 600; }
+  .rel .goal { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+  .rel .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
+  .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .skill { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .skill code { font-size: 13px; }
+  .badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; color: #fff; background: var(--c, var(--s-rascunho)); white-space: nowrap; }
+  .chip { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 4px; background: var(--chip-bg); color: var(--muted); margin-right: 4px; white-space: nowrap; }
+  .chip.warn { color: var(--s-bloqueado); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .filters input, .filters select { font: inherit; padding: 6px 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; min-width: 0; }
+  .filters input { flex: 1 1 220px; }
+  .filters button { font: inherit; padding: 6px 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; cursor: pointer; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; cursor: pointer; user-select: none; white-space: nowrap; }
+  td.id { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
+  tr.detail td { background: var(--chip-bg); color: var(--muted); font-size: 13px; }
+  tbody tr.row { cursor: pointer; }
+  tbody tr.row:hover td { background: var(--chip-bg); }
+  .count { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  .note { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  .themebtn { font: inherit; padding: 4px 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; cursor: pointer; }
+  @media (max-width: 640px) {
+    .rel { grid-template-columns: 1fr 60px; }
+    .rel .bar { grid-column: 1 / -1; grid-row: 2; }
+    .rel .goal { grid-row: 3; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Status da Modernização do TAG</h1>
+      <div class="meta" id="meta"></div>
+    </div>
+    <button class="themebtn" id="theme" type="button">Alternar tema</button>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Resumo"></section>
+
+  <section class="panel">
+    <h2>Progresso geral</h2>
+    <div class="bar" id="overall" role="img" aria-label="Distribuição dos cards por status"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Por lançamento <span class="meta">(clique para filtrar a lista)</span></h2>
+    <div id="releases"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Skills usadas pelos cards</h2>
+    <div class="skills" id="skills"></div>
+    <p class="note">Skill ou playbook que um card cita mas que ainda não existe no repositório aparece como ausente. O plano exige a skill pronta antes de um card poder começar (seção 8.3).</p>
+  </section>
+
+  <section class="panel">
+    <h2>Cards</h2>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Buscar por ID, título ou módulo" aria-label="Buscar">
+      <select id="fRelease" aria-label="Lançamento"></select>
+      <select id="fStatus" aria-label="Status"></select>
+      <select id="fModule" aria-label="Módulo"></select>
+      <select id="fType" aria-label="Tipo"></select>
+      <select id="fReady" aria-label="Situação para começar">
+        <option value="">Qualquer situação</option>
+        <option value="liberado">Pode começar agora</option>
+        <option value="aguarda">Aguarda dependência ou skill</option>
+      </select>
+      <button id="clear" type="button">Limpar</button>
+    </div>
+    <p class="count" id="count"></p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th data-k="id">ID</th><th data-k="title">Título</th><th data-k="module">Módulo</th>
+          <th data-k="status">Status</th><th data-k="size">Tam.</th><th data-k="risk">Risco</th><th data-k="ready">Início</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+const STATUS = [
+  ['concluido', 'Concluído'], ['em-revisao', 'Em revisão'], ['em-andamento', 'Em andamento'],
+  ['bloqueado', 'Bloqueado'], ['pronto', 'Pronto'], ['rascunho', 'Rascunho']
+];
+const SLABEL = Object.fromEntries(STATUS);
+const cssVar = s => `var(--s-${s})`;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const byId = Object.fromEntries(DATA.cards.map(c => [c.id, c]));
+// "liberado": status pronto, sem dependência aberta e com skill/playbook existente
+DATA.cards.forEach(c => {
+  c.ready = c.status === 'pronto' ? (c.openDeps.length === 0 && c.skillOk ? 'liberado' : 'aguarda') : '';
+});
+
+// ---- cabeçalho ----
+$('meta').innerHTML = `Gerado em ${esc(DATA.generatedAt)} · branch <code>${esc(DATA.branch)}</code> · commit <code>${esc(DATA.commit)}</code> · fonte: frontmatter dos cards em <code>.agents/tasks/</code>`;
+
+// ---- KPIs ----
+const total = DATA.cards.length;
+const count = s => DATA.cards.filter(c => c.status === s).length;
+const liberados = DATA.cards.filter(c => c.ready === 'liberado').length;
+const aguardam = DATA.cards.filter(c => c.ready === 'aguarda').length;
+const pct = n => total ? Math.round(n * 100 / total) : 0;
+const kpis = [
+  ['Cards no plano', total, '', 'var(--accent)'],
+  ['Concluídos', `${count('concluido')} (${pct(count('concluido'))}%)`, '', cssVar('concluido')],
+  ['Em revisão', count('em-revisao'), '', cssVar('em-revisao')],
+  ['Em andamento', count('em-andamento'), '', cssVar('em-andamento')],
+  ['Podem começar', liberados, 'pronto, sem dependência aberta, com skill', cssVar('pronto')],
+  ['Prontos, mas aguardam', aguardam, 'dependência aberta ou skill ausente', cssVar('bloqueado')],
+  ['Rascunhos (épicos)', count('rascunho'), '', cssVar('rascunho')],
+  ['Bloqueados', count('bloqueado'), '', cssVar('bloqueado')]
+];
+$('kpis').innerHTML = kpis.map(([l, v, h, c]) =>
+  `<div class="kpi" style="--c:${c}"><b>${esc(v)}</b><span>${esc(l)}${h ? `<br><small>${esc(h)}</small>` : ''}</span></div>`).join('');
+
+// ---- barras ----
+function bar(cards) {
+  const n = cards.length || 1;
+  return STATUS.map(([s]) => {
+    const k = cards.filter(c => c.status === s).length;
+    return k ? `<i title="${SLABEL[s]}: ${k}" style="width:${k * 100 / n}%;background:${cssVar(s)}"></i>` : '';
+  }).join('');
+}
+$('overall').innerHTML = bar(DATA.cards);
+$('legend').innerHTML = STATUS.map(([s, l]) =>
+  `<span><span class="dot" style="background:${cssVar(s)}"></span>${l}: ${count(s)}</span>`).join('');
+
+// ---- lançamentos ----
+$('releases').innerHTML = DATA.releases.map(r => {
+  const cs = DATA.cards.filter(c => c.release === r.id);
+  const done = cs.filter(c => c.status === 'concluido').length;
+  const rev = cs.filter(c => c.status === 'em-revisao').length;
+  return `<div class="rel" tabindex="0" role="button" data-rel="${esc(r.id)}" aria-label="Filtrar ${esc(r.id)}">
+    <div class="name">${esc(r.id)} · ${esc(r.name)}</div>
+    <div class="bar" role="img" aria-label="${esc(r.id)}">${bar(cs)}</div>
+    <div class="n">${done}/${cs.length}${rev ? ` · ${rev} rev.` : ''}</div>
+    <div class="goal">${esc(r.goal)}</div>
+  </div>`;
+}).join('');
+document.querySelectorAll('.rel').forEach(el => {
+  const go = () => { $('fRelease').value = el.dataset.rel; render(); $('fRelease').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  el.addEventListener('click', go);
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+});
+
+// ---- skills ----
+const used = {};
+DATA.cards.forEach(c => { if (c.skill) { (used[c.skill] ||= { ok: c.skillOk, n: 0 }).n++; } });
+$('skills').innerHTML = Object.entries(used).sort((a, b) => b[1].n - a[1].n).map(([name, v]) =>
+  `<div class="skill"><code>${esc(name.replace('.agents/playbooks/', 'playbook: '))}</code>
+   <span><span class="chip">${v.n} cards</span><span class="badge" style="--c:${cssVar(v.ok ? 'concluido' : 'bloqueado')}">${v.ok ? 'existe' : 'ausente'}</span></span></div>`).join('');
+
+// ---- filtros ----
+const uniq = k => [...new Set(DATA.cards.map(c => c[k]).filter(Boolean))].sort();
+function fill(id, label, values, fmt = v => v) {
+  $(id).innerHTML = `<option value="">${label}</option>` + values.map(v => `<option value="${esc(v)}">${esc(fmt(v))}</option>`).join('');
+}
+fill('fRelease', 'Todos os lançamentos', DATA.releases.map(r => r.id));
+fill('fStatus', 'Todos os status', STATUS.map(s => s[0]), v => SLABEL[v]);
+fill('fModule', 'Todos os módulos', uniq('module'));
+fill('fType', 'Todos os tipos', uniq('type'));
+['q', 'fRelease', 'fStatus', 'fModule', 'fType', 'fReady'].forEach(id => $(id).addEventListener('input', render));
+$('clear').addEventListener('click', () => {
+  ['q', 'fRelease', 'fStatus', 'fModule', 'fType', 'fReady'].forEach(id => $(id).value = '');
+  render();
+});
+
+let sortKey = 'id', sortDir = 1;
+document.querySelectorAll('th[data-k]').forEach(th => th.addEventListener('click', () => {
+  sortDir = sortKey === th.dataset.k ? -sortDir : 1; sortKey = th.dataset.k; render();
+}));
+const order = Object.fromEntries(STATUS.map((s, i) => [s[0], i]));
+const val = (c, k) => k === 'status' ? order[c.status] : (c[k] ?? '');
+const open = new Set();
+
+function render() {
+  const q = $('q').value.trim().toLowerCase();
+  const f = { release: $('fRelease').value, status: $('fStatus').value, module: $('fModule').value, type: $('fType').value, ready: $('fReady').value };
+  const list = DATA.cards.filter(c =>
+    (!f.release || c.release === f.release) && (!f.status || c.status === f.status) &&
+    (!f.module || c.module === f.module) && (!f.type || c.type === f.type) && (!f.ready || c.ready === f.ready) &&
+    (!q || `${c.id} ${c.title} ${c.module}`.toLowerCase().includes(q)));
+  list.sort((a, b) => {
+    const x = val(a, sortKey), y = val(b, sortKey);
+    return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'pt', { numeric: true })) * sortDir;
+  });
+  $('count').textContent = `${list.length} de ${total} cards`;
+  $('rows').innerHTML = list.map(c => {
+    const ini = c.ready === 'liberado' ? '<span class="chip">pode começar</span>'
+      : c.ready === 'aguarda' ? '<span class="chip warn">aguarda</span>' : '';
+    const row = `<tr class="row" data-id="${esc(c.id)}">
+      <td class="id">${esc(c.id)}</td><td>${esc(c.title)}</td><td>${esc(c.module)}</td>
+      <td><span class="badge" style="--c:${cssVar(c.status)}">${esc(SLABEL[c.status] || c.status || '—')}</span></td>
+      <td>${esc(c.size)}</td><td>${esc(c.risk)}</td><td>${ini}</td></tr>`;
+    if (!open.has(c.id)) return row;
+    const deps = c.deps.length ? c.deps.map(d => `${esc(d)} (${esc(SLABEL[byId[d]?.status] || 'inexistente')})`).join(', ') : 'nenhuma';
+    return row + `<tr class="detail"><td></td><td colspan="6">
+      <div><b>Dependências:</b> ${deps}</div>
+      <div><b>Skill/playbook:</b> ${esc(c.skill || '—')} ${c.skill && !c.skillOk ? '<span class="chip warn">ausente</span>' : ''}</div>
+      <div><b>Revisão humana:</b> ${esc(c.review || '—')} · <b>Handoff preenchido:</b> ${c.handoff ? 'sim' : 'não'}${c.jira ? ` · <b>Jira:</b> ${esc(c.jira)}` : ''}</div>
+      <div><b>Arquivo:</b> <code>${esc(c.path)}</code></div></td></tr>`;
+  }).join('');
+  document.querySelectorAll('tr.row').forEach(tr => tr.addEventListener('click', () => {
+    const id = tr.dataset.id; open.has(id) ? open.delete(id) : open.add(id); render();
+  }));
+}
+render();
+
+// ---- tema ----
+$('theme').addEventListener('click', () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  root.dataset.theme = dark ? 'light' : 'dark';
+});
+</script>
+</body>
+</html>

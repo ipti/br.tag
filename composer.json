@@ -46,7 +46,8 @@
         "clear-assets": "docker exec tag-app sh -c \"find /app/assets -mindepth 1 -delete\"",
         "dedup:instructors": "docker exec tag-app php /app/app/yiic deduplicateinstructors",
         "dedup:instructors:commit": "docker exec tag-app php /app/app/yiic deduplicateinstructors --commit",
-        "routes:generate": "docker exec tag-app php /app/scripts/generate-routes.php"
+        "routes:generate": "docker exec tag-app php /app/scripts/generate-routes.php",
+        "status:update": "docker exec tag-app php /app/scripts/generate-modernization-status.php"
     },
     "config": {
         "allow-plugins": {

@@ -3,6 +3,17 @@
 	/* @var $error array */
 
 	$this->pageTitle = Yii::app()->name . ' - Error';
+
+	if (Yii::app()->user->isGuest) {
+		// O layout "login" (usado para visitante) não carrega CSS: quem carrega é a view, como em site/login.
+		$guestTheme = Yii::app()->theme->baseUrl;
+		$guestCs = Yii::app()->getClientScript();
+		$guestCs->registerCssFile($guestTheme . '/css/bootstrap.min.css');
+		$guestCs->registerCssFile($guestTheme . '/css/responsive.min.css');
+		$guestCs->registerCssFile($guestTheme . '/css/template.css?v=1.0');
+		$guestCs->registerCssFile($guestTheme . '/css/template2.css');
+		$guestCs->registerCssFile(Yii::app()->baseUrl . '/sass/css/main.css?v=' . TAG_VERSION);
+	}
 ?>
 
 
@@ -33,28 +44,32 @@
 <div class="innerLR">
 	<div>
 		<div class="alert alert-primary">
-			<?php $error = Yii::app()->errorHandler->getError(); ?>
+			<?php
+				$error = Yii::app()->errorHandler->getError();
+				$safe = SiteController::safeErrorView($error);
+			?>
 			<button type="button" class="close" data-dismiss="alert">×</button>
-			<strong>Atenção!</strong><br>
+			<strong>Atenção!</strong> <?php echo CHtml::encode($safe['title']) ?><br>
+			<?php if ($safe['detail'] !== '') { ?>
+				<small><?php echo CHtml::encode($safe['detail']) ?></small><br>
+			<?php } ?>
 			Acesse o link para entrar em contato com nosso suporte:
-			<a style="text-decoration: underline;" target="_blank"
+			<a style="text-decoration: underline;" target="_blank" rel="noopener"
 				href="https://tagbr.atlassian.net/servicedesk/customer/portal/3">
 				Central de Atendimento TAG
 			</a>
 			 e informe o código de erro:
-			<strong><?php echo $error['code'] ?></strong>
+			<strong><?php echo (int) $safe['code'] ?></strong>
 			<br/>
 
-			Informações Técnicas:</br>
-			<pre><?php foreach ($error as $key => $err) {
-					echo $key . ": ";
-					if (is_array($err)) {
-						echo json_encode($err);
-					} else {
-						echo $err;
-					}
-					echo "<br>";
-				} ?></pre>
+			<?php if ($safe['technical'] !== null) { ?>
+				Informações Técnicas (somente em desenvolvimento):</br>
+				<pre><?php foreach ($safe['technical'] as $key => $err) {
+						echo CHtml::encode($key) . ": ";
+						echo CHtml::encode(is_array($err) ? json_encode($err) : (string) $err);
+						echo "<br>";
+					} ?></pre>
+			<?php } ?>
 		</div>
 	</div>
 </div>
