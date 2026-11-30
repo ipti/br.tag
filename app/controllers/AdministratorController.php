@@ -49,6 +49,50 @@
         }
 
         /**
+         * Nível de acesso de cada action (id em minúsculas). Este controller não tem filters(), então as
+         * accessRules() acima nunca rodam: sem esta guarda, visitante sem login alcançava syncImport, updateDB,
+         * ACL e downloadExportFile. O que não estiver na lista exige superuser (falha fechada).
+         *   login     = qualquer usuário logado
+         *   admin     = admin ou superuser
+         *   superuser = só superuser
+         */
+        private const ACTION_ACCESS = [
+            'index' => 'login',
+            'multistageclassroomverify' => 'login',
+            'savemultistage' => 'login',
+            'createuser' => 'admin',
+            'syncexport' => 'admin',
+            'export' => 'admin',
+            'exportstudentidentify' => 'admin',
+            'downloadexportfile' => 'admin',
+            'import' => 'superuser',
+            'syncimport' => 'superuser',
+            'updatedb' => 'superuser',
+            'acl' => 'superuser',
+            'data' => 'superuser',
+            'backup' => 'superuser',
+        ];
+
+        public function beforeAction($action)
+        {
+            $level = self::ACTION_ACCESS[strtolower($action->id)] ?? 'superuser';
+
+            if ($level === 'login') {
+                if (Yii::app()->user->isGuest) {
+                    Yii::app()->user->loginRequired();
+                    return false;
+                }
+            } else {
+                $this->requireRole($level === 'superuser');
+                if (Yii::app()->user->isGuest) {
+                    return false;
+                }
+            }
+
+            return parent::beforeAction($action);
+        }
+
+        /**
          * Show the Index Page.
          */
         public function actionIndex()
