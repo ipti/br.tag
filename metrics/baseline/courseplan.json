@@ -47,21 +47,6 @@
             "bs2_widget": 1,
             "inline_style": 4,
             "register_script_file": 4
-        },
-        "js/courseplan/form/_initialization.js": {
-            "js_toplevel": 1,
-            "route_literal": 3
-        },
-        "js/courseplan/form/functions.js": {
-            "jquery_legacy": 1,
-            "js_toplevel": 13,
-            "route_literal": 3
-        },
-        "js/courseplan/form/pagination.js": {
-            "js_toplevel": 5
-        },
-        "js/courseplan/form/validations.js": {
-            "js_toplevel": 1
         }
     },
     "totals": {
@@ -75,9 +60,9 @@
         "inline_handler": 0,
         "inline_script": 1,
         "inline_style": 32,
-        "jquery_legacy": 5,
-        "js_toplevel": 56,
+        "jquery_legacy": 4,
+        "js_toplevel": 36,
         "register_script_file": 17,
-        "route_literal": 20
+        "route_literal": 14
     }
 }

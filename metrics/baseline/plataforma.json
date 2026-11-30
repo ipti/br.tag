@@ -1,9 +1,5 @@
 {
     "files": {
-        "js/datatables/config.js": {
-            "js_toplevel": 2,
-            "route_literal": 1
-        },
         "js/datatables/init.js": {
             "js_toplevel": 2,
             "route_literal": 1
@@ -58,8 +54,8 @@
         "inline_script": 7,
         "inline_style": 9,
         "jquery_legacy": 14,
-        "js_toplevel": 74,
+        "js_toplevel": 72,
         "register_script_file": 2,
-        "route_literal": 7
+        "route_literal": 6
     }
 }

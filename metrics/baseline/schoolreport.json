@@ -1,11 +1,7 @@
 {
     "files": {
-        "app/modules/schoolreport/resources/common/js/grades.js": {
-            "jquery_legacy": 1
-        },
         "app/modules/schoolreport/views/default/error.php": {
-            "inline_handler": 1,
-            "inline_style": 2
+            "inline_handler": 1
         },
         "app/modules/schoolreport/views/default/frequency.php": {
             "inline_script": 1,
@@ -143,14 +139,8 @@
         "app/modules/schoolreport/views/forms/head.php": {
             "inline_style": 1
         },
-        "app/modules/schoolreport/views/layouts/login.php": {
-            "inline_script": 1,
-            "js_toplevel": 1
-        },
         "app/modules/schoolreport/views/layouts/schoolreport.php": {
-            "inline_handler": 2,
-            "inline_script": 1,
-            "js_toplevel": 1
+            "inline_handler": 2
         },
         "app/modules/schoolreport/views/reports/BFRStudentReport.php": {
             "inline_style": 7,
@@ -754,10 +744,10 @@
         "bs2_widget": 0,
         "dialogs": 0,
         "inline_handler": 57,
-        "inline_script": 63,
-        "inline_style": 1426,
-        "jquery_legacy": 8,
-        "js_toplevel": 76,
+        "inline_script": 61,
+        "inline_style": 1424,
+        "jquery_legacy": 7,
+        "js_toplevel": 74,
         "register_script_file": 68,
         "route_literal": 5
     }
