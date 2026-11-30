@@ -24,6 +24,8 @@ app/import/*
 
 # Saída do build do Vite (npm run build) e o arquivo do servidor de desenvolvimento: gerados, nunca versionados.
 /build/
+# Cobertura do Vitest (npm run test:coverage): coverage/lcov.info é gerado no CI para o Sonar.
+/coverage/
 
 # Variaveis de ambiente locais (segredos): usar .env.example como modelo
 .env

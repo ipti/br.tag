@@ -1,0 +1,4 @@
+# O Prettier só formata frontend/ (o legado não é reformatado). Estas pastas nunca entram:
+build/
+coverage/
+node_modules/

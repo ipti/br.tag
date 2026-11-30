@@ -77,10 +77,11 @@ export default defineConfig(({ command }) => ({
   publicDir: false,
   plugins: [hotFilePlugin()],
   resolve: {
-    alias: {
-      // Os módulos importam 'jquery' e recebem a mesma instância que o legado usa (window.jQuery).
-      jquery: resolve(frontendRoot, 'vendor', 'jquery-global.js'),
-    },
+    alias: [
+      // Os módulos importam 'jquery' e recebem a mesma instância que o legado usa (window.jQuery). Regex exata: um
+      // alias de texto casa por prefixo e reescreveria também `jquery/algo`.
+      { find: /^jquery$/, replacement: resolve(frontendRoot, 'vendor', 'jquery-global.js') },
+    ],
   },
   css: {
     preprocessorOptions: {
