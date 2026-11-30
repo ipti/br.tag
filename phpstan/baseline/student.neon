@@ -1,0 +1,97 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/student/controllers/EnrollmentController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$gov_id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: ../../app/modules/student/controllers/EnrollmentController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/student/controllers/EnrollmentController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$inep_id\.$#'
+			identifier: property.notFound
+			count: 5
+			path: ../../app/modules/student/controllers/EnrollmentController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/student/controllers/EnrollmentController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$school_inep_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/student/controllers/EnrollmentController.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(CModel the model to be validated\)\: Unexpected token "the", expected variable at offset 62 on line 3$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/student/controllers/EnrollmentController.php
+
+		-
+			message: '#^PHPDoc tag @param has invalid value \(integer the ID of the model to be loaded\)\: Unexpected token "the", expected variable at offset 181 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/student/controllers/EnrollmentController.php
+
+		-
+			message: '#^Variable \$result might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: ../../app/modules/student/controllers/EnrollmentController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$activeEnrollmentsCount\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/student/controllers/StudentController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$capacity\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/student/controllers/StudentController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/student/controllers/StudentController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/student/controllers/StudentController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$school_year\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/student/controllers/StudentController.php
+
+		-
+			message: '#^Variable \$search in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: ../../app/modules/student/controllers/StudentController.php
+
+		-
+			message: '#^Class StudentImc referenced with incorrect case\: StudentIMC\.$#'
+			identifier: class.nameCase
+			count: 8
+			path: ../../app/modules/student/controllers/StudentimcController.php

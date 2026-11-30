@@ -1,0 +1,143 @@
+<?php
+
+/**
+ * Stub do Yii 1.1 para o PHPStan (R1-BASE-05).
+ *
+ * Problema que resolve: `Yii::app()` devolve `CApplication` no framework, e os componentes de
+ * `app/config/main.php` (`user`, `utils`, `notifier`, `features`...) são lidos por magia (`CModule::__get`).
+ * Sem isso, cada `Yii::app()->user` vira "Access to an undefined property CApplication::$user".
+ *
+ * Como funciona: um stub sobrescreve só o PHPDoc de classes que já existem. O PHPStan valida o stub isolado,
+ * sem enxergar o framework nem os models, e acusaria "unknown class" (erro que não pode ser ignorado).
+ * Por isso este arquivo declara, vazias, as classes que ele mesmo referencia: na análise real elas se fundem
+ * com as classes verdadeiras e só o PHPDoc dos membros declarados aqui vale.
+ */
+
+namespace {
+
+    // --- classes vazias, só para o stub ser válido isolado -------------------------------------------------
+    class CModule
+    {
+    }
+    abstract class CApplication extends CModule
+    {
+    }
+    class CApplicationComponent
+    {
+    }
+    interface IWebUser
+    {
+    }
+    interface IAuthManager
+    {
+    }
+    interface IViewRenderer
+    {
+    }
+    interface IWidgetFactory
+    {
+    }
+    class CAssetManager
+    {
+    }
+    class CHttpSession
+    {
+    }
+    class CClientScript
+    {
+    }
+    class CThemeManager
+    {
+    }
+    class CTheme
+    {
+    }
+    class CController
+    {
+    }
+    class CLogRouter
+    {
+    }
+    class TagUtils
+    {
+    }
+    class NotificationService
+    {
+    }
+    class FeaturesComponent
+    {
+    }
+    class Users
+    {
+    }
+
+    /**
+     * Estados gravados no login (`UserIdentity::authenticate`, `LoginForm` e `SiteController::actionChangeSchool/ChangeYear`).
+     * O componente `user` do TAG é um `CWebUser` comum: os estados chegam por `CWebUser::__get`.
+     *
+     * @property boolean $isGuest Whether the current application user is a guest.
+     * @property mixed $id The unique identifier for the user. If null, it means the user is a guest.
+     * @property string $name The user name. If the user is not logged in, this will be {@link guestName}.
+     * @property string $returnUrl The URL that the user should be redirected to after login.
+     * @property string $stateKeyPrefix A prefix for the name of the session variables storing user session data.
+     * @property array<string, mixed> $flashes Flash messages (key => message).
+     *
+     * Estados do TAG:
+     * @property mixed $school inep da escola da sessão
+     * @property mixed $year ano letivo da sessão
+     * @property Users $loginInfos registro do usuário logado
+     * @property array<int, mixed> $usersSchools escolas do usuário
+     * @property bool $hardfoot
+     * @property string $version
+     * @property int $authTimeout
+     */
+    class CWebUser extends CApplicationComponent implements IWebUser
+    {
+    }
+
+    /**
+     * Tags originais do CWebApplication, mais os componentes do TAG no fim.
+     *
+     * @property IAuthManager $authManager The authorization manager component.
+     * @property CAssetManager $assetManager The asset manager component.
+     * @property CHttpSession $session The session component.
+     * @property CWebUser $user The user session information.
+     * @property IViewRenderer $viewRenderer The view renderer.
+     * @property CClientScript $clientScript The client script manager.
+     * @property IWidgetFactory $widgetFactory The widget factory.
+     * @property CThemeManager $themeManager The theme manager.
+     * @property CTheme $theme The theme used currently. Null if no theme is being used.
+     * @property CController $controller The currently active controller.
+     * @property string $controllerPath The directory that contains the controller classes.
+     * @property string $viewPath The root directory of view files.
+     * @property string $systemViewPath The root directory of system view files.
+     * @property string $layoutPath The root directory of layout files.
+     *
+     * Componentes de app/config/main.php:
+     * @property TagUtils $utils
+     * @property NotificationService $notifier
+     * @property FeaturesComponent $features
+     * @property \Websupport\YiiSentry\Client $sentry
+     * @property CLogRouter $log
+     */
+    class CWebApplication extends CApplication
+    {
+    }
+
+    class YiiBase
+    {
+        /**
+         * @return CWebApplication
+         */
+        public static function app()
+        {
+        }
+    }
+}
+
+namespace Websupport\YiiSentry {
+
+    class Client
+    {
+    }
+}

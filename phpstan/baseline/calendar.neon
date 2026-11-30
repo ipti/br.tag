@@ -1,0 +1,37 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$calendarBase Calendar\)\: Unexpected token "\$calendarBase", expected type at offset 9 on line 1$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/calendar/controllers/DefaultController.php
+
+		-
+			message: '#^Variable \$oldColor might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/calendar/controllers/DefaultController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 5
+			path: ../../app/modules/calendar/models/Calendar.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\$event CalendarEvent\)\: Unexpected token "\$event", expected type at offset 9 on line 1$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/calendar/models/Calendar.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 7
+			path: ../../app/modules/calendar/models/CalendarEvent.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 6
+			path: ../../app/modules/calendar/models/CalendarEventType.php

@@ -1,0 +1,103 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$calendarFk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classdiary/controllers/ClassesController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$calendar_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classdiary/controllers/ClassesController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 4
+			path: ../../app/modules/classdiary/controllers/ClassesController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classdiary/controllers/ClassesController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classdiary/controllers/ClassesController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$calendarFk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classdiary/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$calendar_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classdiary/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classdiary/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classdiary/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 4
+			path: ../../app/modules/classdiary/controllers/DefaultController.php
+
+		-
+			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/classdiary/services/ClassesService.php
+
+		-
+			message: '#^Variable \$courseClasses might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/classdiary/services/ClassesService.php
+
+		-
+			message: '#^Access to an undefined property CourseClass\:\:\$objective\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/classdiary/services/CourseClassService.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: ../../app/modules/classdiary/usecases/SaveClassContents.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: ../../app/modules/classdiary/usecases/SaveJustification.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: ../../app/modules/classdiary/usecases/SaveNewClassContent.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: ../../app/modules/classdiary/usecases/SaveStudentDiary.php

@@ -1,0 +1,37 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Call to an undefined method IAuthManager\:\:getRoles\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/modules/enrollmentonline/controllers/EnrollmentonlinepreenrollmenteventonlineController.php
+
+		-
+			message: '#^Call to an undefined method IAuthManager\:\:getRoles\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: ../../app/modules/enrollmentonline/controllers/EnrollmentonlinestudentidentificationController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: ../../app/modules/enrollmentonline/controllers/EnrollmentonlinestudentidentificationController.php
+
+		-
+			message: '#^Variable \$content might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/enrollmentonline/layouts/enrollmentonline.php
+
+		-
+			message: '#^Variable \$this might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/enrollmentonline/layouts/enrollmentonline.php
+
+		-
+			message: '#^PHPDoc tag @property for property EnrollmentOnlineEventVsEdcensoStage\:\:\$preEnrollmentEventFk contains unknown class EnrollmentOnlinePreEnrollmentEventOnlineOnline\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/enrollmentonline/models/EnrollmentOnlineEventVsEdcensoStage.php

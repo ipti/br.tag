@@ -1,0 +1,13 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Method TagModel\:\:delete\(\) invoked with 2 parameters, 0 required\.$#'
+			identifier: arguments.count
+			count: 3
+			path: ../../app/modules/systemadmin/controllers/DefaultController.php
+
+		-
+			message: '#^Variable \$transaction might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/systemadmin/controllers/DefaultController.php

@@ -1,0 +1,67 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property MenuMeal\:\:\$menu\.$#'
+			identifier: property.notFound
+			count: 2
+			path: ../../app/modules/lunch/controllers/LunchController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 9
+			path: ../../app/modules/lunch/controllers/LunchController.php
+
+		-
+			message: '#^Variable \$portion might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/lunch/controllers/LunchController.php
+
+		-
+			message: '#^Access to an undefined property Spent\:\:\$inventory\.$#'
+			identifier: property.notFound
+			count: 3
+			path: ../../app/modules/lunch/controllers/StockController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 3
+			path: ../../app/modules/lunch/controllers/StockController.php
+
+		-
+			message: '#^Variable \$amount might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: ../../app/modules/lunch/controllers/StockController.php
+
+		-
+			message: '#^Variable \$itemId might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: ../../app/modules/lunch/controllers/StockController.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: ../../app/modules/lunch/models/Item.php
+
+		-
+			message: '#^PHPDoc tag @property for property Portion\:\:\$lunchMealPortions contains unknown class LunchMealPortion\.$#'
+			identifier: class.notFound
+			count: 1
+			path: ../../app/modules/lunch/models/Portion.php
+
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: ../../app/modules/lunch/models/School.php
+
+		-
+			message: '#^PHPDoc tag @property has invalid value \(Array itemsAmount\)\: Unexpected token "itemsAmount", expected variable at offset 203 on line 9$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: ../../app/modules/lunch/models/School.php

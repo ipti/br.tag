@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
+			identifier: class.nameCase
+			count: 5
+			path: ../../app/modules/curricularmatrix/models/CurricularMatrix.php

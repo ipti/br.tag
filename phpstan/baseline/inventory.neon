@@ -1,0 +1,7 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property InventoryQuotationItem\:\:\$itemFk\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../app/modules/inventory/models/InventoryQuotation.php
