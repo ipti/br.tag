@@ -18,6 +18,11 @@ services:
       HOST_DB_TAG: 'mysql'
       USER_DB_TAG: 'root'
       PWD_DB_TAG: 'root'
+      TEST_DB_HOST: 'mysql-test'
+      TEST_DB_PORT: '3306'
+      TEST_DB_NAME: 'test.tag.ong.br'
+      TEST_DB_USER: 'root'
+      TEST_DB_PASSWORD: 'root'
       TOKEN_FIREBASE: ''
       PWD_FIREBASE: ''
       YII_DEBUG: 1
@@ -69,6 +74,20 @@ services:
       #  - ./docker/mysql/dbfiles:/var/lib/mysql
       # - .\dump.sql:/docker-entrypoint-initdb.d/dump.sql
       # - ./dump-data.sql:/docker-entrypoint-initdb.d/dump-data.sql
+    networks:
+      - tag-v3-network
+
+  mysql-test:
+    image: mysql:8.0
+    container_name: mysql-test
+    command: mysqld --sql_mode="" --max_allowed_packet=536870912
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test.tag.ong.br
+    tmpfs:
+      - /var/lib/mysql
+    volumes:
+      - ./tests/_data/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     networks:
       - tag-v3-network
 
