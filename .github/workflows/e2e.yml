@@ -75,8 +75,7 @@ jobs:
             sleep 2
           done
           echo "A aplicação não respondeu 200 em ?r=site/login. Corpo da resposta (sem tags):" >&2
-          curl -s 'http://localhost/?r=site/login' | sed -e 's/<[^>]*>/ /g' | tr -s ' 
-' | head -c 2500 >&2 || true
+          curl -s 'http://localhost/?r=site/login' | sed -e 's/<[^>]*>/ /g' | tr -s '[:space:]' ' ' | head -c 2500 >&2 || true
           echo >&2
           docker compose logs tag | tail -40
           exit 1
