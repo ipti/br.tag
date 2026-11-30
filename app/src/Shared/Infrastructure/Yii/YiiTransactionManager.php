@@ -42,7 +42,11 @@ final class YiiTransactionManager implements TransactionManager
             return $result;
         } catch (Throwable $exception) {
             if ($transaction->getActive()) {
-                $transaction->rollback();
+                try {
+                    $transaction->rollback();
+                } catch (Throwable) {
+                    // Se o próprio rollback falhar, a exceção que importa é a original, que segue abaixo.
+                }
             }
 
             throw $exception;
