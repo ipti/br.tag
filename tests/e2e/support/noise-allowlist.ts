@@ -29,8 +29,8 @@ export const NOISE_ALLOWLIST: NoiseEntry[] = [
     id: 'portal-jquery-cdn',
     match: /\$ is not defined/,
     reason:
-      'O layout do portal dos pais (schoolreport.php) carrega jQuery e Semantic UI de cdnjs.cloudflare.com; o teste bloqueia todo host externo, então o jQuery não existe e o script da página falha.',
-    removedBy: 'sem card: sai quando o portal servir jQuery e Semantic UI localmente (hoje vêm de um CDN)',
+      'O layout do portal dos pais (schoolreport.php) carrega o jQuery de ajax.googleapis.com e o Semantic UI de cdnjs.cloudflare.com; o teste bloqueia todo host externo, então o jQuery não existe e o script da página falha.',
+    removedBy: 'R1-FRONT-07',
     pages: ['portal-select', 'portal-grades', 'portal-frequency'],
   },
 ];

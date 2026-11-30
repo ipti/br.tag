@@ -73,7 +73,7 @@ Cada uma das duas telas passa a ter o layout **escolhido por uma pessoa** declar
 
 ## Critérios de aceite
 - [x] Layout dos dois controllers declarado (decisão do coordenador; o portal dos pais usa o layout do módulo porque o `fullmenu` quebra: ver Handoff).
-- [ ] `Controller::$layout` é `//layouts/fullmenu`; os arquivos do Blueprint e os layouts `main` e `column1` não existem mais.
+- [x] `Controller::$layout` é `//layouts/fullmenu`; os arquivos do Blueprint e os layouts `main` e `column1` não existem mais.
 - [ ] O smoke e o visual não têm diferença nova e o console não mostra 404 de CSS.
 
 ## Como verificar
@@ -116,16 +116,21 @@ ls css themes/default/views/layouts
   | Visual, portal, 3 execuções seguidas | a primeira teve dois timeouts de 60 s (carga fria da stack local) e as duas seguintes passaram com diferença zero |
   | Visual e smoke dos outros 25 pares | **o `e2e.yml` do PR é quem decide**: a stack local no Windows teve erros de I/O no bind mount (arquivos estáticos respondendo 500 e `EIO` ao apagar `test-results`), e os resultados locais daquelas páginas **não são confiáveis** |
 
-- **Allowlist (novo):** `portal-jquery-cdn` (`$ is not defined`), só para as três páginas do portal: o layout do módulo carrega jQuery e Semantic UI de `cdnjs.cloudflare.com`, que o teste bloqueia. Sem card; sai quando o portal servir os assets localmente.
+- **Allowlist (novo):** `portal-jquery-cdn` (`$ is not defined`), só para as três páginas do portal. O layout do módulo carrega o jQuery de `ajax.googleapis.com` e o Semantic UI de `cdnjs.cloudflare.com`, hosts que o teste bloqueia. Removida pelo novo card **`R1-FRONT-07`** (`rascunho`).
+- **Os 3 snapshots do portal são "sem CDN":** como o teste bloqueia os hosts externos, as imagens foram gravadas **sem o CSS do Semantic UI** (links azuis sublinhados, texto corrido; só o cabeçalho escuro, que vem do `layout.css` local, aparece estilizado). São baselines da estrutura e do layout do módulo ("Boletim Escolar", "Voltar", "Sair"), não do visual completo. A revisão humana deve aprová-los sabendo disso; o `R1-FRONT-07` os regrava.
 - **`resultsmanagement/default/index`: HTTP 500 persiste (agora com o `fullmenu`).**
   - Sem login: a action lê `Yii::app()->user->hardfoot` (estado que só existe depois do login) e o `CWebUser` lança `CException: A propriedade "CWebUser.hardfoot" não está definida`. A action não tem filtro de acesso.
   - Autenticado como `teste_superuser`: continua 500, com a resposta cortada logo depois do título "Município" e antes do `sideInfoWidget`; **nenhum erro de PHP chegou ao log** (conferi com `log_errors` ligado no php-fpm). Causa ainda desconhecida; segue como `knownIssue` no E2E e no `R1-QA-01`.
 - **Pendências e cards sugeridos:**
-  - Servir jQuery e Semantic UI do portal localmente (hoje do CDN) e tirar a entrada do allowlist.
+  - **`R1-FRONT-07`** (criado, `rascunho`): servir jQuery e Semantic UI do portal localmente, tirar a entrada do allowlist e regravar os snapshots.
+  - O `R1-QA-01` foi editado só para registrar o achado do `resultsmanagement` (fora do `write_scope` deste card).
+  - Issue sugerida, fora deste card: `schoolreport/components/UserIdentity.php` (≈L31-40) lê `$students[0]` antes de checar `count($students) === 0`; um CPF inexistente gera erro em vez de "usuário inválido".
+  - Decisão ainda aberta sobre o `resultsmanagement/default/index`: a action não tem filtro de acesso; com o `fullmenu` o visitante seria redirecionado ao login se a action chegasse a renderizar.
   - `R1-QA-01`: o 500 do `resultsmanagement` (causa do caso sem login já conhecida; a do caso autenticado, não). Sugestão de correção do caso sem login: `Yii::app()->user->getState('hardfoot', false)` e proteger a action com `accessControl`.
   - Os cards `R1-FRONT-04` e `R1-FRONT-05` citam o Blueprint como do R1-FRONT-03: atualizar.
   - `R6-PROFESSIONAL` (≈L53) cita o padrão `column2`.
 - **Riscos:**
   - O padrão de `Controller::$layout` mudou: um controller novo sem layout próprio usa o `fullmenu`, que **redireciona visitante ao login** (certo para telas internas; rotas públicas precisam de layout próprio).
   - Aparência das telas dos pais muda (do layout de demonstração para o do módulo).
+  - Se um controller futuro ficar com `$layout = null` fora de um módulo com layout, o Yii não acha `main.php` (apagado) e renderiza sem layout, em silêncio; hoje nenhum cai nisso (auditoria do Guardião).
   - Rollback: reverter o commit (voltam os arquivos apagados e os layouts anteriores).
