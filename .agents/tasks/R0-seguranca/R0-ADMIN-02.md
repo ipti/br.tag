@@ -83,5 +83,5 @@ Pré-requisito: usuários `teste_*` semeados (`docs/seed_usuarios_teste.md`). N�
   - níveis do passo 2 são uma proposta conservadora; as actions não têm chamador conhecido, então o risco de quebrar fluxo existente é baixo, mas **confirmar com quem usa o painel de administração**;
   - ação inexistente continua em 404 (o Yii a resolve antes da guarda), e isso é o esperado;
   - as 4 actions de master (`loadToMaster`, `exportToMaster`, `cleanMaster`, `importFromMaster`) já foram removidas no R0-INFRA-01.
-- **Pendências:** confirmar níveis; avaliar remover `syncImport`/`syncExport`/`updateDB`/`data`/`ACL` (R7-ADMIN-SITE); `areThereByModalitie` é método público que executa SQL cru (não é action, não alcançável por rota).
+- **Pendências:** confirmar níveis; ~~avaliar remover `syncImport`/`syncExport`/`updateDB`/`data`/`ACL`~~ (feito no R0-ADMIN-03); `areThereByModalitie` é método público que executa SQL cru (não é action, não alcançável por rota).
 - **Riscos:** quem usava alguma dessas actions com um perfil abaixo do nível adotado passa a receber 403; se aparecer, ajustar o mapa.
