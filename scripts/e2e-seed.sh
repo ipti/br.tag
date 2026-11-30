@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Semeia o banco do tenant de desenvolvimento (demo.tag.ong.br) para a suite E2E (R1-FRONT-01).
+#
+# Carrega, nesta ordem: schema (DDL, sem dados), dados de referência do Censo e RBAC (públicos),
+# fixtures fictícias (geradas por tests/e2e/seed/generate-fixtures.mjs) e os usuários de teste
+# (yiic seedtestusers). Nenhum dado real de aluno, professor ou responsável.
+#
+# Uso:
+#   TAG_TEST_PASSWORD='<senha de dev>' scripts/e2e-seed.sh [--recreate]
+#
+# Por segurança o script NÃO apaga um banco que já tenha tabelas: sem --recreate ele para.
+# Variáveis opcionais: DB_CONTAINER (mysql), APP_CONTAINER (tag-app), MYSQL_ROOT_PASSWORD (root),
+# DB_NAME (demo.tag.ong.br; o seedtestusers só aceita bancos que começam com "demo.").
+set -euo pipefail
+# Git Bash no Windows converte caminhos como /app/...; desliga a conversão para o docker exec.
+export MSYS_NO_PATHCONV=1
+
+DB_CONTAINER="${DB_CONTAINER:-mysql}"
+APP_CONTAINER="${APP_CONTAINER:-tag-app}"
+MYSQL_ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:-root}"
+DB_NAME="${DB_NAME:-demo.tag.ong.br}"
+SEED_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../tests/e2e/seed" && pwd)"
+RECREATE=0
+[ "${1:-}" = "--recreate" ] && RECREATE=1
+
+if [ -z "${TAG_TEST_PASSWORD:-}" ]; then
+  echo "Defina TAG_TEST_PASSWORD (senha dos usuários de teste). Ela nunca fica no repositório." >&2
+  exit 1
+fi
+case "$DB_NAME" in
+  demo.*) ;;
+  *) echo "DB_NAME deve começar com 'demo.' (o seed só roda em base de desenvolvimento)." >&2; exit 1 ;;
+esac
+
+mysql_exec() { docker exec -i "$DB_CONTAINER" mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 "$@" 2>/dev/null; }
+
+tables="$(mysql_exec -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}'" || echo 0)"
+if [ "${tables:-0}" -gt 0 ] && [ "$RECREATE" -ne 1 ]; then
+  echo "O banco '${DB_NAME}' já tem ${tables} tabelas. Para apagar e recriar, use --recreate (isso destrói os dados)." >&2
+  exit 1
+fi
+
+echo "==> Criando o banco ${DB_NAME}"
+mysql_exec -e "DROP DATABASE IF EXISTS \`${DB_NAME}\`; CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+# sql_mode vazio, como o mysql do docker-compose (mysqld --sql_mode="")
+load() { docker exec -i "$DB_CONTAINER" mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --default-character-set=utf8mb4 --init-command="SET SESSION sql_mode=''; SET FOREIGN_KEY_CHECKS=0; SET UNIQUE_CHECKS=0;" "$DB_NAME" 2>/dev/null; }
+
+echo "==> Schema"
+load < "$SEED_DIR/schema.sql"
+echo "==> Dados de referência (Censo e RBAC)"
+gzip -dc "$SEED_DIR/reference.sql.gz" | load
+echo "==> Fixtures fictícias"
+load < "$SEED_DIR/fixtures.sql"
+
+echo "==> Usuários de teste (yiic seedtestusers)"
+docker exec -e TAG_SEED_PASSWORD="$TAG_TEST_PASSWORD" "$APP_CONTAINER" php /app/app/yiic seedtestusers
+
+echo "Seed concluído. Use TAG_TEST_USER=teste_superuser com a senha informada."
