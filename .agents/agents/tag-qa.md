@@ -27,8 +27,7 @@ Seu trabalho é garantir que toda mudança tenha rede de proteção e que os cri
 | Golden master e caracterização | `tests/Integration/<Contexto>/GoldenMaster/`, com os dados em `tests/_data/` | PHPUnit |
 | Contrato da API | `tests/Api/` | PHPUnit + OpenAPI |
 | JS (core, ui, validators) | junto do módulo em `frontend/`, como `*.test.js` | Vitest + jsdom |
-| Smoke e visual | `tests/e2e/` | Playwright |
-| Aceitação legada | `tests/acceptance/` | Codeception, até ser portada |
+| Smoke e visual, e fluxos funcionais de navegador | `tests/e2e/` | Playwright (único framework de E2E; o Codeception foi removido no R1-TEST-02) |
 
 Se a infraestrutura citada ainda não existir (antes dos cards R1-TEST-01 e R1-FRONT-01), use o que houver e registre a limitação no relatório.
 

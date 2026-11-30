@@ -28,9 +28,10 @@ Codex must ask the user for:
 
 ## Automation reality
 
-- Codeception acceptance config exists in `tests/acceptance.suite.yml`.
-- The default configured URL there is `http://localhost/`.
-- Interactive browser validation and automated Codeception runs are related but not identical steps.
+- Playwright is the only browser E2E framework. Specs live in `tests/e2e/specs/` and run in CI through `.github/workflows/e2e.yml` (see `tests/e2e/README.md`).
+- The Codeception/WebDriver acceptance suite was removed (R1-TEST-02). Do not recreate it.
+- Current specs are smoke and visual checks per page. Functional flows (create, edit, remove) are not covered yet.
+- Interactive browser validation and automated Playwright runs are related but not identical steps.
 - If using the automated suite, report environment assumptions explicitly.
 
 ## Planning rule

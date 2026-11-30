@@ -294,7 +294,7 @@ O stub `phpstan/stubs/yii.stub` descreve `Yii::app()` com `@property-read` para 
 
 **Infraestrutura de testes**
 - Remover `app/tests/` (PHPUnit-Selenium quebrado) e o teste órfão do sedsp.
-- Codeception 5 + PHPUnit 11 ou 12. Validar antes com `composer require --dev -W --dry-run …`.
+- PHPUnit 11 ou 12. Validar antes com `composer require --dev -W --dry-run …`. O Codeception foi aposentado (R1-TEST-01 e R1-TEST-02); o E2E é só Playwright.
 - `phpunit.xml.dist` com duas suítes:
   - **Unit:** sem banco e sem aplicação Yii.
   - **Integration:** `CConsoleApplication` com `app/config/test.php` reescrito (hoje está quebrado: depende de `INSTANCE` e `TAG_VERSION`), banco via `TEST_DB_*` e transação desfeita ao fim de cada teste.
@@ -460,7 +460,7 @@ public function actionCalculateFinalMedia(): void
 - Comparação visual com `toHaveScreenshot`, mascarando datas e contadores.
 - O smoke falha em qualquer `pageerror` ou `console.error`.
 - Para rodar localmente, pedir antes URL, credenciais e aprovação, conforme a regra de E2E do repositório. No CI, roda numa stack descartável.
-- Os 14 Cests do Codeception continuam até serem portados. A meta é ficar com um único framework de E2E.
+- Os 14 Cests do Codeception foram removidos no R1-TEST-02 (o Playwright é o único framework de E2E). Os fluxos funcionais que eles cobriam e que o Playwright ainda não cobre estão listados no Handoff desse card e voltam como specs conforme cada módulo for migrado.
 
 **Catraca:** `scripts/frontend-metrics`, com baseline por módulo em `metrics/baseline/<módulo>.json`. Nasce em PHP, para rodar no container `tag-app`, e pode virar Node depois da F1.
 - O total não pode subir.
@@ -874,7 +874,7 @@ card pronto → QA: caracterização / golden master → Refatorador: implementa
 | `scripts/generate-routes.php`, `app/components/utils/TUrlBridge.php`, `*Routes.php` | rotas geradas para o JS |
 | `themes/default/js/{util,common,datatablesptbr}.js`, `app/components/widgets/DataTableGridView.php` | fonte do núcleo e da ponte legada |
 | `sass/scss/_tokens.scss` e componentes `t-*` | design system |
-| `tests/providers/CustomProvider.php`, `tests/builders/*` | dados de teste |
+| `tests/providers/CustomProvider.php`, `tests/Support/Builders/*` | dados de teste |
 | `.agents/` (rules, playbooks, checklists), `AGENTS.md`, `CLAUDE.md`, `docs/migracao_modulos/` | base das skills e dos cards |
 | `ramsey/uuid`, Guzzle | já instalados |
 

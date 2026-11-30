@@ -13,15 +13,15 @@ Prefer Composer scripts when they exist:
 - Auto-fix formatting: `composer run fix`
 - Static analysis: `composer run analyse`
 - PHPMD: `composer run mess`
-- Acceptance tests: `composer run test`
+- PHPUnit tests: `composer run test` (all suites), `composer run test:unit`, `composer run test:integration`
 
 These scripts already encode the expected Docker container usage.
 
 ## Test command reality
 
-- `composer run test` maps to `./vendor/bin/codecept run acceptance --steps`.
-- Acceptance tests rely on Codeception WebDriver and the suite currently points to `http://localhost/`.
-- Do not promise this command will run successfully unless the local browser/WebDriver setup exists.
+- `composer run test` maps to `docker exec tag-app ./vendor/bin/phpunit`. The Integration suite needs the `tag-app` container and the test database (card R1-TEST-01).
+- Browser E2E is Playwright only (`tests/e2e/`, workflow `e2e.yml`); it is not part of `composer run test`.
+- Do not promise a command will run successfully unless the container and database it needs are available.
 
 ## PHP and Yii conventions
 
