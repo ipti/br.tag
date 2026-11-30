@@ -46,6 +46,7 @@ A definição de cada papel está em [`.agents/agents/`](../agents/). Têm revis
   - `.github/workflows/`
   - os models compartilhados em `app/models/`
 - **Modelo de card:** [`_TEMPLATE.md`](_TEMPLATE.md). O card de referência é o [`R0-seguranca/R0-SYSADMIN-01.md`](R0-seguranca/R0-SYSADMIN-01.md).
+- **Card vivo de histórico ([R8-HIST-01](R8-front-final/R8-HIST-01.md)):** a limpeza do histórico do git (dumps, dados pessoais e segredos versionados) é feita **uma única vez, no fim da modernização**. Quem achar um arquivo sensível ou um segredo versionado em qualquer card **acrescenta uma linha ao Inventário desse card** (caminho, tamanho, natureza, onde achou; nunca o conteúdo). Remover da árvore e rotacionar a credencial continuam sendo feitos no card de origem, na hora.
 - **Épicos (R4 a R7):** nascem com `status: rascunho`. O card de refinamento de cada onda os quebra em cards executáveis com `scripts/inventory-actions.php` (card R1-AGT-03), porque até lá o código terá mudado.
 
 ## Painel de status
@@ -70,7 +71,7 @@ Cada lançamento pode ir para produção sozinho. A numeração de versão fica 
 | R5 Onda 2 | [R5-onda-2](R5-onda-2/) | school, instructor, timesheet, courseplan, enrollmentonline, foods e o restante de grades, mais a API de notas e frequência | Módulos da onda "prontos" |
 | R6 Onda 3 | [R6-onda-3](R6-onda-3/) | Demais módulos | Módulos da onda "prontos" |
 | R7 Alto risco | [R7-alto-risco](R7-alto-risco/) | Censo, Administrator/Site, systemadmin, sedsp, sagres, resultsmanagement e gestaopresente, com uma pessoa liderando | Controllers raiz migrados; integrações cobertas por golden master; destino das ilhas decidido |
-| R8 Front final | [R8-front-final](R8-front-final/) | jQuery 3, CSP e remoção do CSS de vendor | jQuery 3 em todas as páginas; CSP aplicada; CSS de vendor removido onde a catraca zerou |
+| R8 Front final | [R8-front-final](R8-front-final/) | jQuery 3, CSP, remoção do CSS de vendor e limpeza do histórico do git ([R8-HIST-01](R8-front-final/R8-HIST-01.md), card vivo) | jQuery 3 em todas as páginas; CSP aplicada; CSS de vendor removido onde a catraca zerou; dados pessoais, dumps e segredos fora do histórico |
 
 ### Quando um módulo está pronto (critério dos épicos)
 - **SEC:** toda action está protegida ou listada em `app/config/public-routes/<módulo>.php`; o SQL usa bind; os formulários enviam CSRF; não há segredo no código.
@@ -83,8 +84,8 @@ Cada lançamento pode ir para produção sozinho. A numeração de versão fica 
 ## Índice por módulo
 | Módulo | Cards |
 |---|---|
-| plataforma | R0-INFRA-01 a 03 · todos os de R1 · R2-SEC-01 a 03 · R2-FRONT-01 a 05 · R3-SEC-01 e 02 · R3-API-01 a 04 · R3-FRONT-01 a 05 · R3-CSS-01 a 03 · R4-API-01 e 02 · R4-FRONT-01 · todos os de R8 |
-| raiz (Site, Administrator, Censo) | R0-ADMIN-01 · R0-SQL-01 · R0-SQL-02 · R3-SEC-03 · R7-CENSO · R7-ADMIN-SITE |
+| plataforma | R0-INFRA-01 a 05 · todos os de R1 · R2-SEC-01 a 03 · R2-FRONT-01 a 05 · R3-SEC-01 e 02 · R3-API-01 a 04 · R3-FRONT-01 a 05 · R3-CSS-01 a 03 · R4-API-01 e 02 · R4-FRONT-01 · todos os de R8 |
+| raiz (Site, Administrator, Censo) | R0-ADMIN-01 · R0-ADMIN-02 · R0-SQL-01 · R0-SQL-02 · R3-SEC-03 · R7-CENSO · R7-ADMIN-SITE |
 | abilities, aeerecord, curricularcomponents, dashboard, gradeconcept, gradestructure, stages, tag, tools | R6-PEQUENOS |
 | calendar | R6-CALENDAR |
 | classdiary | R4-CLASSDIARY · R5-API-01 |

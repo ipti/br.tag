@@ -38,6 +38,8 @@ acceptance:
 # R0-INFRA-03: Ligar o exception handler do Yii em produção sem vazar stack e com 403/404 corretos
 
 ## Contexto
+> **Premissa revista na execução (2026-11-30):** o exception handler do Yii já está ligado em produção e o 500 em branco não acontecia; o problema real era o vazamento técnico nas páginas de erro. O texto abaixo é o original e fica **desatualizado** nos itens do handler (veja o Handoff e o plano, seção 2, achado 9).
+
 **Card do coordenador.** Mexe em `config.php` e em `app/config/main.php` (arquivo com dono). O `SiteController.php` também é tocado pelo R0-SQL-01, em trechos diferentes: quem entrar depois faz rebase.
 
 **O problema** (achado 9): `config.php` (≈L27–38), com `YII_DEBUG` falso, define `YII_ENABLE_ERROR_HANDLER` e `YII_ENABLE_EXCEPTION_HANDLER` como `false`. Sem o handler do Yii (`CApplication::initSystemHandlers`, ≈L968–974), todo `CHttpException` (400, 403, 404) é exceção não tratada: o PHP devolve 500 em branco (`display_errors=0`, `error_reporting(0)`, ≈L29–35). Os cards de segurança do R0 usam 403 e 400, que hoje aparecem como 500 em produção.
