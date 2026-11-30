@@ -7,7 +7,6 @@ namespace Tag\Shared\Frontend;
 use JsonException;
 
 use function array_key_exists;
-use function array_values;
 use function file_get_contents;
 use function in_array;
 use function is_array;
@@ -182,6 +181,6 @@ final class ViteManifest
             $list[] = $item;
         }
 
-        return array_values($list);
+        return $list;
     }
 }

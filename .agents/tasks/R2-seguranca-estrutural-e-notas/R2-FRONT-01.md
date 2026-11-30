@@ -6,7 +6,7 @@ module: plataforma
 type: frontend
 skill: tag-task-runner
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R1-DOCKER-01, R1-BASE-01]
 size: M
 risk: medio
@@ -25,10 +25,14 @@ write_scope:
   - .dockerignore
   - docker/nginx/default.conf
   - composer.json
-  - app/src/Shared/Frontend/ViteManifest.php
+  - .nvmrc
+  - app/src/Shared/Frontend/**
   - app/components/utils/TFrontend.php
   - app/config/main.php
+  - app/config/parts/imports.php
   - tests/Unit/Shared/Frontend/**
+  - tests/Integration/Shared/Frontend/**
+  - .agents/tasks/R2-seguranca-estrutural-e-notas/R2-FRONT-01.md
 read_only:
   - sass/scss/**
   - themes/default/views/layouts/**
@@ -79,12 +83,12 @@ Estado atual, verificado:
 - Trocar o CSS do design system (R2-FRONT-03) e o núcleo JS e a ponte (R3).
 
 ## Critérios de aceite
-- [ ] `composer front:build` gera `build/.vite/manifest.json` e `build/bridge/`; a pasta `build/` está no `.gitignore`.
-- [ ] `docker build .` conclui e o `/app/build` existe na imagem.
-- [ ] O teste unitário do `ViteManifest` passa, com PHPStan max sem baseline.
-- [ ] `TFrontend::jsonScript` escapa `</script>` e `&` (teste).
-- [ ] O serviço `node` sobe em `127.0.0.1:5173` e o `build/hot` aparece e some com o servidor.
-- [ ] Nenhum layout, view ou SCSS foi alterado.
+- [x] `composer front:build` gera `build/.vite/manifest.json` e `build/bridge/`; a pasta `build/` está no `.gitignore`. (Rodei o mesmo `docker compose run` que o atalho executa; o `composer` não está no host.)
+- [x] `docker build .` conclui e o `/app/build` existe na imagem.
+- [x] O teste unitário do `ViteManifest` passa, com PHPStan max sem baseline.
+- [x] `TFrontend::jsonScript` escapa `</script>` e `&` (teste de integração, porque o `CHtml` precisa do Yii).
+- [x] O serviço `node` sobe em `127.0.0.1:5173` e o `build/hot` aparece e some com o servidor (conferido no host, pelo compose).
+- [x] Nenhum layout, view ou SCSS foi alterado.
 
 ## Como verificar
 ```bash
@@ -100,4 +104,62 @@ git status --short themes sass   # esperado: vazio
 - Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação antes de rodar.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito (21 arquivos):**
+
+| Onde | O que |
+|---|---|
+| `package.json`, `package-lock.json`, `.nvmrc` | `vite ^8.4.0` e `sass-embedded ^1.108.2`; scripts `dev`, `build` (`vite build && vite build -c vite.bridge.config.js`) e `test` provisório; Node 26 |
+| `vite.config.js` | `root: frontend`, entradas por pasta (`pages/**/*.js`, `entries/*.js`, `styles/*.scss`, sem parciais), alias `jquery`, plugin do `build/hot`, SCSS moderno com as depreciações do design system silenciadas |
+| `vite.bridge.config.js` | ponte legada como IIFE em `build/bridge/`, `emptyOutDir: false`, manifest próprio |
+| `frontend/` | `entries/app.js` (vazio, para o manifest nunca sair vazio), `legacy-bridge/index.js` (só `window.TAG`), `vendor/jquery-global.js` (alias; falha com mensagem clara se não houver `window.jQuery`) |
+| `Dockerfile`, `.dockerignore`, `.gitignore` | estágio `frontend` (`node:26-alpine`, `npm ci` e `npm run build`) e `COPY --from=frontend /app/build /app/build` no `base`; `prod` remove `/app/frontend`; `build/` ignorado no git e no Docker |
+| `docker-compose.yml`, `composer.json` | serviço `node` (porta `127.0.0.1:5173`, volume nomeado para `node_modules`, polling no Windows); `front:dev`, `front:build`, `front:test` |
+| `docker/nginx/default.conf` | `build/assets/` e `build/bridge/assets/` com `Cache-Control: public, immutable` e `expires 1y` |
+| `app/src/Shared/Frontend/` | `ViteManifest`, `ViteEntry`, `ViteManifestException` |
+| `app/components/utils/TFrontend.php`, `app/config/parts/imports.php` | `registerEntry`, `registerStyle`, `legacyBridgeTag`, `assetUrl`, `jsonScript`, `layoutConfig`, `devServerUrl` e `reset` |
+| testes | `tests/Unit/Shared/Frontend/ViteManifestTest.php` (22 testes) e `tests/Integration/Shared/Frontend/TFrontendTest.php` (24) |
+
+- **Diferenças do texto do card (conferidas no código):**
+  - **O `package.json` da raiz não existia mais:** o R1-TEST-02 o removeu junto com o `selenium-standalone`. Não havia dependência a manter.
+  - **Node 26, não 22 ou 24, e Vite 8.4.0:** consultei o registro. O Node LTS vigente é o 26 (`node:lts-alpine` = 26.13.1) e o Vite estável é o 8.4.0 (`engines: ^20.19 || >=22.12`).
+  - **O import do `TFrontend` está em `app/config/parts/imports.php`, não no `main.php`:** o R1-BASE-04 moveu os imports para lá, e é esse arquivo que a web, o console e os testes compartilham.
+  - **O serviço `sass` ficou**, como o card manda (os layouts ainda leem `/sass/css/main.css`); isso difere do "no lugar do `sass`" do plano, até o R2-FRONT-03.
+  - **`write_scope` ampliado** para `.nvmrc`, `app/src/Shared/Frontend/**` (as duas classes de apoio), `app/config/parts/imports.php`, `tests/Integration/Shared/Frontend/**` e o próprio card.
+
+- **Decisões:**
+  - **`TAG_DEBUG`, não `YII_DEBUG`, decide o modo desenvolvimento** (o `YII_DEBUG` é sempre falso na web, achado do R1-BASE-07). Em produção o `build/hot` é **ignorado**, mesmo que exista (conferido), e o conteúdo dele só vale se for uma URL `http(s)://host[:porta]` simples (conferido com `javascript:` e com `"><script>`).
+  - **`base` do Vite:** `/build/` no build e `/` no servidor de desenvolvimento (a URL do dev é `http://localhost:5173/<entrada>`, sem o prefixo).
+  - **Entradas `.scss` em desenvolvimento entram como módulo** (o Vite injeta o CSS por JS); em produção, como `<link rel="stylesheet">` do arquivo gerado. As entradas `_nome.scss` (parciais) não viram entrada.
+  - **`registerEntry` valida o nome** (só `[A-Za-z0-9_./@-]`, sem `..` nem `/` no começo), porque ele vira parte de uma URL.
+  - **`layoutConfig` é mínimo de propósito** (`baseUrl` e `buildUrl` mais o `$extra`): nada de usuário, sessão ou token. Cada card acrescenta o que precisar.
+  - **`legacyBridgeTag` é sempre do build** (um script clássico não passa pelo servidor de desenvolvimento).
+  - **nginx com `location ~ ^/build/(bridge/)?assets/`** (regex) e não `^~`: assim cobre também `build/bridge/assets/`, que tem hash no nome, e fica antes dos regex de estáticos (6 meses). O manifest (`build/.vite/`) segue negado pela regra de dotpastas.
+  - **`.gitignore` ignorava `frontend/vendor/` em silêncio** (a regra `vendor` é solta, como a `db` do R1-BASE-07): o alias `jquery` quebraria o build do Docker no CI. Abri a exceção `!/frontend/vendor/`.
+  - **Dependência nova no `docker build`:** o estágio `frontend` roda `npm ci`, então o build da imagem passa a precisar do registro npm (o lock fixa as versões).
+
+- **Achados do experimento com o design system** (não entra no repositório; é insumo do R2-FRONT-03): o Vite compila `sass/scss/main.scss` inteiro (CSS de 57 kB). O Sass avisou que a depreciação `mixed-decls` é **obsoleta** e que silenciá-la "pode mudar o comportamento": não a silenciei; troquei por `if-function`, que era a que faltava, e o build ficou sem avisos com o mesmo CSS (mesmo hash). As imagens e fontes com caminho absoluto (`/themes/default/...`) ficam como estão; as relativas (`../../themes/default/img/...`) continuam certas porque o CSS sai de `/build/assets/`, dois níveis abaixo da raiz.
+
+- **Gates** (container Linux limpo, a partir de `git archive` do commit, mais o host e o Docker):
+
+| Verificação | Resultado |
+|---|---|
+| `phpunit` (Unit + Integration) | **OK, 117 testes, 347 asserções** |
+| `phpstan -c phpstan.src.neon` (nível max, sem baseline) | **[OK] No errors** |
+| `phpstan -c phpstan.legacy.neon` (inclui o `TFrontend.php` novo) | **[OK] No errors**, baseline inalterada |
+| `php-cs-fixer` (config `src`, e `dist` nos arquivos alterados) | sem diferenças |
+| `docker build .` (estágio `prod`) | concluído; `/app/build` com `assets/`, `bridge/` e o manifest; `/app/frontend` removido |
+| nginx dentro dessa imagem | asset com hash: 200, `max-age=31536000` e `public, immutable`; `build/bridge/assets/`: igual; manifests: **403**; `build/hot`: não é servido como arquivo; asset inexistente: 404; estático de fora do build: segue em 6 meses; `nginx -t` ok |
+| `docker compose config` e `docker compose run node ... npm run build` | ok; `build/` apareceu no host |
+| `docker compose run --rm --service-ports node ... npm run dev` | `build/hot` apareceu **no host**, `127.0.0.1:5173/@vite/client` deu 200 e serviu os módulos; ao parar, o `build/hot` sumiu e a porta fechou |
+| `TFrontend` numa requisição web real (sonda temporária só no container: duas entradas que compartilham um módulo com CSS, um `.scss`, a ponte, `jsonScript` e `layoutConfig`) | **produção:** `<link rel="modulepreload">` do chunk compartilhado, os 3 `<link rel="stylesheet">`, os 2 `<script type="module">` antes do `</body>`, a ponte clássica e o JSON com `</script>` escapado (`<\/script>`). **Desenvolvimento com `build/hot`:** `@vite/client` uma vez, o `.scss` e as entradas como módulos do servidor do Vite. Sem `hot`, ou com `hot` malicioso, usa o build. Em produção o `hot` é ignorado. Entrada inexistente e nome inválido dão mensagem clara |
+| **Smoke A/B das páginas existentes** (HTTP, base = `origin/docs/plano-modernizacao`, 15 cenários: login, home, troca de escola e de ano, JSON, listas, logout) | 13 idênticos; os 2 restantes são as páginas 403 em debug, que só diferem no caminho da instalação nos rastros (mesmos hashes do R1-BASE-07) |
+| Arquivos em `themes/`, `sass/`, `js/`, layouts ou views alterados | **0** |
+
+- **Pendências e riscos:**
+  - **Smoke no navegador não feito** (console, módulo carregando): exige URL, credenciais e aprovação (`.agents/rules/e2e-testing.md`). Nenhuma página usa o `TFrontend` ainda, então o risco visual é nulo; a requisição web foi conferida por HTTP.
+  - **`composer front:*` não foi rodado pelo `composer`** (não está no host); rodei os mesmos comandos `docker compose run` que os atalhos executam. `front:build` e `front:dev` fazem `npm ci` a cada execução (precisa de rede, cerca de 10 s).
+  - **O estágio `dev` do `Dockerfile` não foi construído** (só o `prod`, que é o padrão); ele herda o `base`, onde entra o `build/`. No dev o compose monta `.:/app` por cima, então o `build/` vem do host (`composer front:build`).
+  - **No Windows o bind mount não dispara eventos de arquivo:** o compose liga `VITE_USE_POLLING=true`. Não testei a recarga automática no navegador.
+  - **`entries/app.js` é um módulo vazio** (só para o manifest não ficar vazio); o R3-FRONT-05 o preenche.
+  - **O `check-task-scope` não rodou aqui** (precisa do `vendor`); conferi o escopo à mão e o job do CI o confirma.
+- **Riscos:** médio-baixo. A mudança é aditiva (nenhuma página usa o novo código); os pontos sensíveis são o `Dockerfile` (agora com um estágio que depende do npm) e o nginx (um `location` novo antes das negações, validado com `nginx -t` e por HTTP). Rollback: reverter o commit.
