@@ -111,6 +111,7 @@ Faça também um upload de teste em `app/import/` com extensão `.php` (só em a
   - **`Dockerfile`:** o `sed` do nginx virou `COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf`; o `sed` do `memory_limit` foi mantido.
   - **`index-test.php` removido** (`git ls-files index-test.php` vazio; nenhum código o referencia).
   - **Changelog autenticado:** `actionChangelog` ganhou `?raw=1`, que entrega o `CHANGELOG.md` (`text/markdown`) com a mesma autorização da página, e a view passa a usar `createUrl('changelog', ['raw' => 1])` no `<zero-md>`. O `location = /CHANGELOG.md` foi removido do nginx; o arquivo cai na negação de `.md`.
+  - **Acesso ao changelog para qualquer usuário logado:** depois do rebase sobre o R0-SYSADMIN-01, as regras do `DefaultController` do systemadmin passaram a restringir o changelog a admin e superuser, o que quebraria o banner da página inicial para os demais perfis. `changelog` foi para a regra de usuário logado (junto de `editPassword`), e as demais ações administrativas seguem restritas.
 - **Descobertas que mudaram o desenho** (o card não as previa):
   - A página de changelog do systemadmin (aberta pelo banner que **todo usuário** vê depois do login) carregava `CHANGELOG.md` pelo navegador (`<zero-md src="CHANGELOG.md">`). Negar todos os `.md`, como o card manda, a quebraria. **Resolvido por decisão do responsável:** o Markdown passa a ser entregue por uma action autenticada (item "Feito" abaixo), e o `/CHANGELOG.md` da raiz dá 403.
   - As views do `foods` (`foodinventory/_form.php`, `foodrequest/_form.php`, `foodrequest/index.php`) e do `stages` (`default/_form.php`) carregam JS **direto** de `app/modules/<modulo>/resources/` (`registerScriptFile('app\modules\...')`). A conf libera só os estáticos de `app/modules/*/resources/` (js, css, imagens e fontes), e o restante de `app/` continua negado.
@@ -135,8 +136,9 @@ Faça também um upload de teste em `app/import/` com extensão `.php` (só em a
 | Crawl logado como `teste_admin` em 7 páginas internas (38 a 44 estáticos cada), feito **antes** da troca do changelog | Nenhum JS ou CSS com 403 ou 404 |
 | Scripts de `app/modules/foods` e `stages` (5 arquivos) | Idênticos byte a byte antes e depois |
 | Changelog autenticado (HTTP): visitante em `raw` recebe 302 para o login; `teste_admin` e `teste_instructor` recebem o Markdown completo (79.240 B, igual ao arquivo) e a página aponta para a URL nova; `/CHANGELOG.md` dá 403 para visitante e logado | Aprovado |
+| Changelog depois do rebase (HTTP, 9 perfis `teste_*` + visitante): página e `raw=1` dão 200 para os 9 perfis; `manageUsers` dá 200 para superuser e admin e 403 para os outros 7; visitante recebe 302 nas três | Aprovado |
+| `php-cs-fixer fix --dry-run` no controller do systemadmin (rodado com `PHP_CS_FIXER_IGNORE_ENV`, pois a versão instalada limita o PHP a 8.1) | Sem diferenças |
 | `php -l` no controller e na view do changelog; `nginx -t` | Aprovado |
-| `composer lint` no controller do systemadmin | **Não rodado** nesta rodada |
 | Renderização do `<zero-md>` no navegador | **Não verificado**: só o HTML e a resposta da action |
 | Teste de navegador (roteiro de login, home e 3 páginas internas) | **Não verificado** |
 | Matriz em homologação e produção | **Não verificado** |

@@ -29,7 +29,8 @@ class DefaultController extends Controller
             ],
             [
                 'allow',
-                'actions' => ['editPassword'],
+                // Qualquer usuário logado: o banner da página inicial leva ao changelog para todos os perfis.
+                'actions' => ['editPassword', 'changelog'],
                 'users' => ['@'],
             ],
             [
@@ -67,7 +68,6 @@ class DefaultController extends Controller
                     'deleteUser',
                     'editPassword',
                     'importBNCC',
-                    'changelog',
                     'auditory',
                     'getAuditoryLogs',
                 ],
