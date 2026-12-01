@@ -1,0 +1,66 @@
+.t-dialog {
+    padding: 0;
+    border: $borderWidthInput solid $colorsBaseCloudDark;
+    border-radius: $borderRadiusLarge;
+    background-color: $colorsBaseWhiteNormal;
+    color: $colorsTextPrimary;
+    font-family: $FontFamilyTextNormal;
+    max-width: 480px;
+    width: calc(100% - #{$spaceXLarge});
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+
+    &::backdrop {
+        background-color: rgba(0, 0, 0, 0.45);
+    }
+
+    &--fallback {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 10001;
+        margin: 0;
+    }
+
+    &__header {
+        padding: $SizeMedium $SizeLarge $SizeSmall;
+        border-bottom: $borderWidthInput solid $colorsBaseCloudNormal;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: $FontSizeHeadingTitle2;
+        font-weight: $fontWeightSemiBold;
+        line-height: $lineHeightHeadingTitle2;
+        color: $colorsBaseInkNormal;
+    }
+
+    &__body {
+        padding: $SizeMedium $SizeLarge;
+        font-size: $FontSizeTextNormal;
+        line-height: $lineHeightTextNormal;
+        color: $colorsTextPrimary;
+        word-break: break-word;
+    }
+
+    &__footer {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: $SizeXSmall;
+        padding: $SizeSmall $SizeLarge $SizeMedium;
+        border-top: $borderWidthInput solid $colorsBaseCloudNormal;
+
+        .t-button-primary,
+        .t-button-secondary {
+            flex: 0 0 auto;
+            margin-right: 0;
+        }
+    }
+
+    &__confirm--danger {
+        background-color: $colorsAlertCrucialIcon;
+        border-color: $colorsAlertCrucialIcon;
+        color: $colorsBaseWhiteNormal;
+    }
+}

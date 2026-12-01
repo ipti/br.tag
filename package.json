@@ -20,6 +20,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/dompurify": "3.0.5",
     "@types/jquery": "^4.0.1",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
@@ -35,5 +36,8 @@
     "typescript": "^6.0.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "dompurify": "3.5.0"
   }
 }

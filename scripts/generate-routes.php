@@ -2,27 +2,30 @@
 <?php
 
 /**
- * Gerador de classes de rotas do TAG.
+ * Gerador de rotas do TAG (PHP e frontend ES modules).
  *
- * Varre os controllers de cada módulo e gera uma classe *Routes.php co-localizada
- * dentro do próprio módulo (app/modules/<module>/<Module>Routes.php).
- * Registra o import automaticamente no setImport() do *Module.php correspondente.
+ * Varre os controllers de cada módulo e gera:
+ * - uma classe *Routes.php co-localizada dentro do módulo (app/modules/<module>/<Module>Routes.php),
+ *   registrando o import no setImport() do *Module.php correspondente;
+ * - um módulo ES em frontend/routes/<module>.js com as mesmas constantes e `export const url`.
  *
- * Controllers raiz geram AppRoutes.php em app/components/utils/.
+ * Controllers raiz geram AppRoutes.php em app/components/utils/ e frontend/routes/app.js.
  *
  * Uso:
  *   php scripts/generate-routes.php          # gera todos os módulos
- *   php scripts/generate-routes.php student  # gera apenas StudentRoutes
- *   php scripts/generate-routes.php root     # gera apenas AppRoutes (controllers raiz)
+ *   php scripts/generate-routes.php student  # gera apenas StudentRoutes e frontend/routes/student.js
+ *   php scripts/generate-routes.php root     # gera apenas AppRoutes e frontend/routes/app.js
  *
  * Via Composer:
  *   composer run routes:generate
  *   composer run routes:generate -- student
  */
 
-$filter     = $argv[1] ?? null;
-$modulesDir = __DIR__ . '/../app/modules';
-$generated  = 0;
+$filter           = $argv[1] ?? null;
+$modulesDir       = __DIR__ . '/../app/modules';
+$frontendRoutesDir = __DIR__ . '/../frontend/routes';
+$generated        = 0;
+$generatedJs      = 0;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -98,6 +101,75 @@ function buildRouteClass(string $className, array $consts, string $moduleId): st
     return implode("\n", $lines);
 }
 
+function buildFrontendRouteModule(array $consts, string $moduleId): string
+{
+    ksort($consts);
+
+    $rerun = $moduleId === 'root'
+        ? 'composer run routes:generate -- root'
+        : "composer run routes:generate -- {$moduleId}";
+
+    $byController = [];
+    foreach ($consts as [$ctrlLabel, $const, $route]) {
+        $byController[$ctrlLabel][] = [$const, $route];
+    }
+
+    $lines = [
+        '/*',
+        ' * ARQUIVO GERADO AUTOMATICAMENTE',
+        ' * ================================',
+        ' * Gerado por: scripts/generate-routes.php',
+        ' * Comando:    composer run routes:generate',
+        ' *',
+        ' * NÃO EDITE ESTE ARQUIVO MANUALMENTE.',
+        ' * Qualquer alteração será sobrescrita na próxima geração.',
+        ' *',
+        ' * Para adicionar ou renomear rotas, altere os controllers correspondentes',
+        " * e re-execute: {$rerun}",
+        ' */',
+        '',
+        "import { url as buildUrl } from '../core/url.js';",
+        '',
+    ];
+
+    $first = true;
+    foreach ($byController as $ctrlLabel => $items) {
+        if ($first) {
+            $first = false;
+        } else {
+            $lines[] = '';
+        }
+        $lines[] = "// {$ctrlLabel}";
+        foreach ($items as [$const, $route]) {
+            $decl = "export const {$const} = '{$route}';";
+            if (strlen($decl) > 120) {
+                $lines[] = "export const {$const} =";
+                $lines[] = "    '{$route}';";
+            } else {
+                $lines[] = $decl;
+            }
+        }
+    }
+
+    $lines[] = '';
+    $lines[] = 'export const url = buildUrl;';
+    $lines[] = '';
+
+    return implode("\n", $lines);
+}
+
+function writeFrontendRouteModule(string $frontendRoutesDir, string $fileName, array $consts, string $moduleId): void
+{
+    if (!is_dir($frontendRoutesDir)) {
+        mkdir($frontendRoutesDir, 0775, true);
+    }
+
+    file_put_contents(
+        $frontendRoutesDir . '/' . $fileName,
+        buildFrontendRouteModule($consts, $moduleId),
+    );
+}
+
 /**
  * Adiciona $importAlias ao setImport() existente no *Module.php,
  * se ainda não estiver presente. Caso não exista setImport(), cria um.
@@ -138,7 +210,10 @@ function patchModuleImport(string $moduleFile, string $importAlias): void
 // Módulos
 // ---------------------------------------------------------------------------
 
-foreach (glob($modulesDir . '/*', GLOB_ONLYDIR) as $moduleDir) {
+$moduleDirs = glob($modulesDir . '/*', GLOB_ONLYDIR) ?: [];
+sort($moduleDirs);
+
+foreach ($moduleDirs as $moduleDir) {
     $moduleId = basename($moduleDir);
 
     if ($filter !== null && ($filter === 'root' || $filter !== $moduleId)) {
@@ -150,8 +225,11 @@ foreach (glob($modulesDir . '/*', GLOB_ONLYDIR) as $moduleDir) {
         continue;
     }
 
+    $ctrlFiles = glob($ctrlDir . '/*Controller.php') ?: [];
+    sort($ctrlFiles);
+
     $consts = [];
-    foreach (glob($ctrlDir . '/*Controller.php') as $ctrlFile) {
+    foreach ($ctrlFiles as $ctrlFile) {
         $ctrlBase     = basename($ctrlFile, '.php');
         $controllerId = lcfirst(str_replace('Controller', '', $ctrlBase));
 
@@ -187,12 +265,16 @@ foreach (glob($modulesDir . '/*', GLOB_ONLYDIR) as $moduleDir) {
     file_put_contents($outputFile, buildRouteClass($className, $consts, $moduleId));
     echo "  Gerado: {$moduleId}/{$className}.php\n";
 
+    writeFrontendRouteModule($frontendRoutesDir, "{$moduleId}.js", $consts, $moduleId);
+    echo "  Gerado: frontend/routes/{$moduleId}.js\n";
+
     $moduleFile = $moduleDir . '/' . ucfirst($moduleId) . 'Module.php';
     if (file_exists($moduleFile)) {
         patchModuleImport($moduleFile, $alias);
     }
 
     $generated++;
+    $generatedJs++;
 }
 
 // ---------------------------------------------------------------------------
@@ -200,8 +282,11 @@ foreach (glob($modulesDir . '/*', GLOB_ONLYDIR) as $moduleDir) {
 // ---------------------------------------------------------------------------
 
 if (!$filter || $filter === 'root') {
+    $rootCtrlFiles = glob(__DIR__ . '/../app/controllers/*Controller.php') ?: [];
+    sort($rootCtrlFiles);
+
     $consts = [];
-    foreach (glob(__DIR__ . '/../app/controllers/*Controller.php') as $ctrlFile) {
+    foreach ($rootCtrlFiles as $ctrlFile) {
         $ctrlBase     = basename($ctrlFile, '.php');
         $controllerId = lcfirst(str_replace('Controller', '', $ctrlBase));
 
@@ -217,8 +302,13 @@ if (!$filter || $filter === 'root') {
         $outputFile = __DIR__ . '/../app/components/utils/AppRoutes.php';
         file_put_contents($outputFile, buildRouteClass('AppRoutes', $consts, 'root'));
         echo "  Gerado: app/components/utils/AppRoutes.php\n";
+
+        writeFrontendRouteModule($frontendRoutesDir, 'app.js', $consts, 'root');
+        echo "  Gerado: frontend/routes/app.js\n";
+
         $generated++;
+        $generatedJs++;
     }
 }
 
-echo "Concluído. {$generated} classe(s) gerada(s).\n";
+echo "Concluído. {$generated} classe(s) PHP e {$generatedJs} módulo(s) JS gerado(s).\n";

@@ -73,10 +73,23 @@ interface JQuery<TElement = HTMLElement> {
     collapse(command?: Bootstrap2Command | { toggle?: boolean; parent?: string }): this;
 }
 
-// Globais que o PHP injeta (TUrlBridge) e a ponte legada (R3-FRONT-04) mantém.
+// Globais que o PHP injeta (TUrlBridge), SDKs de observabilidade (Sentry/Raven) e a ponte legada (R3-FRONT-04).
+interface SentryCaptureContext {
+    tags?: Record<string, string | number | boolean | undefined>;
+    extra?: Record<string, unknown>;
+}
+
+interface SentryLikeClient {
+    captureMessage?(message: string, context?: SentryCaptureContext): unknown;
+}
+
 interface Window {
     /** Rotas geradas pelo TUrlBridge (substituem os `?r=` escritos à mão). */
     AppRoutes?: Record<string, string>;
     /** Namespace global da ponte legada. */
     TAG?: Record<string, unknown>;
+    /** SDK moderno do Sentry (opcional). */
+    Sentry?: SentryLikeClient;
+    /** SDK legado Raven do componente yii-sentry (opcional). */
+    Raven?: SentryLikeClient;
 }
