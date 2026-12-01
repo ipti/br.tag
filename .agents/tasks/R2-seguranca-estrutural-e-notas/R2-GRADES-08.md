@@ -6,7 +6,7 @@ module: grades
 type: docs
 skill: tag-task-runner
 agents: [tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: []
 size: P
 risk: baixo
