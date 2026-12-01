@@ -114,6 +114,7 @@ git grep -n 'Bearer \$2b' -- app   # sem resultados
 - **O sucesso responde como antes:** HTTP 200 e `Content-Type: text/html`, com o mesmo JSON. O R3-FOODS-03 decidiu só o formato dos erros; por isso o `respondNhamSuccess` não usa o `renderJson`. Trocar o sucesso para `application/json` é um passo à parte (o R3-API-05, que é endpoint novo, já nasce em JSON).
 - **O recebimento também é transacional** (item e finalização juntos). O R3-FOODS-03 decidiu a transação só para o aceite; estendi ao recebimento porque o recebimento não é idempotente, e sem transação a falha do status deixaria o item gravado e o reenvio do br-nham somaria a mesma entrega duas vezes. **Confirmar.**
 - **Validação nova do POST (422):** o legado não validava nada. Agora: `requestId` e CPF não vazios (comparados como vierem, sem normalizar), `foodId` inteiro positivo, `amount` numérico ≥ 0 e `measurementUnit` não vazia com até 7 caracteres (a regra do model). **Confirmar** se o br-nham manda algo fora disso (por exemplo `amount` 0 ou vazio).
+- **Reenvio do aceite sobre pedido adiante no fluxo:** o reenvio não grava item e **não mexe no status** se o pedido já passou de `Enviada para agricultores` (o legado, e a primeira versão deste PR, voltavam um pedido `Finalizada` para `Aceita por agricultor`); só completa o status se o pedido ainda estiver no inicial. A quantidade do reenvio é descartada: vale a do primeiro aceite. Achado do Guardião; **confirmar**.
 - Tolerância de 0,000001 na soma (as quantidades são `FLOAT` no banco; 0,1 + 0,7 dá 0,7999999999999999).
 - O `UserContext` das actions é de máquina (`userId` 0, sem escola, ano, papéis nem escopos): o br-nham não tem usuário do TAG, e os services ainda não leem o contexto. O R3-API-05 passa o da integração.
 - **Saída solta e o status HTTP:** o `FarmerRegister.php` e o `FoodNotice.php` (`app/modules/foods/models/`, proibidos neste card) começam com uma **linha em branco antes do `<?php`**. Quando o autoload os carrega, esse byte vai para a saída, o PHP não troca mais o status nem o `Content-Type`, e o 422 de CPF inexistente saía como **200 `text/html`** (o golden master pegou isso na primeira regravação). Contorno no controller: `requireNhamToken` abre um buffer antes de qualquer autoload e `respondNham` o descarta antes de responder. A correção de raiz é apagar a linha em branco desses dois arquivos (**card de contrato ou issue sugerida**); o contorno pode ficar.
@@ -121,7 +122,7 @@ git grep -n 'Bearer \$2b' -- app   # sem resultados
 ### Gates
 | Comando | Resultado |
 |---|---|
-| `phpunit --testsuite Unit` | 358 testes, ok (75 novos de Foods); 4 incompletos, de outro módulo |
+| `phpunit --testsuite Unit` | 361 testes, ok (78 novos de Foods); 4 incompletos, de outro módulo |
 | `phpunit --testsuite Integration` (MySQL novo com `tests/_data/schema.sql`) | 167 testes, ok (27 novos ou alterados de Foods: 13 do golden master, 5 do `FoodsKnownBugs` e 9 de repositórios); 5 incompletos, de outro módulo |
 | `--filter FoodsGoldenMaster` | 13 testes, ok; antes de regravar, **exatamente 10 divergiam** (os previstos) e os 3 de sucesso passaram |
 | `--filter FoodsKnownBugs` | 5 testes, ok, nenhum incompleto |
@@ -144,3 +145,13 @@ git grep -n 'Bearer \$2b' -- app   # sem resultados
 
 ### Riscos
 Alto (muda o contrato HTTP do br-nham e a regra que finaliza o pedido). Mitigação: o corpo dos erros mantém a chave `error` e as mensagens; o sucesso responde igual; o golden master prova que só os casos de defeito mudaram. Rollback: reverter o PR (o legado volta a responder 200 em tudo e a finalizar com recebimento parcial).
+
+### Achados do Guardião (APROVADO COM RESSALVAS, sem bloqueante) e o que fiz
+- **Corrigidos neste PR:** reenvio do aceite sobre pedido `Finalizada` não regride mais o status (3 testes novos); o descarte do buffer de saída para se um buffer não for removível, em vez de repetir para sempre.
+- **Decisões humanas que ficam abertas (não alterei o comportamento sem decisão):**
+  1. **Unidade fora do ENUM e `foodId` inexistente viram 500, não 422.** `measurementUnit` do banco é `ENUM('g','Kg','l','pacote','unidade')` e há FK em `food_fk`; o `save()` lança `CDbException`, que o controller responde como 500 (e o Sentry recebe o alerta). O legado também lançava, então não é regressão, mas o R3-FOODS-03 pediu 422 para "falha de validação ou gravação". Validar a unidade contra o conjunto do ENUM e o alimento contra a tabela seria o caminho; **decidir**. Em `sql_mode` não estrito a unidade inválida gravaria `''` e a solicitação nunca finalizaria (não confirmei o modo de produção). **Atenção:** a regra de comprimento que o `ItemPayloadParser` usa (até 7 caracteres) vem do model, não do ENUM.
+  2. **Concorrência:** `acceptedExists` e `saveAccepted` rodam numa transação, sem lock e sem índice único; duas chamadas simultâneas do mesmo aceite podem gravar dois itens. Um índice único em `(food_request_fk, food_fk, farmer_fk)` seria uma migration (fora deste card).
+  3. **O recebimento não é idempotente:** um retry do br-nham soma a mesma entrega de novo e pode finalizar o pedido por engano. A transação só cobre falha parcial. Decidir se isso é aceito ou se o br-nham passa uma chave de idempotência.
+  4. **`amount` 0:** o Input aceita 0 e um item pedido com 0 conta como recebido sem nenhuma entrega. A unidade não passa por `trim` (`" Kg"` e `"Kg"` somariam separado).
+  5. **500 e Sentry:** exceções de banco em dado malformado agora geram alerta; avisar quem monitora.
+- **Informativo:** o corpo do sucesso perde o `\n` inicial que o autoload do `FarmerRegister.php` emitia (invisível para quem lê o JSON); `renderNhamError` chama o container fora do `try` (se o container falhar, o Yii assume a resposta, sem JSON; cenário improvável); o commit do código deixa o golden master vermelho até o commit dos snapshots (exigido pelo card).

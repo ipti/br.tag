@@ -23,7 +23,8 @@ use Tag\Shared\Exception\ValidationFailedException;
  * - o item aceito e a mudança de status para "Aceita por agricultor" são gravados juntos, numa transação: se um
  *   falhar, nenhum fica;
  * - reenviar o mesmo aceite (mesma solicitação, alimento e agricultor) é idempotente: responde sucesso sem gravar
- *   um segundo item.
+ *   um segundo item e sem mexer no status de um pedido que já passou de "Enviada para agricultores". A quantidade
+ *   do reenvio é descartada: vale a do primeiro aceite.
  *
  * O `UserContext` faz parte do contrato dos services (a API do R3-API-05 passa o da integração e confere o escopo
  * `foods.requests:write` no controller dela); a regra daqui não depende de quem chama.
@@ -65,6 +66,13 @@ final class RegisterAcceptedItemService
                     throw new BusinessRuleException('Não foi possível registrar que o alimento foi aceito');
                 }
                 $recorded = true;
+            }
+
+            // Reenvio do mesmo aceite: não grava item e não mexe no status, para um pedido já adiante no fluxo (por
+            // exemplo `Finalizada`) não voltar para `Aceita por agricultor`. Só o repara se ainda estiver no status
+            // inicial (item gravado, mas status não, o que o legado sem transação podia deixar).
+            if (!$recorded && $request->status !== FoodRequestStatus::Sent->value) {
+                return new RegisterAcceptedItemResult(false, FoodRequestStatus::tryFrom($request->status) ?? FoodRequestStatus::Accepted);
             }
 
             $errors = $this->requests->updateStatus($request->id, FoodRequestStatus::Accepted);

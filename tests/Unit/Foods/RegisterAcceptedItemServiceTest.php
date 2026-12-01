@@ -7,6 +7,7 @@ namespace Tag\Tests\Unit\Foods;
 use PHPUnit\Framework\TestCase;
 use Tag\Foods\Application\RegisterAcceptedItemInput;
 use Tag\Foods\Application\RegisterAcceptedItemService;
+use Tag\Foods\Domain\FoodRequestData;
 use Tag\Foods\Domain\FoodRequestStatus;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\BusinessRuleException;
@@ -98,6 +99,40 @@ final class RegisterAcceptedItemServiceTest extends TestCase
         self::assertSame(FoodRequestStatus::Accepted, $second->requestStatus);
         self::assertCount(1, $this->store->accepted);
         self::assertSame(FoodRequestStatus::Accepted->value, $this->store->status());
+    }
+
+    public function testResendingAnAcceptanceDoesNotMoveAFinishedRequestBackToAccepted(): void
+    {
+        $this->service->handle($this->input(), $this->machine);
+        $this->store->requests[FoodsStore::REFERENCE_ID] = new FoodRequestData(FoodsStore::REQUEST_ID, FoodsStore::REFERENCE_ID, FoodRequestStatus::Finished->value);
+
+        $resend = $this->service->handle($this->input(), $this->machine);
+
+        self::assertFalse($resend->itemRecorded);
+        self::assertSame(FoodRequestStatus::Finished, $resend->requestStatus);
+        self::assertSame(FoodRequestStatus::Finished->value, $this->store->status());
+        self::assertCount(1, $this->store->accepted);
+    }
+
+    public function testResendingAnAcceptanceKeepsTheFirstAmount(): void
+    {
+        $this->service->handle($this->input(), $this->machine);
+        $this->service->handle(new RegisterAcceptedItemInput(FoodsStore::REFERENCE_ID, FoodsStore::FOOD_A, FoodsStore::CPF_1, 99.0, 'Kg'), $this->machine);
+
+        self::assertCount(1, $this->store->accepted);
+        self::assertSame(10.0, $this->store->accepted[0]['amount']);
+    }
+
+    public function testResendingRepairsARequestThatStillHasTheInitialStatus(): void
+    {
+        // Item gravado mas status não (o legado, sem transação, podia deixar isso): o reenvio completa o aceite.
+        $this->store->accepted[] = ['request' => FoodsStore::REQUEST_ID, 'food' => FoodsStore::FOOD_A, 'farmer' => FoodsStore::FARMER_1, 'amount' => 10.0, 'unit' => 'Kg'];
+
+        $result = $this->service->handle($this->input(), $this->machine);
+
+        self::assertFalse($result->itemRecorded);
+        self::assertSame(FoodRequestStatus::Accepted->value, $this->store->status());
+        self::assertCount(1, $this->store->accepted);
     }
 
     public function testAnotherFarmerOrAnotherFoodIsANewAcceptance(): void

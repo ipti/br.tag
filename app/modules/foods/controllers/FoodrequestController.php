@@ -214,11 +214,20 @@ class FoodrequestController extends Controller
      */
     private function respondNham(array $body, int $status): void
     {
-        while (ob_get_level() > 0) {
-            ob_end_clean();
-        }
+        $this->discardStrayOutput();
 
         $this->renderJson($body, $status);
+    }
+
+    /**
+     * Descarta os buffers de saída abertos. Para se algum não puder ser removido (`ob_end_clean()` devolve false),
+     * em vez de repetir para sempre.
+     */
+    private function discardStrayOutput(): void
+    {
+        while (ob_get_level() > 0 && ob_end_clean()) {
+            // cada volta remove um nível
+        }
     }
 
     /**
@@ -230,9 +239,7 @@ class FoodrequestController extends Controller
      */
     private function respondNhamSuccess(array $body): void
     {
-        while (ob_get_level() > 0) {
-            ob_end_clean();
-        }
+        $this->discardStrayOutput();
 
         echo json_encode($body);
         Yii::app()->end();
