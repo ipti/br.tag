@@ -1,32 +1,14 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$activeStudentEnrollments\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/grades/controllers/DefaultController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
 			identifier: property.notFound
-			count: 8
+			count: 6
 			path: ../../app/modules/grades/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 4
-			path: ../../app/modules/grades/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$is_closed\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/grades/controllers/DefaultController.php
-
-		-
-			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
-			identifier: class.nameCase
 			count: 1
 			path: ../../app/modules/grades/controllers/DefaultController.php
 
