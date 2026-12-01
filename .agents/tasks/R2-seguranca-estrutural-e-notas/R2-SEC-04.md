@@ -1,34 +1,44 @@
 ---
 id: R2-SEC-04
-title: "Tratar as pendências de sessão e identidade deixadas pelo R2-SEC-01"
+title: "Reduzir as dívidas pequenas deixadas pelo R2-SEC-01, R2-SEC-02 e R2-SEC-03"
 release: R2
 module: plataforma
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: rascunho
-depends_on: [R2-SEC-01]
+status: em-revisao
+depends_on: [R2-SEC-01, R2-SEC-02, R2-SEC-03]
 size: M
 risk: medio
 human_review: obrigatoria
 jira: ""
-plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 2 (achados 5 e 6) e seção 6 (B2, Sessão e identidade)"
+plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 2 (achados 3, 5 e 6) e seção 6 (B2)"
 write_scope:
+  - app/src/Shared/Infrastructure/Yii/RequestMethod.php
+  - app/src/Shared/Infrastructure/Yii/TagHttpRequest.php
+  - app/src/Shared/Infrastructure/Yii/WebUser.php
   - app/components/UserIdentity.php
   - app/components/Controller.php
   - app/components/utils/TagUtils.php
-  - app/src/Shared/Infrastructure/Yii/WebUser.php
-  - app/src/Shared/Auth/LoginInfo.php
   - app/modules/foods/controllers/FoodrequestController.php
-  - app/modules/inventory/controllers/MovementController.php
+  - app/modules/resultsmanagement/controllers/ManagementschoolController.php
+  - app/modules/resultsmanagement/components/views/sideInfo.php
+  - phpstan/baseline/components.neon
+  - app/modules/grades/views/default/batchclose.php
+  - app/modules/courseplan/resources/_initialization.js
   - tests/Unit/Shared/**
   - tests/Integration/Shared/**
+  - tests/_data/access-baseline.json
+  - tests/e2e/specs/islands.spec.ts
+  - tests/e2e/specs/__snapshots__/resultsmanagement-index.png
+  - docs/arquitetura/plano-modernizacao.md
+  - docs/arquitetura/csrf-inventario.md
+  - .agents/tasks/R2-seguranca-estrutural-e-notas/R2-SEC-05.md
+  - .agents/tasks/R2-seguranca-estrutural-e-notas/R2-SEC-06.md
+  - .agents/tasks/README.md
   - CHANGELOG.md
 read_only:
-  - app/controllers/SiteController.php
-  - app/models/Users.php
-  - app/modules/foods/views/foodrequest/_form.php
-  - app/modules/notifications/views/notifications/create.php
+  - app/modules/resultsmanagement/views/**
 forbidden:
   - composer.json
   - app/config/main.php
@@ -41,52 +51,48 @@ acceptance:
   - "composer test:integration -- --filter Shared"
 ---
 
-# R2-SEC-04: Tratar as pendências de sessão e identidade deixadas pelo R2-SEC-01
+# R2-SEC-04: Reduzir as dívidas pequenas deixadas pelo R2-SEC-01, R2-SEC-02 e R2-SEC-03
 
 ## Contexto
-O R2-SEC-01 (PR #1278) prendeu a sessão ao tenant, corrigiu o `checkAccess()` e trocou o registro `Users` da sessão pelo `LoginInfo`. O Handoff dele e a revisão do Guardião deixaram de fora, de propósito, os itens abaixo. Cada um foi verificado no código na data do card (2026-12-01); **releia as linhas antes de começar**, porque o código muda.
-
-Este card nasce como `rascunho`: os itens 1 a 3 pedem uma decisão de produto ou de operação antes de codar (seção "Decisões prévias"), e o item 5 mexe no inventory, que o R2-SEC-01 deixou como `forbidden`.
-
-Itens:
-1. **`UserIdentity::authenticate()` usa `$record` antes de testar `null`** (`app/components/UserIdentity.php` ≈L13–15): `isMd5($record->password)` roda antes do `$record === null`, então um usuário inexistente gera erro do PHP em vez de "usuário inválido". Já existia; a skill de API do B5 prevê a correção.
-2. **`TagUtils::generateCacheKey()`** (`app/components/utils/TagUtils.php` ≈L158–166) chama `authManager->getRoles(Yii::app()->user->id)`. `user->id` é o username, e `auth_assignment.userid` é numérico, então a lista vem sempre vazia e o papel cai em `default_role`. Corrigir (usar `loginInfos->id`) muda as chaves de cache: cada perfil passa a ter a sua, e as chaves antigas viram lixo até expirar.
-3. **`FoodrequestController`** (`app/modules/foods/controllers/FoodrequestController.php` ≈L260) faz `Yii::app()->user->setState('loginInfos', null)` num endpoint chamado sem sessão. Com o `WebUser`, o estado fica no prefixo do tenant; confirme se a linha ainda faz sentido ou se é resto de quando o endpoint usava o login web.
-4. **`usersSchools` continua guardando registros do ActiveRecord na sessão** (`UserIdentity` ≈L31–39; lido em `SiteController`, `foods/views/foodrequest/_form.php` e `notifications/views/notifications/create.php`). Os registros serializados na sessão ficam desatualizados e carregam mais do que o código usa.
-5. **O filtro de escola do gerente no almoxarifado é só pré-preenchimento** (`app/modules/inventory/controllers/MovementController.php` ≈L104–115): `actionCreateExit` preenche `school_inep_fk` com a escola da sessão, mas logo em seguida faz `$model->attributes = $_POST['InventoryMovement']`, que deixa o gerente postar outra escola. Os filtros de listagem (`InventoryStock::search`, `InventoryMovement::search`, `MovementController::actionIndex`) já valem no servidor depois do R2-SEC-01; a gravação não.
-6. **Regra do `Controller::init` sem teste** (`app/components/Controller.php` ≈L36–48): "sessão de outro tenant faz logout" depende do app web e não é testável no app de console dos testes. Sugestão do Guardião: mover a regra para um método do `WebUser` (por exemplo `endForeignSession(): bool`), deixando o `init()` com uma linha, e testar o método.
-7. **`LoginInfo::fromRecord(Users)`** (`app/src/Shared/Auth/LoginInfo.php`) coloca o ActiveRecord no pacote `Shared/Auth`. O R2-SEC-01 pedia essa fábrica; avaliar mover para `Infrastructure` ou para o `UserIdentity`.
-
-## Decisões prévias (humanas, antes de codar)
-- **Item 2:** aceitar que as chaves de cache mudem (e, se houver cache de longa duração por perfil, esperar a expiração).
-- **Item 5:** confirmar a regra de negócio com o almoxarifado: o gerente nunca grava saída em outra escola? E o administrador, que não tem o papel `manager`, continua escolhendo a escola?
-- **Operação do R2-SEC-01 (fora do código):** os arquivos das sessões antigas continuam em disco, com o hash da senha, até o GC do PHP (`gc_maxlifetime` de 3600s, probabilístico). Decidir se o deploy limpa o diretório de sessões ou aceita o prazo. E confirmar com o negócio que o gerente com mais de um papel, que via todas as escolas, passa a ver só a própria.
-- **Passo 6 do R2-SEC-01:** a sessão de outro tenant faz `logout()` e segue como visitante (como a sessão expirada de hoje). Decidir se o `Controller::init` deve redirecionar explicitamente ao login.
+Os cards R2-SEC-01 (sessão por tenant), R2-SEC-02 (AccessPolicy) e R2-SEC-03 (CSRF em modo log) deixaram de fora, de propósito, uma lista de dívidas pequenas e de achados das revisões do Guardião. Este card junta o que dava para resolver sem decisão de produto e separa o resto em dois cards novos (R2-SEC-05 e R2-SEC-06).
 
 ## Objetivo
-Fechar as pendências de sessão e identidade do R2-SEC-01, cada uma com teste, sem mudar regra de negócio fora do item 5.
+Fechar as dívidas pequenas, cada uma com teste, sem mudar regra de negócio.
+
+## O que foi feito e o que ficou
+
+| # | Dívida | Situação |
+|---|---|---|
+| 1 | `Controller.php` (R2-SEC-02) logava `getRequestType()`, que devolve o `_method` do **corpo** (controlado por quem chama): um POST anônimo forjava linhas no log `security.access`, e `_method[]=x` dava `TypeError` | **Feito.** `RequestMethod::fromServer()` (só `REQUEST_METHOD`, só letras, até 10) usado no `Controller` e no `TagHttpRequest` |
+| 2 | `UserIdentity::authenticate()` lia `$record->password` antes de testar `$record === null` (aviso do PHP no login de usuário que não existe) | **Feito.** Guarda no início; o login continua respondendo "Usuário ou senha incorretos". Não é visível ao usuário |
+| 3 | `TagUtils::generateCacheKey()` usava `user->id` (username) com `getRoles()` | **Removido.** Não tem nenhum chamador (grep no repositório inteiro). Consertar mudaria chaves de cache que ninguém usa. A entrada da baseline do PHPStan legacy para esse `getRoles()` saiu junto (`phpstan/baseline/components.neon`) |
+| 4 | `FoodrequestController::actionUpdateReceivedFoods` fazia `setState('loginInfos', null)` num endpoint sem sessão | **Removida a linha**: era um no-op (`setState` com o valor padrão só apaga a chave, que não existe) |
+| 5 | Regra "sessão de outro tenant faz logout" no `Controller::init` sem teste | **Feito.** Virou `WebUser::endForeignSession()` (4 testes); o `init()` ficou com uma chamada |
+| 6 | `fetch` POST do `batchclose.php` não levava o token CSRF (o prefilter do jQuery não cobre `fetch`); o `XMLHttpRequest` POST do plano de curso idem (mas o `FormData` dele já carrega o campo do `CActiveForm`) | **Feito.** Ambos mandam `X-CSRF-Token` lendo o `<meta>`; no plano de curso o header é redundante e inofensivo |
+| 7 | `ManagementschoolController` (resultsmanagement, depreciado) estendia `CController` e escapava da AccessPolicy | **Feito.** Estende `Controller` com `$layout = null` (mantém o layout do módulo); saiu de `controllersOutsideBase` da baseline |
+| 7b | As telas do `ManagementschoolController` (e a página Resultados do `DefaultController`, que usa o mesmo painel lateral) respondiam 500 | **Feito** (pedido durante a revisão). Três causas: erro de sintaxe do PHP 8 no `sideInfo.php`, consultas de notas em colunas que não existem mais, e duas divisões por zero (ver Decisões) |
+| 8 | Plano L208 dizia `$.ajaxSetup` | **Feito.** Agora diz `$.ajaxPrefilter` e por quê |
+| 9 | `usersSchools` guarda registros do ActiveRecord na sessão | **Não feito** (R2-SEC-05) |
+| 10 | Filtro de escola do gerente no almoxarifado é só pré-preenchimento | **Não feito**: é regra de negócio, pede confirmação (R2-SEC-05) |
+| 11 | `LoginInfo::fromRecord(Users)` põe o ActiveRecord em `Shared/Auth` | **Não feito** (R2-SEC-05) |
+| 12 | 44 `<form method="post">` isolados sem token CSRF | **Não feito** (R2-SEC-06) |
 
 ## Passos
-1. Releia as linhas citadas e as decisões prévias; o que ficar sem decisão sai deste card (registre no Handoff).
-2. Item 1: teste de integração de `UserIdentity::authenticate()` com usuário inexistente (esperado: `ERROR_USERNAME_INVALID`, sem erro do PHP). O app de console dos testes não tem `getAuthManager()`; o teste precisa de um app web mínimo ou de um `UserIdentity` com o RBAC injetado.
-3. Item 2: usar o id numérico em `generateCacheKey()` e registrar a mudança de chaves no `CHANGELOG.md`.
-4. Item 3: remover ou justificar o `setState('loginInfos', null)` no `FoodrequestController`.
-5. Item 4: guardar na sessão só o que as leituras usam (ids e nomes das escolas), com a fábrica e o teste de serialização; atualizar as leituras que a mudança quebrar (as views de foods e notifications entram no `write_scope` se for o caso).
-6. Item 5: impor no servidor a escola do gerente em `actionCreateExit` (a escola postada é ignorada para quem tem `manager`), com teste de integração (papel `manager`, escola diferente da sessão) e nota no `CHANGELOG.md`.
-7. Itens 6 e 7: extrair o método do `WebUser` com teste; avaliar a fábrica do `LoginInfo`.
+1. Para cada dívida da tabela que não pede decisão de produto: corrigir, com teste que reprova sem a correção (conferido por mutação).
+2. Conferir o comportamento antes e depois numa stack efêmera semeada (curl e navegador) e rodar o smoke e o visual do Playwright logado.
+3. O que ficou de fora vira card (R2-SEC-05 e R2-SEC-06), com o contexto e as decisões prévias.
 
 ## Fora de escopo
-- Negar por padrão (R2-SEC-02) e CSRF (R2-SEC-03).
-- Reescrever o inventory além do item 5.
-- Trocar o armazenamento de sessão (arquivos para banco ou Redis).
+- Ligar o `enforce` do CSRF ou da AccessPolicy (R3).
+- As decisões humanas já registradas nos Handoffs do R2-SEC-01, 02 e 03 (br-nham, sessões antigas em disco, gerente com mais de um papel, TLS, cache de HTML, Sentry).
 
 ## Critérios de aceite
-- [ ] Login com usuário inexistente devolve "usuário inválido", sem erro do PHP, com teste.
-- [ ] `generateCacheKey()` usa o id numérico; a mudança de chaves está no `CHANGELOG.md`.
-- [ ] O `FoodrequestController` não mexe mais em `loginInfos`, ou o motivo está registrado.
-- [ ] A sessão não guarda registros do ActiveRecord em `usersSchools`.
-- [ ] O gerente não grava saída em outra escola, com teste.
-- [ ] A regra de tenant divergente do `Controller::init` está num método testado do `WebUser`.
+- [x] O método do log e da validação vem do `REQUEST_METHOD`, com teste (`RequestMethodTest`).
+- [x] Login de usuário inexistente não gera aviso do PHP, com teste (`UserIdentityTest`).
+- [x] A regra de tenant divergente está num método testado do `WebUser`.
+- [x] O `fetch` do `batchclose` (verificado no navegador) e o XHR do plano de curso mandam o header.
+- [x] Nenhum controller fora do `Controller` na baseline (`controllersOutsideBase` vazio).
+- [x] As 10 ações do `ManagementschoolController` respondem 200 (antes: 500), com dados de exemplo e sem dados.
 
 ## Como verificar
 ```bash
@@ -94,7 +100,44 @@ composer lint && composer analyse
 composer test:unit -- --filter Shared
 composer test:integration -- --filter Shared
 ```
-Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação antes de rodar.
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+Itens 1 a 8 da tabela. Arquivos novos: `RequestMethod.php`, `RequestMethodTest.php`, `UserIdentityTest.php` e os cards R2-SEC-05 e R2-SEC-06.
+
+### Decisões
+- **`RequestMethod` em vez de duas cópias:** o `TagHttpRequest` (R2-SEC-03) já tinha a correção; o `Controller.php` ganhou a mesma, pela mesma classe, com o modificador `D` no padrão (um `$` sem ele aceita uma quebra de linha no fim).
+- **`generateCacheKey` removido e não consertado:** sem chamadores, consertar não muda nada para ninguém. O R2-SEC-01 pedia só para registrar.
+- **`UserIdentity`:** a descrição original ("dá erro") era exagerada. Em PHP 8.3 a leitura de `$record->password` com `$record` nulo é um **aviso**, não um erro: o login já respondia "Usuário ou senha incorretos" (verificado no navegador, antes e depois). O teste prova o aviso: sem a guarda, o PHPUnit reporta o aviso na linha da leitura (`failOnWarning` reprova o CI). O ganho é tirar ruído dos logs e do Sentry (um aviso por tentativa de login com usuário inexistente).
+- **`ManagementschoolController` estende o `Controller`:** o `Controller` define `$layout = '//layouts/fullmenu'`, que passaria por cima do layout do módulo; por isso `$layout = null` (a lista de CSS e o layout são os mesmos antes e depois, medido no navegador). Mudança para quem usa a ilha logado: passa a ter o timeout por inatividade e o Sentry do `Controller` (como o `DefaultController` do mesmo módulo já tem). Visitante com AJAX recebe 401 JSON **antes e depois** (medido por curl nas duas versões; o Guardião supôs que antes recebia os dados, mas o 401 já vinha de outro ponto), então não há exposição fechada aqui.
+- **O 500 das telas, resolvido a pedido (ilha depreciada, alteração livre):**
+  1. `components/views/sideInfo.php` (o painel lateral que o layout renderiza **depois** do conteúdo) tinha ternários aninhados sem parênteses, que são erro de sintaxe no PHP 8: a página saía cortada com status 500, sem nada no log da aplicação (é o arquivo que o `ci:lint` excluía). Viraram `if/elseif`, que era a intenção (no PHP 7 o ternário aninhado era avaliado da esquerda para a direita e dava um resultado diferente do pretendido).
+  2. As consultas de notas liam `grade.grade1..4`, `recovery_grade1..4` e `recovery_final_grade`, colunas que a tabela `grade` não tem mais (as notas por bimestre ficam em `grade_results`: `grade_1..4`, `rec_partial_1..4`, `rec_final`). Portei os nomes (`grade_N`, `rec_partial_N`, `rec_final`) e a tabela nas 7 consultas. **A equivalência semântica `recovery_gradeN` para `rec_partial_N` é uma suposição**: conferi com dados de exemplo (nota 4 com recuperação 6 conta como aprovada, 100%), mas ninguém do negócio validou. A ilha é depreciada (R7-RESULTSMANAGEMENT).
+  3. Duas divisões por zero (erro no PHP 8): `actionLoadDataForEvolution` quando não há notas no bimestre, e os percentuais do `sideInfo.php` quando nenhuma escola tem estrutura cadastrada. Ficam em 0.
+- **Gates da CI desta rodada:** o Guardião reprovou a primeira versão por dois checks vermelhos: (a) a baseline do PHPStan legacy tinha uma entrada para o `getRoles()` do `generateCacheKey` removido (`reportUnmatchedIgnoredErrors`), removida; (b) o Semgrep marcou `createCommand($sql)` em `actionLoadPerformanceChartData` (falso positivo: os filtros vêm de `buildInCondition()`, só placeholders), com `// nosemgrep: tag-php-sql-injection-command-or-query` e a justificativa na linha de cima (o repositório não tinha precedente de `nosemgrep`; a alternativa é ajustar a regra em `.semgrep/`, arquivo do coordenador).
+- **`FoodrequestController`:** a linha removida só era no-op para chamador sem sessão; para um usuário logado que chamasse o endpoint ela apagava o `loginInfos` dele. Remover é benéfico, e o golden master de foods não depende dela. (`tests/Integration/Foods/GoldenMaster/README.md` e `FoodsKnownBugsTest.php` ainda citam "L260"; estão fora do escopo.)
+- **`composer.json`:** o `ci:lint` ainda exclui `sideInfo.php` do `parallel-lint`. O arquivo agora passa; a exclusão pode sair (arquivo do coordenador, fora do `write_scope`).
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `composer test:unit` | 241 testes, ok (2 incompletos que já existiam). Novos: 14 de `RequestMethodTest` |
+| `composer test:integration` | 138 testes, ok (10 incompletos que já existiam). Novos: 4 de `endForeignSession`, 2 de `UserIdentityTest` |
+| Mutações | sem a guarda do `UserIdentity`: aviso do PHP na linha 18 (reprova com `failOnWarning`); `endForeignSession` sem encerrar: 2 falhas; `RequestMethod` sem o `D`: 1 falha |
+| `composer lint` | `app/src` ok; `php -l` ok nos arquivos tocados (inclusive o `sideInfo.php`) |
+| `composer analyse` | src: sem erros. legacy: sem o aviso de entrada não casada da baseline (os 4 erros que sobram no meu container são do `sedsp/usecases/tests`, com caminhos do Windows, e não aparecem no CI) |
+| curl, stack efêmera, antes e depois | POST de visitante com `_method` contendo quebra de linha: **antes** o log ganhou a linha `FAKE [ERROR] [SECURITY.ACCESS] LINHA FORJADA` e `method=GET`; **depois** 0 linhas forjadas e `method=POST`. Login de usuário inexistente: "Usuário ou senha incorretos" nos dois |
+| Navegador, `batchclose` | com o código novo o `fetch` POST envia `X-CSRF-Token` igual ao do `<meta>`; com o código da base, o header não vai (`null`) |
+| resultsmanagement, antes e depois (curl logado e navegador) | **antes:** as 3 telas e 4 das 7 ações JSON davam 500 (`Unknown column 'g.grade1'`, ParseError do `sideInfo.php` e divisão por zero). **depois:** as 10 ações dão 200. Com 2 linhas de exemplo em `grade_results`, `loadPerformanceChartData` devolve as notas por bimestre, `loadDataForProficiency` conta por faixa e `loadDataForEvolution` dá `{g1:50.0, g2:100.0, g3:50.0, g4:0.0}` |
+| Playwright smoke + visual (superuser), modo log | 57 passaram, 1 pulado, 0 diferença visual. A página `resultsmanagement-index` estava registrada como defeito conhecido (500 cortado antes do `sideInfoWidget`, R1-QA-01) e o teste passou a falhar com "Expected to fail, but passed": tirei o `knownIssue` de `islands.spec.ts` e gerei o snapshot visual na imagem do Playwright (estável em duas execuções) |
+
+### Pendências
+- O `XMLHttpRequest` do plano de curso (`courseplan/resources/_initialization.js`) leva o header pelo mesmo padrão, mas não foi exercitado no navegador (o envio depende da validação do formulário): conferido só por leitura e `node --check`. O `FormData` dele já leva o campo do `CActiveForm`.
+- O snapshot visual novo (`resultsmanagement-index.png`) foi gerado na imagem `mcr.microsoft.com/playwright:v1.65.1-noble` contra a stack semeada, a mesma do CI.
+- A equivalência `recovery_gradeN` para `rec_partial_N` nas consultas do resultsmanagement é uma suposição (ver Decisões).
+- O `ci:lint` do `composer.json` ainda exclui o `sideInfo.php` (coordenador).
+- R2-SEC-05 e R2-SEC-06 (rascunhos).
+
+### Riscos
+- Baixo para tudo, exceto o resultsmanagement: as telas passam de 500 para funcionando, com a suposição das colunas de recuperação acima. O log de acesso de visitante passa a mostrar o método real.

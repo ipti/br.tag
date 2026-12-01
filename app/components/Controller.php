@@ -13,8 +13,9 @@ use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Infrastructure\Yii\AccessDecision;
 use Tag\Shared\Infrastructure\Yii\AccessPolicy;
 use Tag\Shared\Infrastructure\Yii\AccessPolicyMode;
-use Tag\Shared\Infrastructure\Yii\PublicRoutes;
 use Tag\Shared\Infrastructure\Yii\ContainerComponent;
+use Tag\Shared\Infrastructure\Yii\PublicRoutes;
+use Tag\Shared\Infrastructure\Yii\RequestMethod;
 use Tag\Shared\Infrastructure\Yii\UserContextFactory;
 use Tag\Shared\Infrastructure\Yii\WebUser;
 
@@ -53,8 +54,8 @@ class Controller extends CController
         // Só vale para o WebUser: a ilha schoolreport usa o CWebUser e os dois controllers do enrollmentonline não
         // chamam parent::init().
         $webUser = Yii::app()->user;
-        if ($webUser instanceof WebUser && !$webUser->isGuest && !$webUser->belongsToCurrentTenant()) {
-            $webUser->logout();
+        if ($webUser instanceof WebUser) {
+            $webUser->endForeignSession();
         }
 
         if (!Yii::app()->user->isGuest) {
@@ -124,7 +125,7 @@ class Controller extends CController
             Yii::log(sprintf(
                 'Visitante em rota fora da lista pública: route=%s method=%s ajax=%d mode=%s',
                 $route,
-                Yii::app()->request->getRequestType(),
+                RequestMethod::fromServer($_SERVER['REQUEST_METHOD'] ?? null),
                 Yii::app()->request->getIsAjaxRequest() ? 1 : 0,
                 $mode->value,
             ), CLogger::LEVEL_WARNING, 'security.access');

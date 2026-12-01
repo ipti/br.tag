@@ -528,6 +528,11 @@ $("#save").on('click', function () {
         var formEl = document.getElementById('course-plan-form');
         var xhr = new XMLHttpRequest();
         xhr.open('POST', window.location.href);
+        // O prefilter do jQuery (common.js) não cobre o XMLHttpRequest: o token do <meta csrf-token> vai no header.
+        var csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        if (csrfMeta) {
+            xhr.setRequestHeader('X-CSRF-Token', csrfMeta.content);
+        }
         xhr.withCredentials = true;
         xhr.onload = function () {
             window.location.replace(xhr.responseURL || window.location.href);

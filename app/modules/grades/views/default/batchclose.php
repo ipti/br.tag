@@ -32,7 +32,12 @@ $cs->registerCssFile($baseUrl . '/css/sagres.css');
 <script>
     function closeClassroom(classroomId) {
         $(`#${classroomId}`).append("Loading...");
-        fetch(`?r=grades/default/ClassClosure&classroomId=${classroomId}`, { method: "POST" })
+        // O prefilter do jQuery (common.js) não cobre o fetch: o token do <meta csrf-token> vai no header.
+        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+        fetch(`?r=grades/default/ClassClosure&classroomId=${classroomId}`, {
+            method: "POST",
+            headers: csrfMeta ? { "X-CSRF-Token": csrfMeta.content } : {},
+        })
             .then(async (response) => {
                 const parse = await response.json();
                 if (parse.hasOwnProperty("success")) {

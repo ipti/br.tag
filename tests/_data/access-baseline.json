@@ -303,8 +303,6 @@
         "wizard/configuration/student",
         "wizard/default/index"
     ],
-    "controllersOutsideBase": [
-        "app/modules/resultsmanagement/controllers/ManagementschoolController.php"
-    ],
+    "controllersOutsideBase": [],
     "_comment": "Actions que um visitante alcan\u00e7a hoje e que n\u00e3o est\u00e3o na lista p\u00fablica (app/config/public-routes). S\u00f3 pode encolher (AccessPolicyCoverageTest). ACCESS_BASELINE_UPDATE=1 remove o que foi protegido."
 }

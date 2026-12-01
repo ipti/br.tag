@@ -155,16 +155,6 @@ class TagUtils extends CApplicationComponent
         return strtoupper(INSTANCE) === strtoupper($instance);
     }
 
-    public static function generateCacheKey($prefix = 'cache'): string
-    {
-        $schoolId = Yii::app()->user->getState('school');
-        $year = Yii::app()->user->getState('year');
-        $roles = Yii::app()->authManager->getRoles(Yii::app()->user->id);
-        $role = !empty($roles) ? key($roles) : 'default_role';  // Valor padrão
-
-        return $prefix . '_' . $role . '_' . $year . '_' . $schoolId;
-    }
-
     /**
      * @var CActiveRecord $record
      */

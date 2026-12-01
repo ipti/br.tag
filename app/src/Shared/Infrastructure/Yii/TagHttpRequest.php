@@ -19,11 +19,9 @@ use function is_array;
 use function is_file;
 use function is_string;
 use function mb_substr;
-use function preg_match;
 use function preg_replace;
 use function sprintf;
 use function strlen;
-use function strtoupper;
 
 /**
  * Requisição web do TAG: o `CHttpRequest` do Yii com a validação de CSRF em dois modos e com o token aceito também
@@ -134,15 +132,11 @@ class TagHttpRequest extends CHttpRequest
     }
 
     /**
-     * O método HTTP real. O `getRequestType()` do Yii devolve o `_method` do corpo, que é controlado por quem chama
-     * (um POST com `_method=PUT` conta como PUT, e `_method[]=x` quebra o `strtoupper`). A validação e o log usam
-     * o método da requisição, só letras e em maiúsculas.
+     * O método HTTP real (nunca o `_method` do corpo; ver `RequestMethod`).
      */
     protected function requestMethod(): string
     {
-        $method = $_SERVER['REQUEST_METHOD'] ?? '';
-
-        return is_string($method) && preg_match('/^[A-Za-z]{1,10}$/', $method) === 1 ? strtoupper($method) : '';
+        return RequestMethod::fromServer($_SERVER['REQUEST_METHOD'] ?? null);
     }
 
     protected function isWriteRequest(): bool

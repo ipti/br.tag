@@ -257,7 +257,6 @@ class FoodrequestController extends Controller
         $requestIsFinished = $this->checkItemsReceived($requestId);
 
         if ($requestIsFinished) {
-            Yii::app()->user->setState('loginInfos', null);
             $request->status = 'Finalizada';
 
             if ($request->save()) {
