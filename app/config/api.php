@@ -44,13 +44,13 @@ $components['urlManager'] = [
     'useStrictParsing' => true,
     'routeVar' => '__route',
     'rules' => [
-        // As rotas REST de api/v1 entram nos cards seguintes (R3-API-02 em diante).
+        ['api/v1/ping/index', 'pattern' => 'api/v1/ping', 'verb' => 'GET'],
     ],
 ];
 
-// Instanciação preguiçosa; a classe nasce no R3-API-02.
+// Usuário em memória da API (R3-API-02): sem sessão, sem PHPSESSID.
 $components['user'] = [
-    'class' => 'Tag\\Shared\\Infrastructure\\Yii\\ApiWebUser',
+    'class' => \Tag\Shared\Infrastructure\Yii\ApiWebUser::class,
 ];
 
 // Sem action HTML web de erro: ApiWebApplication formata tudo como application/problem+json.
@@ -108,7 +108,9 @@ return [
     'preload' => $main['preload'],
     'import' => $imports,
     'modules' => [
-        // Módulo `api` entra no R3-API-02; sem gii e sem módulos web.
+        'api' => [
+            'class' => \Tag\Api\ApiModule::class,
+        ],
     ],
     'components' => $components,
     'params' => $main['params'],

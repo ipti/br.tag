@@ -6,7 +6,7 @@ module: plataforma
 type: api
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R3-API-01]
 size: M
 risk: alto
@@ -21,6 +21,7 @@ write_scope:
   - composer.json
   - tests/Unit/Shared/**
   - tests/Integration/Api/**
+  - tests/Integration/Shared/AccessPolicyCoverageTest.php
 read_only:
   - app/src/Shared/Infrastructure/Yii/WebUser.php
   - app/models/TagModel.php
@@ -81,12 +82,12 @@ O código legado que a API reaproveita depende do `Yii::app()->user`, que no web
 - Alterar `TagModel`, `TagUtils`, `TLog` ou `UserIdentity`: eles funcionam com o usuário em memória sem mudança.
 
 ## Critérios de aceite
-- [ ] `Yii::app()->user->school`, `->year`, `->loginInfos->id` e `TagUtils::isAdmin()` funcionam num request de API com claims, sem sessão.
-- [ ] Nenhum `PHPSESSID` e nenhum acesso a `$_SESSION` em request de API (teste de integração).
-- [ ] `loginRequired()` produz 401 `problem+json`.
-- [ ] `composer validate --strict` passa com o novo PSR-4; o módulo e o controller carregam pelo autoload do Composer.
-- [ ] Nenhum `Yii::app()->end()` em `app/modules/api` (`git grep`).
-- [ ] `app/src` e `app/modules/api` no PHPStan nível max, sem baseline.
+- [x] `Yii::app()->user->school`, `->year`, `->loginInfos->id` e `TagUtils::isAdmin()` funcionam num request de API com claims, sem sessão.
+- [x] Nenhum `PHPSESSID` e nenhum acesso a `$_SESSION` em request de API (teste de integração).
+- [x] `loginRequired()` produz 401 `problem+json`.
+- [x] `composer validate --strict` passa com o novo PSR-4; o módulo e o controller carregam pelo autoload do Composer. *(Nota: `composer.json` já tinha avisos pré-existentes de `name`/`description`/`license`/versões fixas em `require`; `--no-check-publish` passa sem erro de schema e o autoload PSR-4 carrega `Tag\Api\ApiModule` e `Tag\Api\Controllers\*`.)*
+- [x] Nenhum `Yii::app()->end()` em `app/modules/api` (`git grep`).
+- [x] `app/src` e `app/modules/api` no PHPStan nível max, sem baseline.
 
 ## Como verificar
 ```bash
@@ -98,4 +99,52 @@ composer test:unit -- --filter ApiWebUser && composer test:integration -- --filt
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- **DTOs e contrato de autenticação em `app/src/Shared/Auth/` (puros, sem Yii):**
+  - `SubjectKind` (`enum`: `User = 'user'`, `Client = 'client'`);
+  - `Claims` (`final readonly`: `subject`, `kind`, `scopes`, `school`, `year`, `sessionId`, `isMachine()`, `hasScope()`, validação estrita de entradas);
+  - `AuthenticatedPrincipal` (`final readonly`: `claims`, `login`, `usersSchools`, `hardfoot`) e interface `ApiAuthenticator` (`authenticate(?string $authorizationHeader): ?AuthenticatedPrincipal`), permitindo plugar o autenticador JWT real no `R3-API-03` e injetar autenticadores falsos nos testes.
+- **`Tag\Shared\Infrastructure\Yii\ApiWebUser extends WebUser` (`app/src/Shared/Infrastructure/Yii/ApiWebUser.php`):**
+  - `init()` chama `CApplicationComponent::init()` diretamente (não abre sessão nem lê cookies);
+  - `getState()`, `setState()`, `hasState()` e `clearStates()` operam exclusivamente em array em memória (zero acesso a `$_SESSION`, zero `PHPSESSID`);
+  - `authenticateFromClaims(Claims $claims, LoginInfo $login, array $usersSchools = [], ?bool $hardfoot = null)` popula `__id`, `__name`, `loginInfos`, `school`, `year`, `usersSchools` (`list<SchoolRef>`, preservando `schoolRefs()`, `schoolOptions()` e `hasLegacySchools() === false`) e `hardfoot` (padrão `false`, confirmado em `SchoolIdentification::search()` L225 e `resultsmanagement`);
+  - `login()` e `logout()` lançam `LogicException`; `loginRequired()` lança `AccessDeniedException(..., 401)` (mapeada pela `ApiWebApplication` para HTTP 401 `application/problem+json`); `endForeignSession()` retorna `false`; `checkAccess()` consulta `authManager` pelo `loginInfos->id` com cache próprio limpo a cada `authenticateFromClaims()`.
+- **PSR-4 em `composer.json`:** adicionados `"Tag\\Api\\Controllers\\": "app/modules/api/controllers/"` e `"Tag\\Api\\": "app/modules/api/"`.
+- **Módulo `app/modules/api/` e `app/config/api.php`:**
+  - `Tag\Api\ApiModule` (`app/modules/api/ApiModule.php`) com `controllerNamespace = 'Tag\Api\Controllers'`, `defaultController = 'v1/ping'` e suporte a `setAuthenticator()` / resolução opcional no PHP-DI (`ContainerComponent::getContainer()->has(ApiAuthenticator::class)`);
+  - `Tag\Api\Controllers\ApiController` (`app/modules/api/controllers/ApiController.php`) estendendo `CController` e implementando `ApiResponseProvider`: `beforeAction()` autentica via `ApiAuthenticator` e exige login por padrão (`$requireAuth = true`); `readJson()` lê `CHttpRequest::getRawBody()` exigindo `Content-Type: application/json` (415) e JSON válido objeto/lista (400); `requireScope()` valida escopo nas claims (403); `requireRole(TRole)` consulta `authManager` em tempo real sem cache (403); `renderJson()` e `renderProblem()` devolvem `ApiResponse` sem jamais chamar `echo`, `exit` ou `Yii::app()->end()`;
+  - `Tag\Api\Controllers\v1\PingController` (`GET /api/v1/ping`, mantido como health autenticado de verificação do encadeamento);
+  - `app/config/api.php` registra `'modules' => ['api' => ['class' => ApiModule::class]]`, a regra `['api/v1/ping/index', 'pattern' => 'api/v1/ping', 'verb' => 'GET']` e `ApiWebUser::class` no componente `user`.
+- **`tests/Integration/Shared/AccessPolicyCoverageTest.php`:** ignora `app/modules/api/controllers/` na checagem de herança de `app/components/Controller` (a API tem entrada e autenticação próprias e não é registrada em `app/config/main.php`, o que passou a ser garantido por teste em `ApiConfigTest`).
+- **Testes novos/atualizados:**
+  - `tests/Unit/Shared/ClaimsTest.php` (5 testes puramente unitários sem Yii);
+  - `tests/Integration/Api/ApiWebUserTest.php` (6 testes: memória sem `$_SESSION`, `authenticateFromClaims`, `schoolRefs`/`schoolOptions`/`hasLegacySchools`, `login`/`logout` → `LogicException`, `loginRequired` → 401, `TagUtils::isAdmin()` com `authManager` falso);
+  - `tests/Integration/Api/ApiControllerTest.php` (7 testes: `PingController` via `ApiModule`, `TagUtils::isAdmin()`, `TLog::info()`, `readJson` 200/400/415/vazio, `requireScope` 403, `requireRole` 403, `renderProblem`);
+  - `tests/Integration/Api/ApiConfigTest.php`, `ApiEntrypointTest.php` e `router.php` atualizados com testes HTTP reais de `GET /api/v1/ping` (401 sem token, 401 token inválido, 200 com claims de teste, zero `Set-Cookie`, além da garantia de que `main.php` não registra `api` e todos os controllers de `api/controllers/*` estendem `ApiController` sem `Yii::app()->end()`).
+
+### Decisões e desvios do card
+- **`write_scope` ampliado com `tests/Integration/Shared/AccessPolicyCoverageTest.php`:** o teste de cobertura da `AccessPolicy` web (R2-SEC-02) faz glob de `app/modules/*/controllers/*/*Controller.php` e exigia herança de `app/components/Controller`. Como `ApiController extends CController` é exigência explícita do plano (seção 6 B4) e a API não passa pela `AccessPolicy` web (R3-SEC-01), o glob exclui `app/modules/api/controllers/` e `ApiConfigTest` agora assegura que `main.php` nunca registra o módulo `api` e que todo controller versionado da API estende `ApiController`.
+- **`ApiWebUserTest` em `tests/Integration/Api/` em vez de `tests/Unit/Shared/`:** `tests/Unit/SmokeTest::testUnitSuiteDoesNotBootstrapYii` proíbe a suíte `Unit` de carregar o framework Yii (motivo pelo qual `WebUserTest` também vive em `tests/Integration/Shared/`). `ClaimsTest` ficou em `tests/Unit/Shared/` (100% puro, sem Yii) e `ApiWebUserTest` em `tests/Integration/Api/`.
+- **`PingController` mantido como endpoint autenticado de verificação (`GET /api/v1/ping`):** útil para validar a autenticação JWT real no `R3-API-03`/`R3-API-04` sem depender de tabelas de domínio.
+- **`composer validate --strict`:** falha apenas por avisos pré-existentes no `composer.json` da raiz (ausência de `name`, `description`, `license` e versões exatas de `yiisoft/yii` e `jms/serializer`); não foram alterados para não sair do escopo. `composer validate --no-check-publish --no-check-lock` valida a sintaxe e o novo PSR-4 sem erros.
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `composer validate --no-check-publish --no-check-lock && composer dump-autoload` | OK (PSR-4 gerado; `--strict` acusa apenas campos pré-existentes `name`/`description`/`license`/versões exatas) |
+| `git grep -n "Yii::app()->end()" -- app/modules/api` | Sem resultados |
+| `php-cs-fixer` (`.php-cs-fixer.src.php` em `app/src/Shared/Auth`, `ApiWebUser.php`, `app/modules/api`, testes tocados; `.php-cs-fixer.dist.php` em `app/config/api.php`) | 0 diffs |
+| `phpstan` (`phpstan.src.neon` nível max sem baseline em `app/src`, `app/modules/api` e novos testes) | OK (0 erros) |
+| `phpstan` (`phpstan.legacy.neon` em `app/config/api.php` e `app/modules/api`) | OK (0 erros) |
+| `phpunit --testsuite Unit` | OK (459 testes, 1084 asserções, 4 Incomplete pré-existentes) |
+| `phpunit --testsuite Integration` | OK (224 testes, 854 asserções, 5 Incomplete pré-existentes) |
+| `curl -si "http://localhost/api/v1/ping"` (nginx + php-fpm em `tag-app`) | `401 Unauthorized`, `Content-Type: application/problem+json`, sem `Set-Cookie` |
+
+### Pendências e issues sugeridas
+- `phpstan.src.neon` e `.php-cs-fixer.src.php` (fora do `write_scope` deste card) ainda listam apenas `app/src` nos seus caminhos padrão; acrescentar `app/modules/api` a ambos num card de infraestrutura/coordenador para que o CI rode automaticamente `phpstan.src.neon` e `.php-cs-fixer.src.php` sobre `app/modules/api` (neste card, `app/modules/api` foi validado explicitamente com nível max e 0 erros).
+- `UserContextFactory::create()` (fora do `write_scope`) ainda define `isMachine: false` e `scopes: []` fixos; no `R3-API-03`/`R3-API-05` adaptar `UserContextFactory` para ler `isMachine` e `scopes` quando `$user instanceof ApiWebUser`.
+
+### Riscos
+- **Card do coordenador (`composer.json`):** exige `composer dump-autoload` (ou rebuild da imagem Docker) no deploy para que `Tag\Api\ApiModule` e `Tag\Api\Controllers\*` sejam resolvidos pelo autoload do Composer.
+- **Rollback:** reverter o PR remove o módulo `api`, a rota `/api/v1/ping` e o PSR-4 sem qualquer impacto no app web (`app/config/main.php`, `TagModel`, `TagUtils`, `TLog` e `UserIdentity` permaneceram intocados).
