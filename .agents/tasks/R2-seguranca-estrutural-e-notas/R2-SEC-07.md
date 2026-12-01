@@ -59,9 +59,10 @@ Saiu do R2-SEC-05 (que só prendeu o **gerente** à escola da sessão na saída 
 **Decididas em 2026-12-01 pelo responsável pelo plano:**
 - **Quem opera o central:** o **administrador** gerencia o Almoxarifado Central (entrada, saída, transferência para escola e aprovação de requisição). O gerente nunca movimenta o central.
 - **Gerente:** fica **amarrado à escola dele**, em todas as actions. Consequência registrada aqui (o responsável não falou do caso, então confirme no Handoff): gerente **sem escola** na sessão não opera nada e responde 403, em vez de cair no central.
-- **Administrador e a escola:** para **ver o estoque de uma escola** o administrador precisa **selecionar a escola**; a listagem não mistura mais todas as escolas e o central numa lista só (hoje, `MovementController::actionIndex` só filtra para o gerente e o administrador vê tudo junto). Em aberto para a análise: a seleção é a escola da sessão (o seletor do menu) ou um filtro da própria tela, e como se escolhe "Almoxarifado Central" (hoje é a opção de valor vazio).
+- **Administrador e a escola:** para **ver o estoque de uma escola** o administrador precisa **selecionar a escola**; a listagem não mistura mais todas as escolas e o central numa lista só (hoje, `MovementController::actionIndex` só filtra para o gerente e o administrador vê tudo junto). **A seleção é a escola da sessão**, a do seletor do menu (`fullmenu.php`, que grava o estado `school` pelo `SiteController::actionChangeSchool`): o estoque do administrador passa a seguir `user->school`, como o do gerente já segue. No login o administrador já recebe a primeira escola ativa, então nunca fica "sem seleção" por esse caminho.
 
 **Ainda em aberto (a análise do passo 1 alimenta):**
+- **Como o administrador escolhe o "Almoxarifado Central"**: o seletor do menu lista só escolas ativas (`SchoolRefFactory::fromSchools`), então não há como selecionar o central por ele, e pôr o central ali mudaria a escola da sessão para o sistema inteiro (notas, turmas etc.). Opções a avaliar: uma opção própria do módulo inventory (aba ou alternador "Central / Escola selecionada" nas telas de estoque, histórico e transferência) ou o central como unidade de estoque na modelagem abaixo. Depende do modelo de dados.
 - **Modelo de dados**: o central vira uma linha de verdade (por exemplo uma "escola" ou unidade de estoque própria, com chave e nome), ou continua `NULL` com regras explícitas e um índice que o proteja? A escolha muda migration, consultas, views e o histórico já gravado. É a decisão central do card.
 - **Dados existentes**: o que fazer com linhas duplicadas de estoque central e com movimentações antigas com `NULL`.
 
@@ -73,7 +74,7 @@ O estoque central tem representação e dono definidos, e nenhum papel movimenta
 2. Escrever a migration (SQL idempotente em `app/migrations/<versão>/`, `composer migrate:dry` antes) conforme a decisão, com o preenchimento dos dados existentes.
 3. Centralizar a regra "qual estoque este usuário pode movimentar" numa classe testada (em `app/src/Inventory/`), usada por `createEntry`, `createExit`, `transfer` e `RequestController::actionApprove`, no lugar do `school_inep_fk` vindo do POST. Reaproveitar o `Tag\Shared\Auth\SchoolScope` do R2-SEC-05 no que servir.
 4. Trocar o `$model->attributes = $_POST[...]` por atribuição só dos campos que o formulário envia; `type` e `user_id` vêm do servidor.
-5. **Listagem do administrador:** `MovementController::actionIndex` (estoque e alerta de estoque baixo), `history` e a busca de `InventoryStock`/`InventoryMovement` passam a filtrar pela escola selecionada pelo administrador (ou pelo central, quando a modelagem decidir como escolhê-lo); sem seleção, não lista tudo misturado. O gerente continua filtrado pela escola da sessão. Atualize `docs/modules/inventory/` e a nota de release (muda o que o administrador vê).
+5. **Listagem do administrador:** `MovementController::actionIndex` (estoque e alerta de estoque baixo), `history` e a busca de `InventoryStock`/`InventoryMovement` passam a filtrar pela escola da sessão (`user->school`, o seletor do menu) também para o administrador, ou pelo central quando a modelagem decidir como escolhê-lo; nunca listam tudo misturado. O gerente continua filtrado pela escola da sessão. Atualize `docs/modules/inventory/` e a nota de release (muda o que o administrador vê).
 6. Teste de integração por papel (administrador, gerente com escola, gerente sem escola) e escola postada diferente da sessão, em cada action; nota no `CHANGELOG.md`.
 
 ## Fora de escopo
@@ -83,7 +84,7 @@ O estoque central tem representação e dono definidos, e nenhum papel movimenta
 ## Critérios de aceite
 - [ ] Decisão sobre o modelo do central registrada neste card antes do código.
 - [ ] Só o administrador movimenta o central (entrada, saída, transferência, aprovação de requisição); o gerente movimenta só a escola dele; gerente sem escola recebe 403. Com teste de integração por action.
-- [ ] O administrador só vê o estoque (e o alerta de estoque baixo) da escola que selecionou; o gerente, o da escola dele.
+- [ ] O administrador só vê o estoque (e o alerta de estoque baixo) da escola selecionada no menu (`user->school`); o gerente, o da escola dele.
 - [ ] `type`, `user_id` e `quantity` não vêm sem validação do POST.
 - [ ] A migration passa no `composer migrate:dry` e é idempotente.
 
