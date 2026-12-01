@@ -22,6 +22,9 @@ write_scope:
   - tests/e2e/**
   - tests/Unit/Shared/Frontend/DesignTokensParityTest.php
   - tests/Unit/Shared/Frontend/PagesIndexTest.php
+  - .agents/rules/design-system-usage.md
+  - .agents/skills/tag-ui-refactor/SKILL.md
+  - .claude/skills/tag-ui-refactor/SKILL.md
 read_only:
   - frontend/styles/main.scss
   - app/components/utils/TFrontend.php
@@ -115,4 +118,4 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 
 **Depreciações restantes:** nenhuma.
 
-**Sugestões para o coordenador (fora do `write_scope`):** atualizar `.agents/rules/design-system-usage.md` ("Import rule") e `.agents/skills/tag-ui-refactor/SKILL.md` (e o espelho em `.claude/skills/`), que ainda mandam "importar" o parcial novo em `main.scss`: o texto certo é "acrescentar um `@use` em `main.scss`, na ordem desejada, antes de `helpers`; no topo do parcial, `@use '<caminho>/abstracts' as *;` se usar tokens ou mixins; e, em `@extend`, só estender seletor do mesmo arquivo ou de um módulo que ele carrega".
+**Regra e skill (autorizado pelo coordenador):** `.agents/rules/design-system-usage.md` ganhou a seção "Module rule" no lugar da "Import rule" (`@use` em `main.scss` antes de `helpers`; `@use '<caminho>/abstracts' as *;` no topo de quem usa tokens ou mixins; `pages/_index.scss` com `@forward`; `@extend` só dentro do arquivo ou de módulo carregado; não silenciar depreciação). `.agents/skills/tag-ui-refactor/SKILL.md` e o espelho `.claude/skills/tag-ui-refactor/SKILL.md` (editado à mão, igual à fonte; o `composer agents:sync` roda no `tag-app` do checkout principal) apontam para ela.

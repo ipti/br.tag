@@ -22,7 +22,7 @@ Use this when touching legacy Bootstrap-heavy views or repeated inline styles.
 2. Look for existing TAG class usage in nearby modules or views.
 3. Search whether the page also depends on Bootstrap-like table or grid JS behavior before changing markup classes.
 4. Replace with verified TAG classes instead of guessed mappings.
-5. If styles repeat or are non-trivial, move them into SASS (if adding a new partial under `sass/scss/components/`, import it in `sass/scss/main.scss` before `_helpers.scss`).
+5. If styles repeat or are non-trivial, move them into SASS (if adding a new partial under `sass/scss/components/`, add a `@use` to `sass/scss/main.scss` before `helpers`; if the partial uses tokens or mixins, start it with `@use '../abstracts' as *;`; `@extend` only a selector from the same file or a loaded module; see the module rule in `.agents/rules/design-system-usage.md`).
 6. If SASS changed, run `composer run sass:build`.
 
 ## Verified class families
