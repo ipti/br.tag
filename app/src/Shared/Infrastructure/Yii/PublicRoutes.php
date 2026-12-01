@@ -35,7 +35,7 @@ use function trim;
 final class PublicRoutes
 {
     /** Segmentos `[a-z0-9_-]`, ao menos dois, com `*` só no último. */
-    private const ROUTE_PATTERN = '#^[a-z0-9_-]+(?:/[a-z0-9_-]+)+$|^[a-z0-9_-]+(?:/[a-z0-9_-]+)*/\*$#';
+    private const ROUTE_PATTERN = '#^[a-z0-9_-]+(?:/[a-z0-9_-]+)+$|^[a-z0-9_-]+(?:/[a-z0-9_-]+)*/\*$#D';
 
     /** @var list<string> */
     private readonly array $routes;
@@ -58,7 +58,7 @@ final class PublicRoutes
     }
 
     /**
-     * @throws InvalidArgumentException se a pasta não puder ser lida ou algum arquivo não devolver uma lista de rotas válidas
+     * @throws InvalidArgumentException se a pasta não existir ou não tiver arquivos, ou se algum arquivo não devolver uma lista de rotas válidas
      */
     public static function fromDirectory(string $directory): self
     {
@@ -66,6 +66,12 @@ final class PublicRoutes
         $files = glob($directory . '/*.php');
         if ($files === false) {
             throw new InvalidArgumentException(sprintf('Não foi possível ler a pasta de rotas públicas "%s".', $directory));
+        }
+
+        if ($files === []) {
+            // Pasta ausente ou sem nenhum arquivo: com o enforce ligado isso trancaria até o login. Falha em vez de
+            // virar uma lista vazia.
+            throw new InvalidArgumentException(sprintf('Nenhum arquivo de rotas públicas em "%s".', $directory));
         }
 
         sort($files);
@@ -76,7 +82,8 @@ final class PublicRoutes
                 continue;
             }
 
-            // `require` e não `require_once`: cada chamada precisa do valor devolvido pelo arquivo de configuração.
+            // `require` e não `require_once`: o `require_once` devolve `true` a partir da segunda leitura, e cada
+            // chamada precisa do valor devolvido pelo arquivo de configuração.
             $list = (static fn (string $path): mixed => require $path)($file); // NOSONAR
             if (!is_array($list)) {
                 throw new InvalidArgumentException(sprintf('O arquivo "%s" deve devolver uma lista de rotas.', $file));

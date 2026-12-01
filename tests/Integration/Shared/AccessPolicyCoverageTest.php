@@ -172,6 +172,26 @@ final class AccessPolicyCoverageTest extends TestCase
         self::assertSame([], $stale, 'Tire da baseline (controllersOutsideBase) o que já estende o Controller.');
     }
 
+    public function testNoControllerOverridesTheHookTheAccessPolicyRunsIn(): void
+    {
+        $overrides = [];
+        foreach (array_keys($this->controllerParents()) as $path) {
+            $source = (string) file_get_contents(dirname(__DIR__, 3) . '/' . $path);
+            if (preg_match('/function\s+(runActionWithFilters|run)\s*\(/', $source) === 1) {
+                $overrides[] = $path;
+            }
+        }
+        sort($overrides);
+
+        self::assertSame(
+            [],
+            $overrides,
+            "Controllers que sobrescrevem run() ou runActionWithFilters() podem escapar da AccessPolicy:
+  " . implode("
+  ", $overrides),
+        );
+    }
+
     /**
      * @return array<string, array<string, mixed>> rota em minúsculas para a action do inventário
      */

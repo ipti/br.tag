@@ -102,8 +102,9 @@ class Controller extends CController
 
         try {
             self::$accessPolicy ??= new AccessPolicy(PublicRoutes::fromDirectory(Yii::app()->getBasePath() . '/config/public-routes'));
-        } catch (InvalidArgumentException $e) {
-            // Em log nada pode mudar na resposta; em enforce uma lista quebrada não pode abrir o sistema.
+        } catch (Throwable $e) {
+            // Qualquer falha ao carregar a lista (formato inválido, erro de sintaxe no arquivo...): em log nada pode
+            // mudar na resposta; em enforce uma lista quebrada não pode abrir o sistema.
             Yii::log('Lista de rotas públicas inválida: ' . $e->getMessage(), CLogger::LEVEL_ERROR, 'security.access');
             if ($mode === AccessPolicyMode::Enforce) {
                 throw $e;

@@ -109,6 +109,8 @@ final class PublicRoutesTest extends TestCase
             'ponto' => ['site/login.php'],
             'query' => ['site/login?x=1'],
             'caminho acima' => ['../site/login'],
+            'quebra de linha no fim' => ["site/login
+"],
         ];
     }
 
@@ -145,9 +147,19 @@ final class PublicRoutesTest extends TestCase
         );
     }
 
-    public function testAnEmptyDirectoryLoadsNoRoute(): void
+    public function testAnEmptyDirectoryFailsInsteadOfBecomingAnEmptyList(): void
     {
-        self::assertSame([], PublicRoutes::fromDirectory($this->directory)->all());
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Nenhum arquivo de rotas públicas');
+
+        PublicRoutes::fromDirectory($this->directory);
+    }
+
+    public function testAMissingDirectoryFails(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        PublicRoutes::fromDirectory($this->directory . '/nao-existe');
     }
 
     public function testAFileThatDoesNotReturnAListFails(): void
