@@ -6,7 +6,7 @@ module: plataforma
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R2-SEC-03]
 size: M
 risk: medio

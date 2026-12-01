@@ -204,7 +204,7 @@ echo $html; ?>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position:static;">
                 <img src="<?php echo Yii::app()->theme->baseUrl; ?>/img/Close.svg" alt="" style="vertical-align: -webkit-baseline-middle">
             </button>
-            <h4 class="modal-title" id="myModalLabel"><?= Yii::t('timesheetModule.timesheet', 'Change Instructor') ?></h4>
+            <h4 class="modal-title" id="change-instructor-modal-label"><?= Yii::t('timesheetModule.timesheet', 'Change Instructor') ?></h4>
         </div>
         <div class="modal-body">
             <div class="row-fluid">
@@ -241,7 +241,7 @@ echo $html; ?>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position:static;">
                 <img src="<?php echo Yii::app()->theme->baseUrl; ?>/img/Close.svg" alt="" style="vertical-align: -webkit-baseline-middle">
             </button>
-            <h4 class="modal-title" id="myModalLabel"><?= yii::t('timesheetModule.index', 'Generate Another Timesheet') ?></h4>
+            <h4 class="modal-title" id="generate-another-timesheet-modal-label"><?= yii::t('timesheetModule.index', 'Generate Another Timesheet') ?></h4>
         </div>
         <form method="post">
             <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
@@ -266,7 +266,7 @@ echo $html; ?>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position:static;">
                 <img src="<?php echo Yii::app()->theme->baseUrl; ?>/img/Close.svg" alt="" style="vertical-align: -webkit-baseline-middle">
             </button>
-            <h4 class="modal-title" id="myModalLabel"><?= yii::t('timesheetModule.index', 'Add Schedule') ?></h4>
+            <h4 class="modal-title" id="add-schedule-modal-label"><?= yii::t('timesheetModule.index', 'Add Schedule') ?></h4>
         </div>
         <form method="post">
             <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
@@ -303,7 +303,7 @@ echo $html; ?>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position:static;">
                 <img src="<?php echo Yii::app()->theme->baseUrl; ?>/img/Close.svg" alt="" style="vertical-align: -webkit-baseline-middle">
             </button>
-            <h4 class="modal-title" id="myModalLabel">Ação não permitida</h4>
+            <h4 class="modal-title" id="unallowed-schedules-swap-modal-label">Ação não permitida</h4>
         </div>
         <form method="post">
             <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
