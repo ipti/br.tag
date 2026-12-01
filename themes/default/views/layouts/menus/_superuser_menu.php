@@ -2,7 +2,7 @@
     <?php if (TagUtils::checkAccess(['admin', 'reader', 'manager'])): ?>
     <li class="t-menu-item <?= strpos($_SERVER['REQUEST_URI'], " ?r=school") ? 'active' : '' ?>">
         <?php
-    if (count(Yii::app()->user->usersSchools) == 1) {
+    if (count(Yii::app()->user->schoolRefs()) == 1) {
         $schoolurl = Yii::app()->createUrl('school/school/update', array('id' => Yii::app()->user->school));
     }
 ?>

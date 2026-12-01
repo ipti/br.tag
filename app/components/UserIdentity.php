@@ -1,6 +1,7 @@
 <?php
 
-use Tag\Shared\Auth\LoginInfo;
+use Tag\Shared\Infrastructure\Yii\LoginInfoFactory;
+use Tag\Shared\Infrastructure\Yii\SchoolRefFactory;
 
 class UserIdentity extends CUserIdentity
 {
@@ -37,19 +38,20 @@ class UserIdentity extends CUserIdentity
             $this->errorCode = self::ERROR_PASSWORD_INVALID;
         } else {
             if (TagUtils::checkAccess(['admin', 'nutritionist', 'reader', 'guardian', 'superuser'], $record)) {
-                $userSchools = [];
                 $this->setState('hardfoot', false);
                 //@done s2 - mostrar apenas escolas ativas
-                $userSchools = SchoolIdentification::model()->findAllByAttributes(['situation' => '1'], ['select' => 'inep_id, name', 'order' => 'name']);
-                $school = isset($userSchools[0]) ? $userSchools[0]->inep_id : '';
+                $schools = SchoolIdentification::model()->findAllByAttributes(['situation' => '1'], ['select' => 'inep_id, name', 'order' => 'name']);
+                $userSchools = SchoolRefFactory::fromSchools($schools);
+                $school = isset($userSchools[0]) ? $userSchools[0]->inep : '';
             } else {
                 $this->setState('hardfoot', true);
-                $userSchools = $record->usersSchools;
+                $userSchools = SchoolRefFactory::fromLinks($record->usersSchools);
                 $school = isset($record->usersSchools[0]->school_fk) ? $record->usersSchools[0]->school_fk : null;
             }
             $this->setState('version', '2.10.1');
             // Só id, username e name: o registro Users inteiro levaria o hash da senha para dentro da sessão.
-            $this->setState('loginInfos', LoginInfo::fromRecord($record));
+            $this->setState('loginInfos', LoginInfoFactory::fromRecord($record));
+            // Só INEP e nome de cada escola: os registros do ActiveRecord ficariam serializados na sessão.
             $this->setState('usersSchools', $userSchools);
             $this->setState('school', $school);
             $this->errorCode = self::ERROR_NONE;

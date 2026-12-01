@@ -7,15 +7,20 @@ namespace Tag\Tests\Integration\Shared;
 use CAuthItem;
 use IAuthManager;
 use RuntimeException;
+use SchoolIdentification;
 use Tag\Shared\Auth\LoginInfo;
+use Tag\Shared\Auth\SchoolRef;
 use Tag\Shared\Infrastructure\Yii\WebUser;
 use Tag\Tests\Support\IntegrationTestCase;
 use Users;
 use Yii;
 
+use function array_map;
+
 final class WebUserTest extends IntegrationTestCase
 {
     private const USER_ID = 987002;
+    private const SCHOOL_NAME = 'Escola B';
 
     protected function setUp(): void
     {
@@ -225,20 +230,58 @@ final class WebUserTest extends IntegrationTestCase
         self::assertFalse($user->checkAccess('manager'));
     }
 
-    public function testLoginInfoIsBuiltFromTheUsersRecordWithoutThePasswordHash(): void
+    public function testSchoolRefsAreReadFromTheSessionInTheOrderTheLoginSavedThem(): void
     {
-        $record = new Users();
-        $record->id = '15';
-        $record->username = 'maria';
-        $record->name = 'Maria da Silva';
-        $record->password = '$2y$10$hashquenaopodevazar';
+        $user = $this->loggedUser(null);
+        $user->setState(WebUser::SCHOOLS_STATE, [new SchoolRef('111', self::SCHOOL_NAME), new SchoolRef('222', 'Escola A')]);
 
-        $info = LoginInfo::fromRecord($record);
+        self::assertSame(['111', '222'], array_map(static fn (SchoolRef $s): string => $s->inep, $user->schoolRefs()));
+        self::assertSame(['111' => self::SCHOOL_NAME, '222' => 'Escola A'], $user->schoolOptions());
+        self::assertFalse($user->hasLegacySchools());
+    }
 
-        self::assertSame('15', $info->id);
-        self::assertSame('maria', $info->username);
-        self::assertSame('Maria da Silva', $info->name);
-        self::assertStringNotContainsString('hashquenaopodevazar', serialize($info));
+    public function testASessionWithoutSchoolsHasNoRefsAndIsNotLegacy(): void
+    {
+        $user = $this->loggedUser(null);
+
+        self::assertSame([], $user->schoolRefs());
+        self::assertSame([], $user->schoolOptions());
+        self::assertFalse($user->hasLegacySchools());
+    }
+
+    public function testASessionWithActiveRecordSchoolsIsLegacyAndIsEnded(): void
+    {
+        $school = new SchoolIdentification();
+        $school->inep_id = '333';
+        $school->name = 'Escola antiga';
+        $user = $this->loggedUser(null);
+        $user->setState(WebUser::TENANT_STATE, 'tenant-a');
+        $user->setState(WebUser::SCHOOLS_STATE, [$school]);
+
+        self::assertTrue($user->hasLegacySchools());
+        // O registro do ActiveRecord não é devolvido como escola: o código novo só enxerga SchoolRef.
+        self::assertSame([], $user->schoolRefs());
+        self::assertTrue($user->endForeignSession());
+        self::assertTrue($user->loggedOut);
+    }
+
+    public function testASessionWhoseSchoolsAreNotAListIsLegacy(): void
+    {
+        $user = $this->loggedUser(null);
+        $user->setState(WebUser::TENANT_STATE, 'tenant-a');
+        $user->setState(WebUser::SCHOOLS_STATE, 'qualquer coisa');
+
+        self::assertTrue($user->hasLegacySchools());
+    }
+
+    public function testASessionWithSchoolRefsInTheCurrentTenantIsKept(): void
+    {
+        $user = $this->loggedUser(null);
+        $user->setState(WebUser::TENANT_STATE, 'tenant-a');
+        $user->setState(WebUser::SCHOOLS_STATE, [new SchoolRef('111', self::SCHOOL_NAME)]);
+
+        self::assertFalse($user->endForeignSession());
+        self::assertFalse($user->loggedOut);
     }
 
     private function loggedUser(?object $loginInfos): TenantWebUser

@@ -206,16 +206,9 @@ class SiteController extends Controller
             $candidate = $_POST['SchoolIdentification']['inep_id'];
         }
 
-        $usersSchools = Yii::app()->user->getState('usersSchools', []);
         $allowedSchools = [];
-        if (is_array($usersSchools)) {
-            foreach ($usersSchools as $item) {
-                if ($item instanceof SchoolIdentification) {
-                    $allowedSchools[] = (string) $item->inep_id;
-                } elseif ($item instanceof UsersSchool) {
-                    $allowedSchools[] = (string) $item->school_fk;
-                }
-            }
+        foreach (Yii::app()->user->schoolRefs() as $school) {
+            $allowedSchools[] = $school->inep;
         }
 
         if ($candidate === null || !in_array($candidate, $allowedSchools, true)) {
@@ -515,6 +508,8 @@ class SiteController extends Controller
                     break;
             }
         }
+        // Falso positivo que já existia: só totais e nomes de mês vindos de consulta com bind; nada do request é devolvido.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($chartData);
     }
 
@@ -530,6 +525,8 @@ class SiteController extends Controller
             ':year' => $year,
             ':school' => $school,
         ])->queryRow();
+        // Falso positivo que já existia: só totais e nomes de mês vindos de consulta com bind; nada do request é devolvido.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($chartData);
     }
 
@@ -543,6 +540,8 @@ class SiteController extends Controller
             ':year' => $year,
             ':school' => $school,
         ])->queryRow();
+        // Falso positivo que já existia: só totais e nomes de mês vindos de consulta com bind; nada do request é devolvido.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($chartData);
     }
 

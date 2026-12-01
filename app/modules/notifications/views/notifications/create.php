@@ -2,11 +2,7 @@
 /** @var Notification $model */
 $this->pageTitle = 'Nova Notificação';
 
-$schools = CHtml::listData(
-    Yii::app()->user->usersSchools,
-    'inep_id',
-    'name'
-);
+$schools = Yii::app()->user->schoolOptions();
 ?>
 
 <div class="main">

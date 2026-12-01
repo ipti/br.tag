@@ -86,7 +86,7 @@ namespace {
      * @property mixed $school inep da escola da sessão
      * @property mixed $year ano letivo da sessão
      * @property \Tag\Shared\Auth\LoginInfo $loginInfos id, username e name de quem fez login
-     * @property array<int, mixed> $usersSchools escolas do usuário
+     * @property list<\Tag\Shared\Auth\SchoolRef> $usersSchools escolas do usuário (INEP e nome, sem ActiveRecord)
      * @property bool $hardfoot
      * @property string $version
      * @property int $authTimeout
@@ -101,7 +101,7 @@ namespace {
      * @property IAuthManager $authManager The authorization manager component.
      * @property CAssetManager $assetManager The asset manager component.
      * @property CHttpSession $session The session component.
-     * @property CWebUser $user The user session information.
+     * @property \Tag\Shared\Infrastructure\Yii\WebUser $user The user session information (o `WebUser` do TAG, que tem `schoolRefs()` e `schoolOptions()`).
      * @property IViewRenderer $viewRenderer The view renderer.
      * @property CClientScript $clientScript The client script manager.
      * @property IWidgetFactory $widgetFactory The widget factory.
@@ -145,6 +145,17 @@ namespace Websupport\YiiSentry {
 namespace Tag\Shared\Auth {
 
     class LoginInfo
+    {
+    }
+
+    class SchoolRef
+    {
+    }
+}
+
+namespace Tag\Shared\Infrastructure\Yii {
+
+    class WebUser extends \CWebUser
     {
     }
 }
