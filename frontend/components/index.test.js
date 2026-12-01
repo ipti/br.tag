@@ -33,7 +33,7 @@ function pageRoot() {
         <select class="select-schools" multiple><option value="1">Um</option></select>
         <select class="select-disciplines" multiple><option value="1">Um</option></select>
         <select class="select-school"><option value="1">Um</option></select>
-        <input class="cpf" data-mask="cpf" value="52998224725">
+        <input class="cpf" data-tag-mask="cpf" value="52998224725">
         <input class="js-date">
         <table class="js-tag-table"><thead><tr><th>Id</th><th>Nome</th></tr></thead><tbody><tr><td>1</td><td>Ana</td></tr></tbody></table>
     `;
@@ -133,7 +133,7 @@ describe('components/index.js: registerDefaultComponents', () => {
         initWithin(root);
 
         const fragment = document.createElement('div');
-        fragment.innerHTML = '<input class="cep" data-mask="cep" value="49015000">';
+        fragment.innerHTML = '<input class="cep" data-tag-mask="cep" value="49015000">';
         root.appendChild(fragment);
         initWithin(fragment);
 
@@ -153,12 +153,12 @@ describe('components/index.js: registerDefaultComponents', () => {
         expect(document.querySelectorAll('div[id^="s2id_"]').length).toBe(5);
     });
 
-    it('um data-mask desconhecido não impede os outros componentes', () => {
+    it('um data-tag-mask desconhecido não impede os outros componentes', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
         registerDefaultComponents();
         const root = pageRoot();
         const bad = document.createElement('input');
-        bad.setAttribute('data-mask', 'nao-existe');
+        bad.setAttribute('data-tag-mask', 'nao-existe');
         root.insertBefore(bad, root.firstChild);
 
         initWithin(root);
@@ -182,7 +182,7 @@ describe('components/index.js: registerDefaultComponents', () => {
 
     it('os seletores dos componentes são os do card', () => {
         expect(DEFAULT_COMPONENT_SELECTORS).toEqual({
-            mask: '[data-mask]',
+            mask: '[data-tag-mask]',
             datepicker: '.js-date',
             datatable: '.js-tag-table',
         });

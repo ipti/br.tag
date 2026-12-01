@@ -7,9 +7,11 @@
 import $ from 'jquery';
 
 /**
- * Os padrões que as chamadas do legado repetem (foods, `js/admin/auditory.js`, `js/reports/ElectronicDiary/index.js`,
- * calendário). Opções específicas (`startDate`, `endDate`, `orientation`, `clearBtn`, `maxViewMode`, `container` para
- * uso dentro de modal...) entram por `overrides`.
+ * Os padrões das chamadas do legado (alimentos, `js/admin/auditory.js`, `js/reports/ElectronicDiary/index.js` e o
+ * calendário). Os seis primeiros são os do card; os quatro últimos (`keyboardNavigation`, `orientation`, `clearBtn` e
+ * `maxViewMode`) também aparecem em TODAS essas chamadas, então ficam nos padrões para a tela migrada não repeti-los
+ * (e não ganhar, sem querer, a navegação por teclado que nenhuma tela tem hoje). O intervalo do ano letivo
+ * (`startDate`, `endDate`) e o `container`, para uso dentro de modal, entram por `overrides`.
  *
  * Diferença deliberada: `app/modules/foods/resources/components.js` (≈L205) escreve `locate: "pt-BR"` em vez de
  * `language`. O plugin ignora a opção errada e o calendário daquela tela abre em inglês; aqui a língua é sempre
@@ -24,11 +26,36 @@ export const DATEPICKER_DEFAULTS = Object.freeze({
     todayHighlight: true,
     allowInputToggle: true,
     disableTouchKeyboard: true,
+    keyboardNavigation: false,
+    orientation: 'bottom left',
+    clearBtn: true,
+    maxViewMode: 2,
 });
 
 /**
- * Inicializa o datepicker num campo. Não faz nada (e devolve `false`) se o campo já tem datepicker, então chamar duas
- * vezes não duplica o plugin. Quem precisa dos eventos (`changeDate`, `clearDate`) usa `$(el).on(...)` depois.
+ * De quem são os dados que o campo guarda na chave `datepicker`? O jQuery UI grava o datepicker dele na MESMA chave que o
+ * bootstrap-datepicker, com outro objeto, e o bootstrap-datepicker não inicializa um campo que já tem algo nela. Só a
+ * instância do bootstrap-datepicker tem as opções `o` e o `picker`.
+ *
+ * @param {Element} el
+ * @returns {'none' | 'bootstrap' | 'foreign'}
+ */
+function datepickerOwner(el) {
+    const instance = /** @type {unknown} */ ($.data(el, 'datepicker'));
+    if (instance === undefined) {
+        return 'none';
+    }
+
+    return typeof instance === 'object' && instance !== null && 'o' in instance && 'picker' in instance
+        ? 'bootstrap'
+        : 'foreign';
+}
+
+/**
+ * Inicializa o datepicker num campo. Não faz nada (e devolve `false`) se o campo já tem o bootstrap-datepicker, então
+ * chamar duas vezes não duplica o plugin; se o campo tem o datepicker do jQuery UI (mesma chave de dados), também devolve
+ * `false`, mas avisa no console, porque aquele campo não vai ganhar o calendário do bootstrap-datepicker. Quem precisa dos
+ * eventos (`changeDate`, `clearDate`) usa `$(el).on(...)` depois.
  *
  * @param {Element} el
  * @param {BsDatepickerOptions} [overrides] sobrepõe os padrões (inclusive `container`, para uso em modal)
@@ -42,12 +69,18 @@ export function initDatepicker(el, overrides = {}) {
         );
     }
 
-    const $el = $(el);
-    if ($.data(el, 'datepicker') !== undefined) {
+    const owner = datepickerOwner(el);
+    if (owner === 'foreign') {
+        console.error(
+            'O campo já tem o datepicker do jQuery UI (mesma chave de dados): o bootstrap-datepicker não foi iniciado.',
+            el,
+        );
+    }
+    if (owner !== 'none') {
         return false;
     }
 
-    $el.bsDatepicker({ ...DATEPICKER_DEFAULTS, ...overrides });
+    $(el).bsDatepicker({ ...DATEPICKER_DEFAULTS, ...overrides });
 
     return true;
 }

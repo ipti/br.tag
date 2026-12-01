@@ -164,10 +164,10 @@ describe('components/mask.js: applyMask com o jquery.mask real', () => {
     });
 });
 
-describe('components/mask.js: initMask (atributo data-mask)', () => {
-    it('aplica o preset indicado em data-mask', () => {
+describe('components/mask.js: initMask (atributo data-tag-mask)', () => {
+    it('aplica o preset indicado em data-tag-mask', () => {
         const input = field('52998224725');
-        input.setAttribute('data-mask', 'cpf');
+        input.setAttribute('data-tag-mask', 'cpf');
 
         initMask(input);
 
@@ -177,12 +177,12 @@ describe('components/mask.js: initMask (atributo data-mask)', () => {
     it('um nome desconhecido vai para o console e não lança (não derruba os outros componentes)', () => {
         const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
         const input = field('x');
-        input.setAttribute('data-mask', 'cpff');
+        input.setAttribute('data-tag-mask', 'cpff');
 
         expect(() => initMask(input)).not.toThrow();
 
         expect(error).toHaveBeenCalledTimes(1);
-        expect(String(error.mock.calls[0][0])).toContain('data-mask="cpff"');
+        expect(String(error.mock.calls[0][0])).toContain('data-tag-mask="cpff"');
         expect(input.value).toBe('x');
     });
 

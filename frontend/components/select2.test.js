@@ -30,8 +30,12 @@ function selectWith(className) {
 
 describe('components/select2.js: presets', () => {
     it('os presets reproduzem os seletores e as opções do bloco select2 do common.js (executado de verdade)', async () => {
-        /** @type {Array<{ selector: string, options: unknown }>} */
+        /** @type {Array<{ selector: string, options: unknown, ids: string[] }>} */
         const calls = [];
+        // Um container como o que o select2 cria (`div#s2id_*`, com a classe do select): o legado precisa recusá-lo.
+        document.body.innerHTML =
+            '<select id="alvo" class="select-search-off select-search-on select-schools select-disciplines select-school"></select>' +
+            '<div id="s2id_alvo" class="select-search-off select-search-on select-schools select-disciplines select-school"></div>';
         /**
          * O legado faz `$(seletor).not('div[id^="s2id_"]').select2(...)`: o jQuery 1.12 não copia `.selector` para o
          * resultado do `.not()`, então o seletor original está em `prevObject`.
@@ -41,7 +45,11 @@ describe('components/select2.js: presets', () => {
          * @returns {any}
          */
         const record = function (options) {
-            calls.push({ selector: String(this.prevObject?.selector ?? this.selector), options });
+            calls.push({
+                selector: String(this.prevObject?.selector ?? this.selector),
+                options,
+                ids: Array.from(/** @type {ArrayLike<Element>} */ (this), (element) => element.id),
+            });
 
             return this;
         };
@@ -69,12 +77,12 @@ describe('components/select2.js: presets', () => {
             Object.assign(jqueryFn, saved);
         }
 
-        // O legado seleciona `$(sel).not('div[id^="s2id_"]')`: o seletor registrado começa pelo original.
-        const legacy = calls.map(({ selector, options }) => ({
-            selector: selector.replace(/\.not\(.*\)$/, ''),
-            options,
-        }));
+        // O legado filtra com `.not('div[id^="s2id_"]')`: em nenhuma das 5 chamadas entra o container, só o <select>.
+        const legacy = calls;
         expect(legacy.length).toBe(5);
+        for (const call of legacy) {
+            expect(call.ids, `a chamada ${call.selector} recebeu o container s2id_`).toEqual(['alvo']);
+        }
 
         const byFirstClass = new Map(legacy.map((call) => [call.selector.split(',')[0].trim(), call]));
         for (const [name, definition] of Object.entries(SELECT2_PRESETS)) {

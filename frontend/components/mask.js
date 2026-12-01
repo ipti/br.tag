@@ -3,6 +3,12 @@
 // Concentra os padrões que se repetem em `app/modules/student/resources/js/form/validations.js` (CPF, CEP, data,
 // certidão e telefone) e em 21 arquivos. Máscaras e placeholders são EXATAMENTE os do legado. Nada é aplicado ao
 // importar o módulo.
+//
+// O atributo que escolhe o preset é `data-tag-mask`, e NÃO `data-mask`: o próprio jquery.mask 1.13 aplica, ao carregar,
+// a máscara escrita em qualquer `[data-mask]` da página (`$.jMaskGlobals.dataMask`, ligado por padrão), com o texto do
+// atributo como máscara. O `fullmenu.php` carrega o plugin no fim do `<body>`, depois do HTML do servidor, então um
+// `<input data-mask="cpf">` seria mascarado com o texto literal "cpf" antes de qualquer `initWithin`.
+// (`mask-attribute.test.js` reproduz isso com o plugin real.)
 import $ from 'jquery';
 
 /**
@@ -83,8 +89,8 @@ export function applyMask(el, preset) {
     }
 
     const $el = $(el);
-    // `$.data(el, ...)` e não `$(el).data('mask')`: o segundo também lê o atributo HTML `data-mask="cpf"` (que é como o
-    // `initMask` descobre o preset) e tomaria o campo por "já mascarado".
+    // `$.data(el, ...)` e não `$(el).data('mask')`: o segundo também lê o atributo HTML `data-mask` (o do próprio
+    // plugin, ver o cabeçalho) e tomaria o campo por "já mascarado".
     if ($.data(el, 'mask') !== undefined) {
         return false;
     }
@@ -99,16 +105,16 @@ export function applyMask(el, preset) {
 }
 
 /**
- * Inicializador do atributo `data-mask="<preset>"`. Nome desconhecido não derruba os demais componentes da página: o
+ * Inicializador do atributo `data-tag-mask="<preset>"`. Nome desconhecido não derruba os demais componentes da página: o
  * erro vai para o console e o campo fica sem máscara.
  *
  * @param {Element} el
  * @returns {void}
  */
 export function initMask(el) {
-    const name = el.getAttribute('data-mask') ?? '';
+    const name = el.getAttribute('data-tag-mask') ?? '';
     if (!isMaskPreset(name)) {
-        console.error(`data-mask="${name}" não é uma máscara conhecida (${Object.keys(MASK_PRESETS).join(', ')}).`);
+        console.error(`data-tag-mask="${name}" não é uma máscara conhecida (${Object.keys(MASK_PRESETS).join(', ')}).`);
 
         return;
     }

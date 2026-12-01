@@ -2,7 +2,7 @@
 //
 // IMPORTAR ESTE MÓDULO NÃO INICIALIZA NADA. Os módulos de página legados (`common.js`, `js/datatables/init.js` e os
 // `<script>` de cada tela) continuam rodando até a página ser migrada; um inicializador que disparasse sozinho
-// causaria inicialização dupla, e o select2 3 quebra ao ser iniciado duas vezes.
+// causaria inicialização dupla (o select2 3 recria o campo com as opções da última chamada; ver `select2.js`).
 import { registerInitializer } from '../core/page.js';
 import { initDataTable } from './datatable.js';
 import { initDatepicker } from './datepicker.js';
@@ -19,7 +19,7 @@ export { getDatatableLanguage } from './datatable-language.js';
  * Seletores que `registerDefaultComponents` registra, para a página (e os testes) saberem o que o `initWithin` procura.
  */
 export const DEFAULT_COMPONENT_SELECTORS = Object.freeze({
-    mask: '[data-mask]',
+    mask: '[data-tag-mask]',
     datepicker: '.js-date',
     datatable: '.js-tag-table',
 });
@@ -30,8 +30,8 @@ export const DEFAULT_COMPONENT_SELECTORS = Object.freeze({
  *
  * - select2: um inicializador por preset, com os seletores do `common.js` (`.select-search-off`, `.select-search-on`,
  *   `.select-schools, .select-ComplementaryAT`, `.select-disciplines`, `.select-school`);
- * - máscara: `[data-mask="cpf|cep|date|dateOptional|phone|civilRegister"]`;
- * - datepicker: `.js-date` (só o calendário; a máscara vai por `data-mask` no mesmo campo);
+ * - máscara: `[data-tag-mask="cpf|cep|date|dateOptional|phone|civilRegister"]`;
+ * - datepicker: `.js-date` (só o calendário; a máscara vai por `data-tag-mask` no mesmo campo);
  * - DataTable: `.js-tag-table`.
  *
  * **A página que chamar esta função precisa remover, no mesmo PR, o código legado equivalente** (o bloco do `common.js`

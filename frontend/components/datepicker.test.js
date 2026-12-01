@@ -36,6 +36,10 @@ describe('components/datepicker.js: padrões', () => {
             todayHighlight: true,
             allowInputToggle: true,
             disableTouchKeyboard: true,
+            keyboardNavigation: false,
+            orientation: 'bottom left',
+            clearBtn: true,
+            maxViewMode: 2,
         });
 
         // Conferido no texto do legado: cada padrão aparece nas chamadas de auditoria e do calendário.
@@ -46,6 +50,10 @@ describe('components/datepicker.js: padrões', () => {
             expect(source).toContain('todayHighlight: true');
             expect(source).toContain('allowInputToggle: true');
             expect(source).toContain('disableTouchKeyboard: true');
+            expect(source).toContain('keyboardNavigation: false');
+            expect(source).toContain('orientation: "bottom left"');
+            expect(source).toContain('clearBtn: true');
+            expect(source).toContain('maxViewMode: 2');
         }
     });
 
@@ -127,6 +135,31 @@ describe('components/datepicker.js: initDatepicker com o bootstrap-datepicker re
         input.setAttribute('data-datepicker', 'sim');
 
         expect(initDatepicker(input)).toBe(true);
+    });
+
+    it('campo com o datepicker do jQuery UI (mesma chave de dados): não inicia e avisa no console', () => {
+        const spy = vi.spyOn($.fn, 'bsDatepicker');
+        const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const input = field();
+        // O jQuery UI guarda o objeto dele (sem `o` nem `picker`) na mesma chave que o bootstrap-datepicker; o
+        // bootstrap-datepicker real não inicializa um campo que já tem algo nessa chave.
+        $.data(input, 'datepicker', { settings: {}, id: 'x' });
+
+        expect(initDatepicker(input)).toBe(false);
+
+        expect(spy).not.toHaveBeenCalled();
+        expect(error).toHaveBeenCalledTimes(1);
+        expect(String(error.mock.calls[0][0])).toMatch(/jQuery UI/);
+    });
+
+    it('o segundo init no mesmo campo (já bootstrap-datepicker) devolve false sem avisar', () => {
+        const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const input = field();
+
+        initDatepicker(input);
+
+        expect(initDatepicker(input)).toBe(false);
+        expect(error).not.toHaveBeenCalled();
     });
 
     it('quem precisa de eventos usa $(el).on depois: o plugin dispara changeDate', () => {

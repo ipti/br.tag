@@ -2,7 +2,13 @@
 //
 // Concentra a configuração que `themes/default/js/common.js` repete (≈L152–L176) e que 43 arquivos replicam à mão. NADA
 // é inicializado ao importar este módulo: a página chama `initSelect2` (ou `registerDefaultComponents`, em `index.js`) e
-// remove o código legado equivalente no mesmo PR, porque o select2 3 quebra se for iniciado duas vezes.
+// remove o código legado equivalente no mesmo PR.
+//
+// Iniciar duas vezes: o select2 3.4.5 NÃO quebra, ele destrói o select2 anterior do elemento e recria com as opções da
+// última chamada (a última vence; `select2.js` ≈L664). O `initSelect2` faz o contrário de propósito: se o elemento já
+// tem select2, não toca nele (a primeira vence). Por isso, enquanto o `common.js` e o módulo rodarem na mesma página, o
+// resultado depende da ordem e o campo pode ficar com as opções do legado; a página migrada tira o bloco legado.
+// Aviso: `themes/default/views/layouts/reports.php` (≈L90–L96) repete o mesmo bloco do `common.js`.
 import $ from 'jquery';
 
 /**
@@ -96,7 +102,8 @@ function isSelect2Container(el) {
 
 /**
  * Inicializa o select2 num elemento, com as opções de um preset. Não faz nada (e devolve `false`) se o elemento é o
- * container que o próprio select2 criou ou se já foi inicializado, então chamar duas vezes não duplica o plugin.
+ * container que o próprio select2 criou ou se já foi inicializado, então chamar duas vezes não recria o plugin (a
+ * primeira chamada vence; o select2 3 sozinho faria a última vencer, ver o cabeçalho).
  *
  * @param {Element} el
  * @param {Select2Preset} preset

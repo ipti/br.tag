@@ -413,17 +413,21 @@ describe('components/datatable.js: pipeline contra o js/datatables/init.js real'
 
     /**
      * @param {(opts: Record<string, unknown>) => DataTablesAjaxFunction} build
-     * @param {Array<Partial<DataTablesRequest>>} sequence
+     * @param {Array<Partial<DataTablesRequest> & { clearCache?: boolean }>} sequence um passo com `clearCache: true`
+     *   liga o `settings.clearCache` do DataTables antes do pedido (é o que o `clearPipeline()` faz)
      * @param {Record<string, unknown>} conf
-     * @returns {{ requests: unknown[], drawn: unknown[] }}
+     * @returns {{ requests: unknown[], options: unknown[], drawn: unknown[] }}
      */
     function run(build, sequence, conf) {
-        const { requests } = fakeServer();
+        const { requests, options } = fakeServer();
         const fn = build(conf);
         /** @type {unknown[]} */
         const drawn = [];
         const settings = /** @type {DataTablesSettings} */ ({});
-        sequence.forEach((overrides, index) => {
+        sequence.forEach(({ clearCache, ...overrides }, index) => {
+            if (clearCache === true) {
+                settings.clearCache = true;
+            }
             fn(
                 request({ draw: index + 1, ...overrides }),
                 (json) => drawn.push(JSON.parse(JSON.stringify(json))),
@@ -432,7 +436,7 @@ describe('components/datatable.js: pipeline contra o js/datatables/init.js real'
         });
         vi.restoreAllMocks();
 
-        return { requests, drawn };
+        return { requests, options, drawn };
     }
 
     /** @returns {(opts: Record<string, unknown>) => DataTablesAjaxFunction} */
@@ -462,10 +466,11 @@ describe('components/datatable.js: pipeline contra o js/datatables/init.js real'
         },
     );
 
-    it('o pipeline do legado exportado e o novo concordam também com cache menor (pages: 2)', () => {
-        const conf = { url: '/servidor', pages: 2 };
-        const sequence = SEQUENCES['paginação sequencial'];
-
+    /**
+     * @param {Record<string, unknown>} conf
+     * @param {Array<Partial<DataTablesRequest> & { clearCache?: boolean }>} sequence
+     */
+    function expectSameAsLegacy(conf, sequence) {
         const legacy = run(legacyPipeline(), sequence, conf);
         const current = run(
             (opts) => pipeline(/** @type {import('./datatable.js').PipelineOptions} */ (opts)),
@@ -474,6 +479,50 @@ describe('components/datatable.js: pipeline contra o js/datatables/init.js real'
         );
 
         expect(current.requests).toEqual(legacy.requests);
+        // As opções do $.ajax (url, tipo, dataType...) iguais; os callbacks são funções de cada implementação.
+        const shape = (/** @type {unknown[]} */ list) =>
+            list.map((item) =>
+                Object.fromEntries(
+                    Object.entries(/** @type {Record<string, unknown>} */ (item)).map(([key, value]) => [
+                        key,
+                        typeof value === 'function' ? 'function' : value,
+                    ]),
+                ),
+            );
+        expect(shape(current.options)).toEqual(shape(legacy.options));
         expect(current.drawn).toEqual(legacy.drawn);
+        expect(current.requests.length).toBeGreaterThan(0);
+    }
+
+    it('o pipeline do legado exportado e o novo concordam também com cache menor (pages: 2)', () => {
+        expectSameAsLegacy({ url: '/servidor', pages: 2 }, SEQUENCES['paginação sequencial']);
+    });
+
+    it('clearCache (clearPipeline) no meio da paginação: mesmas idas ao servidor que o legado', () => {
+        expectSameAsLegacy({ url: '/servidor', pages: 5 }, [
+            {},
+            { start: 10 },
+            { start: 20, clearCache: true },
+            { start: 30 },
+        ]);
+    });
+
+    it('`data` do chamador como função e como objeto: o mesmo pedido que o legado', () => {
+        const sequence = [{}, { start: 10 }, { start: 60 }];
+
+        expectSameAsLegacy(
+            {
+                url: '/servidor',
+                pages: 5,
+                data: (/** @type {any} */ d) => ({ page: d.start / d.length + 1, turma: 7 }),
+            },
+            sequence,
+        );
+        expectSameAsLegacy({ url: '/servidor', pages: 5, data: { turma: 7 } }, sequence);
+    });
+
+    it('as opções do ajax (url, método) chegam iguais ao $.ajax: GET por padrão e POST quando pedido', () => {
+        expectSameAsLegacy({ url: '/servidor' }, [{}, { start: 10 }]);
+        expectSameAsLegacy({ url: '/servidor', method: 'POST', pages: 3 }, [{}, { start: 40 }]);
     });
 });
