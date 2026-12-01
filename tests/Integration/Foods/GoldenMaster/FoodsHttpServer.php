@@ -17,9 +17,11 @@ use function file_get_contents;
 use function getenv;
 use function http_build_query;
 use function in_array;
+use function is_dir;
 use function is_resource;
 use function json_decode;
 use function microtime;
+use function mkdir;
 use function preg_match;
 use function proc_close;
 use function proc_get_status;
@@ -122,6 +124,8 @@ final class FoodsHttpServer
         }
         $tenant = substr($config['name'], 0, -strlen($suffix));
 
+        self::ensureWritableDirectories($rootDir);
+
         $server = new self($rootDir, $tenant . '.localhost', $validToken);
         try {
             $server->boot($config);
@@ -133,6 +137,21 @@ final class FoodsHttpServer
         }
 
         return $server;
+    }
+
+    /**
+     * O app web exige `assets/` e `app/runtime/` gravaveis (CAssetManager e runtimePath). Nenhum dos dois vem no
+     * checkout limpo do CI (`assets/` nao e versionado): sem eles toda requisicao vira 500, e a pagina de erro, que
+     * depende do manifest do Vite, esconde a causa. Criar as pastas aqui deixa o teste independente do ambiente.
+     */
+    private static function ensureWritableDirectories(string $rootDir): void
+    {
+        foreach (['assets', 'app/runtime'] as $relative) {
+            $path = rtrim($rootDir, '/\\') . '/' . $relative;
+            if (!is_dir($path) && !mkdir($path, 0775, true) && !is_dir($path)) {
+                throw new RuntimeException(sprintf('Nao foi possivel criar a pasta "%s" que o app web precisa para responder.', $path));
+            }
+        }
     }
 
     public function stop(): void
