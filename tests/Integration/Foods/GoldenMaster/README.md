@@ -53,9 +53,9 @@ O servidor é **outro processo com outra conexão MySQL**: não enxerga linhas d
 
 Os casos são independentes e podem rodar em qualquer ordem. Se uma execução for interrompida e deixar linhas, o `cleanup()` do próximo `setUp` as remove.
 
-### Alinhamento do schema de teste (pendência fora do escopo do card)
+### Schema do banco de teste
 
-`tests/_data/schema.sql` está defasado em relação à produção para este fluxo: não tem a tabela `food_request_item_accepted` e define `food_request.status` como `ENUM('Em andamento','Finalizado')`, enquanto a migration `app/migrations/old_migrations/2025-28-03_update_food_request_item/default.sql` o torna `VARCHAR(100)` (valores reais: `Enviada para agricultores`, `Aceita por agricultor`, `Finalizada`). Como o `write_scope` do card não inclui o `schema.sql`, `FoodsGoldenMasterDatasetBuilder::alignSchemaWithProduction()` aplica essas duas diferenças, de forma idempotente, no `setUpBeforeClass`. Quando o `schema.sql` for regenerado, o método vira no-op e pode ser removido.
+Este teste depende da tabela `food_request_item_accepted` e de `food_request.status` como `VARCHAR(100)` (valores reais: `Enviada para agricultores`, `Aceita por agricultor`, `Finalizada`), que vêm da migration `app/migrations/old_migrations/2025-28-03_update_food_request_item/default.sql`. Desde o R1-TEST-03 o `tests/_data/schema.sql` já traz as duas coisas, e o harness **não altera mais o banco de teste** (o ajuste de schema que ele fazia no `setUpBeforeClass` foi removido). Se o `schema.sql` voltar a ficar defasado, regenere-o com `scripts/dump-test-schema.sh` (R1-TEST-03).
 
 ## Snapshots
 

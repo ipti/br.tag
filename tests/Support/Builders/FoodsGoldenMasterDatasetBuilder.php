@@ -32,40 +32,6 @@ final class FoodsGoldenMasterDatasetBuilder
     }
 
     /**
-     * Alinha o banco de teste com o schema de producao nas duas diferencas que o `tests/_data/schema.sql` ainda
-     * nao tem: a tabela `food_request_item_accepted` e `food_request.status` como VARCHAR(100) (migration
-     * 2025-28-03_update_food_request_item). Idempotente; vira no-op quando o schema.sql for regenerado.
-     */
-    public function alignSchemaWithProduction(): void
-    {
-        $statusType = $this->pdo->query(
-            'SELECT DATA_TYPE FROM information_schema.COLUMNS '
-            . "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'food_request' AND COLUMN_NAME = 'status'"
-        );
-        if ($statusType !== false && $statusType->fetchColumn() === 'enum') {
-            $this->pdo->exec("ALTER TABLE food_request MODIFY COLUMN status VARCHAR(100) NULL DEFAULT 'Em andamento'");
-        }
-
-        $this->pdo->exec(
-            'CREATE TABLE IF NOT EXISTS food_request_item_accepted ('
-            . ' id INT(11) NOT NULL AUTO_INCREMENT,'
-            . ' food_fk INT(11) NULL,'
-            . ' farmer_fk INT(11) NULL,'
-            . ' food_request_fk INT(11) NULL,'
-            . ' amount FLOAT NULL,'
-            . " measurementUnit ENUM('g','Kg','l','pacote','unidade') NULL,"
-            . ' created_at DATETIME DEFAULT NULL,'
-            . ' updated_at DATETIME DEFAULT NULL,'
-            . ' date DATETIME NULL DEFAULT CURRENT_TIMESTAMP,'
-            . ' CONSTRAINT fk_food_request_item_accepted_food_fk FOREIGN KEY (food_fk) REFERENCES food(id),'
-            . ' CONSTRAINT fk_food_request_item_accepted_farmer_fk FOREIGN KEY (farmer_fk) REFERENCES farmer_register(id),'
-            . ' CONSTRAINT fk_food_request_item_accepted_food_requestfk FOREIGN KEY (food_request_fk) REFERENCES food_request(id),'
-            . ' PRIMARY KEY (id)'
-            . ') ENGINE=InnoDB'
-        );
-    }
-
-    /**
      * Apaga o dataset e tudo que o controller gravou a partir dele, em ordem de FK.
      */
     public function cleanup(): void

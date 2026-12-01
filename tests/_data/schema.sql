@@ -1528,7 +1528,7 @@ DROP TABLE IF EXISTS `food_request`;
 CREATE TABLE `food_request` (
   `id` int NOT NULL AUTO_INCREMENT,
   `date` datetime DEFAULT CURRENT_TIMESTAMP,
-  `status` enum('Em andamento','Finalizado') DEFAULT 'Em andamento',
+  `status` varchar(100) DEFAULT 'Em andamento',
   `notice_fk` int DEFAULT NULL,
   `reference_id` varchar(36) DEFAULT NULL,
   `created_at` datetime DEFAULT NULL,
@@ -1555,6 +1555,28 @@ CREATE TABLE `food_request_item` (
   CONSTRAINT `fk_food_request_item_food` FOREIGN KEY (`food_fk`) REFERENCES `food` (`id`),
   CONSTRAINT `fk_food_request_item_food_request` FOREIGN KEY (`food_request_fk`) REFERENCES `food_request` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `food_request_item_accepted`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `food_request_item_accepted` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `food_fk` int DEFAULT NULL,
+  `farmer_fk` int DEFAULT NULL,
+  `food_request_fk` int DEFAULT NULL,
+  `amount` float DEFAULT NULL,
+  `measurementUnit` enum('g','Kg','l','pacote','unidade') DEFAULT NULL,
+  `created_at` datetime DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL,
+  `date` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `fk_food_request_item_accepted_food_fk` (`food_fk`),
+  KEY `fk_food_request_item_accepted_farmer_fk` (`farmer_fk`),
+  KEY `fk_food_request_item_accepted_food_requestfk` (`food_request_fk`),
+  CONSTRAINT `fk_food_request_item_accepted_farmer_fk` FOREIGN KEY (`farmer_fk`) REFERENCES `farmer_register` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_food_request_item_accepted_food_fk` FOREIGN KEY (`food_fk`) REFERENCES `food` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `fk_food_request_item_accepted_food_requestfk` FOREIGN KEY (`food_request_fk`) REFERENCES `food_request` (`id`) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `food_request_item_received`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -2293,6 +2315,42 @@ CREATE TABLE `inventory_movement` (
   CONSTRAINT `inventory_movement_ibfk_3` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `inventory_quotation`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `inventory_quotation` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `title` varchar(255) COLLATE utf8mb3_unicode_ci NOT NULL,
+  `date` date NOT NULL,
+  `status` tinyint(1) NOT NULL DEFAULT '0' COMMENT '0: Aberta, 1: Encerrada',
+  `observation` text COLLATE utf8mb3_unicode_ci,
+  `user_id` int NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `inventory_quotation_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `inventory_quotation_item`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `inventory_quotation_item` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `quotation_id` int NOT NULL,
+  `item_id` int NOT NULL,
+  `supplier_id` int NOT NULL,
+  `quoted_value` decimal(10,2) NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `quotation_id` (`quotation_id`),
+  KEY `item_id` (`item_id`),
+  KEY `supplier_id` (`supplier_id`),
+  CONSTRAINT `inventory_quotation_item_ibfk_1` FOREIGN KEY (`quotation_id`) REFERENCES `inventory_quotation` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `inventory_quotation_item_ibfk_2` FOREIGN KEY (`item_id`) REFERENCES `inventory_item` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `inventory_quotation_item_ibfk_3` FOREIGN KEY (`supplier_id`) REFERENCES `inventory_supplier` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `inventory_request`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -2330,6 +2388,20 @@ CREATE TABLE `inventory_stock` (
   KEY `school_inep_fk` (`school_inep_fk`),
   CONSTRAINT `inventory_stock_ibfk_1` FOREIGN KEY (`item_id`) REFERENCES `inventory_item` (`id`) ON DELETE CASCADE,
   CONSTRAINT `inventory_stock_ibfk_2` FOREIGN KEY (`school_inep_fk`) REFERENCES `school_identification` (`inep_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `inventory_supplier`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `inventory_supplier` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(255) COLLATE utf8mb3_unicode_ci NOT NULL,
+  `document` varchar(20) COLLATE utf8mb3_unicode_ci DEFAULT NULL COMMENT 'CNPJ ou CPF',
+  `phone` varchar(20) COLLATE utf8mb3_unicode_ci DEFAULT NULL,
+  `email` varchar(150) COLLATE utf8mb3_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3 COLLATE=utf8mb3_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `log`;
@@ -2508,10 +2580,10 @@ DROP TABLE IF EXISTS `macete_lesson_material`;
 CREATE TABLE `macete_lesson_material` (
   `id` int NOT NULL AUTO_INCREMENT,
   `lesson_plan_fk` int NOT NULL,
-  `title` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `material_type` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci,
-  `file_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `title` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `material_type` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `file_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -2519,25 +2591,44 @@ CREATE TABLE `macete_lesson_material` (
   CONSTRAINT `fk_macete_lesson_material_plan` FOREIGN KEY (`lesson_plan_fk`) REFERENCES `macete_lesson_plan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `macete_lesson_material_template`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `macete_lesson_material_template` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `lesson_plan_template_fk` int NOT NULL,
+  `title` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `material_type` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `file_path` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_macete_lmt_template` (`lesson_plan_template_fk`),
+  CONSTRAINT `fk_macete_lmt_template` FOREIGN KEY (`lesson_plan_template_fk`) REFERENCES `macete_lesson_plan_template` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `macete_lesson_plan`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `macete_lesson_plan` (
   `id` int NOT NULL AUTO_INCREMENT,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `theme` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `origin_template_fk` int DEFAULT NULL,
+  `theme` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `school_inep_fk` varchar(8) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
   `classroom_fk` int DEFAULT NULL,
   `edcenso_stage_vs_modality_fk` int NOT NULL,
   `edcenso_discipline_fk` int DEFAULT NULL,
   `users_fk` int NOT NULL,
   `school_year` int NOT NULL,
-  `unit` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `territory_context` text COLLATE utf8mb4_unicode_ci,
-  `knowledge_object` text COLLATE utf8mb4_unicode_ci,
-  `evaluation` text COLLATE utf8mb4_unicode_ci,
-  `references_text` text COLLATE utf8mb4_unicode_ci,
-  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT',
+  `unit` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `territory_context` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `knowledge_object` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `evaluation` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `adaptations` text COLLATE utf8mb4_unicode_ci,
+  `references_text` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -2546,6 +2637,8 @@ CREATE TABLE `macete_lesson_plan` (
   KEY `idx_macete_lesson_plan_stage` (`edcenso_stage_vs_modality_fk`),
   KEY `idx_macete_lesson_plan_discipline` (`edcenso_discipline_fk`),
   KEY `idx_macete_lesson_plan_user` (`users_fk`),
+  KEY `idx_macete_lesson_plan_code` (`code`),
+  KEY `idx_macete_lesson_plan_origin_template` (`origin_template_fk`),
   CONSTRAINT `fk_macete_lesson_plan_classroom` FOREIGN KEY (`classroom_fk`) REFERENCES `classroom` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_macete_lesson_plan_discipline` FOREIGN KEY (`edcenso_discipline_fk`) REFERENCES `edcenso_discipline` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_macete_lesson_plan_school` FOREIGN KEY (`school_inep_fk`) REFERENCES `school_identification` (`inep_id`) ON DELETE CASCADE ON UPDATE CASCADE,
@@ -2575,10 +2668,10 @@ DROP TABLE IF EXISTS `macete_lesson_plan_resource`;
 CREATE TABLE `macete_lesson_plan_resource` (
   `id` int NOT NULL AUTO_INCREMENT,
   `lesson_plan_fk` int NOT NULL,
-  `resource_type` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `amount` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `description` text COLLATE utf8mb4_unicode_ci,
+  `resource_type` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `amount` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -2592,10 +2685,10 @@ DROP TABLE IF EXISTS `macete_lesson_plan_section`;
 CREATE TABLE `macete_lesson_plan_section` (
   `id` int NOT NULL AUTO_INCREMENT,
   `lesson_plan_fk` int NOT NULL,
-  `section_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `title` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `target_group` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `content` text COLLATE utf8mb4_unicode_ci,
+  `section_type` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `target_group` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `position` int NOT NULL DEFAULT '0',
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -2622,6 +2715,107 @@ CREATE TABLE `macete_lesson_plan_stage` (
   CONSTRAINT `fk_macete_lesson_plan_stage_stage` FOREIGN KEY (`edcenso_stage_vs_modality_fk`) REFERENCES `edcenso_stage_vs_modality` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `macete_lesson_plan_template`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `macete_lesson_plan_template` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `code` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `theme` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `edcenso_stage_vs_modality_fk` int NOT NULL,
+  `edcenso_discipline_fk` int DEFAULT NULL,
+  `school_year` int DEFAULT NULL,
+  `created_by_users_fk` int DEFAULT NULL,
+  `unit` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `knowledge_object` text COLLATE utf8mb4_unicode_ci,
+  `evaluation` text COLLATE utf8mb4_unicode_ci,
+  `adaptations` text COLLATE utf8mb4_unicode_ci,
+  `references_text` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_macete_lpt_stage` (`edcenso_stage_vs_modality_fk`),
+  KEY `idx_macete_lpt_discipline` (`edcenso_discipline_fk`),
+  KEY `idx_macete_lpt_code` (`code`),
+  KEY `fk_macete_lpt_user` (`created_by_users_fk`),
+  KEY `idx_macete_lpt_school_year` (`school_year`),
+  CONSTRAINT `fk_macete_lpt_discipline` FOREIGN KEY (`edcenso_discipline_fk`) REFERENCES `edcenso_discipline` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_macete_lpt_stage` FOREIGN KEY (`edcenso_stage_vs_modality_fk`) REFERENCES `edcenso_stage_vs_modality` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_macete_lpt_user` FOREIGN KEY (`created_by_users_fk`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `macete_lesson_plan_template_ability`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `macete_lesson_plan_template_ability` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `lesson_plan_template_fk` int NOT NULL,
+  `ability_fk` int NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_macete_lpt_ability` (`lesson_plan_template_fk`,`ability_fk`),
+  KEY `idx_macete_lpt_ability_ability` (`ability_fk`),
+  CONSTRAINT `fk_macete_lpt_ability_ability` FOREIGN KEY (`ability_fk`) REFERENCES `course_class_abilities` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_macete_lpt_ability_template` FOREIGN KEY (`lesson_plan_template_fk`) REFERENCES `macete_lesson_plan_template` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `macete_lesson_plan_template_resource`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `macete_lesson_plan_template_resource` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `lesson_plan_template_fk` int NOT NULL,
+  `resource_type` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `amount` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_macete_lpt_resource_template` (`lesson_plan_template_fk`),
+  CONSTRAINT `fk_macete_lpt_resource_template` FOREIGN KEY (`lesson_plan_template_fk`) REFERENCES `macete_lesson_plan_template` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `macete_lesson_plan_template_section`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `macete_lesson_plan_template_section` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `lesson_plan_template_fk` int NOT NULL,
+  `section_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `target_group` varchar(50) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `content` text COLLATE utf8mb4_unicode_ci,
+  `position` int NOT NULL DEFAULT '0',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_macete_lpt_section_template` (`lesson_plan_template_fk`),
+  KEY `idx_macete_lpt_section_type` (`section_type`),
+  CONSTRAINT `fk_macete_lpt_section_template` FOREIGN KEY (`lesson_plan_template_fk`) REFERENCES `macete_lesson_plan_template` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `macete_lesson_plan_template_stage`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `macete_lesson_plan_template_stage` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `lesson_plan_template_fk` int NOT NULL,
+  `edcenso_stage_vs_modality_fk` int NOT NULL,
+  `edcenso_discipline_fk` int NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_macete_lpt_stage` (`lesson_plan_template_fk`,`edcenso_stage_vs_modality_fk`),
+  KEY `idx_macete_lpt_stage_stage` (`edcenso_stage_vs_modality_fk`),
+  KEY `idx_macete_lpt_stage_discipline` (`edcenso_discipline_fk`),
+  CONSTRAINT `fk_macete_lpt_stage_discipline` FOREIGN KEY (`edcenso_discipline_fk`) REFERENCES `edcenso_discipline` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_macete_lpt_stage_stage` FOREIGN KEY (`edcenso_stage_vs_modality_fk`) REFERENCES `edcenso_stage_vs_modality` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_macete_lpt_stage_template` FOREIGN KEY (`lesson_plan_template_fk`) REFERENCES `macete_lesson_plan_template` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `macete_lesson_record`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -2634,11 +2828,10 @@ CREATE TABLE `macete_lesson_record` (
   `edcenso_discipline_fk` int DEFAULT NULL,
   `users_fk` int NOT NULL,
   `lesson_date` date NOT NULL,
-  `executed_content` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `methodology_notes` text COLLATE utf8mb4_unicode_ci,
-  `evaluation_notes` text COLLATE utf8mb4_unicode_ci,
-  `adaptation_notes` text COLLATE utf8mb4_unicode_ci,
-  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'DRAFT',
+  `executed_content` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `methodology_notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `evaluation_notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `adaptation_notes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -2984,6 +3177,7 @@ CREATE TABLE `school_identification` (
   `final_date` varchar(10) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
   `number_ato` varchar(30) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
   `name` varchar(100) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
+  `territory_context` text COLLATE utf8mb3_unicode_ci,
   `latitude` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
   `longitude` varchar(20) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci DEFAULT NULL,
   `cep` varchar(8) CHARACTER SET utf8mb3 COLLATE utf8mb3_unicode_ci NOT NULL,
@@ -4239,7 +4433,7 @@ CREATE TABLE `work_by_exam` (
 
 LOCK TABLES `auth_item` WRITE;
 /*!40000 ALTER TABLE `auth_item` DISABLE KEYS */;
-INSERT INTO `auth_item` (`name`, `type`, `description`, `bizrule`, `data`) VALUES ('admin',2,'Administrador',NULL,'N;'),('coordinator',2,'Coordenador',NULL,'N;'),('FEAT_ADMIN_GENERAL',0,'Administração Geral',NULL,'N;'),('FEAT_CLASSROOM_CREATE',0,'Criar Turma',NULL,'N;'),('FEAT_CLASSROOM_DELETE',0,'Remover Turma',NULL,'N;'),('FEAT_CLASSROOM_LIST',0,'Listar Turmas',NULL,'N;'),('FEAT_CLASSROOM_UPDATE',0,'Editar Turma',NULL,'N;'),('FEAT_CLASSROOM_UPDATE_LINK_INSTRUCTOR',0,'Vincular Professor',NULL,'N;'),('FEAT_CLASSROOM_UPDATE_MOVE_ENROLLMENT_BATCH',0,'Mover Matrículas em Lote',NULL,'N;'),('FEAT_CLASSROOM_UPDATE_PEDAGOGIC',0,'Configuração Pedagógica',NULL,'N;'),('FEAT_CLASSROOM_UPDATE_REMOVE_ENROLLMENT_BATCH',0,'Remover Matrículas em Lote',NULL,'N;'),('FEAT_CURRICULUM_CALENDAR',0,'Calendário Escolar',NULL,'N;'),('FEAT_CURRICULUM_MATRIX',0,'Matriz Curricular',NULL,'N;'),('FEAT_CURRICULUM_SCHEDULE',0,'Quadro de Horário',NULL,'N;'),('FEAT_DASHBOARD_POWER',0,'Gestão de Resultados (Dashboard Interno)',NULL,'N;'),('FEAT_DIARY_AEE_SHEET',0,'Ficha AEE',NULL,'N;'),('FEAT_DIARY_ATTENDANCE',0,'Frequência',NULL,'N;'),('FEAT_DIARY_CALCULATE_GRADES',0,'Calcular Notas',NULL,'N;'),('FEAT_DIARY_CLASSBOOK',0,'Diário de Classe',NULL,'N;'),('FEAT_DIARY_CLASSES',0,'Aulas Ministradas',NULL,'N;'),('FEAT_DIARY_LESSON_PLAN',0,'Plano de Aula',NULL,'N;'),('FEAT_ENROLLMENT_CREATE',0,'Criar Matrícula',NULL,'N;'),('FEAT_ENROLLMENT_DELETE',0,'Remover Matrícula',NULL,'N;'),('FEAT_ENROLLMENT_ONLINE',0,'Matrícula Online',NULL,'N;'),('FEAT_ENROLLMENT_TRANSFER',0,'Transferir Matrícula',NULL,'N;'),('FEAT_ENROLLMENT_UPDATE',0,'Editar Matrícula',NULL,'N;'),('FEAT_FOODS_MENU_BIDS',0,'Editais de Merenda',NULL,'N;'),('FEAT_FOODS_MENU_CREATE',0,'Criar Cardápio de Merenda',NULL,'N;'),('FEAT_FOODS_MENU_FARMERS',0,'Agricultores/PAA',NULL,'N;'),('FEAT_FOODS_MENU_REQUESTS',0,'Solicitações de Merenda',NULL,'N;'),('FEAT_FOODS_MENU_STOCK',0,'Estoque de Merenda',NULL,'N;'),('FEAT_FREQ_CLASSCONT',0,'Frequência por Conteúdo',NULL,'N;'),('FEAT_GRADES',0,'Notas',NULL,'N;'),('FEAT_GRADESRELEASE',0,'Lançamento de Notas Finais',NULL,'N;'),('FEAT_INSTRUCTOR_DELETE',0,'Remover Professor',NULL,'N;'),('FEAT_INSTRUCTOR_FREQUENCY',0,'Frequência do Professor',NULL,'N;'),('FEAT_INSTRUCTOR_LIST',0,'Listar Professores',NULL,'N;'),('FEAT_INSTRUCTOR_UPDATE',0,'Editar Professor',NULL,'N;'),('FEAT_INTEGRATIONS_ACCESS',0,'Acesso às Integrações',NULL,'N;'),('FEAT_INTEGRATIONS_CENSO',0,'Integração com Educacenso',NULL,'N;'),('FEAT_INTEGRATIONS_GESTAOPRESENTE',0,'Integração Gestão Presente',NULL,'N;'),('FEAT_INTEGRATIONS_SAGRES',0,'Integração com Sagres',NULL,'N;'),('FEAT_INVENTORY',1,'Módulo de Almoxarifado',NULL,'N;'),('FEAT_INVENTORY_ADMIN',1,'Gerenciar Solicitações (Admin)',NULL,'N;'),('FEAT_INVENTORY_CATALOG',1,'Gerenciar Catálogo de Itens',NULL,'N;'),('FEAT_INVENTORY_DASHBOARD',1,'Painel de Estoque',NULL,'N;'),('FEAT_INVENTORY_HISTORY',1,'Histórico de Movimentações',NULL,'N;'),('FEAT_INVENTORY_REQUEST',1,'Minhas Solicitações de Estoque',NULL,'N;'),('FEAT_MANAGEMENT_PERFORMANCE_POWERBI',0,'Gestão de Resultados (PowerBI)',NULL,'N;'),('FEAT_NOTIFICATIONS_INBOX',2,'Inbox de notificações',NULL,NULL),('FEAT_NOTIFICATIONS_MANAGE',2,'Gerenciar notificações',NULL,NULL),('FEAT_PROFESSIONAL_LIST',0,'Lotação de Profissionais',NULL,'N;'),('FEAT_QUIZ_ACCESS',0,'Acesso a Questionários',NULL,'N;'),('FEAT_REPORTCARD',0,'Lançamento de Notas (Búzios)',NULL,'N;'),('FEAT_REPORTS_ACCESS',0,'Acesso a Relatórios',NULL,'N;'),('FEAT_SAGRES_STATUS_ENROL',0,'Sagres: Status da Matrícula',NULL,'N;'),('FEAT_SCHOOL_DELETE',0,'Remover Escola',NULL,'N;'),('FEAT_SCHOOL_LIST',0,'Listar Escolas',NULL,'N;'),('FEAT_SCHOOL_UPDATE',0,'Editar Escola',NULL,'N;'),('FEAT_SCHOOL_UPDATE_DEFINE_STAGES',0,'Definir Etapas da Escola',NULL,'N;'),('FEAT_SEDSP',0,'Integração SEDSP',NULL,'N;'),('FEAT_SITE_HOME',0,'Acesso à Página Inicial',NULL,'N;'),('FEAT_STUDENT_CREATE',0,'Criar Aluno',NULL,'N;'),('FEAT_STUDENT_DELETE',0,'Remover Aluno',NULL,'N;'),('FEAT_STUDENT_INDV_RECORD',0,'Ficha individual',NULL,'N;'),('FEAT_STUDENT_UPDATE',0,'Editar Aluno',NULL,'N;'),('FEAT_USER_CHANGE_PASSWORD',0,'Alterar Senha do Usuário',NULL,'N;'),('foodServiceWorker',2,'Merendeira',NULL,NULL),('guardian',2,'Responsável',NULL,'N;'),('instructor',2,'Instrutor',NULL,'N;'),('manager',2,'Gestor',NULL,'N;'),('nutritionist',2,'Nutricionista',NULL,'N;'),('reader',2,'Leitor',NULL,'N;'),('superuser',2,NULL,NULL,NULL),('TASK_ADMIN_GENERAL',1,'Administração geral do sistema',NULL,'N;'),('TASK_CLASSROOM_MANAGE',1,'Gestão de turmas (criação, configuração pedagógica, movimentação de alunos)',NULL,'N;'),('TASK_CURRICULUM_ACCESS',1,'Acesso ao currículo e calendário (calendário, matriz, quadro de horário)',NULL,'N;'),('TASK_DIARY_GRADING',1,'Notas e lançamento de avaliações no diário eletrônico',NULL,'N;'),('TASK_DIARY_RECORD',1,'Diário eletrônico: planos de aula, aulas ministradas, frequência',NULL,'N;'),('TASK_ENROLLMENT_MANAGE',1,'Gestão de matrículas presenciais (criar, editar, excluir, transferir)',NULL,'N;'),('TASK_FOODS_MENU_MANAGE',1,'Gestão da merenda: cardápio, estoque, solicitações, agricultores e editais',NULL,'N;'),('TASK_HOME',1,'Página inicial e acesso ao sistema',NULL,'N;'),('TASK_INSTRUCTOR_MANAGE',1,'Gestão de professores (listar, editar, remover)',NULL,'N;'),('TASK_INTEGRATIONS_ACCESS',1,'Integrações externas (Educacenso, Sagres, SEDSP, Gestão Presente)',NULL,'N;'),('TASK_INVENTORY_ADMIN',1,'Gerenciar Solicitações (Admin)',NULL,'N;'),('TASK_INVENTORY_CATALOG',1,'Gerenciar Catálogo de Itens',NULL,'N;'),('TASK_INVENTORY_DASHBOARD',1,'Painel de Estoque',NULL,'N;'),('TASK_INVENTORY_HISTORY',1,'Histórico de Movimentações',NULL,'N;'),('TASK_INVENTORY_MANAGE',1,'Módulo de Almoxarifado',NULL,'N;'),('TASK_INVENTORY_REQUEST',1,'Minhas Solicitações de Estoque',NULL,'N;'),('TASK_LUNCH_MENU_MANAGE',1,'Gestão da merenda tradicional (almoxarifado/lanche)',NULL,'N;'),('TASK_MANAGEMENT_PERFORMANCE',1,'Gestão de resultados (módulo interno)',NULL,'N;'),('TASK_MANAGEMENT_PERFORMANCE_BI',1,'Gestão de resultados via BI/PowerBI',NULL,'N;'),('TASK_ONLINE_ENROLLMENT',1,'Matrícula online para responsáveis',NULL,'N;'),('TASK_PROFESSIONAL_MANAGE',1,'Gestão de lotação de profissionais não docentes',NULL,'N;'),('TASK_QUIZ_ACCESS',1,'Módulo de questionários e pesquisas',NULL,'N;'),('TASK_REPORTS_ACCESS',1,'Acesso a relatórios do sistema',NULL,'N;'),('TASK_SCHOOL_MANAGE',1,'Gestão de escolas (editar dados, definir etapas, remover)',NULL,'N;'),('TASK_STUDENT_IMC',1,'Acesso ao módulo de Acompanhamento de Saúde',NULL,NULL),('TASK_STUDENT_MANAGE',1,'Gestão de alunos (criação, edição, exclusão)',NULL,'N;');
+INSERT INTO `auth_item` (`name`, `type`, `description`, `bizrule`, `data`) VALUES ('admin',2,'Administrador',NULL,'N;'),('coordinator',2,'Coordenador',NULL,'N;'),('FEAT_ADMIN_GENERAL',0,'Administração Geral',NULL,'N;'),('FEAT_CLASSROOM_CREATE',0,'Criar Turma',NULL,'N;'),('FEAT_CLASSROOM_DELETE',0,'Remover Turma',NULL,'N;'),('FEAT_CLASSROOM_LIST',0,'Listar Turmas',NULL,'N;'),('FEAT_CLASSROOM_UPDATE',0,'Editar Turma',NULL,'N;'),('FEAT_CLASSROOM_UPDATE_LINK_INSTRUCTOR',0,'Vincular Professor',NULL,'N;'),('FEAT_CLASSROOM_UPDATE_MOVE_ENROLLMENT_BATCH',0,'Mover Matrículas em Lote',NULL,'N;'),('FEAT_CLASSROOM_UPDATE_PEDAGOGIC',0,'Configuração Pedagógica',NULL,'N;'),('FEAT_CLASSROOM_UPDATE_REMOVE_ENROLLMENT_BATCH',0,'Remover Matrículas em Lote',NULL,'N;'),('FEAT_CURRICULUM_CALENDAR',0,'Calendário Escolar',NULL,'N;'),('FEAT_CURRICULUM_MATRIX',0,'Matriz Curricular',NULL,'N;'),('FEAT_CURRICULUM_SCHEDULE',0,'Quadro de Horário',NULL,'N;'),('FEAT_DASHBOARD_POWER',0,'Gestão de Resultados (Dashboard Interno)',NULL,'N;'),('FEAT_DIARY_AEE_SHEET',0,'Ficha AEE',NULL,'N;'),('FEAT_DIARY_ATTENDANCE',0,'Frequência',NULL,'N;'),('FEAT_DIARY_CALCULATE_GRADES',0,'Calcular Notas',NULL,'N;'),('FEAT_DIARY_CLASSBOOK',0,'Diário de Classe',NULL,'N;'),('FEAT_DIARY_CLASSES',0,'Aulas Ministradas',NULL,'N;'),('FEAT_DIARY_LESSON_PLAN',0,'Plano de Aula',NULL,'N;'),('FEAT_ENROLLMENT_CREATE',0,'Criar Matrícula',NULL,'N;'),('FEAT_ENROLLMENT_DELETE',0,'Remover Matrícula',NULL,'N;'),('FEAT_ENROLLMENT_ONLINE',0,'Matrícula Online',NULL,'N;'),('FEAT_ENROLLMENT_TRANSFER',0,'Transferir Matrícula',NULL,'N;'),('FEAT_ENROLLMENT_UPDATE',0,'Editar Matrícula',NULL,'N;'),('FEAT_FOODS_MENU_BIDS',0,'Editais de Merenda',NULL,'N;'),('FEAT_FOODS_MENU_CREATE',0,'Criar Cardápio de Merenda',NULL,'N;'),('FEAT_FOODS_MENU_FARMERS',0,'Agricultores/PAA',NULL,'N;'),('FEAT_FOODS_MENU_REQUESTS',0,'Solicitações de Merenda',NULL,'N;'),('FEAT_FOODS_MENU_STOCK',0,'Estoque de Merenda',NULL,'N;'),('FEAT_FREQ_CLASSCONT',0,'Frequência por Conteúdo',NULL,'N;'),('FEAT_GRADES',0,'Notas',NULL,'N;'),('FEAT_GRADESRELEASE',0,'Lançamento de Notas Finais',NULL,'N;'),('FEAT_INSTRUCTOR_DELETE',0,'Remover Professor',NULL,'N;'),('FEAT_INSTRUCTOR_FREQUENCY',0,'Frequência do Professor',NULL,'N;'),('FEAT_INSTRUCTOR_LIST',0,'Listar Professores',NULL,'N;'),('FEAT_INSTRUCTOR_UPDATE',0,'Editar Professor',NULL,'N;'),('FEAT_INTEGRATIONS_ACCESS',0,'Acesso às Integrações',NULL,'N;'),('FEAT_INTEGRATIONS_CENSO',0,'Integração com Educacenso',NULL,'N;'),('FEAT_INTEGRATIONS_GESTAOPRESENTE',0,'Integração Gestão Presente',NULL,'N;'),('FEAT_INTEGRATIONS_SAGRES',0,'Integração com Sagres',NULL,'N;'),('FEAT_INVENTORY',1,'Módulo de Almoxarifado',NULL,'N;'),('FEAT_INVENTORY_ADMIN',1,'Gerenciar Solicitações (Admin)',NULL,'N;'),('FEAT_INVENTORY_CATALOG',1,'Gerenciar Catálogo de Itens',NULL,'N;'),('FEAT_INVENTORY_DASHBOARD',1,'Painel de Estoque',NULL,'N;'),('FEAT_INVENTORY_HISTORY',1,'Histórico de Movimentações',NULL,'N;'),('FEAT_INVENTORY_QUOTATION',1,'Cotação de Preços do Almoxarifado',NULL,'N;'),('FEAT_INVENTORY_REQUEST',1,'Minhas Solicitações de Estoque',NULL,'N;'),('FEAT_INVENTORY_SUPPLIER',1,'Gerenciar Fornecedores do Almoxarifado',NULL,'N;'),('FEAT_MANAGEMENT_PERFORMANCE_POWERBI',0,'Gestão de Resultados (PowerBI)',NULL,'N;'),('FEAT_NOTIFICATIONS_INBOX',2,'Inbox de notificações',NULL,NULL),('FEAT_NOTIFICATIONS_MANAGE',2,'Gerenciar notificações',NULL,NULL),('FEAT_PROFESSIONAL_LIST',0,'Lotação de Profissionais',NULL,'N;'),('FEAT_QUIZ_ACCESS',0,'Acesso a Questionários',NULL,'N;'),('FEAT_REPORTCARD',0,'Lançamento de Notas (Búzios)',NULL,'N;'),('FEAT_REPORTS_ACCESS',0,'Acesso a Relatórios',NULL,'N;'),('FEAT_SAGRES_STATUS_ENROL',0,'Sagres: Status da Matrícula',NULL,'N;'),('FEAT_SCHOOL_DELETE',0,'Remover Escola',NULL,'N;'),('FEAT_SCHOOL_LIST',0,'Listar Escolas',NULL,'N;'),('FEAT_SCHOOL_UPDATE',0,'Editar Escola',NULL,'N;'),('FEAT_SCHOOL_UPDATE_DEFINE_STAGES',0,'Definir Etapas da Escola',NULL,'N;'),('FEAT_SEDSP',0,'Integração SEDSP',NULL,'N;'),('FEAT_SITE_HOME',0,'Acesso à Página Inicial',NULL,'N;'),('FEAT_STUDENT_CREATE',0,'Criar Aluno',NULL,'N;'),('FEAT_STUDENT_DELETE',0,'Remover Aluno',NULL,'N;'),('FEAT_STUDENT_INDV_RECORD',0,'Ficha individual',NULL,'N;'),('FEAT_STUDENT_UPDATE',0,'Editar Aluno',NULL,'N;'),('FEAT_USER_CHANGE_PASSWORD',0,'Alterar Senha do Usuário',NULL,'N;'),('foodServiceWorker',2,'Merendeira',NULL,NULL),('guardian',2,'Responsável',NULL,'N;'),('instructor',2,'Instrutor',NULL,'N;'),('manager',2,'Gestor',NULL,'N;'),('nutritionist',2,'Nutricionista',NULL,'N;'),('reader',2,'Leitor',NULL,'N;'),('superuser',2,NULL,NULL,NULL),('TASK_ADMIN_GENERAL',1,'Administração geral do sistema',NULL,'N;'),('TASK_CLASSROOM_MANAGE',1,'Gestão de turmas (criação, configuração pedagógica, movimentação de alunos)',NULL,'N;'),('TASK_CURRICULUM_ACCESS',1,'Acesso ao currículo e calendário (calendário, matriz, quadro de horário)',NULL,'N;'),('TASK_DIARY_GRADING',1,'Notas e lançamento de avaliações no diário eletrônico',NULL,'N;'),('TASK_DIARY_RECORD',1,'Diário eletrônico: planos de aula, aulas ministradas, frequência',NULL,'N;'),('TASK_ENROLLMENT_MANAGE',1,'Gestão de matrículas presenciais (criar, editar, excluir, transferir)',NULL,'N;'),('TASK_FOODS_MENU_MANAGE',1,'Gestão da merenda: cardápio, estoque, solicitações, agricultores e editais',NULL,'N;'),('TASK_HOME',1,'Página inicial e acesso ao sistema',NULL,'N;'),('TASK_INSTRUCTOR_MANAGE',1,'Gestão de professores (listar, editar, remover)',NULL,'N;'),('TASK_INTEGRATIONS_ACCESS',1,'Integrações externas (Educacenso, Sagres, SEDSP, Gestão Presente)',NULL,'N;'),('TASK_INVENTORY_ADMIN',1,'Gerenciar Solicitações (Admin)',NULL,'N;'),('TASK_INVENTORY_CATALOG',1,'Gerenciar Catálogo de Itens',NULL,'N;'),('TASK_INVENTORY_DASHBOARD',1,'Painel de Estoque',NULL,'N;'),('TASK_INVENTORY_HISTORY',1,'Histórico de Movimentações',NULL,'N;'),('TASK_INVENTORY_MANAGE',1,'Módulo de Almoxarifado',NULL,'N;'),('TASK_INVENTORY_REQUEST',1,'Minhas Solicitações de Estoque',NULL,'N;'),('TASK_LUNCH_MENU_MANAGE',1,'Gestão da merenda tradicional (almoxarifado/lanche)',NULL,'N;'),('TASK_MACETE',1,'Módulo MACETE',NULL,'N;'),('TASK_MANAGEMENT_PERFORMANCE',1,'Gestão de resultados (módulo interno)',NULL,'N;'),('TASK_MANAGEMENT_PERFORMANCE_BI',1,'Gestão de resultados via BI/PowerBI',NULL,'N;'),('TASK_ONLINE_ENROLLMENT',1,'Matrícula online para responsáveis',NULL,'N;'),('TASK_PROFESSIONAL_MANAGE',1,'Gestão de lotação de profissionais não docentes',NULL,'N;'),('TASK_QUIZ_ACCESS',1,'Módulo de questionários e pesquisas',NULL,'N;'),('TASK_REPORTS_ACCESS',1,'Acesso a relatórios do sistema',NULL,'N;'),('TASK_SCHOOL_MANAGE',1,'Gestão de escolas (editar dados, definir etapas, remover)',NULL,'N;'),('TASK_STUDENT_IMC',1,'Acesso ao módulo de Acompanhamento de Saúde',NULL,NULL),('TASK_STUDENT_MANAGE',1,'Gestão de alunos (criação, edição, exclusão)',NULL,'N;');
 /*!40000 ALTER TABLE `auth_item` ENABLE KEYS */;
 UNLOCK TABLES;
 
