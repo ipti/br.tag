@@ -18,6 +18,8 @@ write_scope:
   - app/src/Shared/Auth/LoginInfo.php
   - app/src/Shared/Infrastructure/Yii/UserContextFactory.php
   - phpstan/stubs/yii.stub
+  - .agents/tasks/R2-seguranca-estrutural-e-notas/R2-SEC-04.md
+  - .agents/tasks/README.md
   - app/components/UserIdentity.php
   - app/components/Controller.php
   - app/config/main.php
@@ -140,6 +142,8 @@ curl -i -c /tmp/c.txt -d "LoginForm[username]=<usuário>&LoginForm[password]=<se
 | curl: portal dos pais derrubado por inatividade (`last_activity` envelhecido na sessão) | base: corpo vazio e sessão destruída. PR sem o conserto da ilha: **continuava logado** (regressão achada pelo Guardião). PR com o conserto: corpo vazio e sessão destruída, como na base |
 
 ### Pendências e issues sugeridas
+Todas as pendências abaixo foram reunidas no card **R2-SEC-04** (`rascunho`), junto com as decisões humanas que elas pedem.
+
 - `UserIdentity::authenticate()` chama `isMd5($record->password)` antes de testar `$record === null`: usuário inexistente gera erro em vez de "usuário inválido". Já existia, não mexi (a skill de API B5 prevê a correção).
 - `TagUtils::generateCacheKey()` usa `user->id` (username) com `getRoles()`, então o papel cai em `default_role`; corrigir muda as chaves de cache. Card sugerido, como o card já indica.
 - `FoodrequestController` ≈L251 faz `setState('loginInfos', null)` num endpoint sem sessão; não mexi.
