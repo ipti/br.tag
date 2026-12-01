@@ -91,7 +91,9 @@ O `schema.sql` foi gerado em 2026-11-30 do `demo` local, que não tinha as migra
 3. `3.14.22/add_macete_lesson_plan_code.sql`, `3.14.23/add_school_territory_context.sql`, `3.14.24/macete_lesson_plan_templates.sql`, `3.14.24/macete_lesson_record_drop_status.sql`, `3.14.25/macete_lesson_plan_adaptations.sql`, `3.14.26/inventory_quotation.sql`, `3.14.27/macete_module_flag.sql`
 4. `3.15.26/3.15.26.sql`
 
-Ficaram **de fora** de propósito: `3.13.29` (dados de um município: `INSERT`/`UPDATE` em `grade_*`) e `3.14.28` (dados de notas): não mudam estrutura nem tabelas de referência.
+Ficaram **de fora** de propósito: `3.13.29` (dados de um município: `INSERT`/`UPDATE` em `grade_*`), `3.14.28` (dados de notas) e `3.13.18` (só `UPDATE` de `edcenso_stage_vs_modality.unified_frequency`): não mudam estrutura.
+
+**Migrations estruturais de 3.13.x e 3.14.x que conferi e já estavam refletidas no `schema.sql`** (por isso não foram aplicadas): `3.13.0` (view `studentsfile` com `cns`), `3.13.13` e `3.13.14` (censo 2026 e `classroom.organization_form`), `3.13.20` (`MODIFY height`), `3.13.21` (`food_inventory.supplier`), `3.13.25` (`student_food_allergy` e a view), e `3.14.20` e `3.14.21` (macete, substituídas pela consolidação `3.15.26`). Conferência feita pelo Guardião, arquivo a arquivo.
 
 ### Toda diferença do diff, com a migration de origem
 | Mudança no `schema.sql` | Migration |
@@ -99,7 +101,7 @@ Ficaram **de fora** de propósito: `3.13.29` (dados de um município: `INSERT`/`
 | `food_request.status`: `ENUM('Em andamento','Finalizado')` → `VARCHAR(100)` | `old_migrations/2025-28-03_update_food_request_item` |
 | Tabela nova `food_request_item_accepted` (com FKs) | idem |
 | Tabelas novas `inventory_supplier`, `inventory_quotation`, `inventory_quotation_item` | `3.14.26` |
-| Tabelas novas `macete_lesson_plan_template`, `_template_ability`, `_template_resource`, `_template_section`, `_template_stage` e `macete_lesson_material_template` | `3.14.24/macete_lesson_plan_templates` |
+| Tabelas novas `macete_lesson_plan_template`, `_template_ability`, `_template_resource`, `_template_section`, `_template_stage` e `macete_lesson_material_template` | `3.14.24/macete_lesson_plan_templates`; a coluna `school_year` e o índice `idx_macete_lpt_school_year` de `macete_lesson_plan_template` vêm da `3.15.26` (consolidação), e `adaptations`, da `3.14.25` |
 | `macete_lesson_plan`: colunas novas `code`, `origin_template_fk`, `adaptations`, índices `idx_macete_lesson_plan_code` e `idx_macete_lesson_plan_origin_template`; coluna `status` **removida** | `3.14.22`, `3.14.24/macete_lesson_plan_templates` (o `DROP COLUMN status`, linha 143) e `3.14.25` |
 | `macete_lesson_record`: coluna `status` **removida** | `3.14.24/macete_lesson_record_drop_status` |
 | `school_identification`: coluna nova `territory_context` | `3.14.23` |
