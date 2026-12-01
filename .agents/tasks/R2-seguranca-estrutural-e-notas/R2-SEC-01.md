@@ -108,12 +108,15 @@ curl -i -c /tmp/c.txt -d "LoginForm[username]=<usuário>&LoginForm[password]=<se
 - `Tag\Shared\Infrastructure\Yii\WebUser`: o prefixo das chaves de estado inclui o tenant (`tenantId()`, protegido, devolve `INSTANCE`); `afterLogin()` grava o estado `tenant`; `belongsToCurrentTenant()`; `checkAccess()` usa o `id` do `LoginInfo` (visitante, sessão sem `LoginInfo` e sessão antiga com `Users` devolvem `false`). `getId()` continua devolvendo o username.
 - `main.php`: `user.class` = `WebUser::class` e componente `session` com `httponly`, `samesite=Lax` e `secure` quando `HTTPS` está ligado ou `X-Forwarded-Proto` é `https`.
 - `Controller::init()`: sessão de usuário `WebUser` cujo tenant não bate é encerrada (`logout()`) e segue como visitante (AJAX recebe o 401 JSON que já existia; o resto cai no login pelo controle de acesso).
-- `SchoolreportModule`: prefixo `'_schoolreport_' . INSTANCE`.
+- `SchoolreportModule`: prefixo `'_schoolreport_' . INSTANCE`, e a config do `user` da ilha passa a levar o `authTimeout` do `user` principal (ver Decisões).
 - `CHANGELOG.md`: seção `[Não lançado]` com a queda das sessões no deploy e a mudança do inventory.
 
 ### Decisões
 - **`write_scope` ampliado** com `app/src/Shared/Infrastructure/Yii/UserContextFactory.php` e `phpstan/stubs/yii.stub`. O `UserContextFactory` (R1-BASE-07) exigia `loginInfos instanceof Users`; sem o ajuste, todo `userContext()` falharia com `AccessDenied` depois desta mudança. O stub declarava `loginInfos` como `Users` e foi atualizado, com a classe vazia `LoginInfo` declarada no próprio stub (padrão do arquivo para o PHPStan validar o stub isolado). O `UserContextFactoryTest` passou a usar `LoginInfo` e ganhou o caso "sessão antiga com `Users` é recusada".
 - **`LoginInfo::$id` é `int|string`**, no tipo que o registro devolve. Converter para `int` poderia mudar comparações com `===` nas ~200 leituras de `loginInfos->id`. O `UserContextFactory` continua normalizando para `int`.
+- **Timeout da ilha schoolreport (achado do Guardião, corrigido):** o `setComponents(['user' => ['class' => 'CWebUser', ...]])` da ilha reaproveitava a instância do `main.php` porque a classe era a mesma. Com o `user` principal virando `WebUser`, o Yii (`CModule::setComponent`) descarta a instância e cria um `CWebUser` novo só com a config do módulo, sem `authTimeout`, e o `Controller::beforeAction` deixava de derrubar o portal dos pais por inatividade. A config da ilha agora leva o `authTimeout` lido do `user` principal (`SESSION_MAX_LIFETIME` se não houver).
+- **`Controller::init()` e o tenant divergente:** faz `logout()` e segue como visitante, igual ao que já acontece com a sessão expirada hoje (AJAX recebe o 401 JSON; o resto cai no login pelo controle de acesso). Não redireciona explicitamente: nos controllers ainda sem `accessRules` que rodem (R2-SEC-02 trata disso), o visitante segue como segue hoje com qualquer sessão expirada.
+- **`WebUser`:** o cache do `checkAccess` é zerado em `afterLogin` e `afterLogout`, e `tenantId()` lança `LogicException` se `INSTANCE` não existir (falha fechada, em vez de todos os tenants compartilharem o prefixo).
 - **O prefixo com tenant já isola as sessões**; por isso o `Controller::init()` nunca vê, na prática, o estado de outro tenant. A checagem do estado `tenant` é a segunda trava, como o card pede.
 - **`Secure` e proxy:** o repositório não trata `X-Forwarded-Proto` em lugar nenhum, então `main.php` olha `HTTPS` e o cabeçalho. Um cliente que envie o cabeçalho por HTTP só faz o navegador descartar o próprio cookie. **Confirmar em homologação onde o TLS termina.**
 - **Fora do check do `Controller::init()`:** a ilha schoolreport (usa `CWebUser`) e os dois controllers do enrollmentonline que sobrescrevem `init()` sem `parent::init()`. O prefixo já os isola.
@@ -124,7 +127,7 @@ curl -i -c /tmp/c.txt -d "LoginForm[username]=<usuário>&LoginForm[password]=<se
 | Comando | Resultado |
 |---|---|
 | `composer test:unit -- --filter Shared` | 53 testes, ok |
-| `composer test:integration -- --filter Shared` | 62 testes, ok. Desfazer o prefixo por tenant e o `checkAccess` pelo id faz 5 dos 14 testes do `WebUser` falharem |
+| `composer test:integration -- --filter Shared` | 64 testes, ok. Desfazer o prefixo por tenant e o `checkAccess` pelo id faz 5 dos 14 testes iniciais do `WebUser` falharem |
 | `composer lint` (regras `app/src`) | ok |
 | `composer lint` (regras legadas) | **ok só nos 4 arquivos alterados**: o comando inteiro trava num diretório do gii com erro de I/O neste Windows (ambiente, não o código) |
 | `composer analyse` (src e legacy) | sem erros |
@@ -134,18 +137,23 @@ curl -i -c /tmp/c.txt -d "LoginForm[username]=<usuário>&LoginForm[password]=<se
 | curl: sessão do tenant A enviada ao host do tenant B (`Cookie:` explícito) | antes: 200 em `site/index` e `student/student/index`. Depois: 302 para o login do tenant B |
 | curl: conteúdo da sessão em disco (`grep -F`) | antes: 1 ocorrência do hash bcrypt, 0 de `LoginInfo`. Depois: 0 do hash, 1 de `LoginInfo` |
 | curl: `teste_manager` e `teste_superuser` abrem `inventory/movement/index` | 200 nos dois |
+| curl: portal dos pais derrubado por inatividade (`last_activity` envelhecido na sessão) | base: corpo vazio e sessão destruída. PR sem o conserto da ilha: **continuava logado** (regressão achada pelo Guardião). PR com o conserto: corpo vazio e sessão destruída, como na base |
 
 ### Pendências e issues sugeridas
 - `UserIdentity::authenticate()` chama `isMd5($record->password)` antes de testar `$record === null`: usuário inexistente gera erro em vez de "usuário inválido". Já existia, não mexi (a skill de API B5 prevê a correção).
 - `TagUtils::generateCacheKey()` usa `user->id` (username) com `getRoles()`, então o papel cai em `default_role`; corrigir muda as chaves de cache. Card sugerido, como o card já indica.
 - `FoodrequestController` ≈L251 faz `setState('loginInfos', null)` num endpoint sem sessão; não mexi.
 - O estado `usersSchools` continua guardando registros do ActiveRecord na sessão.
+- O filtro do gerente em `MovementController::actionCreateExit` (L104–115) só pré-preenche a escola; o `$model->attributes = $_POST[...]` deixa postar outra escola. É do inventory (`forbidden` aqui). Issue sugerida: impor a escola no servidor.
+- `LoginInfo::fromRecord(Users)` põe o ActiveRecord no pacote `Shared/Auth` (o card pede essa fábrica). Num card futuro, mover para Infrastructure ou para o `UserIdentity`.
 - O lint legado inteiro falha neste ambiente por um diretório do gii (`app/gii/.../semantic/dist`) ilegível no Windows.
 - Ambiente de teste local: o app montado direto da pasta do Windows devolvia 404 intermitente em arquivos estáticos; copiar os arquivos para dentro do container resolveu. O `curl` com `Host:` customizado não envia o cookie de outro host (o curl casa o cookie pelo `Host:`); o teste de tenant usa o `Cookie:` explícito.
+- Revisão do Guardião (`tag-plan-guardian`): reprovou o commit `2c88f87` por um bloqueante (timeout da ilha, corrigido e reproduzido acima) e listou importantes. Tratados: cache do `checkAccess`, falha fechada do `tenantId()`. **Não tratados, por decisão registrada:** teste de integração do `UserIdentity::authenticate` e do `Controller::init` (os dois dependem de componentes só do app web, como `getAuthManager()`, que o app de console dos testes não tem; a cobertura é o `LoginInfoTest`, o `WebUserTest` e o smoke com `grep` na sessão em disco), e o redirecionamento explícito no `Controller::init` (ver Decisões).
 - Não coberto pelo smoke: troca de escola e de ano pelo menu (o login, o menu e as páginas do smoke carregam), a ilha schoolreport logada (só o portal de login) e o `Secure` atrás do proxy real.
 
 ### Riscos
-- **Todas as sessões caem no deploy** (prefixo novo): cada usuário entra de novo uma vez.
+- **Todas as sessões caem no deploy** (prefixo novo): cada usuário entra de novo uma vez. Os arquivos das sessões antigas continuam em disco, com o hash da senha, até o GC do PHP (`gc_maxlifetime` de 3600s, probabilístico). **Decisão humana:** aceitar esse prazo ou limpar o diretório de sessões no deploy.
+- **Gerente com mais de um papel:** quem tem `manager` junto com outro papel e via todas as escolas passa a ver só a própria. Confirmar com o negócio e avisar os gerentes.
 - **Inventory:** o gerente passa a ver só a própria escola (o filtro nunca rodava). Nota no CHANGELOG. Vale avisar os gerentes antes do release.
 - Sessões antigas com `Users` em `loginInfos` são recusadas pelo `UserContextFactory`; como o prefixo mudou, elas já não chegam a valer.
 - `Secure` depende de onde o TLS termina (ver Decisões).

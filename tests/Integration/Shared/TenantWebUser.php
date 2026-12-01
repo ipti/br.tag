@@ -24,6 +24,14 @@ final class TenantWebUser extends WebUser
         $this->afterLogin(false);
     }
 
+    /**
+     * Dispara o `afterLogout` sem passar pelo `logout()`, que destrói a sessão (o app de console não tem sessão).
+     */
+    public function fireAfterLogout(): void
+    {
+        $this->afterLogout();
+    }
+
     protected function tenantId(): string
     {
         return $this->tenant;

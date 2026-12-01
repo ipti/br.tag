@@ -38,6 +38,18 @@ final class WebUserTest extends IntegrationTestCase
         self::assertSame($a->getStateKeyPrefix(), (new TenantWebUser('tenant-a'))->getStateKeyPrefix());
     }
 
+    public function testTheDefaultTenantIsTheInstanceConstant(): void
+    {
+        $user = new class () extends WebUser {
+            public function currentTenant(): string
+            {
+                return $this->tenantId();
+            }
+        };
+
+        self::assertSame(INSTANCE, $user->currentTenant());
+    }
+
     public function testASessionOpenedInOneTenantIsAGuestInTheOther(): void
     {
         $a = new TenantWebUser('tenant-a');
@@ -156,6 +168,24 @@ final class WebUserTest extends IntegrationTestCase
         $this->db()->createCommand()->delete('auth_assignment', 'userid = :id', [':id' => (string) self::USER_ID]);
 
         self::assertFalse($user->checkAccess($manager, ['school' => '1']));
+    }
+
+    public function testTheAccessCacheDoesNotSurviveALoginOrALogout(): void
+    {
+        $user = $this->loggedUser(new LoginInfo(self::USER_ID, 'gerente', 'Gerente'));
+        self::assertFalse($user->checkAccess('manager')); // sem o papel: o resultado entra no cache
+
+        $this->aRoleAssignedTo(self::USER_ID, 'manager');
+        self::assertFalse($user->checkAccess('manager')); // ainda em cache
+
+        $user->fireAfterLogin();
+        self::assertTrue($user->checkAccess('manager'));
+
+        $this->db()->createCommand()->delete('auth_assignment', 'userid = :id', [':id' => (string) self::USER_ID]);
+        self::assertTrue($user->checkAccess('manager')); // em cache de novo
+
+        $user->fireAfterLogout();
+        self::assertFalse($user->checkAccess('manager'));
     }
 
     public function testLoginInfoIsBuiltFromTheUsersRecordWithoutThePasswordHash(): void

@@ -6,6 +6,7 @@ namespace Tag\Shared\Infrastructure\Yii;
 
 use CWebUser;
 use IAuthManager;
+use LogicException;
 use Tag\Shared\Auth\LoginInfo;
 use Yii;
 
@@ -47,7 +48,14 @@ class WebUser extends CWebUser
     protected function afterLogin($fromCookie): void
     {
         parent::afterLogin($fromCookie);
+        $this->accessCache = [];
         $this->setState(self::TENANT_STATE, $this->tenantId());
+    }
+
+    protected function afterLogout(): void
+    {
+        parent::afterLogout();
+        $this->accessCache = [];
     }
 
     /**
@@ -94,7 +102,12 @@ class WebUser extends CWebUser
      */
     protected function tenantId(): string
     {
-        return defined('INSTANCE') && is_string(INSTANCE) ? INSTANCE : '';
+        // Sem tenant todos compartilhariam o mesmo prefixo: falha fechada em vez de devolver ''.
+        if (!defined('INSTANCE') || !is_string(INSTANCE) || INSTANCE === '') {
+            throw new LogicException('INSTANCE não está definido: a sessão não pode ser presa a um tenant.');
+        }
+
+        return INSTANCE;
     }
 
     /**
