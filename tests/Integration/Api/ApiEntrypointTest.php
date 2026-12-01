@@ -178,6 +178,24 @@ final class ApiEntrypointTest extends TestCase
         self::assertSame('Erro interno do servidor.', $body['detail'] ?? null);
     }
 
+    public function testReportablePhpErrorReturns500ProblemJsonWithoutHtmlOrMessageLeak(): void
+    {
+        $response = self::request('GET', '/__test/php-error');
+
+        self::assertSame(500, $response['status']);
+        self::assertStringContainsString('application/problem+json', $response['headers']['content-type'] ?? '');
+        self::assertArrayNotHasKey('set-cookie', $response['headers']);
+        self::assertStringNotContainsString('<html', strtolower($response['body']));
+        self::assertStringNotContainsString('Segredo PHP warning', $response['body']);
+        self::assertStringNotContainsString('internal.php', $response['body']);
+
+        $body = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertSame(500, $body['status'] ?? null);
+        self::assertSame('Internal Server Error', $body['title'] ?? null);
+        self::assertSame('Erro interno do servidor.', $body['detail'] ?? null);
+    }
+
     public function testNginxConfigForwardsApiAndAuthorizationWithoutExposingOtherPhpFiles(): void
     {
         $nginx = file_get_contents(dirname(__DIR__, 3) . '/docker/nginx/default.conf');

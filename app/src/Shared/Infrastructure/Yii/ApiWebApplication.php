@@ -18,6 +18,7 @@ use Tag\Shared\Http\ProblemDetails;
 use Tag\Shared\Infrastructure\Sentry\SentryExceptionReporter;
 use Throwable;
 
+use function error_reporting;
 use function getenv;
 use function header;
 use function header_remove;
@@ -174,6 +175,26 @@ class ApiWebApplication extends CWebApplication
      * @param mixed $file
      * @param mixed $line
      */
+    public function handleError($code, $message, $file, $line): void
+    {
+        if (!is_int($code) || ($code & error_reporting()) === 0) {
+            return;
+        }
+
+        restore_error_handler();
+        restore_exception_handler();
+
+        $this->displayError($code, $message, $file, $line);
+        $this->finishEndRequest();
+        $this->terminateAfterError();
+    }
+
+    /**
+     * @param mixed $code
+     * @param mixed $message
+     * @param mixed $file
+     * @param mixed $line
+     */
     public function displayError($code, $message, $file, $line): void
     {
         $error = new ErrorException(
@@ -218,6 +239,11 @@ class ApiWebApplication extends CWebApplication
                 'autoStart' => false,
             ],
         ]);
+    }
+
+    protected function terminateAfterError(): void
+    {
+        $this->end(0);
     }
 
     /**

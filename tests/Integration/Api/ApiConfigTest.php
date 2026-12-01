@@ -78,6 +78,7 @@ final class ApiConfigTest extends TestCase
         }
 
         self::assertIsArray($components['sentry']);
+        self::assertNull($components['sentry']['jsDsn'], 'A API não pode herdar jsDsn nem instanciar CClientScript/Raven.js.');
         self::assertIsArray($components['sentry']['options']);
         $beforeSend = $components['sentry']['options']['before_send'];
         self::assertIsCallable($beforeSend);

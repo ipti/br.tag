@@ -40,6 +40,29 @@ if ($path === '/__test/unhandled-500') {
     return true;
 }
 
+if ($path === '/__test/php-error') {
+    define('YII_ENABLE_ERROR_HANDLER', true);
+
+    require_once $root . '/vendor/yiisoft/yii/framework/yii.php';
+    require_once $root . '/vendor/autoload.php';
+    require_once $root . '/config.php';
+    require_once $root . '/instance.php';
+    error_reporting(E_ALL);
+
+    /** @var array<string, mixed> $config */
+    $config = require $root . '/app/config/api.php';
+    $config['onBeginRequest'] = static function (): void {
+        trigger_error('Segredo PHP warning /app/internal.php', E_USER_WARNING);
+    };
+
+    $app = Yii::createApplication(ApiWebApplication::class, $config);
+    if ($app instanceof ApiWebApplication) {
+        $app->run();
+    }
+
+    return true;
+}
+
 $_SERVER['SCRIPT_FILENAME'] = $root . '/api.php';
 $_SERVER['SCRIPT_NAME'] = '/api.php';
 $_SERVER['PHP_SELF'] = '/api.php';

@@ -69,7 +69,11 @@ if (isset($components['log']['routes']) && is_array($components['log']['routes']
     ));
 }
 
-// Sobrescreve before_send para não ler `Yii::app()->user->loginInfos->id` quando não há usuário autenticado.
+// Desliga o Sentry JS (evita instanciar CClientScript/Raven.js em cada chamada da API) e protege before_send.
+if (isset($components['sentry']) && is_array($components['sentry'])) {
+    $components['sentry']['jsDsn'] = null;
+}
+
 if (isset($components['sentry']['options']) && is_array($components['sentry']['options'])) {
     $components['sentry']['options']['before_send'] = static function (\Sentry\Event $event): \Sentry\Event {
         $app = Yii::app();

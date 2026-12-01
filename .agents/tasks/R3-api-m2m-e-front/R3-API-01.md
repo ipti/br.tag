@@ -6,7 +6,7 @@ module: plataforma
 type: api
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: em-revisao
 depends_on: [R0-INFRA-02, R2-SEC-01]
 size: M
 risk: alto
@@ -105,7 +105,7 @@ composer lint && composer analyse && composer test:unit -- --filter Shared/Http
   - `modules` vazio (`api` entra no R3-API-02; sem `gii` e sem módulos web);
   - `import` carregado de `app/config/parts/imports.php` removendo `application.controllers.*` (confirmado: `foods.models.*` não está em `parts/imports.php` porque os repositórios de `app/src/Foods/Infrastructure/Yii` carregam explicitamente via `FoodsModels::load()`, entregue no R3-FOODS-02);
   - substitui `request` inteiro por `CHttpRequest` (`enableCsrfValidation=false`, `enableCookieValidation=false`), remove `session` (`unset`, além de `assetManager`, `clientScript`, `widgetFactory`) e aponta `user` para `'Tag\Shared\Infrastructure\Yii\ApiWebUser'` (instanciação preguiçosa; nasce no R3-API-02);
-  - `errorHandler.errorAction = null`, remove rotas HTML (`CProfileLogRoute`/`CWebLogRoute`) do log e sobrescreve `sentry.options.before_send` com leitura segura via `$app->getComponent('user', false)` + `CAuthManager` (nunca instancia sessão nem dereferencia `loginInfos` nulo).
+  - `errorHandler.errorAction = null`, remove rotas HTML (`CProfileLogRoute`/`CWebLogRoute`) do log, desliga `sentry.jsDsn = null` (evita instanciar `CClientScript`/Raven.js em cada chamada da API) e sobrescreve `sentry.options.before_send` com leitura segura via `$app->getComponent('user', false)` + `CAuthManager` (nunca instancia sessão nem dereferencia `loginInfos` nulo).
 - **Camada HTTP pura (`app/src/Shared/Http/`, sem Yii):**
   - `ProblemDetails` (RFC 9457, `application/problem+json`, `type`/`title`/`status`/`detail`/`instance`/`errors`, validação de status 400–599);
   - `ApiExceptionMapper` (traduz `TagException` → 401/403/404/409/422 e demais `Throwable` → 500 genérico enviado ao `ExceptionReporter` sem vazar SQL/stack);
@@ -114,10 +114,10 @@ composer lint && composer analyse && composer test:unit -- --filter Shared/Http
 - **`app/src/Shared/Infrastructure/Yii/ApiWebApplication.php`:**
   - trata `OPTIONS` (204) e cabeçalhos CORS em `run()` **antes** de `onBeginRequest` (impedindo que `Websupport\YiiSentry\Client::handleBeginRequestEvent()` chame `urlManager->parseUrl()` e transforme preflight em 404 com `useStrictParsing=true`);
   - trava `runController()` e `createController()` via `ApiRouteGuard` e `$this->hasModule('api')` (nunca cai em `app/controllers/` nem em módulos web);
-  - envolve `parent::run()` em `try/catch (Throwable)` e sobrescreve `handleException`/`displayException`/`displayError`, garantindo `application/problem+json` mesmo com `YII_ENABLE_EXCEPTION_HANDLER=false`, enviando 5xx ao Sentry sem vazar stack trace;
+  - envolve `parent::run()` em `try/catch (Throwable)` e sobrescreve `handleException`/`handleError`/`displayException`/`displayError`, garantindo `application/problem+json` tanto em exceções com `YII_ENABLE_EXCEPTION_HANDLER=false` quanto em erros PHP reportáveis com `YII_ENABLE_ERROR_HANDLER=true` (sem cair no HTML do `CErrorHandler`), enviando 5xx ao Sentry sem vazar stack trace;
   - em `registerCoreComponents()`, define `session.autoStart = false` como segunda trava contra emissão acidental de `PHPSESSID`.
 - **`docker/nginx/default.conf`:** adicionados `location ^~ /api/` e `location = /api.php` encaminhando ao PHP-FPM com `SCRIPT_FILENAME $document_root/api.php`, `SCRIPT_NAME /api.php` e `HTTP_AUTHORIZATION $http_authorization`. Demais `.php` (inclusive `/api.PHP`) seguem retornando 404.
-- **Testes novos:** 47 unitários em `tests/Unit/Shared/Http/` (`ProblemDetailsTest`, `ApiExceptionMapperTest`, `ApiRouteGuardTest`, `CorsPolicyTest`) e 18 de integração em `tests/Integration/Api/` (`ApiConfigTest`, `ApiWebApplicationTest`, `ApiEntrypointTest` com servidor embutido `php -S` + `router.php`).
+- **Testes novos:** 47 unitários em `tests/Unit/Shared/Http/` (`ProblemDetailsTest`, `ApiExceptionMapperTest`, `ApiRouteGuardTest`, `CorsPolicyTest`) e 19 de integração em `tests/Integration/Api/` (`ApiConfigTest`, `ApiWebApplicationTest`, `ApiEntrypointTest` com servidor embutido `php -S` + `router.php`).
 
 ### Decisões
 - **`modules => []` no R3-API-01:** o módulo `api` nasce no R3-API-02 (`app/modules/api/ApiModule.php`). Mantê-lo vazio aqui evita que `$this->getModule('api')` lance `CException` (500) em `/api/v1/inexistente` e garante 404 limpo até o R3-API-02 registrá-lo.
@@ -132,13 +132,14 @@ composer lint && composer analyse && composer test:unit -- --filter Shared/Http
 | `php-cs-fixer` (`.php-cs-fixer.dist.php` em `api.php`, `app/config/api.php`) | 0 diffs |
 | `phpstan` (`phpstan.src.neon`, nível max sem baseline, em `app/src` + novos testes) | OK (0 erros) |
 | `phpstan` (`phpstan.legacy.neon` em `api.php` e `app/config/api.php`) | OK (0 erros) |
-| `phpunit tests/Unit/Shared/Http tests/Integration/Api` | OK (65 testes, 222 asserções) |
+| `phpunit tests/Unit/Shared/Http tests/Integration/Api` | OK (66 testes, 233 asserções) |
 | `phpunit --testsuite Unit` | OK (445 testes, 1051 asserções, 4 Incomplete pré-existentes) |
 | `phpunit --testsuite Integration` | OK (206 testes, 725 asserções, 5 Incomplete pré-existentes) |
 | `nginx -t` + smoke `curl` no `tag-app` (`/api/v1/inexistente`, `/api.php?r=...`, `/api.php?__route=...`, `OPTIONS /api/v1/x`, `/api.PHP`, `Set-Cookie`) | Todos verdes: 404 `problem+json`, 204 em `OPTIONS`, 404 em `/api.PHP`, sem `Set-Cookie` |
 | `docker/nginx/default.conf` (`nginx -T`) | `fastcgi_param HTTP_AUTHORIZATION $http_authorization;` ativo em `location ^~ /api/` e `location = /api.php` |
 
 ### Pendências e issues sugeridas
+- No próximo card que inclua `phpstan/stubs/yii.stub` no `write_scope` (ex.: `R3-API-02`), adicionar `@method array<int, mixed>|null createController(string $route, ?CWebModule $owner = null)` ao stub de `CWebApplication` e simplificar o retorno bloqueado de `ApiWebApplication::createController()` para `return null;`.
 - O `docker-compose.yml` ainda não declara a variável `API_CORS_ORIGINS` (arquivo fora do `write_scope` deste card); sem ela, a API nega CORS por padrão (comportamento seguro). Adicionar a documentação/variável no `docker-compose.yml`/`.env.example` quando houver consumidor browser/SPA (R4-API).
 - Os testes de integração com `php -S` usam `tests/Integration/Api/router.php`; no R3-API-02/R3-API-04 o mesmo router já serve como base para testes de contrato dos endpoints `api/v1`.
 
