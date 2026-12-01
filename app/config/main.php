@@ -6,6 +6,11 @@ if (!file_exists($LOG_PATH)) {
     mkdir($LOG_PATH, 0777, true);
 }
 
+// A requisição chegou por HTTPS? Atrás do proxy que termina o TLS o PHP vê HTTP, então o X-Forwarded-Proto também vale.
+// Um cliente que mande esse cabeçalho por HTTP só faz o navegador descartar o próprio cookie, sem efeito para outros usuários.
+$isHttps = (isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+    || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+
 $log_config = [
     'class' => 'CLogRouter',
     'routes' => [
@@ -149,16 +154,25 @@ return [
             'allowAutoLogin' => true,
             'authTimeout' => 3600
         ],
-        // Cookie da sessão: HttpOnly, SameSite=Lax e Secure quando a requisição chegou por HTTPS. Atrás do proxy que
-        // termina o TLS o PHP vê HTTP, então o X-Forwarded-Proto também vale. Um cliente que mande esse cabeçalho por
-        // HTTP só faz o navegador descartar o próprio cookie, sem efeito para outros usuários.
+        // Cookie da sessão: HttpOnly, SameSite=Lax e Secure quando a requisição chegou por HTTPS ($isHttps, no topo).
         'session' => [
             'class' => 'CHttpSession',
             'cookieParams' => [
                 'httponly' => true,
                 'samesite' => 'Lax',
-                'secure' => (isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
-                    || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https',
+                'secure' => $isHttps,
+            ],
+        ],
+        // CSRF (R2-SEC-03): validação ligada em CSRF_MODE=log (padrão: registra security.csrf e deixa passar) ou enforce
+        // (CHttpException 400). O token vai no corpo (formulários do Yii) ou no header X-CSRF-Token (common.js). Rotas
+        // isentas em app/config/csrf-exempt.php. O cookie do token não precisa ser lido pelo JS (o token vem do <meta>).
+        'request' => [
+            'class' => \Tag\Shared\Infrastructure\Yii\TagHttpRequest::class,
+            'enableCsrfValidation' => true,
+            'csrfCookie' => [
+                'httpOnly' => true,
+                'sameSite' => 'Lax',
+                'secure' => $isHttps,
             ],
         ],
         'cache' => [

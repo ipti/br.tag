@@ -174,6 +174,24 @@ $(document).ready(function () {
     selectable(".select-school").select2({ dropdownCssClass: "school-dropdown" });
     $("button[type=submit]").on("click", function () {});
 });
+// CSRF (R2-SEC-03): toda requisição de escrita do jQuery para o mesmo domínio leva o token do <meta name="csrf-token">
+// (renderizado pelos layouts) no header X-CSRF-Token. É um prefilter e não um $.ajaxSetup de propósito: o `beforeSend`
+// passado numa chamada substitui o do ajaxSetup (várias chamadas têm o próprio), e o prefilter não é substituído;
+// $.post e $.getJSON também passam por ele. Provisório: o core/http.js do R3 o substitui.
+$.ajaxPrefilter(function (options, originalOptions, jqXHR) {
+    if (options.crossDomain) {
+        return;
+    }
+    var method = String(options.type || "GET").toUpperCase();
+    if (method === "GET" || method === "HEAD" || method === "OPTIONS") {
+        return;
+    }
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    var token = meta ? meta.getAttribute("content") : "";
+    if (token) {
+        jqXHR.setRequestHeader("X-CSRF-Token", token);
+    }
+});
 $(document).bind("ajaxSend", function () {
     $("body").css("cursor", "wait");
     $("a").css("cursor", "wait");
