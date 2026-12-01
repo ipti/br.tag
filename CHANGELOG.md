@@ -1,3 +1,7 @@
+## [Não lançado]
+- Segurança da sessão (R2-SEC-01): **todas as sessões ativas caem no deploy**, e cada usuário precisa entrar de novo uma única vez. A sessão passa a valer só no município (tenant) onde foi aberta, o cookie de sessão sai com `HttpOnly` e `SameSite=Lax` (e `Secure` quando o acesso é por HTTPS), e a sessão deixa de guardar o hash da senha do usuário
+- Almoxarifado, mudança de comportamento (R2-SEC-01): a checagem do papel Gerente (`manager`) em `Yii::app()->user->checkAccess()` sempre falhava, então o filtro por escola nunca era aplicado. Com a checagem corrigida, o Gerente passa a ver o estoque, o alerta de estoque baixo e as movimentações **só da escola em que está logado**, e a tela de nova saída já vem com essa escola, sem o seletor de escola e só com os itens que têm saldo nela. Antes via os dados de todas as escolas. Quem precisa enxergar todas as escolas deve ter outro papel (ex.: Administrador)
+
 ## [Versão 3.15.6]
 - Impressão do Diário Eletrônico (Notas por Aluno e Frequência) (TCDA-1270): o nome da Prefeitura, o nome da Escola e o endereço passam a ficar centralizados na página, logo acima do título "Diário Eletrônico". Antes ficavam alinhados à direita. O logo da escola continua à esquerda
 

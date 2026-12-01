@@ -143,9 +143,23 @@ return [
                 ],
             ],
         ],
+        // Sessão presa ao tenant e checkAccess pelo id numérico (R2-SEC-01).
         'user' => [
+            'class' => \Tag\Shared\Infrastructure\Yii\WebUser::class,
             'allowAutoLogin' => true,
             'authTimeout' => 3600
+        ],
+        // Cookie da sessão: HttpOnly, SameSite=Lax e Secure quando a requisição chegou por HTTPS. Atrás do proxy que
+        // termina o TLS o PHP vê HTTP, então o X-Forwarded-Proto também vale. Um cliente que mande esse cabeçalho por
+        // HTTP só faz o navegador descartar o próprio cookie, sem efeito para outros usuários.
+        'session' => [
+            'class' => 'CHttpSession',
+            'cookieParams' => [
+                'httponly' => true,
+                'samesite' => 'Lax',
+                'secure' => (isset($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+                    || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https',
+            ],
         ],
         'cache' => [
             'class' => 'system.caching.CDbCache'
