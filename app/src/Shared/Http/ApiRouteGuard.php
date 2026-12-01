@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tag\Shared\Http;
 
+use function is_string;
 use function preg_match;
 use function str_contains;
 use function str_starts_with;
@@ -20,8 +21,12 @@ use function trim;
  */
 final class ApiRouteGuard
 {
-    public static function isAllowed(string $route): bool
+    public static function isAllowed(mixed $route): bool
     {
+        if (!is_string($route)) {
+            return false;
+        }
+
         $normalized = strtolower(trim($route, '/'));
 
         if ($normalized === '' || !str_starts_with($normalized, 'api/')) {

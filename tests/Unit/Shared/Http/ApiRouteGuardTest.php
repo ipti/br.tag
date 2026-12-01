@@ -29,7 +29,7 @@ final class ApiRouteGuardTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{mixed}>
      */
     public static function blockedRoutes(): iterable
     {
@@ -47,10 +47,13 @@ final class ApiRouteGuardTest extends TestCase
         yield 'barra dupla' => ['api//v1/ping'];
         yield 'caracteres inválidos' => ['api/v1/ping?r=site/login'];
         yield 'hífen em id de rota Yii' => ['api/v1/food-requests/index'];
+        yield 'array malicioso (__route[]=...)' => [['api/v1/ping']];
+        yield 'null' => [null];
+        yield 'inteiro' => [123];
     }
 
     #[DataProvider('blockedRoutes')]
-    public function testBlocksRoutesOutsideApiModule(string $route): void
+    public function testBlocksRoutesOutsideApiModule(mixed $route): void
     {
         self::assertFalse(ApiRouteGuard::isAllowed($route));
     }

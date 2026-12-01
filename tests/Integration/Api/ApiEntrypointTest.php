@@ -126,7 +126,13 @@ final class ApiEntrypointTest extends TestCase
 
     public function testWebRoutesViaQueryStringRAndRouteVarAreBlockedWith404(): void
     {
-        foreach (['/api.php?r=administrator/index', '/api.php?__route=administrator/index'] as $path) {
+        $paths = [
+            '/api.php?r=administrator/index',
+            '/api.php?__route=administrator/index',
+            '/api.php?__route[]=api/v1/ping',
+        ];
+
+        foreach ($paths as $path) {
             $response = self::request('GET', $path);
 
             self::assertSame(404, $response['status'], 'Rota web não pode ser alcançável em ' . $path);

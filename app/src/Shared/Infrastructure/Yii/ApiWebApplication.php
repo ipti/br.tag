@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tag\Shared\Infrastructure\Yii;
 
+use CController;
 use CEvent;
 use CHttpException;
 use CWebApplication;
 use CWebModule;
 use ErrorException;
 use Tag\Shared\Http\ApiExceptionMapper;
+use Tag\Shared\Http\ApiResponse;
+use Tag\Shared\Http\ApiResponseProvider;
 use Tag\Shared\Http\ApiRouteGuard;
 use Tag\Shared\Http\CorsPolicy;
 use Tag\Shared\Http\ExceptionMapper;
@@ -18,6 +21,7 @@ use Tag\Shared\Http\ProblemDetails;
 use Tag\Shared\Infrastructure\Sentry\SentryExceptionReporter;
 use Throwable;
 
+use function array_merge;
 use function error_reporting;
 use function getenv;
 use function header;
@@ -49,6 +53,8 @@ class ApiWebApplication extends CWebApplication
 
     private ?ApiExceptionMapper $exceptionMapper = null;
 
+    private ?ApiResponse $pendingResponse = null;
+
     public function setCorsPolicy(CorsPolicy $corsPolicy): void
     {
         $this->corsPolicy = $corsPolicy;
@@ -57,6 +63,11 @@ class ApiWebApplication extends CWebApplication
     public function setExceptionMapper(ApiExceptionMapper $exceptionMapper): void
     {
         $this->exceptionMapper = $exceptionMapper;
+    }
+
+    public function setApiResponse(ApiResponse $response): void
+    {
+        $this->pendingResponse = $response;
     }
 
     public function run(): void
@@ -90,25 +101,53 @@ class ApiWebApplication extends CWebApplication
     }
 
     /**
-     * @param string $route
+     * @param mixed $route
      */
     public function runController($route): void
     {
-        if (!ApiRouteGuard::isAllowed($route)) {
+        if (!is_string($route) || !ApiRouteGuard::isAllowed($route)) {
             throw new CHttpException(404, 'Recurso não encontrado.');
         }
 
-        parent::runController($route);
+        $this->pendingResponse = null;
+
+        $ca = $this->createController($route);
+        if (!isset($ca[0], $ca[1]) || !$ca[0] instanceof CController || !is_string($ca[1])) {
+            throw new CHttpException(404, 'Recurso não encontrado.');
+        }
+
+        [$controller, $actionID] = $ca;
+        $oldController = $this->getController();
+        $this->setController($controller);
+
+        try {
+            $controller->init();
+            $controller->run($actionID);
+        } finally {
+            $this->setController($oldController);
+        }
+
+        $response = $this->consumePendingResponse($controller);
+        if ($response !== null) {
+            $this->renderApiResponse($response);
+        }
     }
 
     /**
-     * @param string $route
+     * @param mixed $route
      * @param CWebModule|null $owner
      *
      * @return array<int, mixed>
      */
     public function createController($route, $owner = null)
     {
+        if (!is_string($route)) {
+            /** @var array<int, mixed> $blocked */
+            $blocked = parent::createController('!', null);
+
+            return $blocked;
+        }
+
         if ($owner === null) {
             // Só despacha rotas `api/...` quando o módulo `api` está registrado; nunca cai em `app/controllers/`.
             if (!ApiRouteGuard::isAllowed($route) || !$this->hasModule('api')) {
@@ -298,10 +337,29 @@ class ApiWebApplication extends CWebApplication
 
     private function renderProblem(ProblemDetails $problem): void
     {
-        $headers = $this->corsPolicy()->responseHeaders($this->requestOrigin());
-        $headers['Content-Type'] = ProblemDetails::CONTENT_TYPE;
+        $this->renderApiResponse(ApiResponse::problem($problem));
+    }
 
-        $this->emitResponse($problem->status, $headers, $problem->toJson());
+    private function consumePendingResponse(CController $controller): ?ApiResponse
+    {
+        $response = $this->pendingResponse;
+        $this->pendingResponse = null;
+
+        if ($response !== null) {
+            return $response;
+        }
+
+        return $controller instanceof ApiResponseProvider ? $controller->pendingApiResponse() : null;
+    }
+
+    private function renderApiResponse(ApiResponse $response): void
+    {
+        $headers = array_merge(
+            $this->corsPolicy()->responseHeaders($this->requestOrigin()),
+            $response->headers,
+        );
+
+        $this->emitResponse($response->status, $headers, $response->body);
     }
 
     private function corsPolicy(): CorsPolicy
