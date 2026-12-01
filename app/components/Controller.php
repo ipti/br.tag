@@ -10,6 +10,10 @@ use Sentry\SentrySdk;
 use Sentry\State\Hub;
 use Sentry\Event;
 use Tag\Shared\Auth\UserContext;
+use Tag\Shared\Infrastructure\Yii\AccessDecision;
+use Tag\Shared\Infrastructure\Yii\AccessPolicy;
+use Tag\Shared\Infrastructure\Yii\AccessPolicyMode;
+use Tag\Shared\Infrastructure\Yii\PublicRoutes;
 use Tag\Shared\Infrastructure\Yii\ContainerComponent;
 use Tag\Shared\Infrastructure\Yii\UserContextFactory;
 use Tag\Shared\Infrastructure\Yii\WebUser;
@@ -33,6 +37,12 @@ class Controller extends CController
     public $breadcrumbs = [];
 
     public $features = [];
+
+    /** Negar por padrão (R2-SEC-02): carregada uma vez por request a partir de app/config/public-routes. */
+    private static ?AccessPolicy $accessPolicy = null;
+
+    /** O acesso de visitante a rota fora da lista é registrado uma vez por request. */
+    private static bool $accessLogged = false;
 
     public function init()
     {
@@ -64,6 +74,74 @@ class Controller extends CController
             echo json_encode(['redirect' => Yii::app()->createUrl('site/login')]);
             Yii::app()->end();
         }
+    }
+
+    /**
+     * Gancho único por onde passa toda action de controller que estende este: nenhum controller de app/ o sobrescreve,
+     * e ele roda antes dos filtros de cada um (`accessControl`), que seguem cuidando da autorização por papel.
+     *
+     * Negar por padrão: a rota é pública (app/config/public-routes) ou exige login. Em ACCESS_POLICY_MODE=log
+     * (padrão) só registra `security.access`; em `enforce` o visitante recebe 401 JSON (AJAX) ou vai ao login.
+     */
+    public function runActionWithFilters($action, $filters)
+    {
+        $this->applyAccessPolicy($action);
+
+        parent::runActionWithFilters($action, $filters);
+    }
+
+    private function applyAccessPolicy(CAction $action): void
+    {
+        // Quem está logado sempre passa (a AccessPolicy decide o mesmo): evita ler a lista pública do disco em quase
+        // toda requisição. A autorização por papel segue nos filtros de cada controller.
+        if (!Yii::app()->user->isGuest) {
+            return;
+        }
+
+        $mode = AccessPolicyMode::fromEnv(getenv('ACCESS_POLICY_MODE'));
+
+        try {
+            self::$accessPolicy ??= new AccessPolicy(PublicRoutes::fromDirectory(Yii::app()->getBasePath() . '/config/public-routes'));
+        } catch (Throwable $e) {
+            // Qualquer falha ao carregar a lista (formato inválido, erro de sintaxe no arquivo...): em log nada pode
+            // mudar na resposta; em enforce uma lista quebrada não pode abrir o sistema.
+            Yii::log('Lista de rotas públicas inválida: ' . $e->getMessage(), CLogger::LEVEL_ERROR, 'security.access');
+            if ($mode === AccessPolicyMode::Enforce) {
+                throw $e;
+            }
+
+            return;
+        }
+
+        // A rota em minúsculas: o urlManager não diferencia caixa (ex.: ?r=Site/Login).
+        $route = strtolower($this->getUniqueId() . '/' . $action->getId());
+        if (self::$accessPolicy->decide($route, true) === AccessDecision::Allow) {
+            return;
+        }
+
+        if (!self::$accessLogged) {
+            self::$accessLogged = true;
+            Yii::log(sprintf(
+                'Visitante em rota fora da lista pública: route=%s method=%s ajax=%d mode=%s',
+                $route,
+                Yii::app()->request->getRequestType(),
+                Yii::app()->request->getIsAjaxRequest() ? 1 : 0,
+                $mode->value,
+            ), CLogger::LEVEL_WARNING, 'security.access');
+        }
+
+        if ($mode !== AccessPolicyMode::Enforce) {
+            return;
+        }
+
+        if (Yii::app()->request->getIsAjaxRequest()) {
+            // Mesma resposta do init() para sessão expirada.
+            header('HTTP/1.1 401 Unauthorized');
+            echo json_encode(['redirect' => Yii::app()->createUrl('site/login')]);
+            Yii::app()->end();
+        }
+
+        Yii::app()->user->loginRequired();
     }
 
     public function beforeAction($action)
