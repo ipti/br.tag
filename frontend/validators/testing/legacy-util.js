@@ -51,8 +51,10 @@ import utilSource from '../../../themes/default/js/util.js?raw';
 let loaded;
 
 /**
- * Avalia o `util.js` uma vez por arquivo de teste (a segunda avaliação falharia: o arquivo declara `const` no
- * escopo global) e devolve as funções e as regras que ele definiu.
+ * Avalia o `util.js` uma vez por arquivo de teste (avaliar de novo reexecutaria o arquivo e reatribuiria as globais) e
+ * devolve as funções e as regras que ele definiu. Diferença para o navegador: num `eval` indireto os `const` do arquivo
+ * (`origin`, `pathname`, `buscar`) ficam no escopo do próprio `eval`, e só as `function` e as `var` viram propriedades
+ * de `window`; no `<script>` clássico os `const` também seriam globais.
  *
  * @returns {LegacyUtil}
  */

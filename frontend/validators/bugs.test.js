@@ -111,9 +111,8 @@ describe('defeito 5: validateNamePerson conta "4 vezes" mas recusa a partir de 5
         expect(refused?.[1]).toBe('O nome não deve possuir a mesma letra 4 vezes seguidas.');
     });
 
-    it('o espaço também conta como "letra" repetida', () => {
-        const refused = runLegacyNameValidation('MARIA     SILVA');
-        expect(refused?.[0]).toBe(false);
+    it('a contagem recomeça depois de um espaço: a mesma letra em palavras diferentes não soma', () => {
+        expect(runLegacyNameValidation('AAAA AAAA AAAA')).toBeUndefined();
     });
 
     it.todo(
@@ -126,17 +125,31 @@ describe('defeito 6: a mensagem de nome fala em "maiúsculos de A a Z", mas a re
         expect(runLegacyNameValidation('João da Silva')).toBeUndefined();
     });
 
-    it('a mensagem só aparece quando o nome não começa com letra, e diz o contrário do que a regra aceita', () => {
-        const refused = runLegacyNameValidation('123 456');
-        expect(refused?.[0]).toBe(false);
-        expect(refused?.[1]).toBe(
-            'O campo aceita somente caracteres maiúsculos de A a Z, sem cedilhas e/ou acentos. Tamanho mínimo: 1.',
-        );
+    const UPPERCASE_MESSAGE =
+        'O campo aceita somente caracteres maiúsculos de A a Z, sem cedilhas e/ou acentos. Tamanho mínimo: 1.';
+
+    it('a mensagem aparece quando alguma palavra do nome não começa com letra (não só a primeira)', () => {
+        for (const name of ['123 456', 'MARIA 2 SILVA']) {
+            const refused = runLegacyNameValidation(name);
+            expect(refused?.[0], name).toBe(false);
+            expect(refused?.[1], name).toBe(UPPERCASE_MESSAGE);
+        }
+    });
+
+    it('espaço duplo entre as palavras (erro comum de digitação) recebe a mesma mensagem de "maiúsculos", e não a do espaço', () => {
+        // `trim().split(' ')` gera uma palavra vazia entre os dois espaços, e a regra recusa palavra vazia. A checagem
+        // de letra repetida (defeito 5) nem chega a rodar.
+        for (const name of ['MARIA  SILVA', 'MARIA     SILVA']) {
+            const refused = runLegacyNameValidation(name);
+            expect(refused?.[0], name).toBe(false);
+            expect(refused?.[1], name).toBe(UPPERCASE_MESSAGE);
+        }
     });
 
     it.todo(
         'Bug: a mensagem (ou a regra) deve ser alinhada: hoje a mensagem exige maiúsculas sem acento e a regra aceita minúsculas e acentuadas',
     );
+    it.todo('Bug: espaço duplo entre as palavras deve ter mensagem própria (hoje recebe a de "maiúsculos de A a Z")');
 });
 
 describe('defeito 7: compareSimilarName vaza as globais name_test_1 e name_test_2 no legado', () => {

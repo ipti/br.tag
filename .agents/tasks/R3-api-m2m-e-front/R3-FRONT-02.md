@@ -91,8 +91,8 @@ git diff --stat main...HEAD -- themes/    # vazio
   - `educacenso.js`: `stringRules`, `numberRules` e os `validate*` (nome e sala, RG, endereços de professor e de aluno, DDD, telefone, e-mail, contagem, login e senha).
   - `similar-name.js`: `compareSimilarName` sem as globais.
   - `rule.js` (`matchesRule`, o `rule()` do legado, sempre booleano) e `index.js` (nomes estáveis para o R3-FRONT-04).
-- Testes de caracterização que carregam o **`themes/default/js/util.js` real** no jsdom (`?raw` + `window.eval`) e rodam legado e novo com as mesmas entradas: tabelas à mão com os casos-limite do card e **2.000 entradas semeadas por validator** (gerador mulberry32, sementes fixas). Documentos fictícios gerados como o `CustomProvider.php` (CPF sorteado com dígitos verificadores certos, NIS = "1" + 10 dígitos, CNS = 15 dígitos).
-- Um teste por defeito (`bugs.test.js`): afirma o comportamento atual, no legado e no novo, e guarda o esperado em `it.todo('Bug: ...')` (7 pendências).
+- Testes de caracterização que carregam o **`themes/default/js/util.js` real** no jsdom (`?raw` + `window.eval`) e rodam legado e novo com as mesmas entradas: tabelas à mão com os casos-limite do card e **2.000 entradas semeadas por validator** (gerador mulberry32, sementes fixas). Documentos fictícios: NIS ("1" + 10 dígitos) e CNS (15 dígitos) como o `CustomProvider.php`; o provider não tem CPF, então o CPF é sorteado com os dígitos verificadores calculados à parte.
+- Um teste por defeito (`bugs.test.js`): afirma o comportamento atual, no legado e no novo, e guarda o esperado em `it.todo('Bug: ...')` (8 pendências).
 - `themes/` e o `util.js` **não mudaram**.
 
 ### Decisões de porte (confirmar na revisão)
@@ -107,11 +107,16 @@ git diff --stat main...HEAD -- themes/    # vazio
 Cada um tem teste de caracterização (atual, no legado e no novo) e `it.todo`.
 1. **`isValidDate` aceita datas que não existem**: 31/02, 31/04, 31/06 e 29/02 de ano comum. *Atual:* passam. *Esperado:* recusar o que não existe no calendário.
 2. **`isValidDate` aceita ano de 2 dígitos** (`15/03/90`). *Esperado:* exigir 4 dígitos (ou definir como o século é completado).
-3. **`isValidBirthday` (`validateBirthdayPerson`)**: `new Date("dd/mm/aaaa")` lê mês/dia. *Atual:* recusa **todo dia maior que 12** (data inválida) e, com dia até 12, troca dia e mês (só o ano é lido); a faixa de anos é fixa em 1918 a 1999. *Esperado:* ler dd/mm/aaaa sem depender do navegador, com a faixa decidida pelo produto. **Observação:** hoje **nenhum arquivo do repositório chama** `validateBirthdayPerson` (só a definição no `util.js`), então o defeito está dormente; confirme antes de investir nele.
+3. **`isValidBirthday` (`validateBirthdayPerson`)**: `new Date("dd/mm/aaaa")` lê mês/dia. *Atual:* recusa **todo dia maior que 12** (data inválida) e, com dia até 12, troca dia e mês (só o ano é lido); a faixa de anos é fixa em 1918 a 1999. *Esperado:* ler dd/mm/aaaa sem depender do navegador, com a faixa decidida pelo produto. **Observação:** hoje **nenhum arquivo do repositório chama** `validateBirthdayPerson` (só a definição no `util.js`), então o defeito está dormente; confirme antes de investir nele. Também aceita ano de 2 dígitos (`05/03/90` vira 1990 no V8, e a faixa deixa passar o 90 e recusa o 15): variante do defeito 2.
 4. **`stringRules.personName` sem `$`**: `JOAO123`, `MARIA!!!` e `ANA@#$` passam; só é recusado quem não começa com letra ou espaço. *Esperado:* terminar com `$`.
-5. **`validateNamePerson`: `until4 > 4`** recusa a mesma letra só a partir de **5** vezes seguidas, mas a mensagem diz "4 vezes"; o espaço também conta como letra repetida. *Esperado:* alinhar a regra e a mensagem.
-6. **Mensagem de nome ("maiúsculos de A a Z, sem cedilhas e/ou acentos") contradiz a regra**, que aceita minúsculas e acentos (`João da Silva` passa). *Esperado:* alinhar a mensagem ou a regra.
+5. **`validateNamePerson`: `until4 > 4`** recusa a mesma letra só a partir de **5** vezes seguidas, mas a mensagem diz "4 vezes". A contagem recomeça depois de um espaço. *Esperado:* alinhar a regra e a mensagem.
+6. **Mensagem de nome ("maiúsculos de A a Z, sem cedilhas e/ou acentos") contradiz a regra**, que aceita minúsculas e acentos (`João da Silva` passa). A mensagem aparece quando **qualquer** palavra não começa com letra (`MARIA 2 SILVA`), e não só a primeira. **Defeito achado na revisão:** nome com **espaço duplo** entre as palavras (`MARIA  SILVA`, erro comum de digitação) também recebe essa mensagem, porque `trim().split(' ')` gera uma palavra vazia que a regra recusa (e a checagem de letra repetida nem chega a rodar). *Esperado:* alinhar a mensagem ou a regra, e dar ao espaço duplo uma mensagem própria (ou normalizar os espaços).
 7. **Globais implícitas no legado:** `compareSimilarName` vaza `name_test_1` e `name_test_2`; achei também `student_teste` (dentro de `validateNamePerson`) e os `const origin, pathname` no escopo global do `util.js`. O validator novo não vaza; o R3-FRONT-04, ao trocar o `util.js` pela ponte, resolve.
+
+**Para o R3-FRONT-04 (o que o porte não cobre):**
+- **`anoMinMax` ainda é chamado por `js/instructor/form/validations.js` (L305 e L317)** e não foi portado (o card só pede `validateBirthdayPerson`, que o usa); a ponte precisa mantê-lo ou o formulário do professor passa a lançar `ReferenceError`. Ficaram de fora também `isset`, `pad`, `changeNameLength` e `buscar`.
+- **`isValidYear` com `min` ou `max` em texto** diverge do legado: `validateYear('2000', '999')` dá `false` no legado (comparação lexicográfica) e `true` no novo (`Number`). Todos os chamadores atuais passam só um argumento, então o risco é teórico.
+- O retorno booleano no lugar de `null`/`false`/`true` e o fim das globais `name_test_*` precisam ser conferidos nas páginas.
 
 Observações sem issue: **NIS e CNS só conferem o tamanho** (sem dígito verificador, como o legado; adicionar é decisão de produto); `validateCount` trata como zero qualquer texto que o JavaScript compare igual a 0 (`" "`, `"0x0"`, `"0.0"`); o `00000000191` é recusado à mão no legado, embora os dígitos fechem.
 
@@ -120,11 +125,11 @@ Observações sem issue: **NIS e CNS só conferem o tamanho** (sem dígito verif
 |---|---|
 | `npm run lint` | sem erro |
 | `npm run typecheck` | sem erro |
-| `npm test` (todo o front) | 18 arquivos, 304 testes ok, 7 pendentes (`it.todo` dos defeitos); `npm test -- validators`: 8 arquivos, 231 ok |
+| `npm test` (todo o front) | 18 arquivos, 313 testes ok, 8 pendentes (`it.todo` dos defeitos); `npm test -- validators`: 8 arquivos, 240 ok |
 | `npm run build` e `npm run entries:check` | ok |
 | `prettier --check frontend` | ok |
 | Cobertura de `frontend/validators` (v8) | 100% de linhas, ramos e funções |
-| Mutações (11) nos validators | **todas reprovam os testes** (CPF sem a recusa do `00000000191`, pesos errados e sem repetidos; CEP sem dígitos iguais; tamanho do NIS; zero de `validateCount`; `validateAddress` aceitando vazio; ano de 2 dígitos; faixa de nascimento; peso do nome parecido; limite do ano) |
+| Mutações (13) nos validators | **todas reprovam os testes** (CPF sem a recusa do `00000000191`, pesos errados e sem repetidos; CEP sem dígitos iguais; tamanho do NIS; zero de `validateCount`; `validateAddress` aceitando vazio; ano de 2 dígitos; faixa de nascimento; peso do nome parecido; limite do ano; um escape de ponto do e-mail (fora de `[...]`) trocado por ponto sem escape; `window` num módulo de produção) |
 | `git diff --stat -- themes/` | vazio |
 
 ### Limites da verificação

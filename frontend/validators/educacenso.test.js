@@ -70,14 +70,17 @@ function legacyFunction(name) {
 }
 
 /**
- * Tira só os escapes `\/` e `\.` do texto de uma expressão: dentro de um conjunto de caracteres eles não fazem nada, e
- * o porte novo os escreve sem a barra.
+ * Tira só os escapes `\/` e `\.` que estão DENTRO de um conjunto de caracteres `[...]`: ali eles não fazem nada, e o
+ * porte novo os escreve sem a barra. Fora de um conjunto o `\.` é diferente de `.`, então não é tocado: se alguém
+ * trocar um `\.` do e-mail por `.`, a comparação das regras reprova.
  *
  * @param {RegExp} pattern
  * @returns {string}
  */
 function withoutUselessEscapes(pattern) {
-    return pattern.source.replaceAll(/\\([/.])/g, '$1');
+    return pattern.source.replaceAll(/\[(?:\\.|[^\]\\])*\]/g, (characterClass) =>
+        characterClass.replaceAll(/\\([/.])/g, '$1'),
+    );
 }
 
 /**

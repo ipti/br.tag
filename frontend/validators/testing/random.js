@@ -1,9 +1,9 @@
 // Entradas pseudoaleatórias DETERMINÍSTICAS para os testes de caracterização: o mesmo número de semente dá sempre a
 // mesma sequência, então uma falha se reproduz e a execução não depende de relógio nem de `Math.random`.
 //
-// Documentos são fictícios, gerados como o `tests/providers/CustomProvider.php` faz: CNS são 15 dígitos quaisquer e NIS
-// são "1" mais 10 dígitos. Os CPFs são sorteados e recebem os dígitos verificadores certos (CPF de verdade nunca
-// entra aqui).
+// Documentos são fictícios. NIS e CNS são gerados como o `tests/providers/CustomProvider.php` faz (CNS: 15 dígitos
+// quaisquer; NIS: "1" mais 10 dígitos). O provider não tem CPF: aqui os CPFs são sorteados e recebem os dígitos
+// verificadores certos, calculados à parte (CPF de verdade nunca entra).
 
 /** Alfabeto de nomes de pessoa: maiúsculas, minúsculas, acentos e espaço, como os formulários recebem. */
 export const NAME_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÀÁÂÃÇÉÊÍÓÔÕÚàáâãçéêíóôõú ';

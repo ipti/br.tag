@@ -1,7 +1,28 @@
 import { describe, expect, it } from 'vitest';
+import cep from './cep.js?raw';
+import cns from './cns.js?raw';
+import cpf from './cpf.js?raw';
+import date from './date.js?raw';
+import educacenso from './educacenso.js?raw';
 import * as validators from './index.js';
+import nis from './nis.js?raw';
+import rule from './rule.js?raw';
+import similarName from './similar-name.js?raw';
+
+/** O texto de cada módulo de produção (os testes e o `testing/` ficam de fora). */
+const PRODUCTION_SOURCES = { cep, cns, cpf, date, educacenso, nis, rule, 'similar-name': similarName };
 
 describe('validators/index.js', () => {
+    it.each(Object.entries(PRODUCTION_SOURCES))(
+        '%s.js não usa jQuery, window, document, console nem Math.random (o contrato do card)',
+        (_name, source) => {
+            // Tira os comentários: o texto deles pode citar `window`, `$` e afins.
+            const code = source.replaceAll(/\/\*[\s\S]*?\*\//g, '').replaceAll(/^\s*\/\/.*$/gm, '');
+
+            expect(code).not.toMatch(/\bwindow\b|\bdocument\b|\bglobalThis\b|\bjQuery\b|\$\(|\bconsole\b|Math\.random/);
+        },
+    );
+
     it('exporta os nomes estáveis que o R3-FRONT-04 vai ligar aos globais do util.js', () => {
         expect(Object.keys(validators).sort()).toEqual(
             [
