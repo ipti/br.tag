@@ -6,7 +6,7 @@ module: plataforma
 type: frontend
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R2-FRONT-02]
 size: M
 risk: medio

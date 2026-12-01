@@ -270,12 +270,13 @@ export async function request(targetUrl, options = {}) {
     if (SAFE_METHODS.has(method)) {
         finalUrl = appendQueryParams(targetUrl, options.data);
     } else if (options.data !== undefined && options.data !== null) {
-        if (options.data instanceof FormData) {
-            body = options.data;
-        } else if (options.data instanceof URLSearchParams || typeof options.data === 'string') {
+        if (options.data instanceof FormData || options.data instanceof URLSearchParams) {
             body = options.data;
         } else {
-            body = $.param(/** @type {Record<string, unknown>} */ (options.data));
+            body =
+                typeof options.data === 'string'
+                    ? options.data
+                    : $.param(/** @type {Record<string, unknown>} */ (options.data));
             if (!hasHeader(headers, 'Content-Type')) {
                 headers['Content-Type'] = 'application/x-www-form-urlencoded; charset=UTF-8';
             }

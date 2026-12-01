@@ -224,6 +224,22 @@ describe('core/http.js', () => {
         expect(document.querySelectorAll('.t-toast--error')).toHaveLength(1);
     });
 
+    it('define Content-Type form-urlencoded para strings serializadas (ex.: $(form).serialize()) e respeita override', async () => {
+        fetchMock.mockResolvedValueOnce(makeResponse('{"saved":true}'));
+        await post('/salvar-form', 'Student[name]=Ana&id=1');
+
+        const [, formInit] = fetchMock.mock.calls[0];
+        expect(formInit.body).toBe('Student[name]=Ana&id=1');
+        expect(formInit.headers['Content-Type']).toBe('application/x-www-form-urlencoded; charset=UTF-8');
+
+        fetchMock.mockResolvedValueOnce(makeResponse('{"saved":true}'));
+        await post('/salvar-json', '{"a":1}', { headers: { 'content-type': 'application/json' } });
+
+        const [, jsonInit] = fetchMock.mock.calls[1];
+        expect(jsonInit.headers['content-type']).toBe('application/json');
+        expect(jsonInit.headers['Content-Type']).toBeUndefined();
+    });
+
     it('converte falha de rede em HttpError status 0 com toast e relato ao window.Sentry', async () => {
         const sentrySpy = vi.fn();
         window.Sentry = { captureMessage: sentrySpy };
