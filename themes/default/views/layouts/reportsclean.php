@@ -18,7 +18,7 @@
         $cs->registerCssFile($themeUrl . '/css/font-awesome.min.css');
         $cs->registerCssFile($themeUrl . '/css/glyphicons.min.css');
         $cs->registerCssFile($themeUrl . '/css/select2.css');
-        $cs->registerCssFile($themeUrl . '/css/jquery-ui-1.9.2.custom.min.css');
+        $cs->registerCssFile($themeUrl . '/css/vendor/jquery-ui-1.12.1.custom.min.css');
         $cs->registerCssFile($baseUrl . '/css/form.css?v=' . TAG_VERSION);
         TFrontend::registerStyle('styles/main.scss');
         ?>

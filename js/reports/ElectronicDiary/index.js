@@ -1,7 +1,7 @@
 var correctIntervalDate = false;
 
 $('.initial-date, .final-date').mask("99/99/9999");
-$(".initial-date").datepicker({
+$(".initial-date").bsDatepicker({
     language: "pt-BR",
     format: "dd/mm/yyyy",
     autoclose: true,
@@ -33,7 +33,7 @@ $(".initial-date").datepicker({
     correctIntervalDate = false;
 });
 
-$(".final-date").datepicker({
+$(".final-date").bsDatepicker({
     language: "pt-BR",
     format: "dd/mm/yyyy",
     autoclose: true,

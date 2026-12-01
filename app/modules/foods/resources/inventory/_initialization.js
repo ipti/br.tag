@@ -92,7 +92,7 @@ $(document).on("click", "#js-movements-button", function () {
 $(document).on("click", "#js-entry-stock-button", function () {
     $("#js-entry-stock-modal").modal("show");
     $(".js-date").mask("99/99/9999");
-    $(".js-date").datepicker({
+    $(".js-date").bsDatepicker({
         language: "pt-BR",
         format: "dd/mm/yyyy",
         autoclose: true,

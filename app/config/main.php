@@ -148,6 +148,19 @@ return [
                 ],
             ],
         ],
+        // Um único jQuery UI por página (R2-FRONT-05). Os layouts carregam a build 1.12.1 versionada em
+        // themes/default/js/vendor (sem tooltip e sem button) e o tema em themes/default/css/vendor. O CJuiDatePicker,
+        // por padrão, ainda injetaria o jquery-ui.min.js COMPLETO do Yii (com tooltip e button) no fim da página e o
+        // tema base, e sobrescreveria o $.fn.tooltip do Bootstrap. Com `false` ele só inicializa o datepicker.
+        // Todo CJui* novo que for usado nas telas precisa entrar aqui pelo mesmo motivo.
+        'widgetFactory' => [
+            'widgets' => [
+                'CJuiDatePicker' => [
+                    'scriptFile' => false,
+                    'cssFile' => false,
+                ],
+            ],
+        ],
         // Sessão presa ao tenant e checkAccess pelo id numérico (R2-SEC-01).
         'user' => [
             'class' => \Tag\Shared\Infrastructure\Yii\WebUser::class,

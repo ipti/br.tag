@@ -70,7 +70,9 @@ $cs->registerCssFile($assetUrl . '/css/datatables.min.css');
 $cs->registerCssFile($assetUrl . '/css/bootstrap-datepicker.min.css');
 $cs->registerCssFile($assetUrl . '/js/jquery/fullcalendar/fullcalendar.css');
 $cs->registerCssFile($assetUrl . '/js/jquery/fullcalendar/fullcalendar.print.css', 'print');
-$cs->registerCssFile($assetUrl . '/css/jquery-ui-1.9.2.custom.min.css');
+// Único jQuery UI da página (R2-FRONT-05): build 1.12.1 versionada em css/vendor e js/vendor. O CJuiDatePicker não
+// injeta mais o tema base nem o UI completo (widgetFactory em app/config/main.php).
+$cs->registerCssFile($assetUrl . '/css/vendor/jquery-ui-1.12.1.custom.min.css');
 
 $cs->registerCssFile($assetUrl . '/css/glyphicons.min.css');
 $cs->registerCssFile($assetUrl . '/css/font-awesome.min.css');
@@ -295,11 +297,14 @@ for ($i = 0; $i < count($years); $i++) {
     </div>
 
     <!-- // Main Container Fluid END -->
-    <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/jquery-ui-1.9.2.custom.min.js"></script>
+    <!-- jQuery UI 1.12.1 (sem tooltip e button) ANTES do Bootstrap e do bootstrap-datepicker (R2-FRONT-05) -->
+    <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/vendor/jquery-ui-1.12.1.custom.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/jquery/jquery.mask.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/bootstrap.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/bootstrap-datepicker.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/bootstrap-datepicker.pt-BR.min.js"></script>
+    <!-- O noConflict devolve o $.fn.datepicker do jQuery UI e entrega o do bootstrap-datepicker como bsDatepicker -->
+    <script>$.fn.bsDatepicker = $.fn.datepicker.noConflict();</script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/common.js?v=<?= TAG_VERSION?>"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/util.js?v=<?= TAG_VERSION?>"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/select2.js"></script>
