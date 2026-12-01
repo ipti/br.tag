@@ -1,6 +1,6 @@
 # Golden Master dos Pedidos de Alimentos (`R3-FOODS-01`)
 
-Rede de proteção de caracterização das duas actions públicas que o br-nham (agricultor) chama em `app/modules/foods/controllers/FoodrequestController.php`: `actionUpdateAcceptedFoods` e `actionUpdateReceivedFoods`. Grava o comportamento **atual**, defeitos incluídos, antes de o `R3-FOODS-02` extrair os services e de o `R3-API-05` expô-los na API.
+Rede de proteção de caracterização das duas actions públicas que o br-nham (agricultor) chama em `app/modules/foods/controllers/FoodrequestController.php`: `actionUpdateAcceptedFoods` e `actionUpdateReceivedFoods`. O `R3-FOODS-01` gravou o comportamento **de antes**, defeitos incluídos. O `R3-FOODS-02` extraiu os services (`app/src/Foods`) já com o comportamento decidido no `R3-FOODS-03` e regravou, em commit dedicado, **só os 10 snapshots** dos casos de defeito (marcados na tabela abaixo); os outros 3 (`accepted_01`, `received_01` e `received_02`) continuam byte a byte como o `R3-FOODS-01` os gravou. O `R3-API-05` expõe os mesmos services na API.
 
 ## Como rodar
 
@@ -18,7 +18,7 @@ composer test:integration -- --filter FoodsGoldenMaster
 git status --short tests/_data/foods
 ```
 
-Os testes do comportamento esperado dos defeitos ficam em `FoodsKnownBugsTest.php` (marcados com `markTestIncomplete('Bug: ...')`):
+Os testes do comportamento decidido para os cinco defeitos ficam em `FoodsKnownBugsTest.php` (eram `markTestIncomplete`; desde o `R3-FOODS-02` são testes de verdade). Os defeitos 1 a 3 rodam por HTTP, como o golden master; os 4 e 5 usam os services com repositórios em memória (`tests/Unit/Foods/Support`), porque nenhum dado do dataset provoca a falha de gravação:
 
 ```bash
 composer test:integration -- --filter FoodsKnownBugs
@@ -69,22 +69,22 @@ Nenhum token, CPF ou UUID aparece nos snapshots.
 
 ## Casos
 
-| Snapshot | Cenário | Resultado atual registrado |
+| Snapshot | Cenário | Resultado registrado (depois do R3-FOODS-02) |
 |---|---|---|
 | `accepted_01_happy_path` | aceito, tudo válido | sucesso; item gravado; status `Aceita por agricultor` |
-| `accepted_02_header_missing` | sem header `Authorization` | `token nao informado`; nada gravado |
-| `accepted_03_header_empty` | header `Authorization` vazio | `token nao informado`; nada gravado |
-| `accepted_04_wrong_token` | token errado | `token nao autorizado`; nada gravado |
-| `accepted_05_request_not_found` | `requestId` inexistente | `Nao foi possivel encontrar uma solicitacao com esse id` |
-| `accepted_06_farmer_cpf_not_found` | CPF inexistente | **sucesso**; item gravado com `farmer_fk` NULL; status muda (defeito) |
-| `received_01_partial_item` | só o item A chega | `Alimento registrado com sucesso`; status não muda |
-| `received_02_all_items_finalized` | A já recebido, B chega completo | status `Finalizada` |
-| `received_03_different_amount_same_unit` | A recebido, B chega com 2 de 5 (mesma unidade) | status `Finalizada` mesmo com quantidade menor (defeito do `&&`) |
-| `received_04_farmer_cpf_not_found` | CPF inexistente | `Alimento registrado com sucesso`; item com `farmer_fk` NULL (defeito) |
-| `received_05_request_not_found` | `requestId` inexistente | erro de solicitação inexistente; nada gravado |
-| `received_06_header_missing`, `received_07_wrong_token` | autenticação da action de recebidos (extra) | idem aceitos |
+| `accepted_02_header_missing` | sem header `Authorization` | **401** `token nao informado`; nada gravado (era 200) |
+| `accepted_03_header_empty` | header `Authorization` vazio | **401** `token nao informado`; nada gravado (era 200) |
+| `accepted_04_wrong_token` | token errado | **401** `token nao autorizado`; nada gravado (era 200) |
+| `accepted_05_request_not_found` | `requestId` inexistente | **404** `Nao foi possivel encontrar uma solicitacao com esse id` (era 200) |
+| `accepted_06_farmer_cpf_not_found` | CPF inexistente | **422** `Nao foi possivel encontrar um agricultor com esse CPF` com `details.farmerCpf`; nada gravado e o status não muda (era sucesso com `farmer_fk` NULL) |
+| `received_01_partial_item` | só o item A chega | `Alimento registrado com sucesso`; status não muda (**inalterado**) |
+| `received_02_all_items_finalized` | A já recebido, B chega completo | status `Finalizada` (**inalterado**) |
+| `received_03_different_amount_same_unit` | A recebido, B chega com 2 de 5 (mesma unidade) | `Alimento registrado com sucesso` e o status **não muda**: só a soma recebida ≥ pedida finaliza (era `Finalizada`) |
+| `received_04_farmer_cpf_not_found` | CPF inexistente | **422**, nada gravado (era sucesso com `farmer_fk` NULL) |
+| `received_05_request_not_found` | `requestId` inexistente | **404**; nada gravado |
+| `received_06_header_missing`, `received_07_wrong_token` | autenticação da action de recebidos (extra) | idem aceitos: **401** |
 
-Todas as respostas têm HTTP 200 e `Content-Type: text/html; charset=UTF-8`, inclusive os erros (defeito registrado).
+Os erros respondem com o status acima e `Content-Type: application/json; charset=utf-8`, e o corpo mantém a chave `error`. Os três casos de sucesso continuam em HTTP 200 e `Content-Type: text/html; charset=UTF-8`, como antes: o `R3-FOODS-03` decidiu só o formato dos erros.
 
 ## Dataset
 

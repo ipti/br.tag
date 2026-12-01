@@ -94,7 +94,7 @@ Cada lançamento pode ir para produção sozinho. A numeração de versão fica 
 | curricularmatrix | R6-CURRICULARMATRIX |
 | enrollmentonline | R5-ENROLLMENTONLINE |
 | farmer | R6-FARMER |
-| foods | R0-INFRA-01 · R3-SEC-03 · R3-FOODS-01 e 02 · R3-API-05 · R5-FOODS |
+| foods | R0-INFRA-01 · R3-SEC-03 · R3-FOODS-01 a 04 · R3-API-05 · R5-FOODS |
 | gestaopresente | R7-GESTAOPRESENTE |
 | grades | R0-SQL-03 · R2-GRADES-01 a 08 · R4-GRADES-01 · R5-API-02 · R5-GRADES |
 | instructor | R5-INSTRUCTOR |
