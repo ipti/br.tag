@@ -98,7 +98,7 @@ Cada lançamento pode ir para produção sozinho. A numeração de versão fica 
 | gestaopresente | R7-GESTAOPRESENTE |
 | grades | R0-SQL-03 · R2-GRADES-01 a 08 · R4-GRADES-01 · R5-API-02 · R5-GRADES |
 | instructor | R5-INSTRUCTOR |
-| inventory | R6-INVENTORY |
+| inventory | R2-SEC-07 · R6-INVENTORY |
 | lunch | R6-LUNCH |
 | macete | R3-MACETE-01 · R6-MACETE |
 | notifications | R6-NOTIFICATIONS |
