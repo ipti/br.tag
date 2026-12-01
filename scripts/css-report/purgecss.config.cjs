@@ -41,6 +41,7 @@ const safelist = {
     /^dataTables/, // DataTables (dataTables_wrapper, dataTables_filter...)
     /^dt-/, // DataTables 2
     /^dtr-/, // DataTables Responsive
+    /^paginate_/, // paginação do DataTables 1.x (paginate_button, paginate_active), criada pelo plugin
     /^ui-/, // jQuery UI (dialog, datepicker, autocomplete)
     /^fc-/, // FullCalendar
     /^datepicker/, // datepicker do Bootstrap
