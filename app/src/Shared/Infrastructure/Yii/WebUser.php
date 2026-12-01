@@ -10,8 +10,8 @@ use Tag\Shared\Auth\LoginInfo;
 use Yii;
 
 use function defined;
-use function is_string;
 use function hash;
+use function is_string;
 
 /**
  * Usuário da sessão web do TAG: o `CWebUser` do Yii com a sessão presa ao tenant e o `checkAccess` correto.
