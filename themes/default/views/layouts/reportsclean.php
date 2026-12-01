@@ -7,6 +7,7 @@
     <head>
         <title><?php echo CHtml::encode($this->pageTitle); ?></title>
         <meta charset="UTF-8" />
+        <meta name="csrf-token" content="<?= CHtml::encode(Yii::app()->request->csrfToken) ?>">
         <?php
         $themeUrl = Yii::app()->theme->baseUrl;
         $baseUrl = Yii::app()->baseUrl;

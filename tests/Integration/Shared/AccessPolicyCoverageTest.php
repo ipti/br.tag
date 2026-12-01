@@ -186,9 +186,7 @@ final class AccessPolicyCoverageTest extends TestCase
         self::assertSame(
             [],
             $overrides,
-            "Controllers que sobrescrevem run() ou runActionWithFilters() podem escapar da AccessPolicy:
-  " . implode("
-  ", $overrides),
+            "Controllers que sobrescrevem run() ou runActionWithFilters() podem escapar da AccessPolicy:\n  " . implode("\n  ", $overrides),
         );
     }
 

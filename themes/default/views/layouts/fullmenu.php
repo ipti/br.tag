@@ -101,6 +101,7 @@ $cs->registerCssFile(Yii::app()->baseUrl . '/sass/css/notifications.css?v=' . TA
     <title><?php echo CHtml::encode($this->pageTitle); ?></title>
 
     <meta charset="UTF-8" />
+    <meta name="csrf-token" content="<?= CHtml::encode(Yii::app()->request->csrfToken) ?>">
     <meta name="viewport"
         content="width=device-width, initial-scale=1.0, user-scalable=0, minimum-scale=1.0, maximum-scale=1.0">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -181,6 +182,7 @@ $cs->registerCssFile(Yii::app()->baseUrl . '/sass/css/notifications.css?v=' . TA
                         <div class="column">
                             <form class="school" id2="school"
                                 action="<?php echo yii::app()->createUrl('site/changeschool')?>" method="Post">
+                                <?php echo CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]); ?>
                                 <?php echo $selectSchool; ?>
                             </form>
                             <div class="tag-topbar__username"><?= Yii::app()->user->loginInfos->username?></div>
@@ -266,6 +268,7 @@ endif;
         </div>
         <form class="form-vertical" id="createCalendar" action="<?php echo yii::app()->createUrl('site/changeYear')?>"
             method="post">
+            <?php echo CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]); ?>
             <div class="modal-body">
                 <div class="row-fluid">
                     <div class=" span12">
