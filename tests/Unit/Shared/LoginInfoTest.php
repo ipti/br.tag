@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tag\Tests\Unit\Shared;
 
-use Error;
 use PHPUnit\Framework\TestCase;
 use Tag\Shared\Auth\LoginInfo;
 
@@ -51,13 +50,17 @@ final class LoginInfoTest extends TestCase
         self::assertStringNotContainsString('password', serialize($info));
     }
 
-    public function testIsImmutable(): void
+    public function testTheIdCanBePassedByReferenceLikeBindParamDoes(): void
     {
-        $info = new LoginInfo(1, 'admin', 'Administrador');
+        // `CDbCommand::bindParam()` recebe o valor por referência e o código legado passa
+        // `user->loginInfos->id` direto. Uma propriedade readonly lançaria Error aqui.
+        $info = new LoginInfo(7, 'maria', 'Maria da Silva');
+        $byReference = static function (mixed &$value): mixed {
+            return $value;
+        };
 
-        $this->expectException(Error::class);
-
-        // @phpstan-ignore-next-line propriedade readonly: a escrita tem de falhar
-        $info->username = 'outro';
+        self::assertSame(7, $byReference($info->id));
+        self::assertSame('maria', $byReference($info->username));
+        self::assertSame('Maria da Silva', $byReference($info->name));
     }
 }

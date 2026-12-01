@@ -13,8 +13,13 @@ use function is_string;
  *
  * Substitui o registro `Users` inteiro, que levava o hash da senha para dentro da sessão serializada. Aqui só há o
  * que o sistema lê hoje de `Yii::app()->user->loginInfos`: `id`, `username` e `name`.
+ *
+ * **Não é `readonly` de propósito.** O código legado passa `Yii::app()->user->loginInfos->id` direto a
+ * `CDbCommand::bindParam()`, que recebe o valor por referência; uma propriedade `readonly` não pode ser passada por
+ * referência e o PHP lança `Error: Cannot modify readonly property`. Com o registro `Users` isso funcionava porque o
+ * `id` vinha do `__get` do ActiveRecord. O objeto é tratado como imutável por convenção: ninguém escreve nele.
  */
-final readonly class LoginInfo
+final class LoginInfo
 {
     /**
      * @param int|string $id       `users.id`, no mesmo tipo em que o registro devolve (o PDO pode entregar texto); o
