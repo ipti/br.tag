@@ -106,6 +106,10 @@ export default defineConfig(({ command }) => ({
     outDir: resolve(repoRoot, 'build'),
     emptyOutDir: true,
     manifest: true,
+    // Piso de navegadores do CSS (R2-FRONT-03). Sem isto o Vite usa a meta padrão (Chrome 111, Safari 16.4) e o
+    // minificador reescreve `min-width`/`max-width` como `(width>=...)`, sintaxe que navegadores mais antigos
+    // (por exemplo iPad/iOS antigo) ignoram, quebrando o layout responsivo do design system. Só afeta o CSS.
+    cssTarget: ['chrome87', 'edge88', 'firefox78', 'safari13'],
     rollupOptions: {
       input: discoverEntries().map((entry) => resolve(frontendRoot, entry)),
     },

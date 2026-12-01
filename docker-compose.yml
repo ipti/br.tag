@@ -103,15 +103,8 @@ services:
     networks:
       - tag-v3-network
 
-  sass:
-    image: michalklempa/dart-sass
-    volumes:
-      - ./sass/scss:/sass
-      - ./sass/css:/css
-    entrypoint: [ "/opt/dart-sass/sass", "--watch", "--no-source-map", "--style=compressed", "/sass:/css" ]
-
-  # Vite (R2-FRONT-01): JS e CSS novos em frontend/. Use pelos atalhos do Composer (composer front:dev, front:build).
-  # O serviço `sass` acima continua até o R2-FRONT-03: os layouts ainda leem /sass/css/main.css.
+  # Vite (R2-FRONT-01): JS e CSS (inclusive o design system, de sass/scss) em frontend/. Use pelos atalhos do
+  # Composer (composer front:dev, front:build; sass:build e sass:watch são apelidos deles).
   node:
     image: node:26-alpine
     profiles: [frontend] # `docker compose up` não o sobe (sairia na hora); `docker compose run node ...` o usa normalmente

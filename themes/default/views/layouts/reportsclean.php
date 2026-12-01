@@ -9,7 +9,7 @@
         <meta charset="UTF-8" />
         <?php
         $themeUrl = Yii::app()->theme->baseUrl;
-        $baseUrl  = Yii::app()->baseUrl;
+        $baseUrl = Yii::app()->baseUrl;
         $cs = Yii::app()->getClientScript();
         $cs->registerCssFile($themeUrl . '/css/bootstrap.min.css');
         $cs->registerCssFile($themeUrl . '/css/template.css?v=' . TAG_VERSION);
@@ -18,8 +18,8 @@
         $cs->registerCssFile($themeUrl . '/css/glyphicons.min.css');
         $cs->registerCssFile($themeUrl . '/css/select2.css');
         $cs->registerCssFile($themeUrl . '/css/jquery-ui-1.9.2.custom.min.css');
-        $cs->registerCssFile($baseUrl  . '/css/form.css?v=' . TAG_VERSION);
-        $cs->registerCssFile($baseUrl  . '/sass/css/main.css?v=' . TAG_VERSION);
+        $cs->registerCssFile($baseUrl . '/css/form.css?v=' . TAG_VERSION);
+        TFrontend::registerStyle('styles/main.scss');
         ?>
     </head>
     <body>

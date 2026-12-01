@@ -36,7 +36,7 @@ Operating rules for Codex in this repo:
 - Keep controllers thin; place business rules in models or services.
 - Never describe a feature as active unless code references confirm it is actually used.
 - For browser E2E, ask for URL, credentials, and approval before executing tests.
-- After editing `.scss`, run `composer run sass:build`.
+- After editing `.scss`, run `composer run sass:build` (Vite build into `build/`; see `docs/sass_commands.md`).
 - For PHP changes, prefer this verification order when relevant:
   1. `composer run lint`
   2. `composer run analyse`

@@ -1,0 +1,3 @@
+// Design system do TAG. O Vite compila este arquivo para build/assets/main-<hash>.css e o PHP o registra com
+// TFrontend::registerStyle('styles/main.scss'). Não repita regras aqui: o conteúdo vive em sass/scss/.
+@use '../../sass/scss/main';
