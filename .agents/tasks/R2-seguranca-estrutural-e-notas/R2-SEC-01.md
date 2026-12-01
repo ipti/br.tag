@@ -6,7 +6,7 @@ module: plataforma
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R1-BASE-07]
 size: M
 risk: alto
@@ -16,6 +16,8 @@ plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 2 (achados 5 e 6) e s
 write_scope:
   - app/src/Shared/Infrastructure/Yii/WebUser.php
   - app/src/Shared/Auth/LoginInfo.php
+  - app/src/Shared/Infrastructure/Yii/UserContextFactory.php
+  - phpstan/stubs/yii.stub
   - app/components/UserIdentity.php
   - app/components/Controller.php
   - app/config/main.php

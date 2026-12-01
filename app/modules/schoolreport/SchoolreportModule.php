@@ -34,7 +34,8 @@ class SchoolreportModule extends CWebModule
                 ]
             ]);
 
-            Yii::app()->user->setStateKeyPrefix('_schoolreport');
+            // Com o tenant no prefixo, a sessão da ilha também não vale em outro tenant.
+            Yii::app()->user->setStateKeyPrefix('_schoolreport_' . INSTANCE);
         }
 
         return parent::beforeControllerAction($controller, $action);

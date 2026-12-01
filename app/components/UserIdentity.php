@@ -1,5 +1,7 @@
 <?php
 
+use Tag\Shared\Auth\LoginInfo;
+
 class UserIdentity extends CUserIdentity
 {
     public function isMd5($string)
@@ -39,7 +41,8 @@ class UserIdentity extends CUserIdentity
                 $school = isset($record->usersSchools[0]->school_fk) ? $record->usersSchools[0]->school_fk : null;
             }
             $this->setState('version', '2.10.1');
-            $this->setState('loginInfos', $record);
+            // Só id, username e name: o registro Users inteiro levaria o hash da senha para dentro da sessão.
+            $this->setState('loginInfos', LoginInfo::fromRecord($record));
             $this->setState('usersSchools', $userSchools);
             $this->setState('school', $school);
             $this->errorCode = self::ERROR_NONE;

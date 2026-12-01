@@ -12,6 +12,7 @@ use Sentry\Event;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Infrastructure\Yii\ContainerComponent;
 use Tag\Shared\Infrastructure\Yii\UserContextFactory;
+use Tag\Shared\Infrastructure\Yii\WebUser;
 
 class Controller extends CController
 {
@@ -36,6 +37,15 @@ class Controller extends CController
     public function init()
     {
         parent::init();
+
+        // Sessão aberta em outro tenant: encerra e segue como visitante (AJAX recebe o 401 abaixo; o resto cai no login
+        // pelo controle de acesso). O prefixo das chaves já isola os tenants; esta checagem é a segunda trava.
+        // Só vale para o WebUser: a ilha schoolreport usa o CWebUser e os dois controllers do enrollmentonline não
+        // chamam parent::init().
+        $webUser = Yii::app()->user;
+        if ($webUser instanceof WebUser && !$webUser->isGuest && !$webUser->belongsToCurrentTenant()) {
+            $webUser->logout();
+        }
 
         if (!Yii::app()->user->isGuest) {
             $authTimeout = Yii::app()->user->getState('authTimeout', SESSION_MAX_LIFETIME);

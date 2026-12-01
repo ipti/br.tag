@@ -8,6 +8,7 @@ use CAuthItem;
 use CWebUser;
 use IAuthManager;
 use RuntimeException;
+use Tag\Shared\Auth\LoginInfo;
 use Tag\Shared\Exception\AccessDeniedException;
 use Tag\Shared\Infrastructure\Yii\UserContextFactory;
 use Tag\Tests\Support\IntegrationTestCase;
@@ -26,9 +27,9 @@ final class UserContextFactoryTest extends IntegrationTestCase
         $factory->create();
     }
 
-    public function testSessionWithoutTheLoginRecordIsDenied(): void
+    public function testSessionWithoutTheLoginInfoIsDenied(): void
     {
-        $factory = $this->factoryFor(5, ['loginInfos' => 'não é um Users']);
+        $factory = $this->factoryFor(5, ['loginInfos' => 'não é um LoginInfo']);
 
         $this->expectException(AccessDeniedException::class);
 
@@ -110,15 +111,27 @@ final class UserContextFactoryTest extends IntegrationTestCase
         self::assertTrue($context->hasRole($role));
     }
 
-    public function testNeverCopiesThePasswordHashIntoTheContext(): void
+    public function testOldSessionWithTheWholeUsersRecordIsDenied(): void
     {
-        $user = $this->userWithId(21);
-        $user->password = '$2y$10$hashquenaopodevazar';
-        $factory = $this->factoryFor(21, ['loginInfos' => $user]);
+        // Sessões abertas antes do R2-SEC-01 guardavam o registro Users (com o hash da senha) em loginInfos.
+        $record = new Users();
+        $record->id = 21;
+        $record->password = '$2y$10$hashquenaopodevazar';
+        $factory = $this->factoryFor(21, ['loginInfos' => $record]);
+
+        $this->expectException(AccessDeniedException::class);
+
+        $factory->create();
+    }
+
+    public function testNeverCopiesAnythingButTheIdentityIntoTheContext(): void
+    {
+        $factory = $this->factoryFor(21, ['loginInfos' => new LoginInfo(21, 'maria', 'Maria da Silva')]);
 
         $dump = serialize($factory->create());
 
-        self::assertStringNotContainsString('hashquenaopodevazar', $dump);
+        self::assertStringNotContainsString('maria', $dump);
+        self::assertStringNotContainsString('Maria da Silva', $dump);
     }
 
     private function anExistingRole(): string
@@ -134,12 +147,9 @@ final class UserContextFactoryTest extends IntegrationTestCase
         return $name;
     }
 
-    private function userWithId(int|string $id): Users
+    private function userWithId(int|string $id): LoginInfo
     {
-        $user = new Users();
-        $user->id = $id;
-
-        return $user;
+        return new LoginInfo($id, 'usuario' . $id, 'Usuário ' . $id);
     }
 
     /**
