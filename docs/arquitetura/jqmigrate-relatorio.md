@@ -16,12 +16,12 @@ O que o relatório **não** cobre: só a carga da página. Cliques, envios de fo
 | classdiary-index (defeito conhecido: pageerror "reading 'reduce'": a tela fica em branco com a base semeada (removido pelo R4-CLASSDIARY)) | `classdiary/default/index` | 1.12.4 | 1.4.1 | 1 | 2 |
 | classroom-list | `classroom/default/index` | 1.12.4 | 1.4.1 | 1 | 2 |
 | classroom-form | `classroom/default/create` | 1.12.4 | 1.4.1 | 1 | 2 |
-| courseplan-index | `courseplan/courseplan/index` | 1.12.4 | 1.4.1 | 1 | 2 |
+| courseplan-list | `courseplan/courseplan/index` | 1.12.4 | 1.4.1 | 1 | 2 |
 | foods-menu | `foods/foodmenu/index` | 1.12.4 | 1.4.1 | 1 | 2 |
 | grades-entry | `grades/entry/grades` | 1.12.4 | 1.4.1 | 1 | 2 |
 | instructor-list | `instructor/default/index` | 1.12.4 | 1.4.1 | 1 | 2 |
 | instructor-form | `instructor/default/create` | 1.12.4 | 1.4.1 | 1 | 3 |
-| inventory-index | `inventory/item/index` | 1.12.4 | 1.4.1 | 1 | 2 |
+| inventory-item | `inventory/item/index` | 1.12.4 | 1.4.1 | 1 | 2 |
 | macete-lessonsplan | `macete/lessonsplan/index` | 1.12.4 | 1.4.1 | 1 | 2 |
 | notifications-index | `notifications/notifications/index` | 1.12.4 | 1.4.1 | 1 | 2 |
 | school-form | `school/school/update` | 1.12.4 | 1.4.1 | 1 | 3 |
@@ -147,7 +147,7 @@ O que o relatório **não** cobre: só a carga da página. Cliques, envios de fo
 |---|---|
 | jQuery.browser is deprecated | `/themes/default/js/jquery-ba-bbq.js:978` |
 | jQuery.fn.size() is deprecated; use the .length property | `/themes/default/js/common.js:88` |
-| jQuery.fn.load() is deprecated | `/assets/d48f9828/js/form/_initialization.js:11` |
+| jQuery.fn.load() is deprecated | `/assets/<hash>/js/form/_initialization.js:11` |
 
 ### student-list — `student/student/index`
 
@@ -204,4 +204,4 @@ O que o relatório **não** cobre: só a carga da página. Cliques, envios de fo
 |---|---|---|
 | jQuery.browser is deprecated | 22 | `/themes/default/js/jquery-ba-bbq.js:978` |
 | jQuery.fn.size() is deprecated; use the .length property | 22 | `/themes/default/js/common.js:88` |
-| jQuery.fn.load() is deprecated | 2 | `/js/instructor/form/_initialization.js:5`<br>`/assets/d48f9828/js/form/_initialization.js:11` |
+| jQuery.fn.load() is deprecated | 2 | `/js/instructor/form/_initialization.js:5`<br>`/assets/<hash>/js/form/_initialization.js:11` |

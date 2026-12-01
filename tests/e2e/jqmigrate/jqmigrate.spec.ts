@@ -53,12 +53,12 @@ const PAGES: PageDef[] = [
   },
   { id: 'classroom-list', route: 'classroom/default/index' },
   { id: 'classroom-form', route: 'classroom/default/create' },
-  { id: 'courseplan-index', route: 'courseplan/courseplan/index' },
+  { id: 'courseplan-list', route: 'courseplan/courseplan/index' },
   { id: 'foods-menu', route: 'foods/foodmenu/index' },
   { id: 'grades-entry', route: 'grades/entry/grades' },
   { id: 'instructor-list', route: 'instructor/default/index' },
   { id: 'instructor-form', route: 'instructor/default/create' },
-  { id: 'inventory-index', route: 'inventory/item/index' },
+  { id: 'inventory-item', route: 'inventory/item/index' },
   { id: 'macete-lessonsplan', route: 'macete/lessonsplan/index' },
   { id: 'notifications-index', route: 'notifications/notifications/index' },
   { id: 'school-form', route: 'school/school/update', query: { id: ids.schoolInep } },
@@ -126,7 +126,7 @@ function originOf(stack: string): string {
     if (!match) continue;
     const [, url, row] = match;
     if (/jquery-migrate|\/jquery-[\d.]+(?:\.min)?\.js|\/jquery(?:\.min)?\.js/.test(url)) continue;
-    return `${url.replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '')}:${row}`;
+    return `${url.replace(/^https?:\/\/[^/]+/, '').replace(/\?.*$/, '').replace(/^\/assets\/[0-9a-f]+\//, '/assets/<hash>/')}:${row}`;
   }
   return '(origem não identificada)';
 }
