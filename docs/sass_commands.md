@@ -64,7 +64,7 @@ br.tag/
 
 ```bash
 # 1. Editar o SCSS
-vim sass/scss/components/_table.scss
+vim sass/scss/_table.scss
 
 # 2. Gerar o CSS
 composer sass:build
