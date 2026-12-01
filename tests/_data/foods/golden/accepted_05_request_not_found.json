@@ -13,8 +13,8 @@
         }
     },
     "response": {
-        "status": 200,
-        "content_type": "text/html; charset=UTF-8",
+        "status": 404,
+        "content_type": "application/json; charset=utf-8",
         "body": {
             "error": "Nao foi possivel encontrar uma solicitacao com esse id"
         }
