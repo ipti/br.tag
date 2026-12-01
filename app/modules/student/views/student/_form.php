@@ -2782,6 +2782,7 @@ $form = $this->beginWidget(
             </div>
             <form method="post"
                 action="<?php echo $this->createUrl('sedsp/default/UpdateStudentFromSedsp', ['id' => $modelStudentIdentification->id, 'gov_id' => $modelStudentIdentification->gov_id]); ?>">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="centered-loading-gif">
                     <i class="fa fa-spin fa-spinner"></i>
                 </div>

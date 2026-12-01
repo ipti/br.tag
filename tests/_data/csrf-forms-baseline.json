@@ -1,0 +1,4 @@
+{
+    "_comment": "Formulários <form method=\"post\"> isolados (fora de CActiveForm/CHtml::beginForm) sem campo de token CSRF. Só pode encolher (CsrfFormsTest). CSRF_FORMS_BASELINE_UPDATE=1 remove os já corrigidos.",
+    "formsWithoutToken": {}
+}

@@ -165,6 +165,7 @@ $this->setPageTitle('TAG - ' . Yii::t('curricularMatrixModule.index', 'Curricula
             <h4 class="modal-title" id="myModalLabel">Reaproveitamento de Matriz Curricular</h4>
         </div>
         <form method="post">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="modal-body">
                 <div class="row-fluid">
                     <b>Tem certeza</b> que deseja reaproveitar a matriz curricular de

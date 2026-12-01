@@ -628,6 +628,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Defina um período de matrícula</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/NumberOfStudentsEnrolledPerPeriodAllSchools'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -657,6 +658,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Defina um período de matrícula</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/NumberOfStudentsEnrolledPerPeriodPerSchool'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -686,6 +688,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Selecione a turma</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/ReportOfStudentsBenefitingFromTheBFPerClassroom'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -727,6 +730,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Selecione a turma</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/ReportOfStudentsBenefitingFromTheBFPerClassroom'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -760,6 +764,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Ata de Formação de Professores - Escolha a Turma</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/TeacherTrainingReport'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body" style="max-height: none !important;overflow: visible !important;">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -857,6 +862,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Selecione a turma</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/StudentCpfRgNisPerClassroom'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -890,6 +896,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Selecione a turma</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/classroomTransferReport'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -923,6 +930,7 @@ $this->breadcrumbs = array(
                     <h4 class="modal-title" id="myModalLabel">ATENÇÃO <span class="t-info_positive"></span></h4>
                 </div>
                 <form method="post">
+                    <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                     <div class="modal-body">
                         <div class="row-fluid">
                             Deseja gerar o relatório de CPF, RG e NIS dos alunos de todas as escolas? <b>Isso pode demorar um pouco!</b>
@@ -949,6 +957,7 @@ $this->breadcrumbs = array(
                     <h4 class="modal-title" id="myModalLabel">ATENÇÃO <span class="t-info_positive"></span></h4>
                 </div>
                 <form method="post">
+                    <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                     <div class="modal-body">
                         <div class="row-fluid">
                             Deseja gerar o relatório de CNS dos alunos de todas as escolas? <b>Isso pode demorar um pouco!</b>
@@ -975,6 +984,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Frequência Bolsa Família - Escolha a Turma</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/BFReport'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -1008,6 +1018,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Selecione a turma</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/studentswithdisabilitiesperclassroom'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -1042,6 +1053,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Selecione a turma</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/StudentByClassroomReport'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -1074,6 +1086,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Selecione a turma</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/CnsPerClassroomReport'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -1106,6 +1119,7 @@ $this->breadcrumbs = array(
                 <h4 class="modal-title" id="myModalLabel">Ata de Conselho de Classe - Escolha a Turma</h4>
             </div>
             <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/ClassCouncilReport'); ?>" method="post" target="_blank">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="modal-body" style="max-height: none !important;overflow: visible !important;">
                     <div class="row-fluid">
                         <div class=" span12">
@@ -1208,6 +1222,7 @@ $this->breadcrumbs = array(
             <h4 class="modal-title" id="myModalLabel">Relatório Trimestral Individual - Escolha o Aluno</h4>
         </div>
         <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/QuarterlyReport'); ?>" method="post" target="_blank">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="modal-body">
                 <div class="row-fluid">
                     <div class=" span12">
@@ -1273,6 +1288,7 @@ $this->breadcrumbs = array(
             <h4 class="modal-title" id="myModalLabel">Relatório Trimestral de Acompanhamento</h4>
         </div>
         <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/QuarterlyFollowUpReport'); ?>" method="post" target="_blank">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="modal-body">
                 <div class="row-fluid">
                     <div class=" span12">
@@ -1324,6 +1340,7 @@ $this->breadcrumbs = array(
             <h4 class="modal-title" id="myModalLabel">Acompanhamento Avaliativo dos Alunos</h4>
         </div>
         <form class="form-vertical" action="<?php echo Yii::app()->createUrl('schoolreport/reports/EvaluationFollowUpStudentsReport'); ?>" method="post" target="_blank">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="modal-body">
                 <div class="row-fluid">
                     <div class=" span12">

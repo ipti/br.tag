@@ -36,6 +36,7 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Alerta de Vencimento'));
             </div>
         </div>
         <form method="post" action="<?php echo Yii::app()->createUrl('foods/foodalert/saveDefaultDays'); ?>" class="mobile-row align-items--end">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="column t-field-text clearleft is-one-fifth">
                 <label class="t-field-text__label" for="defaultDays">Dias de antecedência</label>
                 <input type="number" min="1" id="defaultDays" name="defaultDays" class="t-field-text__input" placeholder="Não configurado" value="<?php echo $defaultDays !== null ? (int) $defaultDays : ''; ?>">

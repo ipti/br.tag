@@ -184,6 +184,7 @@
                 id="myModalLabel">Sincronizar Turma para o SEDSP</h4>
         </div>
         <form method="post" action="">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="centered-loading-gif">
                 <i class="fa fa-spin fa-spinner"></i>
             </div>

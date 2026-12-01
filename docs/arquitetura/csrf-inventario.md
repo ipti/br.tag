@@ -9,7 +9,7 @@ ser ligado (R3-SEC-02). Gerado a partir do código em 2026-12-01; releia com os 
 |---|---|---|
 | `CHtml::beginForm`, `CActiveForm` | O Yii acrescenta o campo `YII_CSRF_TOKEN` sozinho (a validação está ligada em `main.php`) | Todos os formulários feitos com os helpers do Yii |
 | `$.ajax`, `$.post`, `$.getJSON` do jQuery | `$.ajaxPrefilter` do `themes/default/js/common.js` lê o `<meta name="csrf-token">` e manda o header `X-CSRF-Token`, em métodos fora de GET, HEAD e OPTIONS e só no mesmo domínio | Todas as páginas que carregam o `common.js` (`fullmenu`, `reports`, enrollmentonline). Os layouts `reportsclean` e `login` têm o `<meta>` mas **não** carregam o `common.js`: um `$.ajax` ali não leva o token |
-| `<form>` escrito à mão, `fetch`, `XMLHttpRequest`, `sendBeacon` | **Nada.** É o que este inventário lista | — |
+| `<form>` escrito à mão, `fetch`, `XMLHttpRequest`, `sendBeacon` | **Todos os 44 `<form method="post">` isolados (`R2-SEC-03` e `R2-SEC-06`) e as 2 chamadas `fetch`/`XMLHttpRequest` POST (`R2-SEC-04`) já enviam o token.** `CsrfFormsTest` impede regressão de novos `<form method="post">` sem token | — |
 
 O `TagHttpRequest` aceita o token no corpo (`YII_CSRF_TOKEN`) ou no header `X-CSRF-Token`. Em modo `log` (padrão) a requisição sem token
 segue e gera uma linha `security.csrf` (rota, método, AJAX; nunca o token): esse log mostra quais dos pontos abaixo são usados de verdade.
@@ -21,48 +21,45 @@ segue e gera uma linha `security.csrf` (rota, método, AJAX; nunca o token): ess
 | `$.ajax(` / `jQuery.ajax(` | 153 (128 com `type: 'POST'` na janela de 12 linhas da chamada; 47 com `beforeSend` próprio na mesma janela, e 54 ocorrências de `beforeSend` no total; o prefilter não perde nenhuma) |
 | `$.post` | 2 |
 | `$.get` e `$.getJSON` | 8 (leitura, não precisam de token) |
-| `fetch(` | 4 ocorrências, 1 é só comentário (`TUrlBridge.php`); 1 POST sem token |
-| `XMLHttpRequest` | 2 (1 já envia o token; 1 POST sem token) |
+| `fetch(` | 4 ocorrências, 1 é só comentário (`TUrlBridge.php`); **0** POST sem token (o único POST foi corrigido no `R2-SEC-04`) |
+| `XMLHttpRequest` | 2 (1 já enviava o token; o outro POST foi corrigido no `R2-SEC-04` → **0** POST sem token) |
 | `sendBeacon` | 0 |
-| `<form` | 60 no total: 54 com `method="post"` (44 isolados e 10 aninhados num formulário do Yii, ver a seção 1) e 6 GET (não precisam de token) |
+| `<form` | 60 no total: 54 com `method="post"` (**0** isolados sem token — os 44 isolados receberam o campo em `R2-SEC-03` e `R2-SEC-06`; 10 aninhados num formulário do Yii, ver a seção 1) e 6 GET (não precisam de token) |
 
 ## 1. `<form>` escritos à mão (POST) sem campo de token
 
 O que importa não é só a tag estar escrita à mão: um `<form>` **dentro** de um `CActiveForm`/`CHtml::beginForm` é ignorado pelo
 navegador (o HTML não aceita formulário aninhado), e quem envia é o formulário externo do Yii, que já leva o token. Por isso há duas listas.
 
-Tratamento sugerido para os isolados: acrescentar `<?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken) ?>`
-dentro do `<form>` (o padrão do `fullmenu.php`, corrigido neste PR, e de `tools/views/default/index.php`) ou trocar o `<form>` por `CHtml::beginForm(...)`,
+Tratamento sugerido para os isolados: acrescentar `<?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>`
+dentro do `<form>` (o padrão do `fullmenu.php`, corrigido no R2-SEC-03, e de `tools/views/default/index.php`) ou trocar o `<form>` por `CHtml::beginForm(...)`,
 que já inclui o campo. Se o formulário é enviado por `$.ajax`, o prefilter já cobre e o campo é opcional (confira no JS da tela).
 
 ### 1a. Isolados (precisam do token antes do `enforce`)
 
-**Prioridade 1: `themes/default/views/layouts/fullmenu.php`, trocar de escola (L183) e trocar o ano (L268).** Estão em todas as páginas do `fullmenu`
-e são enviados por `common.js`. Com `CSRF_MODE=enforce` e sem o campo, os dois respondem 400 (confirmado no navegador). **Corrigidos neste PR**
-(`CHtml::hiddenField` nos dois formulários; com o campo, o mesmo fluxo passa o CSRF e responde como em modo `log`). Ficam na tabela abaixo porque foram o achado que
-um olhar só pelo código não pegou: a tag ocupa várias linhas e tem PHP dentro dela.
+**Situação (atualizada em `R2-SEC-06`): 0 formulários pendentes.**
 
-| Módulo | Arquivo | Linhas do `<form method="post">` |
-|---|---|---|
-| calendar | `app/modules/calendar/components/views/calendar.php` | L554 |
-| classdiary | `app/modules/classdiary/views/classes/frequency.php` | L136 |
-| classdiary | `app/modules/classdiary/views/classes/frequencyInstructor.php` | L113 |
-| classroom | `app/modules/classroom/views/default/_form.php` | L1187 |
-| classroom | `app/modules/classroom/views/default/index.php` | L186 |
-| curricularmatrix | `app/modules/curricularmatrix/views/curricularmatrix/index.php` | L167 |
-| foods | `app/modules/foods/views/foodalert/index.php` | L38 |
-| foods | `app/modules/foods/views/foodrequest/index.php` | L77 |
-| instructor | `app/modules/instructor/views/default/frequency.php` | L108 |
-| lunch | `app/modules/lunch/views/lunch/_form.php` | L190, L269, L319, L359 |
-| notifications | `app/modules/notifications/views/notifications/create.php` | L19 |
-| schoolreport | `app/modules/schoolreport/views/reports/index.php` | L630, L659, L688, L729, L762, L859, L892, L925, L951, L977, L1010, L1044, L1076, L1108, L1210, L1275, L1326 |
-| sedsp | `app/modules/sedsp/views/default/index.php` | L112, L152, L177, L219 |
-| student | `app/modules/student/views/student/_form.php` | L2783 |
-| student | `app/modules/student/views/student/index.php` | L97 |
-| tema (layout) | `themes/default/views/layouts/fullmenu.php` | L183, L268 |
-| timesheet | `app/modules/timesheet/views/timesheet/index.php` | L148, L211, L245, L269, L305 |
+- Os 2 formulários de `themes/default/views/layouts/fullmenu.php` (L185 e L271 — trocar escola e trocar ano) receberam `CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false])` no **R2-SEC-03**.
+- Os 42 formulários restantes em 16 views de módulos receberam o mesmo campo oculto no **R2-SEC-06**:
+  - `app/modules/calendar/components/views/calendar.php` (1)
+  - `app/modules/classdiary/views/classes/frequency.php` (1)
+  - `app/modules/classdiary/views/classes/frequencyInstructor.php` (1)
+  - `app/modules/classroom/views/default/_form.php` (1)
+  - `app/modules/classroom/views/default/index.php` (1)
+  - `app/modules/curricularmatrix/views/curricularmatrix/index.php` (1)
+  - `app/modules/foods/views/foodalert/index.php` (1)
+  - `app/modules/foods/views/foodrequest/index.php` (1)
+  - `app/modules/instructor/views/default/frequency.php` (1)
+  - `app/modules/lunch/views/lunch/_form.php` (4)
+  - `app/modules/notifications/views/notifications/create.php` (1)
+  - `app/modules/schoolreport/views/reports/index.php` (17)
+  - `app/modules/sedsp/views/default/index.php` (4)
+  - `app/modules/student/views/student/_form.php` (1)
+  - `app/modules/student/views/student/index.php` (1)
+  - `app/modules/timesheet/views/timesheet/index.php` (5)
+- A regressão é bloqueada por `tests/Integration/Shared/CsrfFormsTest.php` com baseline vazia (`tests/_data/csrf-forms-baseline.json`).
 
-Total: 44 formulários POST isolados em 17 arquivos, nenhum com o campo do token (os dois do `fullmenu` agora têm).
+Total pendente: **0**.
 
 ### 1b. Aninhados num formulário do Yii (não precisam de ação)
 
@@ -83,6 +80,8 @@ O formulário externo (`CActiveForm`) envia o campo `YII_CSRF_TOKEN`. **O login 
 
 Total: 10 formulários POST aninhados em 8 arquivos. Os 6 formulários GET (filtros e buscas) também não precisam de token.
 
+> **Ressalva HTML5 (`foodinventory/_form.php`):** no parser HTML5 (WHATWG), o `</form>` do primeiro modal aninhado (L101) encerra o `CActiveForm` externo no DOM, deixando L113 (`#js-entry-stock-modal`) e L184 (`#js-status-modal`) como formulários não aninhados. Hoje não quebram com `enforce` porque são enviados por botões `type="button"` + `$.ajax` (`inventory/_initialization.js`, coberto pelo prefilter). Acompanhar nos logs do `R3-SEC-02` ou limpar os `<form>` aninhados nos modais em card próprio.
+
 ## 2. `fetch(`, `XMLHttpRequest` e `sendBeacon` com POST
 
 O prefilter do jQuery **não** cobre estas chamadas.
@@ -102,7 +101,7 @@ As ilhas têm layout próprio e **não carregam o `common.js`** nem o `<meta nam
 
 | Ilha | Pontos de escrita | Situação |
 |---|---|---|
-| `schoolreport` (portal dos pais) | Login em `schoolreport/default/login` (`CActiveForm`, leva o token sozinho); 17 `<form method="post">` isolados em `schoolreport/views/reports/index.php` (tela do `ReportsController`, layout do tema); os 4 `jQuery.ajax` de `schoolreport/views/forms/*` são GET | Os 17 formulários de `reports/index.php` entram no item 1a. `FormsController` e `ReportsController` usam os layouts `fullmenu`, `reports` e `reportsclean` do tema (não o layout da ilha), e os dois primeiros carregam o `common.js`. Só o portal (`schoolreport/default/*`, layouts `schoolreport` e `login` do módulo) não tem o prefilter |
+| `schoolreport` (portal dos pais) | Login em `schoolreport/default/login` (`CActiveForm`, leva o token sozinho); os 17 `<form method="post">` isolados em `schoolreport/views/reports/index.php` (tela do `ReportsController`, layout do tema) foram corrigidos no `R2-SEC-06`; os 4 `jQuery.ajax` de `schoolreport/views/forms/*` são GET | `FormsController` e `ReportsController` usam os layouts `fullmenu`, `reports` e `reportsclean` do tema (não o layout da ilha), e os dois primeiros carregam o `common.js`. Só o portal (`schoolreport/default/*`, layouts `schoolreport` e `login` do módulo) não tem o prefilter |
 | `resultsmanagement` | 0 `$.ajax`, 0 formulário POST | Nada a fazer (ilha depreciada) |
 
 ## 4. Endpoints servidor a servidor

@@ -188,6 +188,7 @@ $form = $this->beginWidget('CActiveForm', array(
                 <h4 class="modal-title"><?= Yii::t('lunchModule.stock', 'Add Portion'); ?></h4>
             </div>
             <form id="portion" method="post" action="<?= yii::app()->createUrl("lunch/lunch/addPortion") ?>">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <?= CHtml::hiddenField("Menu[id]", $menuModel->id, ["id" => "menu-id"]) ?>
                 <?= CHtml::hiddenField("MealPortion[meal_fk]", "", ["id" => "meal-id"]) ?>
                 <div class="modal-body">
@@ -267,6 +268,7 @@ $form = $this->beginWidget('CActiveForm', array(
                 <h4 class="modal-title"><?= Yii::t('lunchModule.stock', 'Remove Portion'); ?></h4>
             </div>
             <form id="portion" method="post" action="<?= yii::app()->createUrl("lunch/lunch/removePortion") ?>">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <?= CHtml::hiddenField("Menu[id]", $menuModel->id, ["id" => "menu-id"]) ?>
                 <?= CHtml::hiddenField("MealPortion[id]", "", ["id" => "meal-portion-id"]) ?>
                 <div class="modal-body">
@@ -317,6 +319,7 @@ $form = $this->beginWidget('CActiveForm', array(
                 <h4 class="modal-title"><?= Yii::t('lunchModule.lunch', 'Add Lunch'); ?></h4>
             </div>
             <form id="portion" method="post" action="<?= yii::app()->createUrl("lunch/lunch/addMeal") ?>">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <?= CHtml::hiddenField("MenuMeal[menu_fk]", $menuModel->id, ["id" => "menu-id"]) ?>
                 <div class="modal-body">
                     <div id="is-add-amount" class="widget widget-scroll margin-bottom-none">
@@ -357,6 +360,7 @@ $form = $this->beginWidget('CActiveForm', array(
                 <h4 class="modal-title"><?= Yii::t('lunchModule.lunch', 'Update Lunch'); ?></h4>
             </div>
             <form id="portion" method="post" action="<?= yii::app()->createUrl("lunch/lunch/changeMeal") ?>">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <?= CHtml::hiddenField("MenuMeal[menu_fk]", $menuModel->id, ["id" => "menu-id"]) ?>
                 <?= CHtml::hiddenField("MenuMeal[meal_fk]", '', ["id" => "meal-id"]) ?>
                 <div class="modal-body">

@@ -146,6 +146,7 @@ $this->setPageTitle('TAG - ' . Yii::t('timesheetModule.timesheet', 'Timesheet'))
         </div>
         <div class="modal-body">
             <form id="add-instructors-disciplines-form" method="POST" action="<?= $this->createUrl('timesheet/addInstructorsDisciplines') ?>">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="row-fluid">
                     <div class=" span12">
                         <?= CHtml::label(Yii::t("timesheetModule.instructors", "Instructors"), "add-instructors-unavailability-ids", ['class' => 'control-label']); ?>
@@ -209,6 +210,7 @@ $this->setPageTitle('TAG - ' . Yii::t('timesheetModule.timesheet', 'Timesheet'))
         <div class="modal-body">
             <div class="row-fluid">
                 <form id="change-instructor-form" method="POST">
+                    <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                     <div class=" span12">
                         <input type="hidden" id="change-instructor-schedule" />
                         <?= CHtml::label(Yii::t("timesheetModule.timesheet", "Instructor"), "change-instructor-id", ['class' => 'control-label']); ?>
@@ -243,6 +245,7 @@ $this->setPageTitle('TAG - ' . Yii::t('timesheetModule.timesheet', 'Timesheet'))
             <h4 class="modal-title" id="myModalLabel"><?= yii::t("timesheetModule.index", "Generate Another Timesheet") ?></h4>
         </div>
         <form method="post">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="modal-body">
                 <div class="row-fluid">
                     <b>Tem certeza</b> que deseja gerar outro quadro de horário? <b>Os dados atuais serão
@@ -267,6 +270,7 @@ $this->setPageTitle('TAG - ' . Yii::t('timesheetModule.timesheet', 'Timesheet'))
             <h4 class="modal-title" id="myModalLabel"><?= yii::t("timesheetModule.index", "Add Schedule") ?></h4>
         </div>
         <form method="post">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="modal-body">
                 <div class="add-schedule-alert alert alert-error">Selecione um componente curricular/eixo.</div>
                 <input type="hidden" class="add-schedule-year">
@@ -303,6 +307,7 @@ $this->setPageTitle('TAG - ' . Yii::t('timesheetModule.timesheet', 'Timesheet'))
             <h4 class="modal-title" id="myModalLabel">Ação não permitida</h4>
         </div>
         <form method="post">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="modal-body">
                 <div class="row-fluid">
                     Não é possível alterar disciplinas com datas anteriores a da frequência ou aula ministrada mais recente.<br><br>

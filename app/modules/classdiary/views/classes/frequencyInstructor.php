@@ -111,6 +111,7 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
             <i class="fa fa-spin fa-spinner"></i>
         </div>
         <form method="post">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="t-modal__body">
                 <div class="row-fluid">
                     <div class="span12">

@@ -106,6 +106,7 @@
                     <i class="fa fa-spin fa-spinner"></i>
                 </div>
                 <form method="post">
+                    <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                     <div class="modal-body">
                         <div class="row-fluid">
                             <div class="span12">

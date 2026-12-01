@@ -110,6 +110,7 @@ $cs->registerScriptFile($baseScriptUrl . '/common/js/functions.js?v=1.1', CClien
             <h4 class="modal-title" id="myModalLabel">Importar Aluno usando o RA</h4>
         </div>
         <form class="form-vertical" id="addStudentRA" action="<?php echo yii::app()->createUrl('sedsp/default/ImportStudentRA') ?>" method="post" onsubmit="return validateFormStudent();">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="modal-body">
                 <div class="row-fluid">
                     <div class=" span12">
@@ -150,6 +151,7 @@ $cs->registerScriptFile($baseScriptUrl . '/common/js/functions.js?v=1.1', CClien
             <h4 class="modal-title" id="myModalLabel">Cadastrar Escola</h4>
         </div>
         <form class="form-vertical" id="addSchool" action="<?php echo yii::app()->createUrl('sedsp/default/AddSchool') ?>" method="post">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="modal-body">
                 <div class="row-fluid">
                     <div class=" span12">
@@ -175,6 +177,7 @@ $cs->registerScriptFile($baseScriptUrl . '/common/js/functions.js?v=1.1', CClien
         <h4 class="modal-title" id="myModalLabel">Importar Escola:</h4>
     </div>
     <form class="form-vertical" id="submit-full-school" action="<?php echo Yii::app()->createUrl('sedsp/default/ImportFullSchool') ?>" method="post">
+        <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
         <input type="hidden" name="nameSchool"
             value="<?php echo SchoolIdentification::model()->findBySql(
     'select name from school_identification where inep_id = ' . Yii::app()->user->school
@@ -217,6 +220,7 @@ $cs->registerScriptFile($baseScriptUrl . '/common/js/functions.js?v=1.1', CClien
         </div>
         <div style="margin: 5px;">
             <form id="select-classes-form" action="<?= Yii::app()->createUrl('sedsp/default/ImportFullStudentsByClasses'); ?>" method="post">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div style="max-height: 300px; overflow-y: auto;">
                     <table class="display student-table tag-table-primary table table-condensed table-striped table-hover table-primary table-vertical-center checkboxs" style="width:100%" aria-label="students table">
                         <thead>
