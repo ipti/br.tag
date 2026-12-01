@@ -1,6 +1,10 @@
 <?php
 
+use Tag\Grades\Domain\SituationPolicy;
+
 /**
+ * Fachada legada que delega a decisão de situação para `Tag\Grades\Domain\SituationPolicy`.
+ *
  * @property GradeResults $gradeResult
  * @property GradeRules $gradeRule
  * @property integer $numUnities
@@ -15,17 +19,62 @@ class ChageStudentStatusByGradeUsecase
     private $frequency;
     private $stage;
 
-    private const SITUATION_APPROVED = 'APROVADO';
-    private const SITUATION_DISAPPROVED = 'REPROVADO';
-    private const SITUATION_RECOVERY = 'RECUPERAÇÃO';
-
     public function __construct($gradeResult, $gradeRule, $numUnities, $stage, $frequency = null)
     {
         $this->gradeResult = $gradeResult;
         $this->gradeRule = $gradeRule;
         $this->numUnities = $numUnities;
         $this->frequency = $frequency;
-        $this->$stage = $stage;
+        // Removida a atribuição dinâmica legada `$this->$stage = $stage` (nunca lida e depreciada no PHP 8.2+).
+        $this->stage = $stage;
+    }
+
+    /**
+     * Converte a frequência recebida pelos chamadores legados para `?float` reproduzindo
+     * exatamente `$frequency == null` (`null`, `0`, `0.0` e `''` viram `null` = "sem frequência";
+     * `'0'` vira `0.0`). O bug permanece isolado neste adaptador até decisão de produto em R2-GRADES-08.
+     *
+     * @param float|int|string|null $frequency
+     */
+    public static function normalizeLegacyFrequency($frequency): ?float
+    {
+        if ($frequency == null) {
+            return null;
+        }
+
+        return (float) $frequency;
+    }
+
+    /**
+     * Decide a situação via `SituationPolicy` adaptando os tipos frouxos do ActiveRecord
+     * (strings numéricas, floats e nulos) para os parâmetros estritos do domínio.
+     *
+     * @param float|int|string $finalMedia
+     * @param float|int|string|null $approvationMedia
+     * @param float|int|string|null $frequency
+     * @param bool|int|string|null $hasFinalRecovery
+     * @param float|int|string|null $recFinal
+     * @param float|int|string|null $finalRecoverMedia
+     */
+    public static function decideSituationFromLegacyValues(
+        $finalMedia,
+        $approvationMedia,
+        $frequency,
+        $hasFinalRecovery,
+        $recFinal,
+        $finalRecoverMedia
+    ): string {
+        $hasRecoveryGrade = isset($recFinal) && $recFinal !== '';
+        $normalizedRecFinal = $hasRecoveryGrade ? (float) $recFinal : null;
+
+        return (new SituationPolicy())->decide(
+            (float) $finalMedia,
+            (float) ($approvationMedia ?? 0.0),
+            self::normalizeLegacyFrequency($frequency),
+            (bool) $hasFinalRecovery,
+            $normalizedRecFinal,
+            (float) ($finalRecoverMedia ?? 0.0)
+        )->value;
     }
 
     public function exec()
@@ -90,31 +139,14 @@ class ChageStudentStatusByGradeUsecase
             throw new Exception('Aluno não tem média final', 1);
         }
 
-        $approvedSituation = self::SITUATION_APPROVED;
-        $disapprovedSituation = self::SITUATION_DISAPPROVED;
-        $recoverySituation = self::SITUATION_RECOVERY;
-
-        $finalMedia = $this->gradeResult->final_media;
-        $approvationMedia = $this->gradeRule->approvation_media;
-        $frequency = $this->frequency;
-
-        $this->gradeResult->situation = $disapprovedSituation;
-
-        if ($finalMedia >= $approvationMedia && ($frequency >= '75' || $frequency == null)) {
-            $this->gradeResult->situation = $approvedSituation;
-        } elseif ($this->gradeRule->has_final_recovery && ($frequency >= '75' || $frequency == null)) {
-            $recoveryMedia = $this->gradeResult->rec_final;
-            $finalRecoveryMedia = $this->gradeRule->final_recover_media;
-
-            $hasRecoveryGrade = isset($recoveryMedia) && $recoveryMedia !== '';
-            if (!$hasRecoveryGrade) {
-                $this->gradeResult->situation = $recoverySituation;
-            } elseif ($recoveryMedia >= $finalRecoveryMedia) {
-                $this->gradeResult->situation = $approvedSituation;
-            }
-        } elseif ($frequency < '75') {
-            $this->gradeResult->situation = $disapprovedSituation;
-        }
+        $this->gradeResult->situation = self::decideSituationFromLegacyValues(
+            $this->gradeResult->final_media,
+            $this->gradeRule->approvation_media,
+            $this->frequency,
+            $this->gradeRule->has_final_recovery,
+            $this->gradeResult->rec_final,
+            $this->gradeRule->final_recover_media
+        );
 
         if ($this->gradeResult->save()) {
             $updateEnrollment = new ChangeEnrollmentStatusUsecase($this->gradeResult->enrollment_fk);
