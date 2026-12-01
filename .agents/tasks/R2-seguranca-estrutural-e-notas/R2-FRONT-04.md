@@ -129,6 +129,7 @@ No navegador: `jQuery.fn.jquery` no console de cada tipo de página (menu comple
 | `php-cs-fixer` (dist) nos 5 PHP alterados | sem diferença |
 | PHPStan legado nos PHP alterados (`main.php`, layout do enrollmentonline) | 8 erros, **os mesmos da base** (constantes `TAG_VERSION`, `INSTANCE`, `DBCONFIG` e `IAuthManager::getRoles()`, que só aparecem quando o arquivo é analisado sozinho). Nenhum novo. Os layouts de `themes/**` ficam fora das duas configurações do PHPStan. |
 | `tsc --noEmit` de `tests/e2e` | sem erro |
+| `scripts/check-task-scope` (19 arquivos) e `scripts/frontend-metrics --base=origin/docs/plano-modernizacao` | os dois saem com 0 |
 | Playwright `jqmigrate`, numa stack descartável (MySQL novo, seed do e2e, nginx + php-fpm com `YII_DEBUG=1`, imagem oficial `v1.65.1-noble`) | **29 de 29 passam**: `jQuery.fn.jquery` é `1.12.4` e `window.jQuery === $`, no máximo **um arquivo do jQuery baixado** por página, Migrate `1.4.1` em todas as páginas do sistema; a ilha sem Migrate |
 | Suíte completa (smoke + visual) na mesma stack | **55 passam, 2 puladas** (os visuais dos dois `knownIssue`), **0 diferença visual** (inclui calendário e quadro de horários, onde o FullCalendar 1.5.4 era o risco) e **1 falha de smoke: `instructor-form`**, abaixo |
 
@@ -145,4 +146,4 @@ No navegador: `jQuery.fn.jquery` no console de cada tipo de página (menu comple
   - **1.11.3 → 1.12.4 na ilha `resultsmanagement`** (sem Migrate): a página responde HTTP 500 com a base semeada (R1-QA-01), então a mudança foi conferida no HTML e não no navegador.
   - **jQuery 1.8.2 → 1.12.4 nas páginas que só viam o 1.8.2** (a maioria). O smoke e o visual passam; o que o Migrate avisa em uso (cliques, formulários, AJAX) não foi percorrido.
   - **O FullCalendar 1.5.4** abre e renderiza nas telas de calendário e de horários (visual sem diferença), mas não testei arrastar, trocar de mês ou criar evento.
-- **Pendências:** o `frontend-metrics`/catraca e os workflows não foram executados aqui (o card não mexe em `frontend/`); o primeiro `e2e.yml` é o deste PR.
+- **Pendências:** os workflows do GitHub (`ci.yml`, `e2e.yml`) só rodam no PR; o `composer lint`/`analyse` completo (todo o repositório) fica para o CI, aqui rodei o php-cs-fixer e o PHPStan nos arquivos alterados.
