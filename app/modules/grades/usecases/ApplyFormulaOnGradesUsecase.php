@@ -1,6 +1,11 @@
 <?php
 
+use Tag\Grades\Domain\FormulaCalculator;
+use Tag\Grades\Domain\GradeFormula;
+
 /**
+ * Fachada legada que delega o cálculo de fórmula para `Tag\Grades\Domain\FormulaCalculator`.
+ *
  * @property GradeCalculation $calculation
  * @property float[] $grades
  * @property int[] $weights
@@ -10,11 +15,13 @@ class ApplyFormulaOnGradesUsecase
     private $calculation;
     private $grades;
     private $weights;
+    private FormulaCalculator $calculator;
 
-    public function __construct($calculation, $weights = [])
+    public function __construct($calculation, $weights = [], ?FormulaCalculator $calculator = null)
     {
         $this->calculation = $calculation;
         $this->weights = $weights;
+        $this->calculator = $calculator ?? new FormulaCalculator();
     }
 
     public function setGrades($grades)
@@ -35,41 +42,14 @@ class ApplyFormulaOnGradesUsecase
             throw new Exception('Não foram adicionadas notas antes de excutar o caso de uso', 1);
         }
 
-        $result = 0;
-        switch ($this->calculation->id) {
-            default:
-            case GradeCalculation::OP_SUM:
-                $result = array_reduce($this->grades, function ($acc, $grade) {
-                    /** @var Grade $grade */
-                    $acc += floatval($grade);
-                    return $acc;
-                });
-                break;
-            case GradeCalculation::OP_MAX:
-                $result = max($this->grades);
-                break;
-            case GradeCalculation::OP_MIN:
-                $result = min($this->grades);
-                break;
-            case GradeCalculation::OP_MEDIA:
-                $finalGrade = array_reduce($this->grades, function ($acc, $grade) {
-                    /** @var Grade $grade */
-                    $acc += floatval($grade);
-                    return $acc;
-                });
-                $result = $finalGrade / sizeof($this->grades);
-                break;
-            case GradeCalculation::OP_MEDIA_BY_WEIGTH:
-                $acc = [0, 0];
-                foreach ($this->grades as $key => $value) {
-                    $acc[0] += $value * $this->weights[$key];
-                    $acc[1] += $this->weights[$key];
-                }
+        $formulaId = is_object($this->calculation) && isset($this->calculation->id)
+            ? (int) $this->calculation->id
+            : 0;
 
-                $result = $acc[0] / $acc[1];
-                break;
-        }
-
-        return floor($result * 10) / 10;
+        return $this->calculator->calculate(
+            GradeFormula::fromId($formulaId),
+            array_values($this->grades),
+            is_array($this->weights) ? array_values($this->weights) : []
+        );
     }
 }
