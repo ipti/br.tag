@@ -1,6 +1,4 @@
-@import '../_tokens.scss';
-@import '../_functions.scss';
-
+@use '../abstracts' as *;
 .t-field-tarea {
     margin-bottom: $SizeLarge;
 

@@ -1,4 +1,5 @@
-@import './field-select2';
+@use '../abstracts' as *;
+@use './field-select2';
 
 .t-multiselect{
     margin-top: $SizeNormal;

@@ -1,7 +1,4 @@
-@import '../_tokens.scss';
-@import '../_functions.scss';
-
-
+@use '../abstracts' as *;
 .t-field-select {
     width: 100%;
     margin-bottom: $SizeNormal;

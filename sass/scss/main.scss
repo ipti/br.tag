@@ -1,49 +1,50 @@
-// @import '_reset.scss';
-@import '_tokens.scss';
-// Os tokens como --t-* em :root. Só aqui, uma vez: com @import, cada importação repete a saída CSS.
-@import 'custom-properties';
-@import '_base.scss';
-@import '_grid.scss';
-@import '_button.scss';
-@import 'components/_field-file.scss';
-@import 'components/_field-text.scss';
-@import 'components/_stat-card.scss';
-@import 'components/field-tarea.scss';
-@import 'components/field-checkbox';
-@import 'components/field-number';
-@import 'components/field-multiselect';
-@import 'components/field-section';
-@import 'components/field-radio';
-@import '_functions.scss';
+// Ponto de entrada do design system. A ordem dos @use é a ordem do CSS compilado (cada módulo emite o CSS uma vez, no
+// primeiro @use). Tokens e mixins vêm de abstracts/ (@forward de _tokens e _functions): cada parcial que os usa começa
+// com @use '<caminho>/abstracts' as *;. Parcial novo: crie o arquivo e acrescente o @use aqui, no lugar certo da ordem.
+// O parcial _reset.scss existe, mas não é carregado (já era assim com @import): não o acrescente sem um card.
 
-@import '_tabs.scss';
-@import '_table.scss';
-@import '_cards.scss';
-@import '_topbar.scss';
-@import '_accordion.scss';
-@import '_filter_bar.scss';
-@import '_typography.scss';
-@import '_menu.scss';
-@import '_drawer';
-@import '_modal';
-@import '_badge';
-@import 'icons';
-@import '_reports';
-@import '_sortable';
-@import '_separator';
-@import '_accordeon';
-@import '_login';
-@import '_tag';
-@import '_expansive-panel';
-@import '_lists';
-@import 'components/macete';
-@import 'components/inventory-quotation';
-@import 'components/_toast.scss';
-@import 'components/_dialog.scss';
-@import 'components/_form-errors.scss';
+// Os tokens como --t-* em :root. Só aqui, uma vez.
+@use 'custom-properties';
+@use 'base';
+@use 'grid';
+@use 'button';
+@use 'components/field-file';
+@use 'components/field-text';
+@use 'components/stat-card';
+@use 'components/field-tarea';
+@use 'components/field-checkbox';
+@use 'components/field-number';
+@use 'components/field-multiselect';
+@use 'components/field-section';
+@use 'components/field-radio';
+
+@use 'tabs';
+@use 'table';
+@use 'cards';
+@use 'topbar';
+@use 'accordion';
+@use 'filter_bar';
+@use 'typography';
+@use 'menu';
+@use 'drawer';
+@use 'modal';
+@use 'badge';
+@use 'icons';
+@use 'reports';
+@use 'sortable';
+@use 'separator';
+@use 'accordeon';
+@use 'login';
+@use 'tag';
+@use 'expansive-panel';
+@use 'lists';
+@use 'components/macete';
+@use 'components/inventory-quotation';
+@use 'components/toast';
+@use 'components/dialog';
+@use 'components/form-errors';
 // CSS por módulo e página, escopado por .tag-m-<módulo> (R3-CSS-01). Cada módulo edita só o próprio pages/_<módulo>.scss.
-@import 'pages/index';
+@use 'pages';
 
-
-// place imports before that
-@import '_helpers.scss';
+// _helpers por último: as classes utilitárias vencem as demais.
+@use 'helpers';

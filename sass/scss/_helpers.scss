@@ -1,3 +1,4 @@
+@use 'abstracts' as *;
 .align-items {
     $alignments: center, start, stretch, baseline, end;
     @each $align in $alignments {

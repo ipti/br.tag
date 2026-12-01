@@ -1,0 +1,4 @@
+// Tokens e mixins do design system. Quem usa variáveis ou mixins começa com @use '<caminho>/abstracts' as *; (sem prefixo de namespace).
+// Variável ou mixin novo entra em _tokens.scss ou _functions.scss; outra fonte só de variável ou mixin entra aqui com @forward.
+@forward '../tokens';
+@forward '../functions';

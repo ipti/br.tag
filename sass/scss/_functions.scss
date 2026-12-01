@@ -22,7 +22,10 @@
 
 @mixin spacings($property, $value) {
     $directions: left, right, top, bottom;
-    $property-name: if($property=='padding', 'padding', 'margin');
+    $property-name: 'margin';
+    @if $property == 'padding' {
+        $property-name: 'padding';
+    }
 
     @each $dir in $directions {
         &--#{$dir} {

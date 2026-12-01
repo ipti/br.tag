@@ -1,7 +1,10 @@
+@use 'abstracts' as *;
 // Os tokens de _tokens.scss também como custom properties em :root, com o prefixo --t- (R3-CSS-01).
 //
-// Importado UMA vez, em main.scss, logo depois de _tokens.scss. Não o importe de outro parcial: com @import cada
-// importação repete a saída CSS e o bloco :root sairia duplicado. Depois do R3-CSS-02 (@use) ele pode viver em _tokens.scss.
+// Carregado UMA vez, por @use em main.scss, antes dos demais parciais. Não o carregue de outro parcial: o :root é CSS
+// emitido por este módulo, e o teste DesignTokensParityTest reprova se o carregamento aparecer em mais de um lugar.
+// Fica em parcial próprio (e não em _tokens.scss) para que abstracts/ continue sem emitir CSS: quem faz @use de abstracts
+// não leva o :root junto.
 //
 // Nome da propriedade: o do token em kebab-case, sem o $ e com o prefixo --t-. Hífen antes de cada maiúscula que segue
 // minúscula ou dígito; sequências de maiúsculas ficam juntas (SizeXXXXSmall vira --t-size-xxxxsmall).

@@ -1,3 +1,2 @@
 // Escopo obrigatório: .tag-m-dashboard; o card do módulo é o dono deste arquivo (módulo dashboard).
-// Toda regra daqui fica dentro do seletor .tag-m-dashboard. Para usar os tokens e as funções, importe
-// _tokens.scss e _functions.scss, que ficam na pasta de cima (../).
+// Toda regra daqui fica dentro do seletor .tag-m-dashboard. Para usar os tokens e os mixins, carregue abstracts no topo do arquivo (@use, caminho ../abstracts, as *).

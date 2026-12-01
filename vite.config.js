@@ -87,9 +87,8 @@ export default defineConfig(({ command }) => ({
     preprocessorOptions: {
       scss: {
         api: 'modern-compiler',
-        // O design system (sass/scss) ainda usa @import, funções globais e a sintaxe antiga de if(); migrar é o
-        // R3-CSS-02. Não silencie `mixed-decls`: é obsoleto e o Sass avisa que o código pode mudar de comportamento.
-        silenceDeprecations: ['import', 'global-builtin', 'slash-div', 'color-functions', 'if-function'],
+        // Sem silenceDeprecations: o design system (sass/scss) usa @use/@forward e a sintaxe atual (R3-CSS-02), então
+        // qualquer aviso do Sass é novo e deve ser corrigido, não silenciado. Isso vale também para `mixed-decls`.
       },
     },
   },

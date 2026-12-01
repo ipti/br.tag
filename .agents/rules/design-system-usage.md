@@ -29,9 +29,15 @@ After editing `.scss` files, run:
 
 Use `composer run sass:watch` (alias of `front:dev`) for live reload. See `docs/sass_commands.md`.
 
-## Import rule
+## Module rule (`@use` / `@forward`)
 
-If you add a new partial under `sass/scss/components/`, import it in `sass/scss/main.scss` before `_helpers.scss`.
+The design system uses the Sass module system. `@import` is not allowed (only the plain-CSS `@import url()` of the fonts in `_base.scss`), and the Vite build no longer silences Sass deprecations.
+
+- New partial: create it and add a `@use` to `sass/scss/main.scss`, before `helpers`. The order of the `@use` lines is the order of the compiled CSS, and each module emits its CSS once, at its first load.
+- Tokens and mixins: a partial that uses `$tokens` or `@include device/spacings` starts with `@use '<path>/abstracts' as *;` (for example `'../abstracts'` under `components/`). No namespace prefix on the uses. A new token or mixin goes in `_tokens.scss` or `_functions.scss`, which `abstracts/_index.scss` forwards.
+- Page CSS: `pages/_<module>.scss`, forwarded by `pages/_index.scss` (one `@forward` per module, alphabetical order).
+- `@extend` does not cross modules: extend only a selector defined in the same file or in a module the file loads with `@use`. Otherwise, write the selector out in the rule that needs it.
+- Do not silence a deprecation in `vite.config.js`; fix the code.
 
 ## Legacy caution
 

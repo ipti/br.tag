@@ -1,3 +1,2 @@
 // Escopo obrigatório: .tag-m-resultsmanagement; o card do módulo é o dono deste arquivo (módulo resultsmanagement).
-// Toda regra daqui fica dentro do seletor .tag-m-resultsmanagement. Para usar os tokens e as funções, importe
-// _tokens.scss e _functions.scss, que ficam na pasta de cima (../).
+// Toda regra daqui fica dentro do seletor .tag-m-resultsmanagement. Para usar os tokens e os mixins, carregue abstracts no topo do arquivo (@use, caminho ../abstracts, as *).

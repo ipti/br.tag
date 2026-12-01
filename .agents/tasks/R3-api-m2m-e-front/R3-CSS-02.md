@@ -6,7 +6,7 @@ module: plataforma
 type: css
 skill: tag-ui-refactor
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R3-CSS-01]
 size: P
 risk: medio
@@ -16,9 +16,15 @@ plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 7 (F5: tokens e @use)
 write_scope:
   - sass/scss/**
   - frontend/vite.config.js
+  - vite.config.js
   - package.json
   - package-lock.json
   - tests/e2e/**
+  - tests/Unit/Shared/Frontend/DesignTokensParityTest.php
+  - tests/Unit/Shared/Frontend/PagesIndexTest.php
+  - .agents/rules/design-system-usage.md
+  - .agents/skills/tag-ui-refactor/SKILL.md
+  - .claude/skills/tag-ui-refactor/SKILL.md
 read_only:
   - frontend/styles/main.scss
   - app/components/utils/TFrontend.php
@@ -71,12 +77,12 @@ Todo o SCSS usa `@use`/`@forward`, o `silenceDeprecations` do `@import` some, e 
 - Migrar CSS de ilhas e bibliotecas de terceiros.
 
 ## Critérios de aceite
-- [ ] Nenhum `@import` do Sass em `sass/scss` (exceto o `url()` de fontes, se mantido) e nenhum aviso `import` no build.
-- [ ] O `silenceDeprecations` não lista mais o `@import`.
-- [ ] O CSS compilado é equivalente ao baseline (seletores, declarações e ordem), e o `@import url` das fontes segue no topo.
-- [ ] `:root{--t-` aparece uma vez.
-- [ ] Suíte visual e smoke sem diferença não aprovada.
-- [ ] As depreciações restantes estão listadas no Handoff.
+- [x] Nenhum `@import` do Sass em `sass/scss` (exceto o `url()` de fontes, se mantido) e nenhum aviso `import` no build.
+- [x] O `silenceDeprecations` não lista mais o `@import`.
+- [x] O CSS compilado é equivalente ao baseline (seletores, declarações e ordem), e o `@import url` das fontes segue no topo.
+- [x] `:root{--t-` aparece uma vez.
+- [x] Suíte visual e smoke sem diferença não aprovada.
+- [x] As depreciações restantes estão listadas no Handoff.
 
 ## Como verificar
 ```bash
@@ -87,4 +93,29 @@ head -c 200 build/assets/*.css | head -3                                # o @imp
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação do plano.
 
 ## Handoff
-_Preenchido por quem executar._
+**Resultado:** todo o `sass/scss` usa `@use`/`@forward`; o `silenceDeprecations` saiu do `vite.config.js`; o build do Vite não emite nenhum aviso do Sass; o CSS compilado é **idêntico ao anterior**.
+
+**O que mudou**
+- `sass/scss/abstracts/_index.scss` (novo): `@forward '../tokens'; @forward '../functions';`. Só variáveis e mixins, sem CSS.
+- Cada parcial que usa token ou mixin começa com `@use '<caminho>/abstracts' as *;` (sem prefixo de namespace nos usos). Os `@import` de `_tokens`/`_functions` espalhados pelos parciais saíram.
+- `main.scss` virou uma lista de `@use` **na mesma ordem** dos imports antigos: `custom-properties` primeiro, `pages` antes de `helpers`, `helpers` por último. As duas linhas repetidas (`_accordeon`, `reports`) já tinham sido limpas no R1-FRONT.
+- `pages/_index.scss`: `@forward` por módulo. `components/_field-multiselect.scss`: `@import './field-select2'` virou `@use`.
+- `_functions.scss`: o `if()` global virou `@if`/`@else` (era o único aviso `if-function`).
+- `vite.config.js` (na raiz; o `frontend/vite.config.js` do card não existe): sem `silenceDeprecations`. Também saíram `global-builtin`, `slash-div` e `color-functions`, porque o build não dispara nenhum deles. `mixed-decls` segue sem silenciar.
+- `sass-migrator` 2.7.0 fixado em `devDependencies`. Rodei a simulação (`--dry-run`) como relatório; ele prefixa cada uso com namespace (`tokens.$x`), que o plano recusa, então a reescrita foi por script que só troca as linhas de import e acrescenta o `@use` onde há uso.
+- Os testes do R3-CSS-01 `DesignTokensParityTest` e `PagesIndexTest` conferiam `@import`; agora conferem `@use 'custom-properties'` (uma vez, só em `main.scss`) e `@forward` por módulo. Ganharam também a checagem de que `main.scss` carrega `pages` antes de `helpers`.
+
+**Decisões**
+- `@import url()` das fontes: continua em `_base.scss`. O Sass o aceita depois do `@use` e o **hoist para o topo do CSS compilado** (posição 0, antes do `:root`). Não foi preciso mover.
+- `_custom-properties.scss` continua em parcial próprio (carregado uma vez por `main.scss`), para `abstracts` seguir sem emitir CSS.
+- **Achado que o card não previa:** o `@extend` entre módulos deixa de valer com `@use`. `_button.scss` faz `.t-button-submit { @extend .t-button-primary }` e `components/_dialog.scss` (carregado depois, sem depender do botão) tinha `.t-dialog__footer .t-button-primary`, que ganhava `.t-dialog__footer .t-button-submit` pelo extend. Sem tratamento, o botão de enviar do rodapé do diálogo perderia `flex`/`margin`. Declarei o seletor `.t-button-submit` explicitamente em `_dialog.scss`, na mesma posição. Os demais `@extend` ficam no próprio arquivo.
+
+**Verificação**
+- `sass` direto (sem silenciar nada): 0 avisos. Antes: 110 `import` e 1 `if-function`.
+- CSS expandido, sem comentários: **70 597 bytes antes e depois, idêntico** (a versão com comentários encolhe de 81 KB para 74 KB porque os comentários de `_tokens.scss` se repetiam a cada `@import`). `vite build`: `main-xnHPv6Hl.css`, 61 946 bytes, **idêntico byte a byte** ao baseline minificado; `:root{--t-` uma vez; o `@import url` das fontes no começo do arquivo.
+- Playwright v1.65.1 (imagem oficial) contra stack descartável: **75 passaram, 2 puladas** (as mesmas), nenhum snapshot mudou.
+- Gates: `php -l`, `php-cs-fixer` (2 configs), `phpunit --testsuite Unit` (399 OK, 4 incompletos já existentes), `npm run lint`/`typecheck`/`entries:check`, `check-task-scope` (85 arquivos no escopo) e `--validate-cards`.
+
+**Depreciações restantes:** nenhuma.
+
+**Regra e skill (autorizado pelo coordenador):** `.agents/rules/design-system-usage.md` ganhou a seção "Module rule" no lugar da "Import rule" (`@use` em `main.scss` antes de `helpers`; `@use '<caminho>/abstracts' as *;` no topo de quem usa tokens ou mixins; `pages/_index.scss` com `@forward`; `@extend` só dentro do arquivo ou de módulo carregado; não silenciar depreciação). `.agents/skills/tag-ui-refactor/SKILL.md` e o espelho `.claude/skills/tag-ui-refactor/SKILL.md` (editado à mão, igual à fonte; o `composer agents:sync` roda no `tag-app` do checkout principal) apontam para ela.
