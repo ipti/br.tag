@@ -6,7 +6,7 @@ module: grades
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R2-GRADES-02]
 size: M
 risk: alto
@@ -73,11 +73,11 @@ A decisão da média final (qual fórmula, quais notas, quando e como aplicar a 
 - Alterar controllers, `GradeUnity` e demais models.
 
 ## Critérios de aceite
-- [ ] `FinalMediaPolicy` e os DTOs estão em `app/src/Grades/Domain`, sem Yii nem ActiveRecord, com PHPStan max sem baseline.
-- [ ] Os testes unitários cobrem as três formas, as três variantes de recuperação final e os casos nulos.
-- [ ] O golden master passa sem alteração do teste e do snapshot.
-- [ ] O mapeamento por nome existe num único ponto.
-- [ ] Os comportamentos suspeitos (pesos da recuperação final, ausência de `$gradesStudent`) estão no Handoff como issue sugerida.
+- [x] `FinalMediaPolicy` e os DTOs estão em `app/src/Grades/Domain`, sem Yii nem ActiveRecord, com PHPStan max sem baseline.
+- [x] Os testes unitários cobrem as três formas, as três variantes de recuperação final e os casos nulos.
+- [x] O golden master passa sem alteração do teste e do snapshot.
+- [x] O mapeamento por nome existe num único ponto.
+- [x] Os comportamentos suspeitos (pesos da recuperação final, ausência de `$gradesStudent`) estão no Handoff como issue sugerida.
 
 ## Como verificar
 ```bash
@@ -90,4 +90,56 @@ git grep -n "Yii::app\|GradeUnity::model\|->save(" -- app/src/Grades/Domain   # 
 - Confirmar: `GradeUnity.weight_final_recovery` e `weight_final_media` (semântica de cada coluna) com o produto ou na tela de estrutura de notas, antes de abrir a issue de inversão.
 
 ## Handoff
-_Preenchido por quem executar._
+
+### O que foi entregue (branch `task/R2-GRADES-04`)
+- `app/src/Grades/Domain/CalculationKind.php`: enum `string` (`SemesterAverage`, `Weighted`, `Other`) com o **único ponto de mapeamento por nome** (`CalculationKind::fromName(?string $name)`). **Dívida registrada:** a escolha da estratégia ainda depende do texto da coluna `grade_calculation.name` (`'Média Semestral'`, `'Peso'`) em vez de identificador estrutural.
+- `app/src/Grades/Domain/FinalMediaInput.php`: DTO puro `final readonly` com `@phpstan-type UnitSpec` e `@phpstan-type FinalRecoverySpec` + helper imutável `withFinalRecovery(?array)`.
+- `app/src/Grades/Domain/FinalMediaResult.php`: DTO puro `final readonly` (`float $finalMedia`, `?float $recFinal = null`).
+- `app/src/Grades/Domain/FinalMediaPolicy.php`: política pura de domínio usando `FormulaCalculator` (R2-GRADES-02), contendo `calculate()`, `calculateBaseFinalMedia()`, `shouldApplyFinalRecovery()`, `calculateFinalRecovery()`, seleção de notas com recuperação parcial, desempates de `isLowestGradeOnSemester`, lançamento de `Tag\Shared\Exception\BusinessRuleException` (HTTP 422 no `ExceptionMapper`, compatível com `catch (Exception)` no legado) quando a lista de notas está vazia, e todas as variantes de recuperação final sem dependência de Yii ou ActiveRecord.
+- `app/modules/grades/usecases/CalculateFinalMediaUsecase.php`: convertido em fachada fina preservando `__construct($gradesResult, $gradeRule, $countUnities, $gradesStudent = null)` e `exec()`, mantendo a ordem de persistência (`saveFinalMedia` antes da recuperação final, preservando cenário `14b_edge_zero_weights_rf_division_by_zero`) e as 3 leituras cobertas por `phpstan/baseline/grades.neon`.
+- `tests/Unit/Grades/FinalMediaPolicyTest.php`: suite unitária pura (sem DB/Yii) cobrindo `CalculationKind::fromName`, as três formas de cálculo (`Média Semestral`, `Peso`, demais fórmulas), recuperação parcial por semestre e `max(null, 0)`/`max(null, '0')`/`max(null, 5)`, `Subistituir Menor Nota` com empates de nota, de peso igual e peso nulo (incluindo menor nota isolada com `weight = null`), caracterização de `CalculationKind::Other` com `unitSpecs` + `partialRecoveryGrades`, as três variantes de recuperação final (`Média`, `Peso`, `Médias dos Semestres`, `Média Anual`, `Médias dos Semestres` com `semRecPartial` e `Other` ignorando `averageFormula`), fronteira `finalMedia === approvationMedia`, nota RF nula, `hasFinalRecovery = true` sem unidade `RF`, `DivisionByZeroError` em pesos `0/0` na RF, ausência de `$gradesStudent` (`unitSpecs === null`), `BusinessRuleException` para semestres vazios e teste incompleto `markTestIncomplete('Bug: R2-GRADES-08')`.
+
+### Confirmações executadas em PHP 8.3, no legado e na UI
+1. **Probe PHP 8.3 (`max` com `null`) no container `tag-app`:**
+   - `max(null, 0)` -> `NULL`
+   - `max(0, null)` -> `int(0)`
+   - `max(null, '0')` -> `string(1) "0"` (diferente de `int(0)`, entra na média!)
+   - `max(null, '0.0')` -> `string(3) "0.0"`
+   - `max(null, 5)` -> `int(5)`
+   - `max(null, -1)` -> `int(-1)`
+   - Probe `$weight != null`: `null`, `0`, `0.0` e `""` avaliam `false` (viram `1`); `"0"`, `"0.0"`, `1`, `"1"`, `"2.5"` avaliam `true`. Reproduzido com comparação estrita em `FinalMediaPolicy::calculateBaseFinalMedia()`.
+2. **Equivalência verificada diretamente contra `git show docs/plano-modernizacao:app/modules/grades/usecases/CalculateFinalMediaUsecase.php`:**
+   - `extractGrades()` original (L183–195) tinha apenas `if ($hasRecovery && $calcType === 'Média Semestral')` (ramo inalcançável, pois `exec()` despacha `'Média Semestral'` nas L27–43 sem chamar `extractGrades()`) e `if ($hasRecovery && $calcType === 'Peso')`. Não existia ramo `else` para `CalculationKind::Other` — caracterizado em `FinalMediaPolicyTest::testOtherCalculationKindDoesNotApplyPartialRecoveryFromUnitSpecs()`.
+   - `exec()` original (L75–93) verificava explicitamente `$gradeUnity->gradeCalculationFk->name == 'Média Semestral' && $gradeUnity->final_recovery_avarage_formula == 'Médias dos Semestres'` usando `max(sem_avarage_N, sem_rec_partial_N)`.
+   - `shouldApplyFinalRecovery()` original (L118) já fazia `(float) $gradeRule->approvation_media`, e `isLowestGradeOnSemester()` original (L229) já usava comparação estrita `$otherWeight === null`.
+3. **Descoberta crítica sobre `GradeUnity.weight_final_recovery` e `weight_final_media`:**
+   - Em `app/modules/grades/views/structure/gradesStructure.php:155-160`:
+     - o rótulo **"Peso da média anual"** está ligado ao input `.weight-final-recovery` -> `js/admin/grades-structure.js:566` (`WeightfinalRecovery`) -> `StructureController.php:439` grava em **`weight_final_recovery`**;
+     - o rótulo **"Peso da recuperação final"** está ligado ao input `.weight-final-media` -> `js/admin/grades-structure.js:567` (`WeightfinalMedia`) -> `StructureController.php:438` grava em **`weight_final_media`**.
+   - Portanto, a inversão na tela/JS/controller **cancela** a aparente inversão em `CalculateFinalMediaUsecase` (`[weight_final_recovery, weight_final_media]` aplicado a `[$finalMedia, $finalRecoveryGrade]`): em produção, `weight_final_recovery` armazena o peso da média anual e `weight_final_media` armazena o peso da recuperação final. **NÃO inverter o backend isoladamente** sob pena de quebrar o cálculo em produção!
+
+### Issues sugeridas (comportamentos suspeitos / dívidas preservadas)
+1. **Nomenclatura invertida de `weight_final_recovery` x `weight_final_media` (UI + JS + Controller + Colunas + Policy):** alinhar ou renomear em conjunto (UI `gradesStructure.php`, `grades-structure.js`, `StructureController.php`, migração de dados/colunas e `FinalMediaPolicy`) somente após decisão de produto/R2-GRADES-08 — nunca alterar apenas um lado.
+2. **Ausência de `$gradesStudent` em `DefaultController::actionSaveGradesRelease` (~L372–376):** ao omitir o 4o argumento de `CalculateFinalMediaUsecase`, `$unitSpecs` chega nulo e a recuperação parcial por unidade deixa de ser aplicada nesse fluxo (diferente de `actionSaveGrades` e `EntryController`). Verificar com o produto se deve passar `$gradesStudent` também em `actionSaveGradesRelease`.
+3. **Regra com `has_final_recovery = 1` sem unidade `type = 'RF'`:** o legado cai no default `GradeFormula::Sum` com `[$finalMedia, null]` (mantendo `$finalMedia` como `rec_final`, sem lançar erro nem pular `saveFinalRecoveryMedia`). Confirmar se deveria ignorar RF ou validar na estrutura de notas.
+4. **Mapeamento de estratégia por nome (`grade_calculation.name`):** centralizado em `CalculationKind::fromName()`; substituir por identificador estrutural quando o catálogo `grade_calculation` for normalizado.
+
+### Gates executados
+| Gate | Resultado |
+| --- | --- |
+| `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run --diff` | OK (0 diffs) |
+| `php-cs-fixer --config=.php-cs-fixer.dist.php --dry-run --diff` (usecase + unit test) | OK (0 diffs) |
+| `parallel-lint` (arquivos novos e alterados) | OK (10/10 sem erro de sintaxe) |
+| `sh phpstan/run-src.sh --memory-limit=1G` (`level: max` + strict + disallowed) | OK (`[OK] No errors`) |
+| `phpstan analyse -c phpstan.legacy.neon ... CalculateFinalMediaUsecase.php` | OK (`[OK] No errors`) |
+| `phpunit --testsuite Unit --filter Grades` | OK (68 tests, 124 assertions, 2 incomplete `R2-GRADES-08`) |
+| `phpunit --testsuite Integration --filter GradesGoldenMaster` | OK (1 test, 3 assertions — golden master e snapshot intocados) |
+| `phpunit` (suite completa) | OK (217 tests, 528 assertions, 7 incomplete esperados) |
+| `git grep -En 'Yii::app\|GradeUnity::model\|->save\(\|@phpstan-ignore' -- app/src/Grades/Domain` | OK (0 ocorrências) |
+| `scripts/check-task-scope --validate-cards` + `ScopeChecker` (6 arquivos de código/teste) | OK (124 cards válidos, 0 violações) |
+
+### Riscos e observações para revisão humana (`human_review: obrigatoria`)
+- **Risco alto (motor de média final e RF):** todos os 24 cenários determinísticos do golden master (`GradesGoldenMasterTest`) passaram sem qualquer alteração no teste ou no snapshot.
+- **Ordem de persistência na fachada:** `CalculateFinalMediaUsecase::exec()` persiste `final_media` antes de calcular a recuperação final para preservar o comportamento em erros de divisão por zero nos pesos da RF (cenário `14b`).
+- **Mudança de comportamento evitada intencionalmente:** a ordem `[weightFinalRecovery, weightFinalMedia]`, a semântica de `max(null, 0)`, peso nulo/0/vazio -> 1, `unitSpecs === null` e `hasFinalRecovery` sem unidade `RF` foram mantidos fiéis ao legado.
+- **Revisão sugerida:** conferir a fachada em `CalculateFinalMediaUsecase.php` e a política em `FinalMediaPolicy.php` antes do merge em `docs/plano-modernizacao` (e antes de iniciar `R2-GRADES-05`).
