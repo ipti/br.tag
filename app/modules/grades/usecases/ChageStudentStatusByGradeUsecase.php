@@ -67,13 +67,19 @@ class ChageStudentStatusByGradeUsecase
         $hasRecoveryGrade = isset($recFinal) && $recFinal !== '';
         $normalizedRecFinal = $hasRecoveryGrade ? (float) $recFinal : null;
 
+        // No PHP legado, qualquer valor comparado com `null` via `>=` é convertido para bool
+        // (`(bool) $x >= false`, sempre verdadeiro inclusive para notas negativas). `-INF`
+        // preserva essa semântica exatamente quando a coluna nullable do banco estiver nula.
+        $normalizedApprovationMedia = $approvationMedia !== null ? (float) $approvationMedia : -INF;
+        $normalizedFinalRecoverMedia = $finalRecoverMedia !== null ? (float) $finalRecoverMedia : -INF;
+
         return (new SituationPolicy())->decide(
             (float) $finalMedia,
-            (float) ($approvationMedia ?? 0.0),
+            $normalizedApprovationMedia,
             self::normalizeLegacyFrequency($frequency),
             (bool) $hasFinalRecovery,
             $normalizedRecFinal,
-            (float) ($finalRecoverMedia ?? 0.0)
+            $normalizedFinalRecoverMedia
         )->value;
     }
 

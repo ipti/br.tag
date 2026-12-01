@@ -130,15 +130,33 @@ final class SituationPolicyTest extends TestCase
             'APROVADO',
             ChageStudentStatusByGradeUsecase::decideSituationFromLegacyValues('4.5', '6', '80', '1', '5.0', '5')
         );
-        // approvation_media nulo no banco -> tratado como 0.0 (equivalente a `final_media >= null` no legado)
+        // approvation_media e final_recover_media nulos no banco: no PHP, `$x >= null` e sempre true
+        // (inclusive para notas negativas); o adaptador converte threshold nulo para -INF.
         self::assertSame(
             'APROVADO',
             ChageStudentStatusByGradeUsecase::decideSituationFromLegacyValues(0.0, null, 100.0, false, null, null)
+        );
+        self::assertSame(
+            'APROVADO',
+            ChageStudentStatusByGradeUsecase::decideSituationFromLegacyValues(-1.0, null, 100.0, false, null, null)
+        );
+        self::assertSame(
+            'APROVADO',
+            ChageStudentStatusByGradeUsecase::decideSituationFromLegacyValues(4.0, 6.0, 100.0, true, -1.0, null)
         );
     }
 
     public function testFacadeShouldDisapproveOnZeroNumericFrequencyAfterProductDecision(): void
     {
         $this->markTestIncomplete('Bug: R2-GRADES-08');
+
+        self::assertSame(
+            'REPROVADO',
+            ChageStudentStatusByGradeUsecase::decideSituationFromLegacyValues(8.0, 6.0, 0, false, null, 5.0)
+        );
+        self::assertSame(
+            'REPROVADO',
+            ChageStudentStatusByGradeUsecase::decideSituationFromLegacyValues(8.0, 6.0, 0.0, false, null, 5.0)
+        );
     }
 }
