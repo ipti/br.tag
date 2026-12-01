@@ -6,7 +6,7 @@ module: foods
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R3-FOODS-01, R3-FOODS-03, R1-TEST-03, R1-BASE-07]
 size: M
 risk: alto
@@ -80,14 +80,14 @@ Dois services em `app/src/Foods/`, com testes, que implementam o comportamento d
 - Extrair as demais actions do foods (R5-FOODS) e mexer em `FoodnoticeController` (Bearer em ≈L243 e ≈L270 é do R0-INFRA-01).
 
 ## Critérios de aceite
-- [ ] O golden master passa; só os snapshots dos casos de defeito mudaram, num commit dedicado que cita o R3-FOODS-03.
-- [ ] Os 5 testes de `FoodsKnownBugs` viraram testes do comportamento decidido e passam.
-- [ ] A resposta do legado traz 401, 404, 422 ou 500 com `Content-Type: application/json` e a chave `error` com as mesmas mensagens.
-- [ ] As duas actions legadas ficam magras e só chamam os services.
-- [ ] `app/src/Foods` passa no PHPStan nível max sem baseline e sem `@phpstan-ignore`.
-- [ ] Cobertura do código novo ≥ 80%.
-- [ ] Nenhum literal de token no código; o Bearer vem do env.
-- [ ] Nenhum arquivo fora do `write_scope` foi alterado.
+- [x] O golden master passa; só os snapshots dos casos de defeito mudaram, num commit dedicado que cita o R3-FOODS-03.
+- [x] Os 5 testes de `FoodsKnownBugs` viraram testes do comportamento decidido e passam.
+- [x] A resposta do legado traz 401, 404, 422 ou 500 com `Content-Type: application/json` e a chave `error` com as mesmas mensagens.
+- [x] As duas actions legadas ficam magras e só chamam os services.
+- [x] `app/src/Foods` passa no PHPStan nível max sem baseline e sem `@phpstan-ignore`.
+- [x] Cobertura do código novo ≥ 80%.
+- [x] Nenhum literal de token no código; o Bearer vem do env.
+- [x] Nenhum arquivo fora do `write_scope` foi alterado.
 
 ## Como verificar
 ```bash
@@ -100,4 +100,47 @@ git grep -n 'Bearer \$2b' -- app   # sem resultados
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- `app/src/Foods/` (PSR-4 `Tag\Foods`, `strict_types`, DTOs `readonly`):
+  - `Domain/`: `ReceivedItemsCompletionPolicy` (a regra decidida: por alimento e unidade, soma recebida ≥ pedida), `FoodQuantity`, `FoodRequestData`, `FoodRequestStatus`.
+  - `Application/`: `RegisterAcceptedItemService` e `RegisterReceivedItemService` (`handle(Input, UserContext): Result`), os dois `…Input` e `…Result`, e `ItemPayloadParser` (a validação do POST, comum aos dois Inputs).
+  - `Infrastructure/Yii/`: `FoodRequestRepository`, `FarmerRegisterRepository`, `FoodRequestItemRepository` e `ModelValue` (conversão de tipos); nenhum ActiveRecord sai dessa camada.
+- `FoodrequestController`: as duas actions ficam magras (token, `Input::fromArray($_POST)`, service, resposta); saíram `saveItemAccepted`, `saveItemReceived` e `checkItemsReceived`. O Bearer continua conferido no controller, com `hash_equals` e `FOODS_API_TOKEN_IN` (nenhum literal de token).
+- Decisões do R3-FOODS-03 aplicadas: (1) CPF inexistente: 422, nada gravado, status intacto; (2) finaliza só com soma ≥ pedida por alimento e unidade; (3) 401, 404, 422 e 500 em JSON com a chave `error` e as mesmas mensagens (mais `details` com os erros por campo); (4) aceite e status numa transação, reenvio idempotente; (5) a falha ao gravar o item recebido aborta a finalização (o `setState('loginInfos', null)` já tinha saído no R2-SEC-04).
+- Golden master: os 3 casos sem defeito (`accepted_01`, `received_01`, `received_02`) passam **sem mudança**; os outros 10 snapshots foram regravados **num commit dedicado que cita o R3-FOODS-03** (`accepted_02` a `06`, `received_03` a `07`). Os 5 testes de `FoodsKnownBugsTest` viraram testes do comportamento decidido, sem `markTestIncomplete`.
+
+### Decisões de preservação e de execução (confirmar na revisão)
+- **O sucesso responde como antes:** HTTP 200 e `Content-Type: text/html`, com o mesmo JSON. O R3-FOODS-03 decidiu só o formato dos erros; por isso o `respondNhamSuccess` não usa o `renderJson`. Trocar o sucesso para `application/json` é um passo à parte (o R3-API-05, que é endpoint novo, já nasce em JSON).
+- **O recebimento também é transacional** (item e finalização juntos). O R3-FOODS-03 decidiu a transação só para o aceite; estendi ao recebimento porque o recebimento não é idempotente, e sem transação a falha do status deixaria o item gravado e o reenvio do br-nham somaria a mesma entrega duas vezes. **Confirmar.**
+- **Validação nova do POST (422):** o legado não validava nada. Agora: `requestId` e CPF não vazios (comparados como vierem, sem normalizar), `foodId` inteiro positivo, `amount` numérico ≥ 0 e `measurementUnit` não vazia com até 7 caracteres (a regra do model). **Confirmar** se o br-nham manda algo fora disso (por exemplo `amount` 0 ou vazio).
+- Tolerância de 0,000001 na soma (as quantidades são `FLOAT` no banco; 0,1 + 0,7 dá 0,7999999999999999).
+- O `UserContext` das actions é de máquina (`userId` 0, sem escola, ano, papéis nem escopos): o br-nham não tem usuário do TAG, e os services ainda não leem o contexto. O R3-API-05 passa o da integração.
+- **Saída solta e o status HTTP:** o `FarmerRegister.php` e o `FoodNotice.php` (`app/modules/foods/models/`, proibidos neste card) começam com uma **linha em branco antes do `<?php`**. Quando o autoload os carrega, esse byte vai para a saída, o PHP não troca mais o status nem o `Content-Type`, e o 422 de CPF inexistente saía como **200 `text/html`** (o golden master pegou isso na primeira regravação). Contorno no controller: `requireNhamToken` abre um buffer antes de qualquer autoload e `respondNham` o descarta antes de responder. A correção de raiz é apagar a linha em branco desses dois arquivos (**card de contrato ou issue sugerida**); o contorno pode ficar.
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `phpunit --testsuite Unit` | 358 testes, ok (75 novos de Foods); 4 incompletos, de outro módulo |
+| `phpunit --testsuite Integration` (MySQL novo com `tests/_data/schema.sql`) | 167 testes, ok (27 novos ou alterados de Foods: 13 do golden master, 5 do `FoodsKnownBugs` e 9 de repositórios); 5 incompletos, de outro módulo |
+| `--filter FoodsGoldenMaster` | 13 testes, ok; antes de regravar, **exatamente 10 divergiam** (os previstos) e os 3 de sucesso passaram |
+| `--filter FoodsKnownBugs` | 5 testes, ok, nenhum incompleto |
+| `php-cs-fixer` (src e dist no controller), `php -l` | limpos |
+| PHPStan src (nível max, sem baseline e sem `@phpstan-ignore`) e legacy | sem erro |
+| Cobertura de `app/src/Foods` (pcov, Unit + Integration de Foods) | ~93% das linhas; todas as classes em 100%, exceto o `FoodRequestRepository` (52%, o ramo de falha de validação do `updateStatus`) e o `ModelValue` (coberto por `ModelValueTest`, medido depois da última contagem) |
+| `git grep` de `$_POST`/`$_GET`/`Yii::app()` em `Domain/` e `Application/`; `Bearer $2b` em `app/` | sem resultado |
+| `check-task-scope` | não rodei localmente (o worktree não tem `vendor`); o CI roda |
+
+### Limites da verificação
+- O ramo "o `save()` do status falha por validação" não tem teste de integração (nenhum dado válido provoca); ele é coberto no nível do service com repositório em memória e transação que desfaz.
+- Não houve teste de navegador: são endpoints servidor a servidor, exercitados por HTTP real no golden master.
+- O contrato de erro novo (401, 404, 422 e 500) só foi confirmado contra o dataset de teste; a primeira chamada do br-nham em homologação confirma.
+
+### Pendências e issues sugeridas
+- **Contrato (coordenador):** `app/config/parts/imports.php` não importa `application.modules.foods.models.*`; os models só entram quando o `FoodsModule` inicia. Na web funciona; na API (`R3-API-05`) e nos testes não. Os testes de repositório importam à mão. Antes do R3-API-05, ou o `imports.php` ganha essa linha, ou o `ApiWebApplication` importa o módulo.
+- Apagar a linha em branco inicial de `FarmerRegister.php` e `FoodNotice.php` (ver acima).
+- Os services ainda não usam o `UserContext`; o R3-API-05 confere o escopo `foods.requests:write` no controller da API.
+- `FoodrequestController` continua com 29 métodos (o Sonar já reclamava); extrair o resto é o R5-FOODS.
+
+### Riscos
+Alto (muda o contrato HTTP do br-nham e a regra que finaliza o pedido). Mitigação: o corpo dos erros mantém a chave `error` e as mensagens; o sucesso responde igual; o golden master prova que só os casos de defeito mudaram. Rollback: reverter o PR (o legado volta a responder 200 em tudo e a finalizar com recebimento parcial).

@@ -1,5 +1,12 @@
 <?php
 
+use Tag\Foods\Application\RegisterAcceptedItemInput;
+use Tag\Foods\Application\RegisterAcceptedItemService;
+use Tag\Foods\Application\RegisterReceivedItemInput;
+use Tag\Foods\Application\RegisterReceivedItemService;
+use Tag\Shared\Auth\UserContext;
+use Tag\Shared\Http\ExceptionMapper;
+
 class FoodrequestController extends Controller
 {
     public function accessRules()
@@ -169,15 +176,17 @@ class FoodrequestController extends Controller
      * Autentica as chamadas do br-nham (Cloud Function) pelo header Authorization.
      * O token esperado vem de FOODS_API_TOKEN_IN (aceita vários separados por vírgula, para a troca de token
      * sem parada). Falha fechada: variável vazia rejeita sempre, inclusive o header "Bearer " vazio.
-     * As mensagens JSON e o status HTTP seguem os de antes, para não quebrar o cliente.
+     * Responde 401 em JSON (R3-FOODS-03); o corpo mantém a chave `error` e as mensagens de antes.
      */
     private function requireNhamToken(): void
     {
+        // Segura qualquer saída solta até a resposta (ver `respondNham`).
+        ob_start();
+
         $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
 
         if (!$authHeader) {
-            echo json_encode(['error' => 'token nao informado']);
-            Yii::app()->end();
+            $this->respondNham(['error' => 'token nao informado'], 401);
         }
 
         $expectedTokens = array_filter(array_map('trim', explode(',', (string) getenv('FOODS_API_TOKEN_IN'))));
@@ -189,169 +198,109 @@ class FoodrequestController extends Controller
         }
 
         if (!$authorized) {
-            echo json_encode(['error' => 'token nao autorizado']);
-            Yii::app()->end();
+            $this->respondNham(['error' => 'token nao autorizado'], 401);
         }
+    }
+
+    /**
+     * Responde JSON com o status HTTP, descartando antes qualquer saída solta.
+     *
+     * Um arquivo de model que comece com uma linha em branco antes do `<?php` (o `FarmerRegister.php` é assim) emite
+     * esse byte quando o autoload o carrega. Com a saída já enviada, o PHP não muda mais o status nem o
+     * `Content-Type`, e um 422 sairia como 200 `text/html`. `requireNhamToken` abre o buffer antes de qualquer
+     * autoload; aqui ele é descartado e só então o cabeçalho sai.
+     *
+     * @param array<string, mixed> $body
+     */
+    private function respondNham(array $body, int $status): void
+    {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        $this->renderJson($body, $status);
+    }
+
+    /**
+     * Responde o sucesso como o legado respondia: o JSON no corpo, HTTP 200 e sem `Content-Type` próprio (o PHP
+     * manda `text/html`). O R3-FOODS-03 decidiu só o formato dos erros; mudar o do sucesso seria uma divergência que
+     * ninguém pediu. A saída solta (ver `respondNham`) é descartada antes.
+     *
+     * @param array<string, string> $body
+     */
+    private function respondNhamSuccess(array $body): void
+    {
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        echo json_encode($body);
+        Yii::app()->end();
+    }
+
+    /**
+     * O br-nham é uma integração sem usuário do TAG: o service recebe um contexto de máquina, sem escola, ano, papéis
+     * nem escopos (a conferência do token é desta action, não do service).
+     */
+    private function nhamContext(): UserContext
+    {
+        return new UserContext(0, true, null, null, [], []);
+    }
+
+    /**
+     * Responde a falha de um service no formato do br-nham: o status HTTP do `ExceptionMapper` (404, 422 ou 500) e o
+     * corpo com a chave `error` (a mensagem) e, quando houver erros por campo, `details`.
+     */
+    private function renderNhamError(Throwable $exception): void
+    {
+        $error = $this->service(ExceptionMapper::class)->map($exception);
+
+        $body = ['error' => $error->body['message']];
+        if (isset($error->body['errors'])) {
+            $body['details'] = $error->body['errors'];
+        }
+
+        $this->respondNham($body, $error->status);
     }
 
     public function actionUpdateAcceptedFoods()
     {
         $this->requireNhamToken();
 
-        $referenceId = Yii::app()->request->getPost('requestId');
-        $foodId = Yii::app()->request->getPost('foodId');
-        $amount = Yii::app()->request->getPost('amount');
-        $measurementUnit = Yii::app()->request->getPost('measurementUnit');
-        $farmerCpf = Yii::app()->request->getPost('farmerCpf');
+        try {
+            $this->service(RegisterAcceptedItemService::class)->handle(
+                RegisterAcceptedItemInput::fromArray($_POST),
+                $this->nhamContext(),
+            );
+        } catch (Throwable $exception) {
+            $this->renderNhamError($exception);
 
-        $criteria = new CDbCriteria();
-        $criteria->condition = 't.reference_id = :reference_id';
-        $criteria->params = [':reference_id' => $referenceId];
-
-        $request = FoodRequest::model()->find($criteria);
-        if (!$request) {
-            echo json_encode(['error' => 'Nao foi possivel encontrar uma solicitacao com esse id']);
-            Yii::app()->end();
-        }
-        $requestId = $request->id;
-        $itemSaveStatus = $this->saveItemAccepted($requestId, $foodId, $farmerCpf, $amount, $measurementUnit);
-
-        if (!$itemSaveStatus) {
-            echo json_encode(['error' => 'Não foi possível registrar que o alimento foi aceito']);
-            Yii::app()->end();
+            return;
         }
 
-        $request->status = 'Aceita por agricultor';
-        if ($request->save()) {
-            echo json_encode(['success' => 'Status da solicitacao modificado com sucesso']);
-            Yii::app()->end();
-        }
-        $errors = $request->getErrors();
-        echo json_encode([
-            'error' => 'Não foi possível modificar o status da solicitação',
-            'details' => $errors,
-        ]);
-        Yii::app()->end();
+        $this->respondNhamSuccess(['success' => 'Status da solicitacao modificado com sucesso']);
     }
 
     public function actionUpdateReceivedFoods()
     {
         $this->requireNhamToken();
-        $referenceId = Yii::app()->request->getPost('requestId');
-        $foodId = Yii::app()->request->getPost('foodId');
-        $amount = Yii::app()->request->getPost('amount');
-        $measurementUnit = Yii::app()->request->getPost('measurementUnit');
-        $farmerCpf = Yii::app()->request->getPost('farmerCpf');
 
-        $criteria = new CDbCriteria();
-        $criteria->condition = 't.reference_id = :reference_id';
-        $criteria->params = [':reference_id' => $referenceId];
+        try {
+            $result = $this->service(RegisterReceivedItemService::class)->handle(
+                RegisterReceivedItemInput::fromArray($_POST),
+                $this->nhamContext(),
+            );
+        } catch (Throwable $exception) {
+            $this->renderNhamError($exception);
 
-        $request = FoodRequest::model()->find($criteria);
-        if (!$request) {
-            echo json_encode(['error' => 'Nao foi possivel encontrar uma solicitacao com esse id']);
-            Yii::app()->end();
-        }
-        $requestId = $request->id;
-        $itemSaveStatus = $this->saveItemReceived($requestId, $foodId, $farmerCpf, $amount, $measurementUnit);
-        $requestIsFinished = $this->checkItemsReceived($requestId);
-
-        if ($requestIsFinished) {
-            $request->status = 'Finalizada';
-
-            if ($request->save()) {
-                echo json_encode(['success' => 'Status da solicitacao modificado com sucesso']);
-                Yii::app()->end();
-            }
-            $errors = $request->getErrors();
-            echo json_encode([
-                'error' => 'Não foi possível modificar o status da solicitação',
-                'details' => $errors,
-            ]);
-            Yii::app()->end();
+            return;
         }
 
-        if ($itemSaveStatus != 'Erro') {
-            echo json_encode(['success' => 'Alimento registrado com sucesso']);
-            Yii::app()->end();
-        }
-        echo json_encode(['error' => 'Não foi possível registrar o alimento']);
-        Yii::app()->end();
-    }
-
-    private function saveItemReceived($requestId, $foodId, $farmerCpf, $amount, $measurementUnit)
-    {
-        $farmer = FarmerRegister::model()->findByAttributes(['cpf' => $farmerCpf]);
-        $message = 'Erro';
-
-        $itemsReceived = new FoodRequestItemReceived();
-        $itemsReceived->food_fk = $foodId;
-        $itemsReceived->farmer_fk = $farmer->id;
-        $itemsReceived->food_request_fk = $requestId;
-        $itemsReceived->amount = $amount;
-        $itemsReceived->measurementUnit = $measurementUnit;
-        if ($itemsReceived->save()) {
-            $message = 'Item salvo';
-        }
-        return $message;
-    }
-
-    private function saveItemAccepted($requestId, $foodId, $farmerCpf, $amount, $measurementUnit)
-    {
-        $farmer = FarmerRegister::model()->findByAttributes(['cpf' => $farmerCpf]);
-
-        $itemAccepted = new FoodRequestItemAccepted();
-        $itemAccepted->food_fk = $foodId;
-        $itemAccepted->farmer_fk = $farmer->id;
-        $itemAccepted->food_request_fk = $requestId;
-        $itemAccepted->amount = $amount;
-        $itemAccepted->measurementUnit = $measurementUnit;
-        if ($itemAccepted->save()) {
-            return true;
-        }
-        return false;
-    }
-
-    private function checkItemsReceived($requestId)
-    {
-        $itemsReceived = FoodRequestItemReceived::model()->findAllByAttributes(
-            ['food_request_fk' => $requestId],
-            ['order' => 'food_fk ASC']
+        $this->respondNhamSuccess(
+            $result->requestFinished
+                ? ['success' => 'Status da solicitacao modificado com sucesso']
+                : ['success' => 'Alimento registrado com sucesso']
         );
-
-        $groupedItems = [];
-
-        foreach ($itemsReceived as $item) {
-            $foodFk = $item->food_fk;
-
-            if (!isset($groupedItems[$foodFk])) {
-                $groupedItems[$foodFk] = [
-                    'foodFk' => $foodFk,
-                    'foodRequestFk' => $item->food_request_fk,
-                    'measurementUnit' => $item->measurementUnit,
-                    'totalAmount' => 0
-                ];
-            }
-
-            $groupedItems[$foodFk]['totalAmount'] += $item->amount;
-        }
-
-        $groupedItems = array_values($groupedItems);
-
-        $items = FoodRequestItem::model()->findAllByAttributes(
-            ['food_request_fk' => $requestId],
-            ['order' => 'food_fk ASC']
-        );
-
-        if ((!empty($groupedItems) && !empty($items)) && count($items) == count($groupedItems)) {
-            for ($i = 0; $i < count($items); $i++) {
-                if ($items[$i]->amount != $groupedItems[$i]['totalAmount'] && $items[$i]->measurementUnit != $groupedItems[$i]['measurementUnit']) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        return false;
     }
 
     public function actionGetFoodRequest()
