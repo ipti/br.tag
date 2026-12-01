@@ -124,6 +124,25 @@ return [
         'assetManager' => [
             'forceCopy' => YII_DEBUG
         ],
+        // Um único jQuery por página (R2-FRONT-04). O pacote `jquery` do Yii é o que `registerCoreScript('jquery')` e
+        // todos os widgets (CGridView, CActiveForm, CJui*) carregam; aqui ele passa a servir o 1.12.4 versionado no tema
+        // (o mesmo código do arquivo do framework) JUNTO com o Migrate 1.4.1, e a tag crua do 1.8.2 sai dos layouts.
+        // O Migrate fica dentro do pacote (e não num pacote à parte) de propósito: o layout só roda depois da view, então
+        // os scripts dos widgets (bbq, yiigridview) já estariam registrados, e um pacote registrado pelo layout viria
+        // DEPOIS deles. Assim o Migrate sempre vem logo depois do jQuery. As "ilhas" (resultsmanagement) não passam
+        // por este pacote: usam o arquivo do jQuery sem Migrate direto no layout.
+        // O `baseUrl` é relativo ao app (o Yii acrescenta o prefixo). O arquivo sem .min é o que o Migrate usa para
+        // escrever os avisos JQMIGRATE no console. Use TAG_DEBUG (e não YII_DEBUG, que na web é sempre falso).
+        'clientScript' => [
+            'packages' => [
+                'jquery' => [
+                    'baseUrl' => 'themes/default/js/vendor',
+                    'js' => defined('TAG_DEBUG') && TAG_DEBUG
+                        ? ['jquery-1.12.4.js', 'jquery-migrate-1.4.1.js']
+                        : ['jquery-1.12.4.min.js', 'jquery-migrate-1.4.1.min.js'],
+                ],
+            ],
+        ],
         'user' => [
             'allowAutoLogin' => true,
             'authTimeout' => 3600

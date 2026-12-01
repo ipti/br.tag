@@ -2,6 +2,10 @@
 $baseUrl = Yii::app()->theme->baseUrl;
 $themeUrl = Yii::app()->theme;
 $cs = Yii::app()->getClientScript();
+// Um único jQuery por página (R2-FRONT-04). Este layout não carregava jQuery: só chegava se um widget o registrasse, e os
+// scripts abaixo (jQuery UI, mask, Bootstrap, common.js) dependem dele. O Yii o coloca no <head> antes do <title>, ou
+// seja, antes deles. É o pacote `jquery` 1.12.4 (ver app/config/main.php), sem o Migrate.
+$cs->registerCoreScript('jquery');
 $cs->registerCssFile($baseUrl . '/css/bootstrap.min.css');
 $cs->registerCssFile($baseUrl . '/css/responsive.min.css');
 $cs->registerCssFile($baseUrl . '/css/template.css?v=1.0');

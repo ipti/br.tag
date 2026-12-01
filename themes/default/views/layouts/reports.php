@@ -1,11 +1,10 @@
 <?php
 $cs = Yii::app()->clientScript;
-$cs->scriptMap = array(
-    'jquery.js?v='.TAG_VERSION => false,
-    'jquery.ba-bbq.js?v='.TAG_VERSION => false
-);
 $baseUrl = Yii::app()->theme->baseUrl;
-$cs->registerScriptFile($baseUrl . '/js/jquery.min.js?v='.TAG_VERSION, CClientScript::POS_HEAD);
+// Um único jQuery por página (R2-FRONT-04): o pacote `jquery` (1.12.4 com o Migrate 1.4.1, ver app/config/main.php).
+// O `scriptMap` que existia aqui nunca casava com nada (as chaves eram `jquery.js?v=...` e o pacote do Yii usa
+// `jquery.min.js`), então foi removido.
+$cs->registerCoreScript('jquery');
 $cs->registerScriptFile($baseUrl . '/js/jquery-ba-bbq.js?v='.TAG_VERSION, CClientScript::POS_HEAD);
 /*
 $result = Yii::app()->db->createCommand("SELECT `year`,

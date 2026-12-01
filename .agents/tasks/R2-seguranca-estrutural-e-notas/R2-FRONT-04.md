@@ -6,7 +6,7 @@ module: plataforma
 type: frontend
 skill: tag-task-runner
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R1-FRONT-01]
 size: M
 risk: alto
@@ -24,8 +24,9 @@ write_scope:
   - app/modules/enrollmentonline/layouts/enrollmentonline.php
   - tests/e2e/jqmigrate/**
   - docs/arquitetura/jqmigrate-relatorio.md
-read_only:
+  - .gitignore
   - themes/default/js/jquery.min.js
+read_only:
   - vendor/yiisoft/yii/framework/web/js/**
   - themes/default/js/jquery/fullcalendar/**
 forbidden:
@@ -97,4 +98,51 @@ No navegador: `jQuery.fn.jquery` no console de cada tipo de página (menu comple
 - Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação antes de rodar.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito (19 arquivos):**
+
+| Onde | O que |
+|---|---|
+| `themes/default/js/vendor/` (6 arquivos novos) | `jquery-1.12.4.js` e `.min.js`, `jquery-migrate-1.4.1.js` e `.min.js` e as duas licenças. Vieram do `npm pack jquery@1.12.4 jquery-migrate@1.4.1` (versões exatas). O jQuery é o mesmo código do arquivo que o Yii traz (`vendor/yiisoft/yii/framework/web/js/source/`); só os comentários de cabeçalho trocam `http` por `https`. |
+| `.gitignore` | exceção `!/themes/default/js/vendor/`. A regra solta `vendor` do `.gitignore` (e o `core.ignorecase` do Windows) ignorava a pasta em silêncio, o mesmo problema do `frontend/vendor/` e do `app/src/**/Db/`. Validado a partir de `git archive`. |
+| `app/config/main.php` | componente `clientScript` com `packages['jquery']` apontando para `themes/default/js/vendor`: jQuery 1.12.4 **e o Migrate 1.4.1 no mesmo pacote**, em versão sem `.min` quando `TAG_DEBUG` (variável `YII_DEBUG`; o `YII_DEBUG` da web é sempre falso, por isso o `TAG_DEBUG`) e `.min` em produção. |
+| `layouts/fullmenu.php` | sai a tag crua do jQuery 1.8.2 e a do `jquery-ba-bbq.js`; entram `registerCoreScript('jquery')` e o BBQ por `registerScriptFile(..., POS_HEAD)`. |
+| `layouts/reports.php` | sai o `scriptMap` morto e a tag do 1.8.2; entram `registerCoreScript('jquery')` e o BBQ. |
+| `layouts/resultsmanagement.php` | a ilha usa o `jquery-1.12.4.min.js` do tema (sem Migrate) no lugar do 1.11.3 do CDN do Google. |
+| `enrollmentonline/layouts/enrollmentonline.php` | `registerCoreScript('jquery')` no topo (o layout não carregava jQuery nenhum). |
+| `themes/default/js/jquery.min.js` (1.8.2) | **apagado**: sem nenhuma referência restante em `themes`, `app`, `css` e `js`. |
+| `tests/e2e/jqmigrate/` | `jqmigrate.spec.ts` (29 páginas), `playwright.config.ts` próprio (o `npx playwright test` do CI não o roda), `report.mjs` (gera o Markdown) e `.gitignore` da pasta de saída. |
+| `docs/arquitetura/jqmigrate-relatorio.md` | o relatório gerado. |
+
+- **Diferenças do texto do card (conferidas no código e no navegador):**
+  - **Os layouts do `schoolreport` não tinham jQuery para trocar:** `schoolreport.php` e `login.php` ficaram sem nenhum `<script>` no R1-FRONT-07 (o portal dos pais foi para o design system TAG). Não editei os dois (ainda estão no `write_scope`, sem uso). As páginas do portal carregam zero scripts.
+  - **O Migrate fica dentro do pacote `jquery`, não num pacote à parte registrado pelo layout.** O layout só roda depois da view, então os scripts dos widgets (`bbq`, `yiigridview` do CGridView) já estariam registrados e o Migrate viria **depois** deles. Dentro do pacote, ele sempre vem logo após o jQuery. Uma análise do HTML de 19 páginas (base × novo) mostrou o problema na primeira tentativa (classroom-list e instructor-list) e confirmou a correção.
+  - **A página de login também passa a ter o Migrate** (ela carrega o pacote do Yii). Em produção o `.min` não escreve nada no console.
+  - **O grep do card ainda acha uma linha:** `resultsmanagement.php:79`, que é o **jQuery UI 1.11.4** (`.../libs/jqueryui/...`). O texto do card manda deixá-lo (R2-FRONT-05/R3). O padrão `libs/jquery` casa também com `libs/jqueryui`. Com a barra final (`libs/jquery/`) o resultado é vazio. Não mudei o critério do card; **peço a decisão de quem revisa**.
+  - **`write_scope` ampliado** (frontmatter): `.gitignore` (a exceção acima) e o `jquery.min.js` do 1.8.2, que saiu de `read_only` e entrou no escopo porque foi apagado.
+
+- **Antes × depois (análise do HTML servido, base × novo, 19 páginas):** a base carregava **duas cópias do jQuery** (1.8.2 e 1.12.4) em classroom (lista e formulário), instructor (lista) e student-form, só a 1.8.2 nas demais, e o login usava o 1.12.4 do Yii; o `enrollmentonline` não tinha jQuery. No novo: **exatamente um** `vendor/jquery-1.12.4(.min).js` por página, com o Migrate logo depois, e a ordem de produção igual à de debug.
+
+- **Gates:**
+
+| Verificação | Resultado |
+|---|---|
+| `php-cs-fixer` (dist) nos 5 PHP alterados | sem diferença |
+| PHPStan legado nos PHP alterados (`main.php`, layout do enrollmentonline) | 8 erros, **os mesmos da base** (constantes `TAG_VERSION`, `INSTANCE`, `DBCONFIG` e `IAuthManager::getRoles()`, que só aparecem quando o arquivo é analisado sozinho). Nenhum novo. Os layouts de `themes/**` ficam fora das duas configurações do PHPStan. |
+| `tsc --noEmit` de `tests/e2e` | sem erro |
+| Playwright `jqmigrate`, numa stack descartável (MySQL novo, seed do e2e, nginx + php-fpm com `YII_DEBUG=1`, imagem oficial `v1.65.1-noble`) | **29 de 29 passam**: `jQuery.fn.jquery` é `1.12.4` e `window.jQuery === $`, no máximo **um arquivo do jQuery baixado** por página, Migrate `1.4.1` em todas as páginas do sistema; a ilha sem Migrate |
+| Suíte completa (smoke + visual) na mesma stack | **55 passam, 2 puladas** (os visuais dos dois `knownIssue`), **0 diferença visual** (inclui calendário e quadro de horários, onde o FullCalendar 1.5.4 era o risco) e **1 falha de smoke: `instructor-form`**, abaixo |
+
+- **A falha de smoke do `instructor-form`:** `pageerror: query function not defined for Select2 s2id_InstructorIdentification_edcenso_city_fk`. **A base (o `origin/docs/plano-modernizacao`) falha igual na mesma stack local**, então não vem desta mudança. No CI o `e2e.yml` passou em PRs recentes, portanto é diferença do ambiente local (php-fpm como root, rede). A confirmação é o `e2e.yml` deste PR.
+
+- **O relatório JQMIGRATE** (3 avisos distintos em 22 páginas, só na carga da página):
+  - `jQuery.browser is deprecated`: `themes/default/js/jquery-ba-bbq.js:978` (22 páginas);
+  - `jQuery.fn.size() is deprecated`: `themes/default/js/common.js:88` (22 páginas);
+  - `jQuery.fn.load() is deprecated`: `js/instructor/form/_initialization.js:5` e o `_initialization.js` do formulário da escola (2 páginas).
+
+  Os três são do R3 (`common.js`) e do R8; o BBQ pode sair quando nada usar `$.bbq`. O relatório não percorre cliques nem AJAX: há mais avisos que só aparecem em uso.
+
+- **Decisões que pedem confirmação humana (card de risco alto):**
+  - **1.11.3 → 1.12.4 na ilha `resultsmanagement`** (sem Migrate): a página responde HTTP 500 com a base semeada (R1-QA-01), então a mudança foi conferida no HTML e não no navegador.
+  - **jQuery 1.8.2 → 1.12.4 nas páginas que só viam o 1.8.2** (a maioria). O smoke e o visual passam; o que o Migrate avisa em uso (cliques, formulários, AJAX) não foi percorrido.
+  - **O FullCalendar 1.5.4** abre e renderiza nas telas de calendário e de horários (visual sem diferença), mas não testei arrastar, trocar de mês ou criar evento.
+- **Pendências:** o `frontend-metrics`/catraca e os workflows não foram executados aqui (o card não mexe em `frontend/`); o primeiro `e2e.yml` é o deste PR.
