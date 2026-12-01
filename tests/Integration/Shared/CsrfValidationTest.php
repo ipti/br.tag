@@ -7,6 +7,7 @@ namespace Tag\Tests\Integration\Shared;
 use CHttpException;
 use PHPUnit\Framework\TestCase;
 use Tag\Shared\Infrastructure\Yii\PublicRoutes;
+use Tag\Shared\Infrastructure\Yii\TagHttpRequest;
 use Tag\Tests\Support\YiiTestBootstrapper;
 use Yii;
 
@@ -269,18 +270,98 @@ final class CsrfValidationTest extends TestCase
 
     public function testTheRouteInTheLogIsCleanedBecauseTheUrlControlsIt(): void
     {
-        $this->validate($this->request("test/csrf/x
-FAKE [error] linha forjada
-" . str_repeat('a', 300)));
+        $this->validate($this->request("test/csrf/x\nFAKE [error] linha forjada\r\n" . str_repeat('a', 300)));
 
         // Em debug o Yii acrescenta o stack trace (outras linhas) à mensagem; a mensagem em si é uma linha só.
-        $message = explode("
-", $this->lastLine())[0];
+        $message = explode("\n", $this->lastLine())[0];
         self::assertStringContainsString('route=test/csrf/x?FAKE', $message);
-        self::assertStringNotContainsString("", $message);
+        self::assertStringNotContainsString("\r", $message);
         self::assertStringNotContainsString(' linha forjada', $message);
         self::assertStringContainsString('...', $message);
         self::assertLessThan(260, strlen($message));
+    }
+
+    public function testTheLogUsesTheRealMethodNotTheOneTheBodyAsksFor(): void
+    {
+        $_POST['_method'] = "GET\nFAKE [error] linha forjada";
+
+        $this->validate($this->request('test/csrf/method-override'));
+
+        $message = explode("\n", $this->lastLine())[0];
+        self::assertStringContainsString('method=POST', $message);
+        self::assertStringNotContainsString('FAKE', $message);
+    }
+
+    public function testAnArrayMethodOverrideIsNotATypeErrorEvenInLogMode(): void
+    {
+        $_POST['_method'] = ['x'];
+
+        $this->validate($this->request('test/csrf/method-array')); // não lança
+
+        self::assertStringContainsString('method=POST', explode("\n", $this->lastLine())[0]);
+    }
+
+    public function testAPostTunnelingAPutStillNeedsAValidTokenInTheBody(): void
+    {
+        $token = $this->newToken();
+        $_COOKIE['YII_CSRF_TOKEN'] = $token;
+        $_POST['_method'] = 'PUT';
+        $_POST['YII_CSRF_TOKEN'] = $token;
+
+        $this->assertNothingLogged(fn () => $this->validate($this->request('test/csrf/tunnel-ok')));
+
+        $_POST['YII_CSRF_TOKEN'] = $this->newToken();
+        putenv('CSRF_MODE=enforce');
+        $this->expectException(CHttpException::class);
+        $this->validate($this->request('test/csrf/tunnel-wrong'));
+    }
+
+    public function testACookieThatIsAnArrayIsTreatedAsMissingNotAsAnError(): void
+    {
+        $_COOKIE['YII_CSRF_TOKEN'] = ['a'];
+        $_POST['YII_CSRF_TOKEN'] = $this->newToken();
+
+        $before = $this->logCount();
+        $this->validate($this->request('test/csrf/cookie-array')); // não lança em log
+        self::assertSame($before + 1, $this->logCount());
+
+        putenv('CSRF_MODE=enforce');
+        $this->expectException(CHttpException::class);
+        $this->validate($this->request('test/csrf/cookie-array'));
+    }
+
+    public function testTheRealRouteComesFromTheUrlManagerAndAnArrayIsNotARoute(): void
+    {
+        $request = new class () extends TagHttpRequest {
+            public function route(): string
+            {
+                return $this->currentRoute();
+            }
+        };
+
+        $_GET['r'] = 'Foods/FoodRequest/UpdateAcceptedFoods';
+        self::assertSame('Foods/FoodRequest/UpdateAcceptedFoods', $request->route());
+
+        $_GET['r'] = ['x'];
+        self::assertSame('', $request->route());
+
+        unset($_GET['r']);
+    }
+
+    public function testAMissingExemptFileExemptsNobodyAndIsLogged(): void
+    {
+        $request = $this->request('foods/foodrequest/updateAcceptedFoods');
+        $request->exemptFile = sys_get_temp_dir() . '/nao-existe-' . uniqid('', true) . '.php';
+        putenv('CSRF_MODE=enforce');
+
+        $errors = count(Yii::getLogger()->getLogs('error', 'security.csrf'));
+        try {
+            $this->validate($request);
+            self::fail('Sem a lista, a rota não é isenta e o enforce deveria lançar.');
+        } catch (CHttpException $e) {
+            self::assertSame(400, $e->statusCode);
+        }
+        self::assertSame($errors + 1, count(Yii::getLogger()->getLogs('error', 'security.csrf')));
     }
 
     private function request(string $route): FakeCsrfRequest

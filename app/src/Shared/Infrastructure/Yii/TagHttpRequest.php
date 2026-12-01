@@ -12,15 +12,18 @@ use CLogger;
 use Throwable;
 use Yii;
 
+use function get_object_vars;
 use function getenv;
 use function hash_equals;
 use function is_array;
 use function is_file;
 use function is_string;
 use function mb_substr;
+use function preg_match;
 use function preg_replace;
 use function sprintf;
 use function strlen;
+use function strtoupper;
 
 /**
  * Requisição web do TAG: o `CHttpRequest` do Yii com a validação de CSRF em dois modos e com o token aceito também
@@ -68,7 +71,7 @@ class TagHttpRequest extends CHttpRequest
         Yii::log(sprintf(
             'Requisição de escrita sem token CSRF válido: route=%s method=%s ajax=%d mode=%s',
             $this->loggableRoute($this->currentRoute()),
-            $this->getRequestType(),
+            $this->requestMethod(),
             $this->getIsAjaxRequest() ? 1 : 0,
             CsrfMode::Log->value,
         ), CLogger::LEVEL_WARNING, 'security.csrf');
@@ -100,7 +103,7 @@ class TagHttpRequest extends CHttpRequest
      */
     protected function submittedToken(): ?string
     {
-        $body = match ($this->getRequestType()) {
+        $body = match ($this->requestMethod()) {
             'POST' => $this->getPost($this->csrfTokenName),
             'PUT' => $this->getPut($this->csrfTokenName),
             'PATCH' => $this->getPatch($this->csrfTokenName),
@@ -120,8 +123,26 @@ class TagHttpRequest extends CHttpRequest
     protected function cookieToken(): ?string
     {
         $cookie = $this->getCookies()->itemAt($this->csrfTokenName);
+        if (!$cookie instanceof CHttpCookie) {
+            return null;
+        }
 
-        return $cookie instanceof CHttpCookie ? $cookie->value : null;
+        // `YII_CSRF_TOKEN[]=a` no cookie chega como array: nunca pode virar TypeError (nem em modo log).
+        $value = get_object_vars($cookie)['value'] ?? null; // lido como mixed: o PHPDoc do Yii diz string, o PHP entrega array
+
+        return is_string($value) ? $value : null;
+    }
+
+    /**
+     * O método HTTP real. O `getRequestType()` do Yii devolve o `_method` do corpo, que é controlado por quem chama
+     * (um POST com `_method=PUT` conta como PUT, e `_method[]=x` quebra o `strtoupper`). A validação e o log usam
+     * o método da requisição, só letras e em maiúsculas.
+     */
+    protected function requestMethod(): string
+    {
+        $method = $_SERVER['REQUEST_METHOD'] ?? '';
+
+        return is_string($method) && preg_match('/^[A-Za-z]{1,10}$/', $method) === 1 ? strtoupper($method) : '';
     }
 
     protected function isWriteRequest(): bool
@@ -164,6 +185,12 @@ class TagHttpRequest extends CHttpRequest
         $file = $this->exemptRoutesFile();
 
         try {
+            if (!is_file($file)) {
+                Yii::log(sprintf('Lista de rotas isentas de CSRF não encontrada: %s', $file), CLogger::LEVEL_ERROR, 'security.csrf');
+            }
+
+            // `require` e não `require_once`: o `require_once` devolve `true` a partir da segunda leitura, e cada
+            // chamada precisa do valor devolvido pelo arquivo de configuração.
             $list = is_file($file) ? (static fn (string $path): mixed => require $path)($file) : []; // NOSONAR
             $routes = [];
             foreach (is_array($list) ? $list : [] as $route) {
