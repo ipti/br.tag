@@ -150,20 +150,28 @@ $(function () {
 });
 
 $(document).ready(function () {
-    $(".select-search-off").select2({
+    // O Select2 copia as classes do <select> para o container que cria (div#s2id_*). Se um campo já foi
+    // inicializado antes deste ready (por exemplo, no callback de um AJAX disparado na carga dos scripts, que
+    // volta antes do DOMContentLoaded numa carga sem cache), o container entra na seleção por classe e o
+    // .select2() lança "query function not defined for Select2 s2id_..." e interrompe a inicialização dos
+    // campos seguintes. Por isso os containers ficam de fora. O filtro é pelo id (div#s2id_*), não pela classe
+    // .select2-container: várias views a colocam no próprio <select> e esses campos precisam ser inicializados.
+    const selectable = (selector) => $(selector).not('div[id^="s2id_"]');
+
+    selectable(".select-search-off").select2({
         width: "resolve",
         minimumResultsForSearch: -1,
     });
-    $(".select-search-on").select2({ width: "resolve" });
-    $(".select-schools, .select-ComplementaryAT, .select-schools").select2({
+    selectable(".select-search-on").select2({ width: "resolve" });
+    selectable(".select-schools, .select-ComplementaryAT, .select-schools").select2({
         width: "resolve",
         maximumSelectionSize: 6,
     });
-    $(".select-disciplines").select2({
+    selectable(".select-disciplines").select2({
         width: "resolve",
         maximumSelectionSize: 13,
     });
-    $(".select-school").select2({ dropdownCssClass: "school-dropdown" });
+    selectable(".select-school").select2({ dropdownCssClass: "school-dropdown" });
     $("button[type=submit]").on("click", function () {});
 });
 $(document).bind("ajaxSend", function () {
