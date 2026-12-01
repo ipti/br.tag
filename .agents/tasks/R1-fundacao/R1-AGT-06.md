@@ -49,10 +49,10 @@ acceptance:
 ## Contexto
 O painel marca como **ausentes** seis skills novas do plano, e o R1-AGT-04 deixou a criação delas "para os cards que dependem delas". O R1-AGT-05 criou a `tag-golden-master`. Este card cria as três para as quais já existe uma implementação de referência no repositório:
 
-| Skill | Referência | Cards que a citam como `skill:` |
+| Skill | Referência | Cards que a usam como `skill:` |
 |---|---|---|
-| `tag-write-tests` | `tests/Unit/Grades`, `tests/Support` | nenhum (citada em 3 cards) |
-| `tag-review` | `tag-plan-guardian` e `.agents/checklists/pr-review.md` | nenhum (citada em 2 cards) |
+| `tag-write-tests` | `tests/Unit/Grades`, `tests/Support` | nenhum (só aparece em texto de outros cards) |
+| `tag-review` | `tag-plan-guardian` e `.agents/checklists/pr-review.md` | nenhum (só aparece em texto de outros cards) |
 | `tag-extract-service` | `app/src/Grades/Domain` (R2-GRADES-02) | 8 cards (R2-GRADES-02 a 07, R3-FOODS-02 e outro) |
 
 Ficam **fora** deste card: `tag-add-api-endpoint` (não há OpenAPI, módulo de API nem JWT; a referência é o primeiro endpoint M2M do foods, R3-API), `tag-js-page-migration` (a infraestrutura do Vite existe, mas nenhuma página foi migrada; referência é o MACETE, R3-MACETE-01) e `tag-css-cleanup` (referência são as primeiras páginas da F5).
@@ -96,7 +96,17 @@ Conferência humana: leia a seção 4 de `tag-extract-service` (passo a passo) e
 - `tag-write-tests` registra que **não existe uma classe `Clock`** no repositório, embora o `tag-qa` e o guardião falem em "Clock falso": manda receber a data pelo Input ou propor a interface em `Tag\Shared` num card próprio.
 - As cópias em `.claude/skills/` vêm do `scripts/sync-agent-skills`.
 
+### Gates
+| Comando / verificação | Resultado |
+|---|---|
+| `php scripts/sync-agent-skills --check` | OK, saída 0 (13 skills) |
+| `git diff --stat origin/docs/plano-modernizacao -- app themes tests composer.json` | Vazio |
+| `check-task-scope` (escopo) e `--validate-cards` | 8 arquivos no escopo; 124 cards OK |
+| Todo caminho explícito citado nas skills (`ls`/`test -e`) | Existe |
+| Guardião (`tag-plan-guardian`) | APROVADO; 4 sugestões, aplicadas |
+
 ### Pendências e issues sugeridas
+- Decidir o relógio testável: `Psr\Clock\ClockInterface` (previsto no R3-API-03) ou uma interface em `Tag\Shared`.
 - Revisar `tag-extract-service` depois do R2-GRADES-07 (exemplos de `Application` e de `Infrastructure/Yii`).
 - Revisar a `tag-golden-master` com o que o R2-GRADES-01 mostrou (pendência do R1-AGT-05).
 - As skills `tag-add-api-endpoint`, `tag-js-page-migration` e `tag-css-cleanup` seguem sem card, à espera das referências.

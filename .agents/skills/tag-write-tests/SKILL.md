@@ -23,7 +23,7 @@ Guia neutro de provedor para escrever os testes do código novo (`app/src`). Par
    - `tests/Support/IntegrationTestCase.php` (transação aberta no `setUp` e desfeita no `tearDown`);
    - `tests/Support/Builders/` (`FakerFactory`, `StudentDataBuilder`, `ClassroomDataBuilder`);
    - `tests/Support/Fakes/` (`FakeTransactionManager`, `SpyExceptionReporter`);
-   - `tests/providers/CustomProvider.php` (CPF, NIS, CNS, INEP e outros).
+   - `tests/providers/CustomProvider.php` (CNS, NIS, INEP, certidão e outros; o CPF vem do Faker `pt_BR`).
 
 ## 3. Onde fica cada teste
 | Camada ou tipo | Local | Observação |
@@ -43,7 +43,7 @@ Namespace `Tag\Tests\Unit\<Contexto>` ou `Tag\Tests\Integration\<Contexto>`, uma
 4. **Unit sem o Yii.** Um teste unitário estende `PHPUnit\Framework\TestCase`, não chama `Yii::app()` nem toca o banco. As dependências entram pelo construtor: use os fakes de `tests/Support/Fakes/` (por exemplo, `FakeTransactionManager`, que conta `calls`, `completed` e `failed`) ou uma implementação de teste da interface.
 5. **Integration.** Estende `Tag\Tests\Support\IntegrationTestCase`. O Yii sobe pelo `tests/bootstrap.php`, a transação abre no `setUp` e é desfeita no `tearDown`: o teste não deixa nada no banco. O banco é o `mysql-test` (schema versionado em `tests/_data/schema.sql`).
 6. **Dados.** Anonimizados e determinísticos: `FakerFactory::create($seed)` (Faker pt_BR com o `CustomProvider`) com **semente fixa**, ou os builders. Nunca dado real de aluno, professor ou responsável.
-7. **Determinismo.** Sem `sleep()`, sem a data atual, sem rede externa (SED, Sagres, Firebase e br-nham sempre com dublê) e sem depender da ordem dos testes. Hoje não existe uma classe `Clock` no repositório: quando o código novo precisar da data, receba-a pelo Input ou proponha, no Handoff, uma interface em `Tag\Shared` num card próprio. Não invente a classe dentro de um card de testes.
+7. **Determinismo.** Sem `sleep()`, sem a data atual, sem rede externa (SED, Sagres, Firebase e br-nham sempre com dublê) e sem depender da ordem dos testes. Hoje não existe uma classe `Clock` no repositório: quando o código novo precisar da data, receba-a pelo Input ou proponha, no Handoff, o relógio injetável num card próprio. O R3-API-03 já prevê `Psr\Clock\ClockInterface` para testar a expiração do token (o pacote `psr/clock` ainda não está no `composer.lock`): a escolha entre ele e uma interface em `Tag\Shared` é decisão humana. Não invente a classe dentro de um card de testes.
 8. **Todo teste afirma algo.** O `phpunit.xml.dist` falha em aviso, depreciação, notice e teste arriscado (`failOnWarning`, `failOnDeprecation`, `failOnNotice`, `failOnRisky`).
 9. **Services.** O `tests/Integration/Shared/ContainerServicesTest.php` descobre por pasta todo `*Service` de `app/src/<Contexto>/Application/` e confere que o container o resolve. Siga o padrão de pasta e nome para o service entrar sem alterar esse teste.
 
