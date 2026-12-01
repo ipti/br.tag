@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tag\Grades\Application;
 
+use Tag\Grades\Domain\ClassroomStageContext;
 use Tag\Grades\Domain\EnrollmentGradeContext;
 use Tag\Grades\Domain\FinalMediaInput;
 use Tag\Grades\Domain\FinalMediaPolicy;
@@ -73,25 +74,48 @@ final class RecalculateFinalMediaService
                 throw new NotFoundException('Regra de avaliação não encontrada para a turma e etapa informadas.');
             }
 
-            $filterByStageId = ($classroom->isMultiStage && !$input->isClassroomStage) ? $stageId : null;
-            $enrollments = $this->resultRepository->findActiveEnrollmentsForCalculation(
-                $classroom->classroomId,
-                $filterByStageId,
+            $processed = $this->recalculateForRule(
+                $classroom,
+                $rule,
+                $stageId,
                 $input->disciplineId,
-                $classroom->isMinorEducation,
+                $input->isClassroomStage,
             );
-
-            foreach ($enrollments as $enrollment) {
-                $this->recalculateForEnrollment($enrollment, $rule, $input->disciplineId);
-            }
 
             return new RecalculateFinalMediaResult(
                 classroomId: $classroom->classroomId,
                 stageId: $stageId,
                 disciplineId: $input->disciplineId,
-                processedEnrollments: count($enrollments),
+                processedEnrollments: $processed,
             );
         });
+    }
+
+    /**
+     * Executa o recálculo por matrícula para uma turma/disciplina com a regra já carregada,
+     * sem abrir transação própria (reutilizado por `handle()` dentro da transação e por
+     * `CloseClassroomService` sem transação).
+     */
+    public function recalculateForRule(
+        ClassroomStageContext $classroom,
+        GradeRulesData $rule,
+        int $stageId,
+        int $disciplineId,
+        bool $isClassroomStage = false,
+    ): int {
+        $filterByStageId = ($classroom->isMultiStage && !$isClassroomStage) ? $stageId : null;
+        $enrollments = $this->resultRepository->findActiveEnrollmentsForCalculation(
+            $classroom->classroomId,
+            $filterByStageId,
+            $disciplineId,
+            $classroom->isMinorEducation,
+        );
+
+        foreach ($enrollments as $enrollment) {
+            $this->recalculateForEnrollment($enrollment, $rule, $disciplineId);
+        }
+
+        return count($enrollments);
     }
 
     private function recalculateForEnrollment(

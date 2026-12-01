@@ -1,5 +1,7 @@
 <?php
 
+use Tag\Grades\Application\CloseClassroomInput;
+use Tag\Grades\Application\CloseClassroomService;
 use Tag\Grades\Application\RecalculateFinalMediaInput;
 use Tag\Grades\Application\RecalculateFinalMediaService;
 use Tag\Grades\Application\SaveGradesReleaseInput;
@@ -595,66 +597,16 @@ class DefaultController extends Controller
 
     public function actionClassClosure($classroomId)
     {
-        $year = Yii::app()->user->year;
-
-        $schoolfk = yii::app()->user->school;
-        if (!$classroomId) {
-            $classrooms = Classroom::model()->findAllByAttributes(['school_inep_fk' => $schoolfk, 'school_year' => $year, 'aee' => 0, 'is_closed' => 0], ['limit' => 10]);
-        } else {
-            $classrooms = Classroom::model()->findAllByAttributes(['school_inep_fk' => $schoolfk, 'id' => $classroomId]);
+        try {
+            $result = $this->service(CloseClassroomService::class)->handle(
+                CloseClassroomInput::fromArray(['classroomId' => $classroomId]),
+                $this->userContext(),
+            );
+            $this->renderJson(['success' => $result->success]);
+        } catch (Throwable $e) {
+            $error = $this->service(ExceptionMapper::class)->map($e);
+            $this->renderJson($error->body, $error->status);
         }
-
-        foreach ($classrooms as $classroom) {
-            if (TagUtils::isMultiStage($classroom->edcenso_stage_vs_modality_fk) === false) {
-                $disciplines = Yii::app()->db->createCommand(
-                    'select curricular_matrix.discipline_fk
-                    from curricular_matrix
-                        join edcenso_discipline ed on ed.id = curricular_matrix.discipline_fk
-                    where stage_fk = :stage_fk and school_year = :year and ed.id < 100 order by ed.name '
-                )->bindParam(':stage_fk', $classroom->edcenso_stage_vs_modality_fk)
-                    ->bindParam(':year', Yii::app()->user->year)->queryAll();
-
-                foreach ($disciplines as $discipline) {
-                    self::saveGradeResults($classroom->id, $discipline['discipline_fk'], $classroom->edcenso_stage_vs_modality_fk);
-
-                    $stage = $classroom->edcenso_stage_vs_modality_fk;
-
-                    $criteria = new CDbCriteria();
-                    $criteria->alias = 'gr';
-                    $criteria->join = 'INNER JOIN grade_rules_vs_edcenso_stage_vs_modality grvesvm ON grvesvm.grade_rules_fk = gr.id ';
-                    $criteria->join .= 'INNER JOIN classroom_vs_grade_rules cvgr ON cvgr.grade_rules_fk = gr.id';
-                    $criteria->condition = 'cvgr.classroom_fk = :classroomId and grvesvm.edcenso_stage_vs_modality_fk = :stageId';
-                    $criteria->params = [':classroomId' => $classroom->id, ':stageId' => $stage];
-                    $gradeRules = GradeRules::model()->find($criteria);
-
-                    $studentEnrollments = $classroom->activeStudentEnrollments;
-                    foreach ($studentEnrollments as $enrollment) {
-                        $gradeUnities = new GetGradeUnitiesByDisciplineUsecase($classroom->id, $stage);
-                        $gradesStudent = $gradeUnities->exec();
-                        $countUnities = $gradeUnities->execCount();
-
-                        $gradeResult = (new GetStudentGradesResultUsecase($enrollment->id, $discipline['discipline_fk']))->exec();
-
-                        $isMinorEducation = TagUtils::isStageMinorEducation($classroom->edcensoStageVsModalityFk->edcenso_associated_stage_id);
-                        if (!$isMinorEducation) {
-                            $frequency = $enrollment->studentEnrolmentFrequencyPerDiscipline($discipline['discipline_fk']);
-                        } else {
-                            $frequency = $enrollment->totalStudentEnrolmentFrequency();
-                        }
-
-                        (new CalculateFinalMediaUsecase($gradeResult, $gradeRules, $countUnities, $gradesStudent))->exec();
-                        if ($gradeRules->rule_type === 'N') {
-                            (new ChageStudentStatusByGradeUsecase($gradeResult, $gradeRules, $countUnities, $stage, $frequency))->exec();
-                        }
-                    }
-                }
-
-                $classroom->is_closed = 1;
-                $classroom->save();
-            }
-        }
-
-        echo CJSON::encode(['success' => true]);
     }
 
     public function actionClassClosureList()
