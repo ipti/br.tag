@@ -1,5 +1,9 @@
 <?php
 
+use Tag\Grades\Application\RecalculateFinalMediaInput;
+use Tag\Grades\Application\RecalculateFinalMediaService;
+use Tag\Shared\Http\ExceptionMapper;
+
 Yii::import('application.modules.schoolreport.repositories.FormsRepository', true);
 
 class DefaultController extends Controller
@@ -763,64 +767,15 @@ class DefaultController extends Controller
 
     public function actionCalculateFinalMedia()
     {
-        $transaction = Yii::app()->db->beginTransaction();
         try {
-            $classroomId = Yii::app()->request->getPost('classroom');
-            $stage = Yii::app()->request->getPost('stage');
-            $disciplineId = Yii::app()->request->getPost('discipline');
-            $isClassroomStage = Yii::app()->request->getPost('isClassroomStage');
-
-            $classroom = Classroom::model()->with('activeStudentEnrollments.studentFk')->findByPk($classroomId);
-
-            if ($stage === '') {
-                $stage = $classroom->edcenso_stage_vs_modality_fk;
-            }
-
-            $criteria = new CDbCriteria();
-            $criteria->alias = 'gr';
-            $criteria->join = 'INNER JOIN grade_rules_vs_edcenso_stage_vs_modality grvesvm ON grvesvm.grade_rules_fk = gr.id ';
-            $criteria->join .= 'INNER JOIN classroom_vs_grade_rules cvgr ON cvgr.grade_rules_fk = gr.id';
-            $criteria->condition = 'cvgr.classroom_fk = :classroomId and grvesvm.edcenso_stage_vs_modality_fk = :stageId';
-            $criteria->params = [':classroomId' => $classroom->id, ':stageId' => $stage];
-            $gradeRules = GradeRules::model()->find($criteria);
-
-            TLog::info('Começado processo de calcular média final.', ['Classroom' => $classroom->id, 'GradeRules' => $gradeRules->id]);
-            $totalEnrollments = $classroom->activeStudentEnrollments;
-            $studentEnrollments = [];
-            if (TagUtils::isMultiStage($classroom->edcenso_stage_vs_modality_fk) && $isClassroomStage == 0) {
-                foreach ($totalEnrollments as $enrollment) {
-                    if ($enrollment->edcenso_stage_vs_modality_fk == $stage) {
-                        array_push($studentEnrollments, $enrollment);
-                    }
-                }
-            } else {
-                $studentEnrollments = $classroom->activeStudentEnrollments;
-            }
-            foreach ($studentEnrollments as $enrollment) {
-                $gradeUnities = new GetGradeUnitiesByDisciplineUsecase($classroom->id, $stage);
-                $gradesStudent = $gradeUnities->exec();
-                $countUnities = $gradeUnities->execCount();
-
-                TLog::info('Unidades por disciplina', ['GradeUnities' => CHtml::listData($gradesStudent, 'id', 'id')]);
-
-                $gradeResult = (new GetStudentGradesResultUsecase($enrollment->id, $disciplineId))->exec();
-
-                $isMinorEducation = TagUtils::isStageMinorEducation($classroom->edcensoStageVsModalityFk->edcenso_associated_stage_id);
-                if (!$isMinorEducation) {
-                    $frequency = $enrollment->studentEnrolmentFrequencyPerDiscipline($disciplineId);
-                } else {
-                    $frequency = $enrollment->totalStudentEnrolmentFrequency();
-                }
-
-                (new CalculateFinalMediaUsecase($gradeResult, $gradeRules, $countUnities, $gradesStudent))->exec();
-                if ($gradeRules->rule_type === 'N') {
-                    (new ChageStudentStatusByGradeUsecase($gradeResult, $gradeRules, $countUnities, $stage, $frequency))->exec();
-                }
-            }
-            $transaction->commit();
-        } catch (Exception $e) {
-            $transaction->rollback();
-            TLog::error('Erro ao atualizar status da matrícula', ['Exception' => $e]);
+            $result = $this->service(RecalculateFinalMediaService::class)->handle(
+                RecalculateFinalMediaInput::fromArray($_POST),
+                $this->userContext(),
+            );
+            $this->renderJson(['valid' => $result->valid]);
+        } catch (Throwable $e) {
+            $error = $this->service(ExceptionMapper::class)->map($e);
+            $this->renderJson($error->body, $error->status);
         }
     }
 
