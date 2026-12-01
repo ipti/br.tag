@@ -103,18 +103,19 @@ final class DesignTokensParityTest extends TestCase
 
     public function testOBlocoRootSaiUmaSoVez(): void
     {
-        // Com @import cada importação repete a saída CSS: o parcial só pode ser importado por main.scss, e uma vez.
-        $imports = 0;
+        // O parcial só é carregado por main.scss, e uma vez (@use carrega o módulo uma vez; um @import o repetiria).
+        $loads = 0;
         $scssRoot = dirname(__DIR__, 4) . '/sass/scss';
         foreach ([$scssRoot . '/*.scss', $scssRoot . '/components/*.scss', $scssRoot . '/pages/*.scss'] as $pattern) {
             foreach (glob($pattern) ?: [] as $file) {
-                $imports += substr_count((string) file_get_contents($file), "@import 'custom-properties'");
+                $content = (string) file_get_contents($file);
+                $loads += substr_count($content, "@use 'custom-properties'") + substr_count($content, "@import 'custom-properties'");
             }
         }
 
-        self::assertSame(1, $imports, "'custom-properties' deve ser importado exatamente uma vez (em main.scss).");
+        self::assertSame(1, $loads, "'custom-properties' deve ser carregado exatamente uma vez (em main.scss).");
         self::assertSame(1, substr_count(self::scss('_custom-properties.scss'), ':root {'), 'O parcial emite um único bloco :root.');
-        self::assertStringContainsString("@import 'custom-properties'", self::scss('main.scss'));
+        self::assertStringContainsString("@use 'custom-properties'", self::scss('main.scss'));
     }
 
     public function testBorderWidthCardTemUmaSoDeclaracao(): void

@@ -1,5 +1,4 @@
-@import '../_tokens.scss';
-
+@use '../abstracts' as *;
 /**
  * Stat Card — usado para exibir métricas de resumo (ex: contadores).
  *

@@ -1,3 +1,4 @@
+@use '../abstracts' as *;
 .t-dialog {
     padding: 0;
     border: $borderWidthInput solid $colorsBaseCloudDark;
@@ -52,6 +53,8 @@
         border-top: $borderWidthInput solid $colorsBaseCloudNormal;
 
         .t-button-primary,
+        // Com @use, o @extend de _button.scss (.t-button-submit estende .t-button-primary) não chega mais aqui.
+        .t-button-submit,
         .t-button-secondary {
             flex: 0 0 auto;
             margin-right: 0;

@@ -1,5 +1,4 @@
-@import '_tokens.scss';
-
+@use 'abstracts' as *;
 .reports {
     display: flex;
     flex-wrap: wrap;

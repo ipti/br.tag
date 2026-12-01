@@ -1,3 +1,4 @@
+@use 'abstracts' as *;
 .t-separator {
     width: 100%;
     border-top: $borderWidthCard solid  $colorsBaseCloudDark;

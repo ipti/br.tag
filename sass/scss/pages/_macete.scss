@@ -1,3 +1,2 @@
 // Escopo obrigatório: .tag-m-macete; o card do módulo é o dono deste arquivo (módulo macete).
-// Toda regra daqui fica dentro do seletor .tag-m-macete. Para usar os tokens e as funções, importe
-// _tokens.scss e _functions.scss, que ficam na pasta de cima (../).
+// Toda regra daqui fica dentro do seletor .tag-m-macete. Para usar os tokens e os mixins, carregue abstracts no topo do arquivo (@use, caminho ../abstracts, as *).

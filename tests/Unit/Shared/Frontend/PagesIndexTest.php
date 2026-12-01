@@ -19,7 +19,7 @@ use function sort;
 use function substr;
 
 /**
- * `sass/scss/pages/_index.scss` importa um parcial por módulo, em ordem alfabética (R3-CSS-01). Parcial sem linha no
+ * `sass/scss/pages/_index.scss` encaminha (@forward) um parcial por módulo, em ordem alfabética (R3-CSS-01). Parcial sem linha no
  * índice, ou linha sem parcial, ou parcial sem o escopo `.tag-m-<módulo>` declarado, reprova.
  */
 final class PagesIndexTest extends TestCase
@@ -44,9 +44,17 @@ final class PagesIndexTest extends TestCase
 
     public function testOIndiceImportaUmaLinhaPorParcialEmOrdemAlfabetica(): void
     {
-        preg_match_all("/^@import '([a-z0-9-]+)';$/m", (string) file_get_contents(self::pagesDir() . '/_index.scss'), $found);
+        preg_match_all("/^@forward '([a-z0-9-]+)';$/m", (string) file_get_contents(self::pagesDir() . '/_index.scss'), $found);
 
         self::assertSame(self::partials(), $found[1]);
+    }
+
+    public function testMainCarregaOIndiceAntesDoHelpers(): void
+    {
+        $main = (string) file_get_contents(dirname(__DIR__, 4) . '/sass/scss/main.scss');
+
+        self::assertGreaterThan(0, (int) strpos($main, "@use 'pages';"), 'main.scss deve carregar o índice com @use.');
+        self::assertLessThan((int) strpos($main, "@use 'helpers';"), (int) strpos($main, "@use 'pages';"), 'O índice vem antes de _helpers.');
     }
 
     public function testExisteUmParcialParaOModuloApp(): void

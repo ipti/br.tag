@@ -1,7 +1,4 @@
-@import '_functions.scss';
-
-@import '_tokens.scss';
-
+@use 'abstracts' as *;
 .wrap {
     flex-wrap: wrap;
 }

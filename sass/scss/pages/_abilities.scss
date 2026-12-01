@@ -1,3 +1,2 @@
 // Escopo obrigatório: .tag-m-abilities; o card do módulo é o dono deste arquivo (módulo abilities).
-// Toda regra daqui fica dentro do seletor .tag-m-abilities. Para usar os tokens e as funções, importe
-// _tokens.scss e _functions.scss, que ficam na pasta de cima (../).
+// Toda regra daqui fica dentro do seletor .tag-m-abilities. Para usar os tokens e os mixins, carregue abstracts no topo do arquivo (@use, caminho ../abstracts, as *).

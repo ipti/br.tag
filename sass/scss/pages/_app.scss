@@ -1,3 +1,2 @@
 // Escopo obrigatório: .tag-m-app; o card do módulo é o dono deste arquivo (controllers da raiz (Site, Administrator, Censo), que não têm módulo).
-// Toda regra daqui fica dentro do seletor .tag-m-app. Para usar os tokens e as funções, importe
-// _tokens.scss e _functions.scss, que ficam na pasta de cima (../).
+// Toda regra daqui fica dentro do seletor .tag-m-app. Para usar os tokens e os mixins, carregue abstracts no topo do arquivo (@use, caminho ../abstracts, as *).

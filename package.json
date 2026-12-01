@@ -33,6 +33,7 @@
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",
     "sass-embedded": "^1.108.2",
+    "sass-migrator": "2.7.0",
     "typescript": "^6.0.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
