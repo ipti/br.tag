@@ -21,12 +21,6 @@
         background-color: $colorsAlertInfoBackground;
     }
 
-    &-success {
-        @extend .t-tag;
-        color: $colorsAlertSuccessBackground;
-        background-color: $colorsAlertSuccessText;
-    }
-
     &-warning {
         @extend .t-tag;
         color: $colorsAlertWarningText;
