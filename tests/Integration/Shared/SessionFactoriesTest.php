@@ -14,7 +14,11 @@ use Tag\Tests\Support\IntegrationTestCase;
 use Users;
 use UsersSchool;
 
+use function basename;
+use function dirname;
 use function file_get_contents;
+use function glob;
+use function preg_match;
 use function serialize;
 use function str_contains;
 
@@ -84,10 +88,20 @@ final class SessionFactoriesTest extends IntegrationTestCase
 
     public function testTheAuthPackageDoesNotDependOnTheUsersRecord(): void
     {
-        foreach ([LoginInfo::class, SchoolRef::class] as $class) {
-            $source = (string) file_get_contents((string) (new ReflectionClass($class))->getFileName());
+        // Todos os arquivos do pacote, não só os dois da sessão: import (com ou sem alias), `new Users` e `Users::`.
+        $dir = dirname((string) (new ReflectionClass(LoginInfo::class))->getFileName());
+        $files = glob($dir . '/*.php');
+        self::assertNotEmpty($files);
+        self::assertContains((string) (new ReflectionClass(SchoolRef::class))->getFileName(), $files);
 
-            self::assertFalse(str_contains($source, 'use Users;'), $class . ' não pode importar o Users.');
+        foreach ($files as $file) {
+            $source = (string) file_get_contents($file);
+
+            self::assertSame(
+                0,
+                preg_match('/\buse\s+\\\\?Users\b|\bnew\s+\\\\?Users\b|\\\\?\bUsers::/', $source),
+                basename($file) . ' não pode depender do Users.',
+            );
         }
     }
 

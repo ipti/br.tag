@@ -71,7 +71,7 @@ Sessão sem objetos do ActiveRecord, gerente preso à própria escola no servido
 
 ## Critérios de aceite
 - [x] A sessão serializada não contém objetos do ActiveRecord em `usersSchools`.
-- [x] O gerente não grava saída em outra escola, com teste.
+- [x] O gerente não grava saída em outra escola. A regra tem teste (`SchoolScopeTest`); a ligação na action foi provada por curl, antes e depois, porque o app de teste é de console e não há teste PHPUnit da action (parcial, ver Handoff).
 - [x] `Shared/Auth` não importa `Users`.
 
 ## Como verificar
@@ -99,7 +99,7 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL, credenciai
 ### Gates
 | Comando | Resultado |
 |---|---|
-| `phpunit --testsuite Unit` | 262 testes, ok (10 novos: `SchoolRef` e `SchoolScope`); 4 incompletos, já existiam |
+| `phpunit --testsuite Unit` | 262 testes, ok (8 novos: 3 de `SchoolRef` e 5 de `SchoolScope`); 4 incompletos, já existiam |
 | `phpunit --testsuite Integration` (MySQL novo com `tests/_data/schema.sql`) | 151 testes, ok (10 novos em `WebUserTest` e `SessionFactoriesTest`); 10 incompletos, já existiam |
 | `php-cs-fixer` (`.php-cs-fixer.src.php`, dry-run) | limpo |
 | `parallel-lint` nos arquivos tocados | sem erro de sintaxe |
@@ -117,6 +117,12 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL, credenciai
 - **Item 2 sem teste de integração da action.** O PHPUnit cobre a regra (`SchoolScopeTest`), mas não a action: o app de teste é de console e o `MovementController` é web. A ligação da regra na action foi provada por curl (tabela acima), antes e depois.
 - Navegador (Playwright) só como superuser; o gerente, o admin e o nutricionista foram exercitados por curl logado, não por navegador.
 - O `check-task-scope` local não rodou.
+
+### Achados do Guardião (APROVADO COM RESSALVAS, sem bloqueante)
+- Corrigidos neste PR: contagem de testes novos (8 de Unit); teste do pacote `Auth` agora varre todos os arquivos e pega alias, `new Users` e `Users::`; CHANGELOG cita a tela de notificações e todos os perfis vinculados a escolas.
+- Aceitos e registrados: sem teste PHPUnit da action (item 2); `'0'` e array postados por quem não é gerente deixam de virar `null` (antes `empty()` os convertia; sem risco de segurança); os testes de "sem ActiveRecord na serialização" são quase tautológicos (o efeito real foi provado pela sessão no curl); nenhum teste chama o `UserIdentity::authenticate` (o login foi provado por curl); os 2 controllers do enrollmentonline não chamam `parent::init()`, então sessão antiga não é encerrada ali (só no dia do deploy, sem erro).
+- **Fora do escopo, a virar card ou issue:** (a) o `createEntry` tem o mesmo furo do item 2 (gerente dá entrada em qualquer escola, inclusive no estoque central); (b) `createExit` faz atribuição em massa e deixa postar `type`, `user_id` e `quantity` (quantidade negativa sobe o estoque); ambos já existiam.
+- **Cards futuros a atualizar antes de executar:** R3-API-02 (`authenticateFromClaims(..., array $usersSchools)`) e R4-API-01 (`usersSchools`) descrevem registros do ActiveRecord; o estado agora é `list<SchoolRef>`, e gravar outro formato faz o `hasLegacySchools()` derrubar a sessão.
 
 ### Pendências e issues sugeridas
 - **Confirmar com o almoxarifado** a regra do item 2 (gerente preso à escola; administrador livre). Hoje ela está aplicada com base na decisão registrada acima.
