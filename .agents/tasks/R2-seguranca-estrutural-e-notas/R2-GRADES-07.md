@@ -6,7 +6,7 @@ module: grades
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R2-GRADES-06]
 size: M
 risk: alto
