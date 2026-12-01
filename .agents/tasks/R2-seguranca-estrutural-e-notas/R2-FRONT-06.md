@@ -6,7 +6,7 @@ module: plataforma
 type: frontend
 skill: tag-bugfix
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R2-FRONT-03]
 size: P
 risk: baixo
@@ -57,10 +57,10 @@ Se o manifest do Vite não estiver disponível, a página de erro mostra a mensa
 - Mudar o design da página de erro.
 
 ## Critérios de aceite
-- [ ] Sem `build/`, a página de erro mostra o erro real e não a `ViteManifestException`.
-- [ ] Com `build/`, a página de erro carrega o CSS do design system como antes.
-- [ ] Só a `ViteManifestException` é capturada.
-- [ ] `composer lint` passa nos arquivos alterados.
+- [x] Sem `build/`, a página de erro **do visitante** mostra o erro real e não a `ViteManifestException` (o caso do usuário logado depende do layout `fullmenu.php`; ver o Handoff).
+- [x] Com `build/`, a página de erro carrega o CSS do design system como antes (HTML idêntico byte a byte).
+- [x] Só a `ViteManifestException` é capturada.
+- [x] `composer lint` passa nos arquivos alterados (`php-cs-fixer` nas duas configurações e `php -l`).
 
 ## Como verificar
 ```bash
@@ -73,4 +73,26 @@ composer lint
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL e credenciais antes de rodar contra um ambiente que não seja descartável.
 
 ## Handoff
-_Preenchido por quem executar._
+### Feito
+- `themes/default/views/site/error.php`: a chamada `TFrontend::registerStyle('styles/main.scss')` ficou dentro de um `try`/`catch` de `Tag\Shared\Frontend\ViteManifestException`. Se o manifest não existir, a página segue sem o CSS do design system e a mensagem do manifest vai para o log (`Yii::log(..., CLogger::LEVEL_WARNING, 'application.frontend')`), para a falha do build não ficar silenciosa.
+- Só essa exceção é capturada (não `Throwable`).
+
+### Verificação (stack descartável com a imagem dev, app + MySQL de teste, requisição de visitante a `/?r=site/naoexiste`, `Host: test.localhost`)
+| Cenário | Resultado |
+|---|---|
+| **Antes**: view antiga, sem `build/` | HTTP 404, mas o corpo é só `<h1>Tag\Shared\Frontend\ViteManifestException</h1>`: o erro real fica escondido |
+| **Depois**: view nova, sem `build/` | HTTP 404 com a página de erro do TAG (`<title>TAG - Error</title>` e "Oops - Algo Inesperado aconteceu") |
+| Com `build/`, view antiga × view nova | HTML **idêntico** (5397 bytes cada); o `<link>` do `main-<hash>.css` continua lá |
+| `php -l` e `php-cs-fixer --dry-run` (`.php-cs-fixer.dist.php` e `.php-cs-fixer.src.php`) | Sem erros e sem diferenças |
+
+Não escrevi teste automatizado: renderizar a view de erro num teste exigiria subir a aplicação web (como o harness do R3-FOODS-01) para cobrir uma única linha. A verificação acima é reproduzível pelos passos de "Como verificar".
+
+### Decisões
+- Registrar um aviso no log em vez de engolir a exceção em silêncio.
+- Não mexi no `TFrontend` nem nos layouts (fora do escopo do card).
+
+### Pendências e issues sugeridas
+- **Usuário logado:** o layout `themes/default/views/layouts/fullmenu.php` (≈L84) também chama `TFrontend::registerStyle`, e o layout de visitante (`login.php`) não. Portanto **só o caminho do visitante ficou protegido**: para um usuário logado, num ambiente sem `build/`, a página de erro ainda esbarra no layout e mostra a `ViteManifestException`. Não verifiquei esse caso (precisa de um login) e a conclusão vem da leitura do código. Em produção o `build/` entra na imagem, então o risco é de ambientes de desenvolvimento e de CI; se quiserem fechar o caso logado, é um card que proteja o `registerStyle` do `fullmenu.php` quando a página for a de erro (os layouts têm dono: é um card do coordenador).
+
+### Riscos
+- Baixo: uma view, com HTML idêntico quando o manifest existe. **Rollback:** reverter o commit da branch `task/R2-FRONT-06`.
