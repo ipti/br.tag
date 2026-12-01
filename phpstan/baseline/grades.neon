@@ -3,19 +3,19 @@ parameters:
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$activeStudentEnrollments\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 1
 			path: ../../app/modules/grades/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
 			identifier: property.notFound
-			count: 11
+			count: 9
 			path: ../../app/modules/grades/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 7
+			count: 4
 			path: ../../app/modules/grades/controllers/DefaultController.php
 
 		-
