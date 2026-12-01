@@ -28,6 +28,8 @@ write_scope:
   - tests/Unit/Shared/**
   - tests/Integration/Shared/**
   - CHANGELOG.md
+  - .agents/tasks/README.md
+  - .agents/tasks/R2-seguranca-estrutural-e-notas/R2-SEC-07.md
 read_only:
   - app/models/Users.php
   - app/modules/inventory/models/**
