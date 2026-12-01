@@ -106,7 +106,7 @@ No navegador (peça URL e credenciais antes): no console de uma página com data
 - **`.gitignore`**: exceção `!/themes/default/css/vendor/` (a regra solta `vendor` descartaria a pasta em silêncio, como no R2-FRONT-04). O `.gitignore` entrou no `write_scope` do card por isso.
 
 ### Decisão sobre o `button` (passo 2 do card)
-O Builder **não** puxou o `button` de volta ao incluir o `dialog` e o `spinner` (a lista de módulos do cabeçalho do arquivo não tem `button`, e o `$.fn.button` do Bootstrap é o que fica). Não foi preciso remover nada à mão. Mesmo assim a build fica **antes** do `bootstrap.js` nos layouts. O CSS gerado inclui `button`, `controlgroup` e `checkboxradio` (o Builder junta o CSS das dependências declaradas); é inofensivo e não carrega JS.
+O Builder **incluiu o `button` de volta** como dependência do `dialog` e do `spinner` (o cabeçalho "Includes" lista só o que foi marcado, mas o código traz `ui.button`, `ui.controlgroup` e `ui.checkboxradio`; `ui.tooltip` não está na build). Escolha: **manter a build carregada antes do `bootstrap.js`** (primeira opção do card), de modo que o `$.fn.button` final é o do Bootstrap (medido: `$.fn.button.Constructor` existe em todas as páginas). Não removi o módulo à mão. **A ordem UI → Bootstrap passa a ser obrigatória**: inverter faria o `button` do UI sobrescrever o do Bootstrap. O `dialog` funciona com o `button` do Bootstrap, como já funcionava com o 1.9.2.
 Teste de `dialog` com e sem `buttons` (feito no navegador, por script): os dois abrem sem erro; o botão do `dialog` com `buttons` sai com o texto (`jQuery("<button>", {text})`), e o botão de fechar do título existe. Detalhe: com o `$.fn.button` do Bootstrap o **ícone do X** (`.ui-icon`) do título **não** é criado (0 ícones). Isso já era assim em todas as páginas sem `CJuiDatePicker` (onde o Bootstrap sempre sobrescreveu o `button`); passa a valer também nas páginas com `CJuiDatePicker`, que antes tinham o `button` do UI. Os `dialog` do código (`js/admin/index/*`, `js/classroom/form/dialogs.js`) não estão em páginas com `CJuiDatePicker`.
 
 ### Verificação (stack descartável com a imagem dev, app + MySQL semeado; Playwright v1.65.1 na imagem oficial)
@@ -130,6 +130,7 @@ O calendário do jQuery UI dos formulários de aluno, professor, profissional, e
 Pedido: abrir cada formulário com data (aluno, professor, profissional, escola, matrícula, almoxarifado, matrícula online) e aprovar ou pedir ajuste. A suíte visual não cobre o popup aberto (só o formulário fechado), por isso esta checagem é humana.
 
 ### Decisões
+- O layout `enrollmentonline.php` registra o CSS da build nova no bloco do topo (o tema antes vinha do `CJuiDatePicker`, que agora não o injeta); apontado pelo Guardião. A pré-matrícula pública (`enrollmentonline`) **não** foi aberta no navegador por mim: pede checagem humana junto dos demais formulários.
 - `.gitignore` incluído no `write_scope` (a regra solta `vendor` esconderia `css/vendor`).
 - Tema `base` na build (o card diz "tema do `base` basta"), que é o que o Yii já carregava por cima nas páginas com `CJuiDatePicker`.
 - Os arquivos `themes/default/js/jquery-ui-1.9.2.custom.min.js` e `themes/default/css/jquery-ui-1.9.2.custom.min.css` (e `css/images/ui-bg_*`) **não foram apagados** (o card os lista como `read_only`). Nenhum código os referencia mais.
