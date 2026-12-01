@@ -47,14 +47,20 @@ Namespace `Tag\<Contexto>\<Camada>`, `declare(strict_types=1)`, um tipo por arqu
 3. **Extraia de dentro para fora, uma peça por vez:** `Domain` primeiro (é o primeiro teste unitário), depois `Application`, depois `Infrastructure`. No piloto de notas a ordem é: `FormulaCalculator` (a partir do `ApplyFormulaOnGradesUsecase`, que já era quase puro), `SituationPolicy`, `FinalMediaPolicy`, `RecalculateFinalMedia`, `SaveGradesRelease` e o fechamento de turma. Um card por peça.
 4. **Preserve o comportamento, inclusive o que parece bug.** Foi assim no `FormulaCalculator`: truncamento por `floor($result * 10) / 10`, `DivisionByZeroError` quando os pesos somam zero, peso ausente ou nulo valendo 0.0, `max` e `min` sobre os valores crus e identificador desconhecido caindo em `Sum`. Cada preservação vai para o Handoff; cada bug achado vira issue sugerida, sem correção silenciosa.
 5. **Deixe uma fachada no lugar do código antigo.** O usecase legado mantém o nome, o construtor, os métodos públicos e as exceções, e passa a delegar ao código novo (veja `app/modules/grades/usecases/ApplyFormulaOnGradesUsecase.php`). Quem o chama não muda.
-6. **Deixe a action magra.** Ela só monta o Input, chama o service e responde. O `Controller` já oferece `service()`, `userContext()` e `renderJson()`:
+6. **Deixe a action magra.** Ela só monta o Input, chama o service e responde. O `Controller` já oferece `service()`, `userContext()` e `renderJson()`, mas **o `ExceptionMapper` ainda não está ligado ao `Controller`** (Handoff do R1-BASE-07): o `renderJson()` só serializa o que recebe. Por isso a action captura a exceção e a traduz ela mesma:
    ```php
-   $result = $this->service(RecalculateFinalMediaService::class)->handle(
-       RecalculateFinalMediaInput::fromArray($_POST),
-       $this->userContext(),
-   );
-   $this->renderJson($result); // falha vira o status HTTP correto, nunca "200 vazio"
+   try {
+       $result = $this->service(RecalculateFinalMediaService::class)->handle(
+           RecalculateFinalMediaInput::fromArray($_POST),
+           $this->userContext(),
+       );
+       $this->renderJson($result);
+   } catch (Throwable $e) {
+       $error = $this->service(ExceptionMapper::class)->map($e);   // use Tag\Shared\Http\ExceptionMapper;
+       $this->renderJson($error->body, $error->status);            // 404, 422, 403, 409 ou 500; nunca "200 vazio"
+   }
    ```
+   O `try` cobre `Input::fromArray()`, `userContext()` e `handle()`. Cuidados: `userContext()` sem login lança `AccessDeniedException`, que vira **403** (o legado devolve 401 em AJAX de visitante); decida isso no card da action. Se uma peça do `Controller` passar a ligar o mapper (um card de contrato), este exemplo muda: revise esta skill.
 7. **Escreva os testes** conforme a `tag-write-tests` (unitário de `Domain` e `Application`, integração dos repositórios) e rode o golden master **sem alterá-lo**.
 8. **Rode os gates** (seção 7) e preencha o Handoff do card.
 
@@ -71,7 +77,7 @@ Namespace `Tag\<Contexto>\<Camada>`, `declare(strict_types=1)`, um tipo por arqu
 - **Service:** uma classe `VerboObjetoService` com um único método `handle(Input, UserContext): Result`. Input e Result são `final readonly`. `Input::fromArray()` valida a entrada e lança `ValidationFailedException` com os erros por campo.
 - **Contexto do usuário:** o service recebe o `UserContext`; nunca lê `Yii::app()->user` nem a sessão.
 - **Transação:** o service depende da interface `TransactionManager`. O `YiiTransactionManager` reaproveita a transação já aberta, porque o Yii 1 não aninha transações.
-- **Erros:** lance as exceções de `Tag\Shared\Exception`. O `ExceptionMapper` as traduz (404, 422, 403 e 409); o resto vira 500 e vai para o Sentry. Nenhum `catch` engole o erro e devolve 200.
+- **Erros:** lance as exceções de `Tag\Shared\Exception`. O `ExceptionMapper` as traduz (404, 422, 403 e 409; `ValidationFailedException` leva `errors` por campo); o resto vira 500 genérico e vai para o Sentry. A **action** é quem chama o mapper (passo 4.6), porque ele ainda não está ligado ao `Controller`. Nenhum `catch` engole o erro e devolve 200.
 - **Models legados:** continuam globais e entram com `use NomeDoModel;` nos repositórios. **Não ponha namespace em ActiveRecord nem em controller legado.** Sem o `use`, o PHP procura a classe no namespace atual e falha.
 - **Repositórios:** devolvem DTOs (`readonly`); nenhum ActiveRecord sai de `Infrastructure/Yii/`.
 - **Dependências:** entram pelo construtor (container PHP-DI). O `tests/Integration/Shared/ContainerServicesTest.php` descobre por pasta todo `*Service` de `app/src/<Contexto>/Application/` e confere que o container o resolve.

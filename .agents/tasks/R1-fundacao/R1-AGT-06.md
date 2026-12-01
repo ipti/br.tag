@@ -94,6 +94,8 @@ Conferência humana: leia a seção 4 de `tag-extract-service` (passo a passo) e
 ### Decisões
 - `tag-extract-service` é uma **v1**: só a camada `Domain` do piloto existe (`GradeFormula`, `FormulaCalculator`). `Application` e `Infrastructure/Yii` seguem o plano e `app/src/Shared`, sem exemplo ainda. Pendência: revisar depois do R2-GRADES-07.
 - `tag-write-tests` registra que **não existe uma classe `Clock`** no repositório, embora o `tag-qa` e o guardião falem em "Clock falso": manda receber a data pelo Input ou propor a interface em `Tag\Shared` num card próprio.
+- `tag-extract-service` mostra a action com `try/catch` e `ExceptionMapper`: o mapper **não está ligado ao `Controller`** (Handoff do R1-BASE-07), então `renderJson()` sozinho não devolve o status certo numa falha. Apontado pelo Codex no PR.
+- `tag-write-tests` avisa que o `ClassroomDataBuilder` **não é determinístico** (`generateRandom*` do `CustomProvider` usam `array_rand` e `random_int`; só `withName()` existe como override, sem override para os horários), ao contrário do `StudentDataBuilder`. Apontado pelo Codex no PR.
 - As cópias em `.claude/skills/` vêm do `scripts/sync-agent-skills`.
 
 ### Gates
