@@ -209,6 +209,21 @@ $("#close-grades-diary").on("click", function (e) {
                 .css("pointer-events", "none");
         },
         success: (data) => $("#discipline").trigger("change", ["saveGrades"]),
+        error: function (xhr) {
+            if (xhr.status === 401) {
+                return;
+            }
+            const fallback =
+                xhr.status === 403
+                    ? "Você não tem permissão para calcular a média final."
+                    : "Não foi possível calcular a média final. Tente novamente.";
+            const message =
+                (xhr.responseJSON && xhr.responseJSON.message) || fallback;
+            alertValidationError(message);
+            $(".js-grades-container, .grades-buttons")
+                .css("opacity", "1")
+                .css("pointer-events", "auto");
+        },
         complete: () => $(".js-grades-loading").css("display", "none"),
     });
 });

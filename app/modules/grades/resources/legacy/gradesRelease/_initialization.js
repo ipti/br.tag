@@ -305,8 +305,10 @@ $("#close-grades-diary").on("click", function (e) {
         url: "?r=grades/default/calculateFinalMedia",
         cache: false,
         data: {
-            classroomId: $("#classroom").val(),
-            disciplineId: $("#discipline").val(),
+            classroom: $("#classroom").val(),
+            stage: "",
+            discipline: $("#discipline").val(),
+            isClassroomStage: "0",
         },
         beforeSend: function () {
             $(".js-grades-loading").css("display", "inline-block");
@@ -317,6 +319,28 @@ $("#close-grades-diary").on("click", function (e) {
         },
         success: function (data) {
             $("#discipline").trigger("change", ["saveGrades"]);
+        },
+        error: function (xhr) {
+            if (xhr.status === 401) {
+                return;
+            }
+            const fallback =
+                xhr.status === 403
+                    ? "Você não tem permissão para calcular a média final."
+                    : "Não foi possível calcular a média final. Tente novamente.";
+            const message =
+                (xhr.responseJSON && xhr.responseJSON.message) || fallback;
+            $(".js-grades-alert")
+                .removeClass("alert-success")
+                .addClass("alert-error")
+                .text(message)
+                .show();
+            $(".js-grades-container, .grades-buttons")
+                .css("opacity", "1")
+                .css("pointer-events", "auto");
+        },
+        complete: function () {
+            $(".js-grades-loading").css("display", "none");
         },
     });
 });

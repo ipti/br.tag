@@ -19,12 +19,13 @@ write_scope:
   - tests/Unit/Grades/**
   - tests/Integration/Grades/Infrastructure/**
   - app/modules/grades/controllers/DefaultController.php
+  - app/modules/grades/resources/legacy/grades/_initialization.js
+  - app/modules/grades/resources/legacy/gradesRelease/_initialization.js
   - app/modules/grades/usecases/CalculateFinalMediaUsecase.php
   - app/modules/grades/usecases/ChageStudentStatusByGradeUsecase.php
 read_only:
   - app/src/Shared/**
   - app/components/Controller.php
-  - app/modules/grades/resources/**
   - app/modules/classdiary/services/DiaryEntryLock.php
   - tests/Integration/Grades/GoldenMaster/**
 forbidden:
@@ -135,15 +136,11 @@ curl -i -X POST -b "PHPSESSID=<sessão>" "http://localhost/?r=grades/default/cal
    - `saveFinalMedia` continua persistindo antes de `calculateFinalRecovery`.
 4. **Acesso / 401 vs 403:** em requisições AJAX de visitante, `Controller::init()` (`app/components/Controller.php:61-66`) já intercepta e devolve `401` antes da action; `accessRules()` exige `@`; caso `userContext()` seja chamado sem login, `AccessDeniedException` é mapeada para `403`.
 
-### O que o JS do módulo precisa mudar (registrado sem editar JS neste card)
-1. **`app/modules/grades/resources/legacy/grades/_initialization.js` (L194–213, carregado por `views/default/grades.php`, onde `#close-grades-diary` existe):**
-   - Na branch `docs/plano-modernizacao`, o `$.ajax` **não possui callback `error:`** (apenas `beforeSend`, `success` e `complete`).
-   - Quando a action agora responder `4xx`/`5xx`, o `complete` oculta `.js-grades-loading`, **mas não restaura `opacity` nem `pointer-events`** de `.js-grades-container, .grades-buttons` e não exibe alerta ao usuário.
-   - **Ação sugerida em card de front:** adicionar `error: function (xhr)` restaurando `opacity: ""`, `pointer-events: ""` e exibindo `xhr.responseJSON?.message` (ou mensagem padrão para 403/500) em `alertValidationError(...)`.
-2. **`app/modules/grades/resources/legacy/gradesRelease/_initialization.js` (L301–322, carregado por `views/default/gradesRelease.php:9`):**
-   - Confirmado: `views/default/gradesRelease.php` **não renderiza** o botão `#close-grades-diary`, portanto o handler nas L301–322 está órfão nessa tela.
-   - Ainda assim, o handler envia as chaves erradas (`classroomId` e `disciplineId` em vez de `classroom`, `stage`, `discipline`, `isClassroomStage`) e não tem `error:` nem `complete:`.
-   - **Ação sugerida em card de front:** remover o handler morto ou corrigir as chaves + adicionar `error:`/`complete:` caso o botão volte a existir em `gradesRelease.php`.
+### Ajustes aplicados no JS do módulo (a pedido explícito do usuário)
+1. **`app/modules/grades/resources/legacy/grades/_initialization.js` (L194–228, carregado por `views/default/grades.php`, onde `#close-grades-diary` existe):**
+   - Adicionado callback `error(xhr)` que ignora `401` (deixando o tratamento global de sessão expirada no `common.js`), exibe `xhr.responseJSON?.message` (com fallback específico para `403` e genérico para demais erros) via `alertValidationError()` e restaura `opacity: "1"` e `pointer-events: "auto"` em `.js-grades-container, .grades-buttons`.
+2. **`app/modules/grades/resources/legacy/gradesRelease/_initialization.js` (L301–345, carregado por `views/default/gradesRelease.php:9`):**
+   - Confirmado que `views/default/gradesRelease.php` não renderiza `#close-grades-diary` atualmente, mas o handler legado foi corrigido para enviar as chaves esperadas por `RecalculateFinalMediaInput` (`classroom`, `stage: ""`, `discipline`, `isClassroomStage: "0"`) em vez de `classroomId`/`disciplineId`, além de adicionar `error(xhr)` (exibindo erro em `.js-grades-alert` e restaurando `opacity`/`pointer-events`) e `complete` (ocultando `.js-grades-loading`).
 3. **401 em AJAX:** continua tratado globalmente por `Controller::init()` (`401`) + `ajaxError` do `common.js`.
 
 ### Gates e cobertura executados
@@ -163,6 +160,6 @@ curl -i -X POST -b "PHPSESSID=<sessão>" "http://localhost/?r=grades/default/cal
 | `scripts/check-task-scope --validate-cards` + `ScopeChecker` | OK (127 cards válidos, 0 violações de escopo) |
 
 ### Riscos e observações para revisão humana (`human_review: obrigatoria`)
-- **Risco alto:** `DefaultController::actionCalculateFinalMedia` agora devolve `200 {"valid":true}` no sucesso e `4xx`/`5xx` JSON em falhas (antes devolvia `200` vazio em `Exception` e `500` em branco em `Error`). Como `legacy/grades/_initialization.js` nesta branch ainda não tem `error:` para destravar `pointer-events` em falhas, recomenda-se priorizar o ajuste do JS em seguida.
+- **Risco alto:** `DefaultController::actionCalculateFinalMedia` agora devolve `200 {"valid":true}` no sucesso e `4xx`/`5xx` JSON em falhas (antes devolvia `200` vazio em `Exception` e `500` em branco em `Error`). Os dois arquivos JS legados do módulo foram atualizados para tratar respostas `4xx`/`5xx`, exibir a mensagem de erro e destravar a interface.
 - **Verificação HTTP via `curl` / E2E de navegador:** não executada contra sessão web ao vivo (exige URL/credenciais/aprovação conforme `.agents/rules/e2e-testing.md`); toda a camada de serviço, transação, repositórios e mapeamento de erros foi verificada via PHPUnit Unit + Integration com MySQL 8.0 real.
 - **Cast de chaves inteiras do ActiveRecord:** durante os testes de integração confirmou-se que `CActiveRecord::save()` preenche `$record->id` com string vinda de `PDO::lastInsertId()`; os repositórios normalizam todas as chaves via `getAttribute()` + `toInt()` para segurança sob `declare(strict_types=1)`.
