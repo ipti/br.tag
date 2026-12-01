@@ -9,8 +9,12 @@ use CDbCriteria;
 use GradeResults;
 use StudentEnrollment;
 use Tag\Grades\Domain\EnrollmentGradeContext;
+use Tag\Grades\Domain\EnrollmentStatusInfo;
 use Tag\Grades\Domain\GradeResultData;
+use Tag\Grades\Domain\ReleaseStudentGrades;
 use Tag\Grades\Domain\Situation;
+use Tag\Shared\Exception\ValidationFailedException;
+use TagUtils;
 use Yii;
 
 use function in_array;
@@ -97,6 +101,102 @@ class GradeResultRepository
             $record->save();
         }
 
+        return $this->hydrateGradeResultData($record, $enrollmentId, $disciplineId, $finalRecoveryUnityId);
+    }
+
+    /**
+     * Grava as notas/conceitos, faltas, aulas dadas, `rec_final` e `final_concept` do lançamento
+     * (`actionSaveGradesRelease`), executando `$record->validate()` antes de salvar.
+     *
+     * @throws ValidationFailedException quando a validação do model `GradeResults` falha
+     */
+    public function saveReleaseGrades(
+        int $enrollmentId,
+        int $disciplineId,
+        string $rule,
+        ReleaseStudentGrades $studentGrades,
+        ?int $finalRecoveryUnityId = null,
+    ): GradeResultData {
+        $record = GradeResults::model()->find(
+            'enrollment_fk = :enrollment_fk and discipline_fk = :discipline_fk',
+            [
+                ':enrollment_fk' => $enrollmentId,
+                ':discipline_fk' => $disciplineId,
+            ]
+        );
+
+        if (!$record instanceof GradeResults) {
+            $record = new GradeResults();
+            $record->enrollment_fk = $enrollmentId;
+            $record->discipline_fk = $disciplineId;
+            $record->save();
+        }
+
+        $record->setAttribute('enrollment_fk', $enrollmentId);
+        $record->setAttribute('discipline_fk', $disciplineId);
+        $record->setAttribute('rec_final', $studentGrades->recFinal);
+        $record->setAttribute('final_concept', $studentGrades->finalConcept);
+
+        foreach ($studentGrades->grades as $key => $entry) {
+            $index = $key + 1;
+            if ($rule === 'C') {
+                $record->setAttribute('grade_concept_' . $index, $entry->value);
+            } else {
+                $record->setAttribute('grade_' . $index, $entry->value);
+            }
+            $record->setAttribute('grade_faults_' . $index, $entry->faults);
+            $record->setAttribute('given_classes_' . $index, $entry->givenClasses);
+        }
+
+        if (!$record->validate()) {
+            $details = TagUtils::stringfyValidationErrors($record);
+            $detailsText = is_string($details) ? $details : '';
+
+            throw new ValidationFailedException(
+                $this->extractValidationErrors($record),
+                'Não foi possível validar as notas adicionadas: ' . $detailsText,
+            );
+        }
+
+        $record->save();
+
+        return $this->hydrateGradeResultData($record, $enrollmentId, $disciplineId, $finalRecoveryUnityId);
+    }
+
+    public function clearFinalMediaAndSaveSituation(int $gradeResultId, string $situation): void
+    {
+        $record = GradeResults::model()->findByPk($gradeResultId);
+        if (!$record instanceof GradeResults) {
+            return;
+        }
+
+        $record->setAttribute('final_media', null);
+        $record->setAttribute('situation', $situation);
+        $record->save();
+    }
+
+    public function findEnrollmentStatusInfo(int $enrollmentId): ?EnrollmentStatusInfo
+    {
+        $enrollment = StudentEnrollment::model()->findByPk($enrollmentId);
+        if (!$enrollment instanceof StudentEnrollment) {
+            return null;
+        }
+
+        $currentStatus = $enrollment->getCurrentStatus();
+
+        return new EnrollmentStatusInfo(
+            enrollmentId: $this->toInt($enrollment->getAttribute('id')),
+            isActive: (bool) $enrollment->isActive(),
+            currentStatus: is_string($currentStatus) ? $currentStatus : null,
+        );
+    }
+
+    private function hydrateGradeResultData(
+        GradeResults $record,
+        int $enrollmentId,
+        int $disciplineId,
+        ?int $finalRecoveryUnityId,
+    ): GradeResultData {
         $unitGrades = [];
         for ($i = 1; $i <= 8; $i++) {
             $unitGrades[] = $this->toScalarOrNull($record->getAttribute('grade_' . $i));
@@ -230,6 +330,30 @@ class GradeResultRepository
         }
 
         return $this->toScalarOrNull($row['grade'] ?? null);
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function extractValidationErrors(GradeResults $record): array
+    {
+        $errors = [];
+        foreach ($record->getErrors() as $field => $messages) {
+            if (!is_string($field) || !is_array($messages)) {
+                continue;
+            }
+            $fieldMessages = [];
+            foreach ($messages as $message) {
+                if (is_string($message)) {
+                    $fieldMessages[] = $message;
+                }
+            }
+            if ($fieldMessages !== []) {
+                $errors[$field] = $fieldMessages;
+            }
+        }
+
+        return $errors;
     }
 
     private function db(): CDbConnection

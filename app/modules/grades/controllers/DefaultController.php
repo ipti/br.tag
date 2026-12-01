@@ -2,6 +2,8 @@
 
 use Tag\Grades\Application\RecalculateFinalMediaInput;
 use Tag\Grades\Application\RecalculateFinalMediaService;
+use Tag\Grades\Application\SaveGradesReleaseInput;
+use Tag\Grades\Application\SaveGradesReleaseService;
 use Tag\Shared\Http\ExceptionMapper;
 
 Yii::import('application.modules.schoolreport.repositories.FormsRepository', true);
@@ -310,112 +312,18 @@ class DefaultController extends Controller
 
     public function actionSaveGradesRelease()
     {
-        $discipline = $_POST['discipline'];
-        $classroomId = $_POST['classroom'];
-        $students = $_POST['students'];
-        $rule = $_POST['rule'];
-
-        TLog::info('Executando: SaveGradesRelease', [
-            'Discipline' => $discipline,
-            'Classroom' => $classroomId,
-            'Rule' => $rule
-        ]);
-
-        $classroom = Classroom::model()->findByPk($classroomId);
-
-        $gradeRules = GradeRules::model()->findByAttributes([
-            'edcenso_stage_vs_modality_fk' => $classroom->edcenso_stage_vs_modality_fk
-        ]);
-
-        foreach ($students as $std) {
-            $start = microtime(true);
-            $gradeResult = (new GetStudentGradesResultUsecase($std['enrollmentId'], $discipline))->exec();
-            $gradeResult->enrollment_fk = $std['enrollmentId'];
-            $gradeResult->discipline_fk = $discipline;
-            $gradeResult->rec_final = $std['recFinal'];
-            $gradeResult->final_concept = $std['finalConcept'];
-
-            $hasAllValues = true;
-            $totalFaults = 0;
-            $givenClasses = 0;
-
-            foreach ($std['grades'] as $key => $value) {
-                $index = $key + 1;
-                if ($rule == 'C') {
-                    $gradeResult->{ 'grade_concept_' . $index} = $std['grades'][$key]['value'];
-                    $hasAllValues = $hasAllValues && (isset($gradeResult['grade_concept_' . $index]) && $gradeResult['grade_concept_' . $index] != '');
-                } else {
-                    $gradeResult->{ 'grade_' . $index} = $std['grades'][$key]['value'];
-                    $hasAllValues = $hasAllValues && (isset($gradeResult['grade_' . $index]) && $gradeResult['grade_' . $index] != '');
-                }
-                $gradeResult->{ 'grade_faults_' . $index} = $std['grades'][$key]['faults'];
-                $totalFaults += (int)$std['grades'][$key]['faults'];
-                $gradeResult->{ 'given_classes_' . $index} = $std['grades'][$key]['givenClasses'];
-                $givenClasses += (int)$std['grades'][$key]['givenClasses'];
-            }
-
-            if (!$gradeResult->validate()) {
-                throw new CHttpException(
-                    '400',
-                    'Não foi possível validar as notas adicionadas: ' . TagUtils::stringfyValidationErrors($gradeResult)
-                );
-            }
-
-            if ($gradeResult->save()) {
-                TLog::info('Executando SaveGradesRelease: GradeResult salvo com sucesso.', [
-                    'GradeResult' => $gradeResult->id
-                ]);
-            }
-
-            if ($givenClasses != 0) {
-                $frequency = round((($givenClasses - $totalFaults) / $givenClasses ?: 1) * 100);
-            } else {
-                $frequency = null;
-            }
-
-            if ($hasAllValues) {
-                TLog::info('Executando: CalculateFinalMediaUsecase', [
-                    'GradesResult' => $gradeResult->id,
-                    'GradeRules' => $gradeRules->id,
-                    'CountUnities' => count($std['grades'])
-                ]);
-                $usecaseFinalMedia = new CalculateFinalMediaUsecase(
-                    $gradeResult,
-                    $gradeRules,
-                    count($std['grades'])
-                );
-                $usecaseFinalMedia->exec();
-
-                if ($gradeResult->enrollmentFk->isActive()) {
-                    $usecase = new ChageStudentStatusByGradeUsecase(
-                        $gradeResult,
-                        $gradeRules,
-                        count($std['grades']),
-                        $frequency
-                    );
-                    $usecase->exec();
-                }
-            } else {
-                $gradeResult->situation = 'MATRICULADO';
-                $gradeResult->final_media = null;
-            }
-
-            if ($hasAllValues && (isset($std['finalConcept']) && $std['finalConcept'] != '')) {
-                $gradeResult->situation = 'APROVADO';
-            }
-
-            if ($gradeResult->save()) {
-                TLog::info('Executado: saveGradesReportCard.', [
-                    'GradeResult' => $gradeResult
-                ]);
-            }
-
-            $timeElapsedSecs = microtime(true) - $start;
-            Yii::log($std['enrollmentId'] . ' - ' . $timeElapsedSecs / 60, CLogger::LEVEL_INFO);
+        try {
+            $input = SaveGradesReleaseInput::fromArray($_POST);
+            $result = $this->service(SaveGradesReleaseService::class)->handle(
+                $input,
+                $this->userContext(),
+            );
+            Log::saveAction('grade', $input->classroomId, 'U', Grade::auditInfo($input->classroomId, $input->disciplineId));
+            $this->renderJson(['valid' => $result->valid]);
+        } catch (Throwable $e) {
+            $error = $this->service(ExceptionMapper::class)->map($e);
+            $this->renderJson($error->body, $error->status);
         }
-
-        Log::saveAction('grade', $classroomId, 'U', Grade::auditInfo($classroomId, $discipline));
-        echo CJSON::encode(['valid' => true]);
     }
 
     public function actionGetReportCardGrades()

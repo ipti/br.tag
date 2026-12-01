@@ -271,6 +271,26 @@ $("#save").on("click", function (e) {
         success: function (data) {
             $("#discipline").trigger("change", ["saveGrades"]);
         },
+        error: function (xhr) {
+            $(".js-grades-loading").css("display", "none");
+            if (xhr.status === 401) {
+                return;
+            }
+            const fallback =
+                xhr.status === 403
+                    ? "Você não tem permissão para salvar as notas."
+                    : "Não foi possível salvar as notas. Verifique os dados informados.";
+            const message =
+                (xhr.responseJSON && xhr.responseJSON.message) || fallback;
+            $(".js-grades-alert")
+                .removeClass("alert-success")
+                .addClass("alert-error")
+                .text(message)
+                .show();
+            $(".js-grades-container, .grades-buttons")
+                .css("opacity", "1")
+                .css("pointer-events", "auto");
+        },
     });
 });
 

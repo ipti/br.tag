@@ -74,6 +74,31 @@ class GradeRulesRepository
             return null;
         }
 
+        return $this->hydrateGradeRulesData($gradeRules);
+    }
+
+    /**
+     * Consulta legada direta pela coluna `grade_rules.edcenso_stage_vs_modality_fk`
+     * (usada exclusivamente por `actionSaveGradesRelease`).
+     *
+     * ATENÇÃO: esta consulta é DIFERENTE de `forClassroomStage()` (que usa os joins
+     * `classroom_vs_grade_rules` e `grade_rules_vs_edcenso_stage_vs_modality`).
+     * Mantida separada de propósito para não alterar comportamento silenciosamente.
+     */
+    public function forStageDirectLegacy(int $stageId): ?GradeRulesData
+    {
+        $gradeRules = GradeRules::model()->findByAttributes([
+            'edcenso_stage_vs_modality_fk' => $stageId,
+        ]);
+        if (!$gradeRules instanceof GradeRules) {
+            return null;
+        }
+
+        return $this->hydrateGradeRulesData($gradeRules);
+    }
+
+    private function hydrateGradeRulesData(GradeRules $gradeRules): GradeRulesData
+    {
         $ruleId = $this->toInt($gradeRules->getAttribute('id'));
         [$calculationKind, $formula] = $this->extractCalculation($gradeRules->gradeCalculationFk);
 
