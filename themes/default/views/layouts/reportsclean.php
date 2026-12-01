@@ -23,7 +23,7 @@
         TFrontend::registerStyle('styles/main.scss');
         ?>
     </head>
-    <body>
+    <body class="<?= CHtml::encode(\Tag\Shared\Frontend\BodyClass::forRoute(Yii::app()->controller?->module?->id, (string) Yii::app()->controller?->id, Yii::app()->controller?->action?->id)) ?>">
             <?php echo $content; ?>
     </body>
 </html>

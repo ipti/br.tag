@@ -17,7 +17,7 @@ TFrontend::registerStyle('styles/main.scss');
     <link href="<?= $baseScriptUrl ?>/common/css/layout.css" rel="stylesheet"/>
     <link href="<?= $baseScriptUrl ?>/common/css/login.css" rel="stylesheet"/>
 </head>
-<body class="portal portal-login">
+<body class="portal portal-login <?= CHtml::encode(\Tag\Shared\Frontend\BodyClass::forRoute(Yii::app()->controller?->module?->id, (string) Yii::app()->controller?->id, Yii::app()->controller?->action?->id)) ?>">
     <?= $content ?>
 </body>
 </html>

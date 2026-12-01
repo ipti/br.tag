@@ -1,0 +1,179 @@
+// Os tokens de _tokens.scss também como custom properties em :root, com o prefixo --t- (R3-CSS-01).
+//
+// Importado UMA vez, em main.scss, logo depois de _tokens.scss. Não o importe de outro parcial: com @import cada
+// importação repete a saída CSS e o bloco :root sairia duplicado. Depois do R3-CSS-02 (@use) ele pode viver em _tokens.scss.
+//
+// Nome da propriedade: o do token em kebab-case, sem o $ e com o prefixo --t-. Hífen antes de cada maiúscula que segue
+// minúscula ou dígito; sequências de maiúsculas ficam juntas (SizeXXXXSmall vira --t-size-xxxxsmall).
+//   $colorsBaseProductNormal   -> --t-colors-base-product-normal
+//   $Shadow-Md                 -> --t-shadow-md
+//   $FontSizeHeadingTitle1     -> --t-font-size-heading-title1
+//
+// Token novo em _tokens.scss precisa de uma linha aqui: o teste tests/Unit/Shared/Frontend/DesignTokensParityTest.php
+// reprova o build enquanto faltar. O valor sai como o Sass o imprime (meta.inspect), então calc(), listas e a família
+// de fonte ficam iguais aos que os componentes recebem.
+@use 'sass:meta';
+
+$tokens: (
+  // Color
+  // Product
+  'colors-base-product-light-active': $colorsBaseProductLightActive,
+  'colors-base-productlight-hover': $colorsBaseProductlightHover,
+  'colors-base-product-light': $colorsBaseProductLight,
+  'colors-base-product-lighter': $colorsBaseProductLighter,
+  'colors-base-product-normal': $colorsBaseProductNormal,
+  'colors-base-product-normal-hover': $colorsBaseProductNormalHover,
+  'colors-base-product-normal-active': $colorsBaseProductNormalActive,
+  'colors-base-product-dark': $colorsBaseProductDark,
+  'colors-base-product-dark-hover': $colorsBaseProductDarkHover,
+  'colors-base-product-dark-active': $colorsBaseProductDarkActive,
+  'colors-base-product-logo': $colorsBaseProductLogo,
+  // Ink
+  'colors-base-ink-normal-active': $colorsBaseInkNormalActive,
+  'colors-base-ink-normal-hover': $colorsBaseInkNormalHover,
+  'colors-base-ink-normal': $colorsBaseInkNormal,
+  'colors-base-ink-light-active': $colorsBaseInkLightActive,
+  'colors-base-ink-light-hover': $colorsBaseInkLightHover,
+  'colors-base-ink-light': $colorsBaseInkLight,
+  'colors-base-ink-lighter-active': $colorsBaseInkLighterActive,
+  'colors-base-ink-lighter-hover': $colorsBaseInkLighterHover,
+  'colors-base-ink-lighter': $colorsBaseInkLighter,
+  // Text
+  'colors-text-primary': $colorsTextPrimary,
+  'colors-text-secondary': $colorsTextSecondary,
+  'colors-text-error': $colorsTextError,
+  'colors-text-info': $colorsTextInfo,
+  'colors-text-success': $colorsTextSuccess,
+  'colors-text-warning': $colorsTextWarning,
+  // Alert1
+  'colors-alert-crucial-icon': $colorsAlertCrucialIcon,
+  'colors-alert-info-icon': $colorsAlertInfoIcon,
+  'colors-alert-info-text': $colorsAlertInfoText,
+  'colors-alert-info-background': $colorsAlertInfoBackground,
+  'colors-alert-info-border': $colorsAlertInfoBorder,
+  // Cloud
+  'colors-base-cloud-dark': $colorsBaseCloudDark,
+  'colors-base-cloud-normal-active': $colorsBaseCloudNormalActive,
+  'colors-base-cloud-normal-hover': $colorsBaseCloudNormalHover,
+  'colors-base-cloud-normal': $colorsBaseCloudNormal,
+  'colors-base-cloud-light-active': $colorsBaseCloudLightActive,
+  'colors-base-cloud-light-hover': $colorsBaseCloudLightHover,
+  'colors-base-cloud-light': $colorsBaseCloudLight,
+  // White
+  'colors-base-white-normal-active': $colorsBaseWhiteNormalActive,
+  'colors-base-white-normal-hover': $colorsBaseWhiteNormalHover,
+  'colors-base-white-normal': $colorsBaseWhiteNormal,
+  // Alert2
+  'colors-alert-success-icon': $colorsAlertSuccessIcon,
+  'colors-alert-success-text': $colorsAlertSuccessText,
+  'colors-alert-success-background': $colorsAlertSuccessBackground,
+  'colors-alert-success-border': $colorsAlertSuccessBorder,
+  // Alert3
+  'colors-alert-warning-icon': $colorsAlertWarningIcon,
+  'colors-alert-warning-text': $colorsAlertWarningText,
+  'colors-alert-warning-background': $colorsAlertWarningBackground,
+  'colors-alert-warning-border': $colorsAlertWarningBorder,
+  // Space
+  'space-empty': $spaceEmpty,
+  'space-xxsmall': $spaceXXSmall,
+  'space-xxxxsmall': $spaceXXXXSmall,
+  'space-xxxsmall': $spaceXXXSmall,
+  'space-xsmall': $spaceXSmall,
+  'space-small': $spaceSmall,
+  'space-normal': $spaceNormal,
+  'space-medium': $spaceMedium,
+  'space-large': $spaceLarge,
+  'space-xlarge': $spaceXLarge,
+  'space-xxlarge': $spaceXXLarge,
+  'space-xxxlarge': $spaceXXXLarge,
+  // Font size
+  'font-size-heading-title1': $FontSizeHeadingTitle1,
+  'font-size-text-small': $FontSizeTextSmall,
+  'font-size-text-normal': $FontSizeTextNormal,
+  'font-size-button-small': $FontSizeButtonSmall,
+  'font-size-heading-title4': $FontSizeHeadingTitle4,
+  'font-size-heading-title2': $FontSizeHeadingTitle2,
+  'font-size-heading-title3': $FontSizeHeadingTitle3,
+  'font-size-icons2': $FontSizeIcons2,
+  'font-size-icons': $FontSizeIcons,
+  'font-size-icons-title2': $FontSizeIconsTitle2,
+  // Grid
+  'layout-2xs': $layout-2xs,
+  'layout-xs': $layout-xs,
+  'layout-sm': $layout-sm,
+  'layout-md': $layout-md,
+  'layout-lg': $layout-lg,
+  'layout-xl': $layout-xl,
+  'layout-2xl': $layout-2xl,
+  'layout-3xl': $layout-3xl,
+  'layout-4xl': $layout-4xl,
+  // Size
+  'size-xxxxsmall': $SizeXXXXSmall,
+  'size-xxxsmall': $SizeXXXSmall,
+  'size-xxsmall': $SizeXXSmall,
+  'size-xsmall': $SizeXSmall,
+  'size-small': $SizeSmall,
+  'size-normal': $SizeNormal,
+  'size-medium': $SizeMedium,
+  'size-large': $SizeLarge,
+  'size-xlarge': $SizeXLarge,
+  'size-xxlarge': $SizeXXLarge,
+  'size-xxxlarge': $SizeXXXLarge,
+  'size-header': $SizeHeader,
+  // Border Radius
+  'border-radius-small': $borderRadiusSmall,
+  'border-radius-normal': $borderRadiusNormal,
+  'border-radius-large': $borderRadiusLarge,
+  'border-radius-circle': $borderRadiusCircle,
+  'border-radius-badge': $borderRadiusBadge,
+  'border-radius-left': $borderRadiusLeft,
+  'border-radius-right': $borderRadiusRight,
+  // Border width
+  'border-width-input': $borderWidthInput,
+  'border-width-input-focus': $borderWidthInputFocus,
+  'border-width-card': $borderWidthCard,
+  // Opacity
+  'opacity-button-disabled': $opacityButtonDisabled,
+  'opacity-checkbox-disabled': $opacityCheckboxDisabled,
+  'opacity-radio-button-disabled': $opacityRadioButtonDisabled,
+  'opacity-overlay': $opacityOverlay,
+  // Line Height
+  'line-height-heading': $lineHeightHeading,
+  'line-height-text': $lineHeightText,
+  'line-height-text-small': $lineHeightTextSmall,
+  'line-height-text-normal': $lineHeightTextNormal,
+  'line-height-text-large': $lineHeightTextLarge,
+  'line-height-heading-title3': $lineHeightHeadingTitle3,
+  'line-height-heading-title2': $lineHeightHeadingTitle2,
+  'line-height-heading-display-subtitle': $lineHeightHeadingDisplaySubtitle,
+  'line-height-heading-title1': $lineHeightHeadingTitle1,
+  'line-height-heading-display': $lineHeightHeadingDisplay,
+  // Font Weight
+  'font-weight-semi-regular': $fontWeightSemiRegular,
+  'font-weight-heading-display-subtitle': $fontWeightHeadingDisplaySubtitle,
+  'font-weight-regular': $fontWeightRegular,
+  'font-weight-semi-bold': $fontWeightSemiBold,
+  'font-weight-bold': $fontWeightBold,
+  'font-weight-heading-display': $fontWeightHeadingDisplay,
+  // Font Family
+  'font-family-text-normal': $FontFamilyTextNormal,
+  // Duration
+  'duration-fast': $durationFast,
+  'duration-normal': $durationNormal,
+  'duration-slow': $durationSlow,
+  // Shadow
+  'shadow-sm': $ShadowSm,
+  'shadow': $Shadow,
+  'shadow-md': $Shadow-Md,
+  'shadow-lg': $Shadow-Lg,
+  'shadow-xl': $Shadow-Xl,
+  'shadow-2xl': $Shadow-2xl,
+  'shadow-inner': $Shadow-Inner,
+  'shadow-none': $Shadow-None,
+);
+
+:root {
+  @each $name, $value in $tokens {
+    --t-#{$name}: #{meta.inspect($value)};
+  }
+}
