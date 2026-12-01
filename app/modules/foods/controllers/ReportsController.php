@@ -6,6 +6,10 @@ class ReportsController extends Controller
     public function actionFoodMenuReport($id)
     {
         $modelFoodMenu = FoodMenu::model()->findByPk($id);
+        if ($modelFoodMenu === null) {
+            // Antes: erro fatal (propriedade de null) e HTTP 500 para um cardápio que não existe.
+            throw new CHttpException(404, 'O cardápio solicitado não existe.');
+        }
         $modelMenuMeals = FoodMenuMeal::model()->findAllByAttributes(['food_menuId' => $modelFoodMenu->id]);
 
         $publicTargetSql = '

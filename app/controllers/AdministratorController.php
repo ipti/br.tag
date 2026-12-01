@@ -37,7 +37,7 @@
             return [
                 [
                     'allow', // allow authenticated user to perform 'create' and 'update' actions
-                    'actions' => ['CreateUser', 'index'], 'users' => ['*'],
+                    'actions' => ['CreateUser'], 'users' => ['*'],
                 ], [
                     'allow', // allow authenticated user to perform 'create' and 'update' actions
                     'actions' => [
@@ -56,7 +56,6 @@
          *   superuser = só superuser
          */
         private const ACTION_ACCESS = [
-            'index' => 'login',
             'multistageclassroomverify' => 'login',
             'savemultistage' => 'login',
             'createuser' => 'admin',
@@ -83,14 +82,6 @@
             }
 
             return parent::beforeAction($action);
-        }
-
-        /**
-         * Show the Index Page.
-         */
-        public function actionIndex()
-        {
-            $this->render('index');
         }
 
         public function actionMultiStageClassroomVerify($id)
