@@ -508,6 +508,8 @@ class SiteController extends Controller
                     break;
             }
         }
+        // Falso positivo que já existia: só totais e nomes de mês vindos de consulta com bind; nada do request é devolvido.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($chartData);
     }
 
@@ -523,6 +525,8 @@ class SiteController extends Controller
             ':year' => $year,
             ':school' => $school,
         ])->queryRow();
+        // Falso positivo que já existia: só totais e nomes de mês vindos de consulta com bind; nada do request é devolvido.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($chartData);
     }
 
@@ -536,6 +540,8 @@ class SiteController extends Controller
             ':year' => $year,
             ':school' => $school,
         ])->queryRow();
+        // Falso positivo que já existia: só totais e nomes de mês vindos de consulta com bind; nada do request é devolvido.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($chartData);
     }
 
