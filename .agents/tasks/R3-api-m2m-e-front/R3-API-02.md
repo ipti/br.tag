@@ -6,7 +6,7 @@ module: plataforma
 type: api
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: em-revisao
 depends_on: [R3-API-01]
 size: M
 risk: alto
@@ -107,13 +107,13 @@ composer test:unit -- --filter ApiWebUser && composer test:integration -- --filt
   - `AuthenticatedPrincipal` (`final readonly`: `claims`, `login`, `usersSchools`, `hardfoot`) e interface `ApiAuthenticator` (`authenticate(?string $authorizationHeader): ?AuthenticatedPrincipal`), permitindo plugar o autenticador JWT real no `R3-API-03` e injetar autenticadores falsos nos testes.
 - **`Tag\Shared\Infrastructure\Yii\ApiWebUser extends WebUser` (`app/src/Shared/Infrastructure/Yii/ApiWebUser.php`):**
   - `init()` chama `CApplicationComponent::init()` diretamente (não abre sessão nem lê cookies);
-  - `getState()`, `setState()`, `hasState()` e `clearStates()` operam exclusivamente em array em memória (zero acesso a `$_SESSION`, zero `PHPSESSID`);
-  - `authenticateFromClaims(Claims $claims, LoginInfo $login, array $usersSchools = [], ?bool $hardfoot = null)` popula `__id`, `__name`, `loginInfos`, `school`, `year`, `usersSchools` (`list<SchoolRef>`, preservando `schoolRefs()`, `schoolOptions()` e `hasLegacySchools() === false`) e `hardfoot` (padrão `false`, confirmado em `SchoolIdentification::search()` L225 e `resultsmanagement`);
+  - `getState()`, `setState()`, `hasState()`, `clearStates()` e `getFlashes()` operam exclusivamente em array em memória (zero acesso a `$_SESSION`, zero `PHPSESSID`);
+  - `authenticateFromClaims(Claims $claims, LoginInfo $login, array $usersSchools = [], bool $hardfoot = true)` popula `__id`, `__name`, `loginInfos`, `school`, `year`, `usersSchools` (`list<SchoolRef>`, preservando `schoolRefs()`, `schoolOptions()` e `hasLegacySchools() === false`) e `hardfoot` (padrão `true` = fail-closed, conforme `UserIdentity` e `SchoolIdentification::search()` L225; `false` exige opt-in explícito);
   - `login()` e `logout()` lançam `LogicException`; `loginRequired()` lança `AccessDeniedException(..., 401)` (mapeada pela `ApiWebApplication` para HTTP 401 `application/problem+json`); `endForeignSession()` retorna `false`; `checkAccess()` consulta `authManager` pelo `loginInfos->id` com cache próprio limpo a cada `authenticateFromClaims()`.
 - **PSR-4 em `composer.json`:** adicionados `"Tag\\Api\\Controllers\\": "app/modules/api/controllers/"` e `"Tag\\Api\\": "app/modules/api/"`.
 - **Módulo `app/modules/api/` e `app/config/api.php`:**
-  - `Tag\Api\ApiModule` (`app/modules/api/ApiModule.php`) com `controllerNamespace = 'Tag\Api\Controllers'`, `defaultController = 'v1/ping'` e suporte a `setAuthenticator()` / resolução opcional no PHP-DI (`ContainerComponent::getContainer()->has(ApiAuthenticator::class)`);
-  - `Tag\Api\Controllers\ApiController` (`app/modules/api/controllers/ApiController.php`) estendendo `CController` e implementando `ApiResponseProvider`: `beforeAction()` autentica via `ApiAuthenticator` e exige login por padrão (`$requireAuth = true`); `readJson()` lê `CHttpRequest::getRawBody()` exigindo `Content-Type: application/json` (415) e JSON válido objeto/lista (400); `requireScope()` valida escopo nas claims (403); `requireRole(TRole)` consulta `authManager` em tempo real sem cache (403); `renderJson()` e `renderProblem()` devolvem `ApiResponse` sem jamais chamar `echo`, `exit` ou `Yii::app()->end()`;
+  - `Tag\Api\ApiModule` (`app/modules/api/ApiModule.php`) com `controllerNamespace = 'Tag\Api\Controllers'`, `defaultController = 'v1/ping'` e suporte a `setAuthenticator()` / resolução opcional no PHP-DI (`hasComponent('container')` + `ContainerComponent::getContainer()->has(ApiAuthenticator::class)`, deixando erros reais de DI propagarem para 500 + Sentry);
+  - `Tag\Api\Controllers\ApiController` (`app/modules/api/controllers/ApiController.php`) estendendo `CController` e implementando `ApiResponseProvider`: `beforeAction()` só executa `ApiAuthenticator` e exige login quando `$requireAuth === true` (permitindo rotas públicas como `POST /api/v1/oauth/token` com `Authorization: Basic` ou `auth/refresh`); `readJson()` lê `CHttpRequest::getRawBody()` exigindo `Content-Type: application/json` (415) e JSON válido objeto/lista (400); `requireScope()` valida escopo nas claims (403); `requireRole(TRole)` consulta `authManager` em tempo real sem cache (403); `renderJson()` e `renderProblem()` devolvem `ApiResponse` sem jamais chamar `echo`, `exit` ou `Yii::app()->end()`;
   - `Tag\Api\Controllers\v1\PingController` (`GET /api/v1/ping`, mantido como health autenticado de verificação do encadeamento);
   - `app/config/api.php` registra `'modules' => ['api' => ['class' => ApiModule::class]]`, a regra `['api/v1/ping/index', 'pattern' => 'api/v1/ping', 'verb' => 'GET']` e `ApiWebUser::class` no componente `user`.
 - **`tests/Integration/Shared/AccessPolicyCoverageTest.php`:** ignora `app/modules/api/controllers/` na checagem de herança de `app/components/Controller` (a API tem entrada e autenticação próprias e não é registrada em `app/config/main.php`, o que passou a ser garantido por teste em `ApiConfigTest`).
@@ -144,6 +144,7 @@ composer test:unit -- --filter ApiWebUser && composer test:integration -- --filt
 ### Pendências e issues sugeridas
 - `phpstan.src.neon` e `.php-cs-fixer.src.php` (fora do `write_scope` deste card) ainda listam apenas `app/src` nos seus caminhos padrão; acrescentar `app/modules/api` a ambos num card de infraestrutura/coordenador para que o CI rode automaticamente `phpstan.src.neon` e `.php-cs-fixer.src.php` sobre `app/modules/api` (neste card, `app/modules/api` foi validado explicitamente com nível max e 0 erros).
 - `UserContextFactory::create()` (fora do `write_scope`) ainda define `isMachine: false` e `scopes: []` fixos; no `R3-API-03`/`R3-API-05` adaptar `UserContextFactory` para ler `isMachine` e `scopes` quando `$user instanceof ApiWebUser`.
+- `ProblemDetails::DEFAULT_TITLES` (`app/src/Shared/Http/ProblemDetails.php`, fora do `write_scope`) ainda não mapeia `415 => 'Unsupported Media Type'`; acrescentar no próximo card que editar `app/src/Shared/Http/`.
 
 ### Riscos
 - **Card do coordenador (`composer.json`):** exige `composer dump-autoload` (ou rebuild da imagem Docker) no deploy para que `Tag\Api\ApiModule` e `Tag\Api\Controllers\*` sejam resolvidos pelo autoload do Composer.

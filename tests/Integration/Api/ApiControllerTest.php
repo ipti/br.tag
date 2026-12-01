@@ -186,6 +186,70 @@ final class ApiControllerTest extends TestCase
         );
     }
 
+    public function testReadJsonRejectsScalarJsonWith400(): void
+    {
+        $this->withApiApp(
+            rolesByUserId: [],
+            rawBody: '"texto"',
+            contentType: 'application/json',
+            callback: function (ApiWebApplication $app): void {
+                $controller = $this->createReadJsonProbe($app);
+
+                try {
+                    $controller->run('read');
+                    self::fail('Deveria rejeitar JSON escalar.');
+                } catch (CHttpException $e) {
+                    self::assertSame(400, $e->statusCode);
+                }
+            },
+        );
+    }
+
+    public function testPublicControllerSkipsAuthenticatorEvenWithBasicAuthorizationHeader(): void
+    {
+        $previousAuth = $_SERVER['HTTP_AUTHORIZATION'] ?? null;
+        $_SERVER['HTTP_AUTHORIZATION'] = 'Basic Y2xpZW50OnNlY3JldA==';
+
+        try {
+            $this->withApiApp(
+                rolesByUserId: [],
+                callback: function (ApiWebApplication $app): void {
+                    $module = $app->getModule('api');
+                    self::assertInstanceOf(ApiModule::class, $module);
+
+                    $module->setAuthenticator(new class () implements ApiAuthenticator {
+                        public function authenticate(?string $authorizationHeader): ?AuthenticatedPrincipal
+                        {
+                            throw new AccessDeniedException('Autenticador Bearer não deveria rodar em rota pública.', 401);
+                        }
+                    });
+
+                    $controller = new class ('oauth', $module) extends ApiController {
+                        protected bool $requireAuth = false;
+
+                        public function actionToken(): ApiResponse
+                        {
+                            return $this->renderJson(['token_type' => 'Bearer']);
+                        }
+                    };
+
+                    $controller->run('token');
+
+                    $response = $controller->pendingApiResponse();
+                    self::assertNotNull($response);
+                    self::assertSame(200, $response->status);
+                    self::assertSame('{"token_type":"Bearer"}', $response->body);
+                },
+            );
+        } finally {
+            if ($previousAuth !== null) {
+                $_SERVER['HTTP_AUTHORIZATION'] = $previousAuth;
+            } else {
+                unset($_SERVER['HTTP_AUTHORIZATION']);
+            }
+        }
+    }
+
     public function testReadJsonAllowsEmptyBodyWithoutContentType(): void
     {
         $this->withApiApp(

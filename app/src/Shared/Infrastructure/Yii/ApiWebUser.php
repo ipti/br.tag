@@ -13,6 +13,10 @@ use Tag\Shared\Auth\SchoolRef;
 use Tag\Shared\Exception\AccessDeniedException;
 
 use function array_key_exists;
+use function array_keys;
+use function str_starts_with;
+use function strlen;
+use function substr;
 
 /**
  * Usuário em memória da API (`/api/`): herda o contrato do `WebUser` sem tocar em `$_SESSION`,
@@ -50,14 +54,14 @@ class ApiWebUser extends WebUser
      * Popula os estados em memória a partir das claims e da identidade resolvida para o request atual.
      *
      * @param list<SchoolRef> $usersSchools escolas autorizadas (contrato `SchoolRef` herdado do `WebUser`)
-     * @param bool|null       $hardfoot     restrição por escola lida em `SchoolIdentification::search()` e
-     *                                      `resultsmanagement` (padrão `false` quando não informado)
+     * @param bool            $hardfoot     restrição por escola lida em `SchoolIdentification::search()` e
+     *                                      `resultsmanagement` (padrão `true` = fail-closed; `false` exige opt-in explícito)
      */
     public function authenticateFromClaims(
         Claims $claims,
         LoginInfo $login,
         array $usersSchools = [],
-        ?bool $hardfoot = null,
+        bool $hardfoot = true,
     ): void {
         $this->clearStates();
 
@@ -68,7 +72,7 @@ class ApiWebUser extends WebUser
         $this->setState('school', $claims->school);
         $this->setState('year', $claims->year);
         $this->setState(self::SCHOOLS_STATE, $usersSchools);
-        $this->setState('hardfoot', $hardfoot ?? false);
+        $this->setState('hardfoot', $hardfoot);
     }
 
     public function claims(): ?Claims
@@ -127,6 +131,37 @@ class ApiWebUser extends WebUser
         $this->states = [];
         $this->claims = null;
         $this->apiAccessCache = [];
+    }
+
+    /**
+     * Lê mensagens flash exclusivamente da memória, evitando o `array_keys($_SESSION)` herdado de `CWebUser`.
+     *
+     * @param bool $delete
+     *
+     * @return array<string, mixed>
+     */
+    public function getFlashes($delete = true): array
+    {
+        $prefix = self::FLASH_KEY_PREFIX;
+        $prefixLength = strlen($prefix);
+        $flashes = [];
+
+        foreach (array_keys($this->states) as $key) {
+            if (!str_starts_with($key, $prefix)) {
+                continue;
+            }
+
+            $flashes[substr($key, $prefixLength)] = $this->states[$key];
+            if ($delete) {
+                unset($this->states[$key]);
+            }
+        }
+
+        if ($delete && $flashes !== []) {
+            unset($this->states[self::FLASH_COUNTERS]);
+        }
+
+        return $flashes;
     }
 
     /**

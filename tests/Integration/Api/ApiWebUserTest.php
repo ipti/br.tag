@@ -61,12 +61,15 @@ final class ApiWebUserTest extends TestCase
             self::assertTrue($user->hasState('custom'));
             self::assertSame('valor', $user->getState('custom'));
             $user->setFlash('error', 'Sem permissão.');
-            self::assertSame('Sem permissão.', $user->getFlash('error'));
+            $user->setFlash('info', 'Aviso.');
+            self::assertSame(['error' => 'Sem permissão.', 'info' => 'Aviso.'], $user->getFlashes(false));
+            self::assertSame(['error' => 'Sem permissão.', 'info' => 'Aviso.'], $user->getFlashes(true));
+            self::assertSame([], $user->getFlashes(false));
 
             $user->setState('custom', null);
             self::assertFalse($user->hasState('custom'));
             self::assertSame('padrao', $user->getState('custom', 'padrao'));
-            self::assertFalse(isset($_SESSION), 'setState/setFlash não podem criar $_SESSION.');
+            self::assertFalse(isset($_SESSION), 'setState/setFlash/getFlashes não podem criar $_SESSION.');
         } finally {
             if ($previousSession !== null) {
                 $_SESSION = $previousSession;
@@ -102,7 +105,7 @@ final class ApiWebUserTest extends TestCase
         self::assertSame(17, $user->loginInfos->id);
         self::assertSame('28000001', $user->school);
         self::assertSame(2026, $user->year);
-        self::assertFalse($user->hardfoot);
+        self::assertTrue($user->hardfoot, 'Padrão de hardfoot precisa ser fail-closed (true).');
         self::assertFalse($user->hasLegacySchools());
         self::assertSame($schools, $user->schoolRefs());
 
@@ -111,15 +114,15 @@ final class ApiWebUserTest extends TestCase
         self::assertSame(['Escola Municipal A', 'Escola Municipal B'], array_values($options));
         self::assertFalse($user->endForeignSession());
 
-        // Reautenticar limpa o estado anterior e atualiza hardfoot quando fornecido.
+        // Reautenticar limpa o estado anterior e permite opt-in explícito de hardfoot=false.
         $secondClaims = new Claims(subject: 'client:9', kind: SubjectKind::Client, scopes: ['read']);
         $secondLogin = new LoginInfo(99, 'api-client-9', 'Cliente M2M');
-        $user->authenticateFromClaims($secondClaims, $secondLogin, [], true);
+        $user->authenticateFromClaims($secondClaims, $secondLogin, [], false);
 
         self::assertSame(99, $user->loginInfos->id);
         self::assertNull($user->getState('school'));
         self::assertNull($user->getState('year'));
-        self::assertTrue($user->hardfoot);
+        self::assertFalse($user->hardfoot);
         self::assertSame([], $user->schoolRefs());
     }
 

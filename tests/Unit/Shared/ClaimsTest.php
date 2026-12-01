@@ -65,6 +65,13 @@ final class ClaimsTest extends TestCase
         new Claims(subject: 'user:1', kind: SubjectKind::User, school: '  ');
     }
 
+    public function testRejectsEmptySessionId(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        new Claims(subject: 'user:1', kind: SubjectKind::User, sessionId: '   ');
+    }
+
     public function testRejectsEmptyScope(): void
     {
         $this->expectException(InvalidArgumentException::class);

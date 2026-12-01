@@ -33,7 +33,7 @@ use const JSON_THROW_ON_ERROR;
  *
  * Contratos:
  * - exige autenticação por padrão (`$requireAuth = true`), populando `ApiWebUser` via `ApiAuthenticator`;
- * - nunca chama `echo`, `exit` nem `Yii::app()->end()`: devolve `ApiResponse` para a `ApiWebApplication` emitir;
+ * - nunca escreve direto na saída nem encerra o processo (`echo`/`exit`/`end`): devolve `ApiResponse` para a `ApiWebApplication` emitir;
  * - lê corpo JSON estritamente via `CHttpRequest::getRawBody()` exigindo `Content-Type: application/json`;
  * - autoriza escopos nas claims (`requireScope`) e papéis em tempo real no `authManager` (`requireRole`).
  */
@@ -56,7 +56,7 @@ abstract class ApiController extends CController implements ApiResponseProvider
         $this->pendingResponse = null;
 
         $user = $this->apiUser();
-        if ($user->getIsGuest()) {
+        if ($this->requireAuth && $user->getIsGuest()) {
             $module = $this->getModule();
             $authenticator = $module instanceof ApiModule ? $module->authenticator() : null;
             if ($authenticator !== null) {

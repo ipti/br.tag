@@ -7,7 +7,6 @@ namespace Tag\Api;
 use CWebModule;
 use Tag\Shared\Auth\ApiAuthenticator;
 use Tag\Shared\Infrastructure\Yii\ContainerComponent;
-use Throwable;
 use Yii;
 
 /**
@@ -35,13 +34,14 @@ class ApiModule extends CWebModule
             return $this->authenticator;
         }
 
-        try {
-            $container = Yii::app()->getComponent('container');
-            if ($container instanceof ContainerComponent && $container->getContainer()->has(ApiAuthenticator::class)) {
-                return $container->get(ApiAuthenticator::class);
-            }
-        } catch (Throwable) {
-            // Sem autenticador configurado (ex.: antes do R3-API-03): trata como não autenticado.
+        $app = Yii::app();
+        if (!$app->hasComponent('container')) {
+            return null;
+        }
+
+        $container = $app->getComponent('container');
+        if ($container instanceof ContainerComponent && $container->getContainer()->has(ApiAuthenticator::class)) {
+            return $container->get(ApiAuthenticator::class);
         }
 
         return null;

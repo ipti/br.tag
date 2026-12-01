@@ -7,7 +7,7 @@
  * - substitui `urlManager` inteiro por formato `path`, `useStrictParsing`, `routeVar` neutro e regras REST;
  * - remove gii, módulos web e `application.controllers.*` dos imports;
  * - remove `session` (sem PHPSESSID) e substitui `request` por `CHttpRequest` sem CSRF nem cookie validation;
- * - aponta `user` para `ApiWebUser` (instanciação preguiçosa; classe nasce no R3-API-02);
+ * - aponta `user` para `ApiWebUser` (estados em memória, sem sessão nem PHPSESSID);
  * - protege `sentry.options.before_send` contra `user`/`loginInfos` nulos e remove rotas de log HTML.
  */
 $main = require __DIR__ . '/main.php';

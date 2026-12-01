@@ -10,15 +10,18 @@ use Tag\Api\ApiModule;
 use Tag\Shared\Infrastructure\Yii\ApiWebUser;
 use Tag\Tests\Support\YiiTestBootstrapper;
 
+use function basename;
 use function define;
 use function defined;
 use function dirname;
 use function file_get_contents;
-use function glob;
 use function in_array;
+use function is_dir;
 use function preg_match;
+use function scandir;
 use function serialize;
 use function str_contains;
+use function str_ends_with;
 
 final class ApiConfigTest extends TestCase
 {
@@ -111,17 +114,52 @@ final class ApiConfigTest extends TestCase
         self::assertArrayNotHasKey('api', $main['modules'], 'O módulo api não pode ser registrado no app web (main.php).');
         self::assertFalse(in_array('api', $main['modules'], true), 'O módulo api não pode ser listado no app web (main.php).');
 
-        $found = glob($root . '/app/modules/api/controllers/*/*Controller.php');
-        $versionedControllers = $found !== false ? $found : [];
-        self::assertNotSame([], $versionedControllers);
-        foreach ($versionedControllers as $file) {
+        $controllers = self::collectPhpControllers($root . '/app/modules/api/controllers');
+        self::assertNotSame([], $controllers);
+
+        foreach ($controllers as $file) {
             $source = (string) file_get_contents($file);
+            self::assertFalse(str_contains($source, 'Yii::app()->end('), 'Controller da API não pode chamar Yii::app()->end(): ' . $file);
+
+            if (basename($file) === 'ApiController.php') {
+                continue;
+            }
+
             self::assertSame(
                 1,
                 preg_match('/^\s*(?:abstract\s+|final\s+)?class\s+\w+\s+extends\s+ApiController\b/m', $source),
                 'Todo controller de endpoint da API precisa estender ApiController: ' . $file,
             );
-            self::assertFalse(str_contains($source, 'Yii::app()->end('), 'Controller da API não pode chamar Yii::app()->end(): ' . $file);
         }
+    }
+
+    /**
+     * Varredura recursiva com `scandir()` (evita perda silenciosa do `RecursiveDirectoryIterator` no virtiofs).
+     *
+     * @return list<string>
+     */
+    private static function collectPhpControllers(string $dir): array
+    {
+        $entries = scandir($dir);
+        if ($entries === false) {
+            return [];
+        }
+
+        $files = [];
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            $path = $dir . '/' . $entry;
+            if (is_dir($path)) {
+                foreach (self::collectPhpControllers($path) as $nested) {
+                    $files[] = $nested;
+                }
+            } elseif (str_ends_with($entry, 'Controller.php')) {
+                $files[] = $path;
+            }
+        }
+
+        return $files;
     }
 }
