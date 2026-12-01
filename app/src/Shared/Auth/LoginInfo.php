@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Tag\Shared\Auth;
 
-use Users;
-
-use function is_string;
-
 /**
  * O que a sessão web guarda sobre quem fez login (estado `loginInfos` do `user`).
  *
@@ -32,19 +28,5 @@ final class LoginInfo
         public string $username,
         public string $name,
     ) {
-    }
-
-    public static function fromRecord(Users $record): self
-    {
-        /** @var int|string $id */
-        $id = $record->getAttribute('id');
-        $username = $record->getAttribute('username');
-        $name = $record->getAttribute('name');
-
-        return new self(
-            $id,
-            is_string($username) ? $username : '',
-            is_string($name) ? $name : '',
-        );
     }
 }

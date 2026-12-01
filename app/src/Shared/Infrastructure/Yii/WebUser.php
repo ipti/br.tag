@@ -8,10 +8,12 @@ use CWebUser;
 use IAuthManager;
 use LogicException;
 use Tag\Shared\Auth\LoginInfo;
+use Tag\Shared\Auth\SchoolRef;
 use Yii;
 
 use function defined;
 use function hash;
+use function is_array;
 use function is_string;
 
 /**
@@ -29,6 +31,9 @@ class WebUser extends CWebUser
 {
     /** Nome do estado que guarda o tenant onde o login foi feito. */
     public const TENANT_STATE = 'tenant';
+
+    /** Nome do estado que guarda as escolas do usuário (lista de `SchoolRef`). */
+    public const SCHOOLS_STATE = 'usersSchools';
 
     /** @var array<string, bool> */
     private array $accessCache = [];
@@ -67,14 +72,76 @@ class WebUser extends CWebUser
     }
 
     /**
-     * Encerra a sessão se ela foi aberta em outro tenant (o estado `tenant` não bate). O prefixo das chaves já isola
-     * os tenants, então na prática isto é a segunda trava.
+     * A sessão guarda as escolas no formato antigo (registros do ActiveRecord em vez de `SchoolRef`)?
+     *
+     * Acontece com quem entrou antes desta versão e continua logado. Esses objetos ficam desatualizados e prendem a
+     * sessão às classes do legado, então a sessão não é aproveitada.
+     */
+    public function hasLegacySchools(): bool
+    {
+        $schools = $this->getState(self::SCHOOLS_STATE, []);
+        if (!is_array($schools)) {
+            return true;
+        }
+
+        foreach ($schools as $school) {
+            if (!$school instanceof SchoolRef) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Escolas a que o usuário tem acesso, na ordem em que o login as gravou.
+     *
+     * @return list<SchoolRef>
+     */
+    public function schoolRefs(): array
+    {
+        $schools = $this->getState(self::SCHOOLS_STATE, []);
+        $refs = [];
+        if (is_array($schools)) {
+            foreach ($schools as $school) {
+                if ($school instanceof SchoolRef) {
+                    $refs[] = $school;
+                }
+            }
+        }
+
+        return $refs;
+    }
+
+    /**
+     * As escolas do usuário como opções de lista: INEP => nome.
+     *
+     * @return array<string, string>
+     */
+    public function schoolOptions(): array
+    {
+        $options = [];
+        foreach ($this->schoolRefs() as $school) {
+            $options[$school->inep] = $school->name;
+        }
+
+        return $options;
+    }
+
+    /**
+     * Encerra a sessão que não pode ser aproveitada: a aberta em outro tenant (o estado `tenant` não bate) e a que
+     * ainda guarda as escolas no formato antigo. O prefixo das chaves já isola os tenants, então na prática a
+     * primeira regra é a segunda trava.
      *
      * @return bool true se a sessão foi encerrada
      */
     public function endForeignSession(): bool
     {
-        if ($this->getIsGuest() || $this->belongsToCurrentTenant()) {
+        if ($this->getIsGuest()) {
+            return false;
+        }
+
+        if ($this->belongsToCurrentTenant() && !$this->hasLegacySchools()) {
             return false;
         }
 

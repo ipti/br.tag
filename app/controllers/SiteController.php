@@ -206,16 +206,9 @@ class SiteController extends Controller
             $candidate = $_POST['SchoolIdentification']['inep_id'];
         }
 
-        $usersSchools = Yii::app()->user->getState('usersSchools', []);
         $allowedSchools = [];
-        if (is_array($usersSchools)) {
-            foreach ($usersSchools as $item) {
-                if ($item instanceof SchoolIdentification) {
-                    $allowedSchools[] = (string) $item->inep_id;
-                } elseif ($item instanceof UsersSchool) {
-                    $allowedSchools[] = (string) $item->school_fk;
-                }
-            }
+        foreach (Yii::app()->user->schoolRefs() as $school) {
+            $allowedSchools[] = $school->inep;
         }
 
         if ($candidate === null || !in_array($candidate, $allowedSchools, true)) {

@@ -16,7 +16,7 @@ if (TagUtils::checkAccess(['admin', 'nutritionist', 'reader'])) {
     $selectSchool = CHtml::activeDropDownList(
         SchoolIdentification::model(),
         'inep_id',
-        Chtml::listData(Yii::app()->user->usersSchools, 'inep_id', 'name'),
+        Yii::app()->user->schoolOptions(),
         ['empty' => 'Selecione a escola', 'class' => 'select-school', 'id2' => 'school', 'options' => [Yii::app()->user->school => ['selected' => true]]]
     );
 } else {
@@ -37,7 +37,7 @@ if (TagUtils::checkAccess(['admin', 'nutritionist', 'reader'])) {
         $selectSchool = CHtml::activeDropDownList(
             UsersSchool::model(),
             'school_fk',
-            Chtml::listData(Yii::app()->user->usersSchools, 'school_fk', 'schoolFk.name'),
+            Yii::app()->user->schoolOptions(),
             [
                 'empty' => 'Selecione a escola',
                 'class' => 'select-school',

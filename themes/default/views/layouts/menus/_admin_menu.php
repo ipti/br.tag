@@ -28,7 +28,7 @@ $menuItems = [
     [
         'label' => 'Escola',
         'url' => function () {
-            return (count(Yii::app()->user->usersSchools) == 1)
+            return (count(Yii::app()->user->schoolRefs()) == 1)
             ? ['school/school/update', ['id' => Yii::app()->user->school]]
             : ['school/school/index'];
         },

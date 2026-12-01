@@ -49,7 +49,7 @@ $form = $this->beginWidget('CActiveForm', [
             <?php echo $form->dropDownList(
     $requestSchoolModel,
     'school_fk',
-    Chtml::listData(Yii::app()->user->usersSchools, 'inep_id', 'name'),
+    Yii::app()->user->schoolOptions(),
     [
         'id' => 'requestSchools',
         'multiple' => true,

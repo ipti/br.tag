@@ -1,5 +1,7 @@
 <?php
 
+use Tag\Shared\Auth\SchoolScope;
+
 class MovementController extends Controller
 {
     public function filters()
@@ -101,15 +103,19 @@ class MovementController extends Controller
         $model->user_id = Yii::app()->user->loginInfos->id;
         $model->date = date('Y-m-d');
 
-        if (Yii::app()->user->checkAccess('manager')) {
-            $model->school_inep_fk = Yii::app()->user->school;
+        // O gerente só dá saída na escola da sessão: o formulário vem pré-preenchido, mas quem decide é o servidor.
+        $isManager = Yii::app()->user->checkAccess('manager');
+        $sessionSchool = Yii::app()->user->school;
+        $sessionSchool = is_scalar($sessionSchool) ? (string) $sessionSchool : null;
+
+        if ($isManager) {
+            $model->school_inep_fk = $sessionSchool;
         }
 
         if (isset($_POST['InventoryMovement'])) {
             $model->attributes = $_POST['InventoryMovement'];
-            if (empty($model->school_inep_fk)) {
-                $model->school_inep_fk = null;
-            }
+            $postedSchool = is_scalar($model->school_inep_fk) ? (string) $model->school_inep_fk : null;
+            $model->school_inep_fk = SchoolScope::resolve($isManager, $sessionSchool, $postedSchool);
 
             // Check availability
             $stock = InventoryStock::model()->find(
