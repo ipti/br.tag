@@ -7,9 +7,9 @@ namespace Tag\Shared\Infrastructure\Yii;
 use CAuthItem;
 use CWebUser;
 use IAuthManager;
+use Tag\Shared\Auth\LoginInfo;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\AccessDeniedException;
-use Users;
 use Yii;
 
 use function array_keys;
@@ -22,8 +22,8 @@ use function trim;
 /**
  * Monta o UserContext da sessão web a partir de `Yii::app()->user` e do RBAC (`authManager`).
  *
- * Lê os mesmos estados que o `UserIdentity` grava no login (`loginInfos`, `school`) e o `year`, e devolve só o
- * necessário. A senha (hash em `loginInfos`) nunca é copiada.
+ * Lê os mesmos estados que o `UserIdentity` grava no login (`loginInfos`, um `LoginInfo`, e `school`) e o `year`, e
+ * devolve só o necessário. Uma sessão antiga, com o registro `Users` em `loginInfos`, é recusada.
  */
 final class UserContextFactory
 {
@@ -49,13 +49,13 @@ final class UserContextFactory
         }
 
         $loginInfos = $user->getState('loginInfos');
-        if (!$loginInfos instanceof Users) {
+        if (!$loginInfos instanceof LoginInfo) {
             throw new AccessDeniedException('Sessão inválida: faça login novamente.');
         }
 
         // O id pode vir como string (o PDO com `emulatePrepare` devolve inteiros como texto).
-        $rawId = $loginInfos->getAttribute('id');
-        if (!is_int($rawId) && !(is_string($rawId) && ctype_digit($rawId))) {
+        $rawId = $loginInfos->id;
+        if (is_string($rawId) && !ctype_digit($rawId)) {
             throw new AccessDeniedException('Sessão inválida: faça login novamente.');
         }
 

@@ -85,7 +85,7 @@ namespace {
      * Estados do TAG:
      * @property mixed $school inep da escola da sessão
      * @property mixed $year ano letivo da sessão
-     * @property Users $loginInfos registro do usuário logado
+     * @property \Tag\Shared\Auth\LoginInfo $loginInfos id, username e name de quem fez login
      * @property array<int, mixed> $usersSchools escolas do usuário
      * @property bool $hardfoot
      * @property string $version
@@ -138,6 +138,13 @@ namespace {
 namespace Websupport\YiiSentry {
 
     class Client
+    {
+    }
+}
+
+namespace Tag\Shared\Auth {
+
+    class LoginInfo
     {
     }
 }
