@@ -929,13 +929,12 @@ class CensoController extends Controller
             }
         }
 
-
         $alternanciaRestrictedStages = [1, 2, 3, 14, 15, 16, 17, 18, 56];
         if ($associatedStageId > 0 && !in_array($associatedStageId, $alternanciaRestrictedStages) && $column['is_alternance'] === null) {
             array_push($log, ['is_alternance' => 'O campo "Turma de Formacao por Alternancia" deve ser preenchido para esta etapa (Censo 2026, Registro 20, campo 29).']);
         }
 
-        if ($associatedStageId > 0 && !in_array($associatedStageId, [1, 2, 3]) && $column['organization_form'] === null && $column['schooling'] == "1") {
+        if ($associatedStageId > 0 && !in_array($associatedStageId, [1, 2, 3]) && $column['organization_form'] === null && $column['schooling'] == '1') {
             array_push($log, ['organization_form' => 'O campo "Forma de Organizacao" deve ser preenchido para esta etapa (Censo 2026, Registro 20, campo 28).']);
         }
 
@@ -1710,59 +1709,52 @@ class CensoController extends Controller
     public function actionExportWithoutInepid()
     {
         $year = Yii::app()->user->year;
-        $sql = "SELECT DISTINCT si.id,si.school_inep_id_fk ,sd.cpf,sd.civil_register_enrollment_number,sd.nis, si.inep_id , si.name , si.birthday , si.filiation_1 , si.filiation_2 , si.edcenso_uf_fk , si.edcenso_city_fk
+        $sql = 'SELECT DISTINCT si.id,si.school_inep_id_fk ,sd.cpf,sd.civil_register_enrollment_number,sd.nis, si.inep_id , si.name , si.birthday , si.filiation_1 , si.filiation_2 , si.edcenso_uf_fk , si.edcenso_city_fk
 			FROM (student_enrollment as se join classroom as c on se.classroom_fk = c.id ) join student_identification as si on se.student_fk = si.id
 			JOIN student_documents_and_address as sd on(si.id=sd.id)
-			where c.school_year = $year order by si.name";
-        $sql2 = "SELECT DISTINCT id.id, id.school_inep_id_fk , id.inep_id , id.name , id.birthday_date as birthday , id.filiation_1 , id.filiation_2 , id.edcenso_uf_fk , id.edcenso_city_fk
+			where c.school_year = :year order by si.name';
+        $sql2 = 'SELECT DISTINCT id.id, id.school_inep_id_fk , id.inep_id , id.name , id.birthday_date as birthday , id.filiation_1 , id.filiation_2 , id.edcenso_uf_fk , id.edcenso_city_fk
                 FROM (instructor_teaching_data as it join classroom as c on it.classroom_id_fk = c.id ) join instructor_identification as id on it.instructor_fk = id.id
-                where c.school_year = $year order by id.name";
-        $instructors = Yii::app()->db->createCommand($sql2)->queryAll();
-        $students = Yii::app()->db->createCommand($sql)->queryAll();
+                where c.school_year = :year order by id.name';
+        // O ano vem da sessão (escolhido no login): vai por parâmetro, não concatenado na consulta
+        $instructors = Yii::app()->db->createCommand($sql2)->queryAll(true, [':year' => $year]);
+        $students = Yii::app()->db->createCommand($sql)->queryAll(true, [':year' => $year]);
 
         if (count($students) == 0) {
             echo 'N&atilde;o h&aacute; alunos cadastrados nesta escola no ano de ' . $year;
         } else {
-            $fileName = 'inepid.txt';
-            $fileDir = './app/export/' . $fileName;
-            $file = fopen($fileDir, 'w');
-            $linha = $this->mountItemExport($students);
-            fwrite($file, $linha);
-            $linha = $this->mountItemExport($instructors);
-            fwrite($file, $linha);
-            fclose($file);
-            header('Content-Description: File Transfer');
-            header('Content-Type: application/octet-stream');
-            header($this->concatContentDispositionAttachmentFileName($fileName));
-            header('Expires: 0');
-            header('Cache-Control: must-revalidate');
-            header('Pragma: public');
-            header($this->concatContentLength(filesize($fileDir)));
-            readfile($fileDir);
+            // R0-INFRA-05: o conteúdo sai da memória, sem gravar na pasta de exports do app (a mesma sequência de cabeçalhos e corpo de antes)
+            $content = $this->mountItemExport($students) . $this->mountItemExport($instructors);
+            $this->outputDownload('inepid.txt', $content);
         }
 
         if (count($instructors) == 0) {
             echo 'N&atilde;o h&aacute; professores cadastrados nesta escola no ano de ' . $year;
         } else {
-            $fileName = date('Y-i-d') . '_instructors_without_inep_id.txt';
-            $fileDir = './app/export/' . $fileName;
-            $file = fopen($fileDir, 'w');
-
-            fclose($file);
-            header('Content-Description: File Transfer');
-            header('Content-Type: application/octet-stream');
-            header($this->concatContentDispositionAttachmentFileName($fileName));
-            header('Expires: 0');
-            header('Cache-Control: must-revalidate');
-            header('Pragma: public');
-            header($this->concatContentLength(filesize($fileDir)));
-            readfile($fileDir);
+            // O arquivo desta parte sempre foi criado vazio: continua sendo enviado vazio (agora sem tocar no disco).
+            $this->outputDownload(date('Y-i-d') . '_instructors_without_inep_id.txt', '');
         }
     }
 
     private function concatContentDispositionAttachmentFileName($fileName)
     {
         return 'Content-Disposition: attachment; filename="' . $fileName . '"';
+    }
+
+    /**
+     * Cabeçalhos de download e corpo, a partir da memória (R0-INFRA-05): o export de pessoas não é mais gravado em
+     * a pasta de exports do app. Não encerra a requisição (actionExportWithoutInepid envia duas partes em sequência, como antes).
+     */
+    private function outputDownload(string $fileName, string $content): void
+    {
+        header('Content-Description: File Transfer');
+        header('Content-Type: application/octet-stream');
+        header($this->concatContentDispositionAttachmentFileName($fileName));
+        header('Expires: 0');
+        header('Cache-Control: must-revalidate');
+        header('Pragma: public');
+        header($this->concatContentLength(strlen($content)));
+        echo $content;
     }
 
     private function concatContentLength($fileSize)
@@ -1861,7 +1853,7 @@ class CensoController extends Controller
             $ordens = EdcensoAlias::model()->findAllByAttributes(['register' => $register]);
             foreach ($ordens as $ord) {
                 $evalin = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][' . $ord->corder . '] = "' . $ord->default . '";';
-                eval ($evalin);
+                eval($evalin);
             }
         } elseif ($register == 20) {
             $pos = 'c';
@@ -1874,7 +1866,7 @@ class CensoController extends Controller
             if ($reg == 60) {
                 foreach ($ordens as $ord) {
                     $evalin = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][' . $ord->corder . '] = "' . $ord->default . '";';
-                    eval ($evalin);
+                    eval($evalin);
                 }
             }
         } elseif ($register == 30 || $register == 40 || $register == 50) {
@@ -1885,7 +1877,7 @@ class CensoController extends Controller
             if ($reg == 30) {
                 foreach ($ordens as $ord) {
                     $evalin = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][' . $ord->corder . '] = "' . $ord->default . '";';
-                    eval ($evalin);
+                    eval($evalin);
                 }
             }
         } elseif ($register == 80) {
@@ -1899,7 +1891,7 @@ class CensoController extends Controller
             $ordens = EdcensoAlias::model()->findAllByAttributes(['register' => $register]);
             foreach ($ordens as $ord) {
                 $evalin = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][' . $ord->corder . '] = "' . $ord->default . '";';
-                eval ($evalin);
+                eval($evalin);
             }
         }
         $attributes = $this->fixMistakesExport($reg, $attributes);
@@ -1908,13 +1900,13 @@ class CensoController extends Controller
             if (isset($ordem->corder)) {
                 if (($reg == 70 || $reg == 40) && $key == 'edcenso_city_fk') {
                     $eval = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][44] = "' . $attr . '";';
-                    eval ($eval);
+                    eval($eval);
                 } elseif (($reg == 60 || $reg == 30) && $key == 'edcenso_city_fk') {
                     $eval = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][15] = "' . $attr . '";';
-                    eval ($eval);
+                    eval($eval);
                 } else {
                     $eval = '$this->tmpexp["' . $pos . '"][' . $attributes['id'] . '][' . $ordem->corder . '] = "' . $attr . '";';
-                    eval ($eval);
+                    eval($eval);
                 }
             }
         }
@@ -2737,21 +2729,14 @@ class CensoController extends Controller
             return $this->redirect(['index']);
         }
 
-        $fileDir = Yii::app()->basePath . '/export/' . date('Y_') . Yii::app()->user->school . '.TXT';
-
-        Yii::import('ext.FileManager.fileManager');
-        $fm = new fileManager();
+        // R0-INFRA-05: resposta única, sem gravar o arquivo (com dados de pessoas) na pasta de exports do app.
         $export = EducacensoRegisterFormatter::encodeOutput($export);
-        $result = $fm->write($fileDir, $export);
 
-        if ($result) {
-            $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
-            Log::model()->saveAction('educacenso', Yii::app()->user->school, 'E', $school->name);
-            return $this->redirect(['index', 'exported' => 1]);
-        }
+        $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
+        Log::model()->saveAction('educacenso', Yii::app()->user->school, 'E', $school->name);
 
-        Yii::app()->user->setFlash('error', Yii::t('default', 'Houve algum erro na ExportaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o.'));
-        return $this->redirect(['index']);
+        $this->outputDownload(date('Y_') . Yii::app()->user->school . '.TXT', $export);
+        Yii::app()->end();
     }
 
     public function actionExportIdentification($withoutCertificates = false)
@@ -2760,56 +2745,27 @@ class CensoController extends Controller
         $educacenso = new Educacenso();
         $export = $educacenso->exportarIdentification((bool) $withoutCertificates);
 
-        $fileDir = Yii::app()->basePath . '/export/' . date('Y_') . Yii::app()->user->school . '_IDENTIFICACAO.TXT';
+        // R0-INFRA-05: resposta única, sem gravar o arquivo (com dados de pessoas) na pasta de exports do app.
+        $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
+        Log::model()->saveAction('educacenso', Yii::app()->user->school, 'E', $school->name);
 
-        Yii::import('ext.FileManager.fileManager');
-        $fm = new fileManager();
-        $result = $fm->write($fileDir, $export);
-
-        if ($result) {
-            $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
-            Log::model()->saveAction('educacenso', Yii::app()->user->school, 'E', $school->name);
-            return $this->redirect(['index', 'exportedIdentification' => 1]);
-        }
-
-        Yii::app()->user->setFlash('error', Yii::t('default', 'Houve algum erro na ExportaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o.'));
-        return $this->redirect(['index']);
+        $this->outputDownload(date('Y_') . Yii::app()->user->school . '_IDENTIFICACAO.TXT', $export);
+        Yii::app()->end();
     }
 
+    /**
+     * O export não fica mais guardado no servidor (R0-INFRA-05): actionExport já envia o arquivo na resposta.
+     * A action continua existindo só para não mudar a lista de rotas (baseline de acesso) e responde 410.
+     */
     public function actionDownloadExportFile()
     {
-        $fileDir = Yii::app()->basePath . '/export/' . date('Y_') . Yii::app()->user->school . '.TXT';
-        if (file_exists($fileDir)) {
-            header('Content-Description: File Transfer');
-            header('Content-Type: application/octet-stream');
-            header($this->concatContentDispositionAttachmentFileName(basename($fileDir)));
-            header('Expires: 0');
-            header('Cache-Control: must-revalidate');
-            header('Pragma: public');
-            header($this->concatContentLength(filesize($fileDir)));
-            readfile($fileDir);
-        } else {
-            Yii::app()->user->setFlash('error', Yii::t('default', 'Arquivo de exportaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o nÃƒÆ’Ã‚Â£o encontrado!!! Tente exportar novamente.'));
-            $this->render('index');
-        }
+        throw new CHttpException(410, 'O arquivo de exportação agora é baixado direto ao exportar. Exporte novamente.');
     }
 
+    /** Igual a actionDownloadExportFile, para o arquivo de identificação. */
     public function actionDownloadExportFileIdentification()
     {
-        $fileDir = Yii::app()->basePath . '/export/' . date('Y_') . Yii::app()->user->school . '_IDENTIFICACAO.TXT';
-        if (file_exists($fileDir)) {
-            header('Content-Description: File Transfer');
-            header('Content-Type: application/octet-stream');
-            header($this->concatContentDispositionAttachmentFileName(basename($fileDir)));
-            header('Expires: 0');
-            header('Cache-Control: must-revalidate');
-            header('Pragma: public');
-            header($this->concatContentLength(filesize($fileDir)));
-            readfile($fileDir);
-        } else {
-            Yii::app()->user->setFlash('error', Yii::t('default', 'Arquivo de exportaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o nÃƒÆ’Ã‚Â£o encontrado!!! Tente exportar novamente.'));
-            $this->render('index');
-        }
+        throw new CHttpException(410, 'O arquivo de exportação agora é baixado direto ao exportar. Exporte novamente.');
     }
 
     public function actionInitialImport()

@@ -127,12 +127,26 @@
             return 'Content-Disposition: attachment; filename="' . $fileName . '"';
         }
 
+        /**
+         * Envia o export como download direto, a partir da memória: nada é gravado no disco (nem em app/ nem em /tmp)
+         * (R0-INFRA-05). O arquivo tem dados de pessoas e antes ficava no disco do app depois da exportação.
+         */
+        private function sendExportDownload(string $fileName, string $content): void
+        {
+            header('Content-Description: File Transfer');
+            header('Content-Type: application/octet-stream');
+            header($this->concatContentDisposionFileName($fileName));
+            header('Expires: 0');
+            header('Cache-Control: must-revalidate');
+            header('Pragma: public');
+            header($this->concatContentLength(strlen($content)));
+            echo $content;
+            Yii::app()->end();
+        }
+
         public function actionExportStudentIdentify()
         {
-            $fileDir = Yii::app()->basePath . '/export/alunos-' . date('Y_') . Yii::app()->user->school . '.TXT';
-
-            Yii::import('ext.FileManager.fileManager');
-            $fm = new fileManager();
+            $fileName = 'alunos-' . date('Y_') . Yii::app()->user->school . '.TXT';
 
             $export = '';
 
@@ -155,18 +169,13 @@
                 . "|\n";
             }
 
-            $result = $fm->write($fileDir, $export);
-            if ($result) {
-                Yii::app()->user->setFlash('success', Yii::t('default', 'Exportação dos Alunos Concluida com Sucesso.'));
-            } else {
-                Yii::app()->user->setFlash('error', Yii::t('default', 'Houve algum erro na Exportação dos Alunos.'));
-            }
-
-            $this->render('index');
+            $this->sendExportDownload($fileName, $export);
         }
 
         /**
          * Generate the ExportFile.
+         * Gera o arquivo de exportação e o envia como download (resposta única; antes gravava na pasta de exports do app e
+         * pedia um segundo passo, actionDownloadExportFile).
          * @return redirecrToIndex - Return to the index page with a FlashMenssage
          */
         public function actionExport()
@@ -311,19 +320,7 @@
                 }
             }
 
-            $fileDir = Yii::app()->basePath . '/export/' . date('Y_') . Yii::app()->user->school . '.TXT';
-
-            Yii::import('ext.FileManager.fileManager');
-            $fm = new fileManager();
-            $result = $fm->write($fileDir, $export);
-
-            if ($result) {
-                Yii::app()->user->setFlash('success', Yii::t('default', 'Exportação Concluida com Sucesso.<br><a href="/admin/downloadexportfile" class="btn btn-mini" target="_blank"><i class="icon-download-alt"></i>Clique aqui para fazer o Download do arquivo de exportação!!!</a>'));
-            } else {
-                Yii::app()->user->setFlash('error', Yii::t('default', 'Houve algum erro na Exportação.'));
-            }
-
-            $this->render('index');
+            $this->sendExportDownload(date('Y_') . Yii::app()->user->school . '.TXT', $export);
         }
 
         private function concatContentLength($length)
@@ -331,22 +328,13 @@
             return 'Content-Length: ' . $length;
         }
 
+        /**
+         * O export não fica mais guardado no servidor (R0-INFRA-05): actionExport já envia o arquivo na resposta.
+         * A action continua existindo só para não mudar a lista de rotas (baseline de acesso) e responde 410.
+         */
         public function actionDownloadExportFile()
         {
-            $fileDir = Yii::app()->basePath . '/export/' . date('Y_') . Yii::app()->user->school . '.TXT';
-            if (file_exists($fileDir)) {
-                header('Content-Description: File Transfer');
-                header('Content-Type: application/octet-stream');
-                header($this->concatContentDisposionFileName($fileDir));
-                header('Expires: 0');
-                header('Cache-Control: must-revalidate');
-                header('Pragma: public');
-                header($this->concatContentLength(filesize($fileDir)));
-                readfile($fileDir);
-            } else {
-                Yii::app()->user->setFlash('error', Yii::t('default', 'Arquivo de exportação não encontrado!!! Tente exportar novamente.'));
-                $this->render('index');
-            }
+            throw new CHttpException(410, 'O arquivo de exportação agora é baixado direto ao exportar. Exporte novamente.');
         }
 
         private function requireRole(bool $superuserOnly): void

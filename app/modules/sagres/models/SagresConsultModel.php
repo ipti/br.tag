@@ -5,7 +5,6 @@ namespace SagresEdu;
 use Datetime;
 use ErrorException;
 use Exception;
-use fileManager;
 use JMS\Serializer\Handler\HandlerRegistryInterface;
 use JMS\Serializer\SerializerBuilder;
 use PDOException;
@@ -1214,7 +1213,7 @@ class SagresConsultModel
         if ($multiStage && $idSerie !== 'COM1' && $idSerie !== 'AEE1') {
             return array_filter(
                 $matriculas,
-                fn($e) => $e->getEnrollmentStage() == $serie->edcensoCode
+                fn ($e) => $e->getEnrollmentStage() == $serie->edcensoCode
             );
         }
         return $response;
@@ -2845,36 +2844,30 @@ class SagresConsultModel
     }
 
     /**
-     * Exports the XML content to a physical file and creates a ZIP archive.
+     * Gera o ZIP com o XML (Educacao.xml só dentro do ZIP) num arquivo temporário fora do app e devolve o caminho.
+     * R0-INFRA-05: antes o XML e o ZIP ficavam na pasta de exports do app, com dados de pessoas. Agora quem chama envia o
+     * arquivo na resposta e o apaga na mesma requisição (DefaultController::actionExport).
      *
      * @param string $xml The XML content.
+     * @return string Caminho do ZIP temporário.
      * @throws ErrorException if write fails.
      */
     public function actionExportSagresXML($xml)
     {
-        $fileName = 'Educacao.xml';
-
-        $inst = 'File_' . INSTANCE . '/';
-        $path = './app/export/SagresEdu/' . $inst;
-
-        if (!file_exists($path)) {
-            mkdir($path, 0755, true);
-        }
-
-        $fileDir = './app/export/SagresEdu/' . $inst . $fileName;
-        Yii::import('ext.FileManager.fileManager');
-        $fm = new fileManager();
-        $result = $fm->write($fileDir, $xml);
-        if ($result === false) {
+        $zipPath = tempnam(sys_get_temp_dir(), 'tag_sagres_');
+        if ($zipPath === false) {
             throw new ErrorException('Ocorreu um erro ao exportar o arquivo XML.');
         }
-        $content = file_get_contents($fileDir);
-        $zipName = './app/export/SagresEdu/' . $inst . 'Educacao.zip';
+
         $tempArchiveZip = new ZipArchive();
-        $tempArchiveZip->open($zipName, ZipArchive::CREATE);
-        $tempArchiveZip->addFromString(pathinfo($fileDir, PATHINFO_BASENAME), $content);
+        if ($tempArchiveZip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            unlink($zipPath);
+            throw new ErrorException('Ocorreu um erro ao exportar o arquivo XML.');
+        }
+        $tempArchiveZip->addFromString('Educacao.xml', $xml);
         $tempArchiveZip->close();
-        $content = null;
+
+        return $zipPath;
     }
 
     /**

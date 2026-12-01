@@ -53,10 +53,20 @@ class DefaultController extends Controller
         $this->render('inconsistencys');
     }
 
+    /**
+     * Gera o ZIP e o envia na própria resposta (R0-INFRA-05): o arquivo temporário só existe durante esta requisição e
+     * é apagado no fim, sem esperar um segundo passo de download. A tela (views/default/index.php) lê a resposta e
+     * oferece o arquivo; em erro, responde 500 com a mensagem.
+     */
     public function actionExport($month, $finalClass, $noMovement, $withoutCpf)
     {
+        $zipPath = null;
         try {
             $year = Yii::app()->user->year;
+            // A geração é demorada. O PHP segura o arquivo da sessão até o fim da requisição e, por isso, o mesmo usuário
+            // não navegaria em outra aba enquanto o Sagres exporta. Aqui a sessão só é lida (ano e escola), então a
+            // liberamos antes do trabalho pesado.
+            Yii::app()->session->close();
             $memoryLimit = ini_get('memory_limit');
             set_time_limit(0);
 
@@ -69,43 +79,42 @@ class DefaultController extends Controller
             $sagres->cleanInconsistences();
             $sagresEduData = $sagres->getSagresEdu($year, $month, $finalClass, $noMovement, $withoutCpf);
             $sagresEduXML = $sagres->generatesSagresEduXML($sagresEduData);
-            $sagres->actionExportSagresXML($sagresEduXML);
+            $zipPath = $sagres->actionExportSagresXML($sagresEduXML);
 
-            Yii::app()->user->setFlash('success', Yii::t('default', 'Exportação Concluída com Sucesso. <br><a href="' . Yii::app()->createUrl('sagres/default/download') . '" class="btn btn-mini" target="_blank"><i class="icon-download-alt"></i>Clique aqui para fazer o Download do arquivo de exportação!!!</a>'));
-        } catch (Exception $e) {
-            Yii::app()->user->setFlash('error', Yii::t('default', $e->getMessage()));
+            // Limpa todos os buffers de saída para evitar corrupção do arquivo
+            while (ob_get_level()) {
+                ob_end_clean();
+            }
+
+            header('Content-Description: File Transfer');
+            header('Content-Type: application/zip');
+            header('Content-Disposition: attachment; filename="Educacao.zip"');
+            header('Expires: 0');
+            header('Cache-Control: must-revalidate');
+            header('Pragma: public');
+            header('Content-Length: ' . filesize($zipPath));
+
+            readfile($zipPath);
+        } catch (Throwable $e) {
+            Yii::log('Falha na exportação do Sagres: ' . $e->getMessage(), CLogger::LEVEL_ERROR, 'application.sagres');
+            http_response_code(500);
+            header('Content-Type: text/plain; charset=utf-8');
+            echo $e instanceof Exception ? $e->getMessage() : 'Erro ao gerar o arquivo de exportação.';
         } finally {
+            if ($zipPath !== null && is_file($zipPath)) {
+                unlink($zipPath);
+            }
             ini_set('memory_limit', $memoryLimit);
             Yii::app()->end();
         }
     }
 
+    /**
+     * O ZIP não fica mais guardado no servidor (R0-INFRA-05): actionExport já o envia na resposta. A action continua
+     * existindo só para não mudar a lista de rotas (baseline de acesso) e responde 410.
+     */
     public function actionDownload()
     {
-        $inst = 'File_' . INSTANCE . '/';
-        $fileDir = realpath('./app/export/SagresEdu/' . $inst . 'Educacao.zip');
-
-        if (!$fileDir || !file_exists($fileDir)) {
-            Yii::app()->user->setFlash('error', Yii::t('default', 'Arquivo de exportação não encontrado! Tente exportar novamente.'));
-            $this->redirect(array('index'));
-            return;
-        }
-
-        // Limpa todos os buffers de saída para evitar corrupção do arquivo
-        while (ob_get_level()) {
-            ob_end_clean();
-        }
-
-        header('Content-Description: File Transfer');
-        header('Content-Type: application/zip');
-        header('Content-Disposition: attachment; filename="Educacao.zip"');
-        header('Expires: 0');
-        header('Cache-Control: must-revalidate');
-        header('Pragma: public');
-        header('Content-Length: ' . filesize($fileDir));
-
-        readfile($fileDir);
-        unlink($fileDir);
-        exit(0);
+        throw new CHttpException(410, 'O arquivo de exportação agora é baixado direto ao exportar. Exporte novamente.');
     }
 }

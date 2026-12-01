@@ -56,8 +56,6 @@ class DefaultController extends Controller
                     'restoreRBAC',
                     'exports',
                     'exportCountUsers',
-                    'exportMaster',
-                    'importMaster',
                     'activeDisableUser',
                     'disableUser',
                     'activeUser',
@@ -181,46 +179,6 @@ SELECT
         echo '<p><a href="' . CHtml::encode($this->createUrl('exportCountUsers', ['csv' => 1])) . '">Baixar CSV</a></p>';
     }
 
-    public function actionExportMaster()
-    {
-        $databaseName = Yii::app()->db->createCommand('SELECT DATABASE()')->queryScalar();
-        $pathFileJson = "./app/export/InfoTagJSON/$databaseName.json";
-
-        $adapter = new Adapter();
-        $exportModel = new ExportModel();
-        $loadedData = [];
-
-        $loadedData = array_merge($loadedData, $exportModel->getSchoolIdentification());
-        $loadedData = array_merge($loadedData, $exportModel->getSchoolStructure());
-        $loadedData = array_merge($loadedData, $exportModel->getClassrooms());
-
-        $loadedData = array_merge($loadedData, $exportModel->getInstructorsIdentification());
-        $loadedData = array_merge($loadedData, $exportModel->getInstructorsTeachingData());
-        $loadedData = array_merge($loadedData, $exportModel->getTeachingMatrixes());
-
-        $loadedData = array_merge($loadedData, $exportModel->getStudentIdentification());
-        $loadedData = array_merge($loadedData, $exportModel->getStudentDocumentsAndAddress());
-        $loadedData = array_merge($loadedData, $exportModel->getStudentEnrollment());
-
-        $host = getenv('HOST_DB_TAG');
-        Yii::app()->db->setActive(false);
-        Yii::app()->db->connectionString = "mysql:host=$host;dbname=$databaseName";
-        Yii::app()->db->setActive(true);
-
-        $dataEncoded = $adapter->export($loadedData);
-        // a pasta não é versionada: sem ela o file_put_contents falhava, filesize() devolvia false e o nginx respondia 502
-        if (!is_dir(dirname($pathFileJson)) && !mkdir(dirname($pathFileJson), 0775, true) && !is_dir(dirname($pathFileJson))) {
-            throw new CHttpException(500, 'Não foi possível criar a pasta de exportação.');
-        }
-        file_put_contents($pathFileJson, $dataEncoded);
-
-        header('Content-Disposition: attachment; filename="' . basename($pathFileJson) . '"');
-        header('Content-Type: application/force-download');
-        header('Content-Length: ' . filesize($pathFileJson));
-        header('Connection: close');
-        readfile($pathFileJson);
-    }
-
     public function actionExportStudents()
     {
         $fileName = 'students_' . Yii::app()->user->year . '.csv';
@@ -255,9 +213,10 @@ SELECT
             left join edcenso_stage_vs_modality esvm
             on (se.edcenso_stage_vs_modality_fk = esvm.id)
         where 1=1
-        and c.school_year = " . Yii::app()->user->year;
+        and c.school_year = :school_year";
 
-        $result = Yii::app()->db->createCommand($sql)->queryAll();
+        // O ano vem da sessão (escolhido no login): vai por parâmetro, não concatenado na consulta
+        $result = Yii::app()->db->createCommand($sql)->queryAll(true, [':school_year' => Yii::app()->user->year]);
 
         foreach ($result as &$r) {
             switch ($r['cor_raca']) {
@@ -731,21 +690,20 @@ SELECT
         }
 
         $classroomIds = array_column($classrooms, 'id');
-        $placeholders = implode(',', array_fill(0, count($classroomIds), '?'));
+        // Query builder do Yii (IN com parâmetros), em vez de montar a lista de "?" na string da consulta
+        $students = Yii::app()->db->createCommand()
+            ->select('se.classroom_fk, se.student_fk, si.inep_id, si.name')
+            ->from('student_enrollment se')
+            ->join('student_identification si', 'si.id = se.student_fk')
+            ->where(['in', 'se.classroom_fk', $classroomIds])
+            ->queryAll();
 
-        $students = Yii::app()->db->createCommand(
-            "select se.classroom_fk, se.student_fk, si.inep_id, si.name
-             from student_enrollment se
-             join student_identification si on si.id = se.student_fk
-             where se.classroom_fk in ($placeholders)"
-        )->queryAll(true, $classroomIds);
-
-        $faults = Yii::app()->db->createCommand(
-            "select s.classroom_fk, cf.student_fk, s.day, s.month, s.year
-             from class_faults cf
-             join schedule s on s.id = cf.schedule_fk
-             where s.classroom_fk in ($placeholders)"
-        )->queryAll(true, $classroomIds);
+        $faults = Yii::app()->db->createCommand()
+            ->select('s.classroom_fk, cf.student_fk, s.day, s.month, s.year')
+            ->from('class_faults cf')
+            ->join('schedule s', 's.id = cf.schedule_fk')
+            ->where(['in', 's.classroom_fk', $classroomIds])
+            ->queryAll();
 
         $studentsByClassroom = [];
         foreach ($students as $student) {
@@ -843,52 +801,6 @@ SELECT
             }
             Yii::app()->user->setFlash('error', Yii::t('default', 'Error na exportação: ' . $e->getMessage()));
             $this->redirect(['exports']);
-        }
-    }
-
-    public function actionImportMaster()
-    {
-        ini_set('memory_limit', '2048M');
-        $adapter = new Adapter();
-        $databaseName = Yii::app()->db->createCommand('SELECT DATABASE()')->queryScalar();
-        $pathFileJson = "./app/export/InfoTagJSON/$databaseName.json";
-
-        if (!file_exists($pathFileJson)) {
-            Yii::app()->user->setFlash('error', 'O arquivo não existe na pasta de importação.');
-            $this->redirect(['index']);
-        }
-
-        try {
-            $dataDecoded = $adapter->import(file_get_contents($pathFileJson));
-            $importModel = new ImportModel();
-            $transaction = Yii::app()->db->beginTransaction();
-            Yii::app()->db->createCommand('SET FOREIGN_KEY_CHECKS=0')->execute();
-
-            $importModel->saveSchoolIdentificationsDB($dataDecoded['school_identification']);
-            $importModel->saveSchoolStructureDB($dataDecoded['school_structure']);
-            $importModel->saveClassroomsDB($dataDecoded['classrooms']);
-
-            $importModel->saveInstructorDataDB(
-                $dataDecoded['instructor_identification'],
-                $dataDecoded['instructor_documents_and_address'],
-                $dataDecoded['instructor_variable_data']
-            );
-            $importModel->saveInstructorsTeachingDataDB($dataDecoded['instructor_teaching_data']);
-            $importModel->saveTeachingMatrixes($dataDecoded['teaching_matrixes']);
-
-            $importModel->saveStudentIdentificationDB($dataDecoded['student_identification']);
-            $importModel->saveStudentDocumentsAndAddressDB($dataDecoded['student_documents_and_address']);
-            $importModel->saveStudentEnrollmentDB($dataDecoded['student_enrollment']);
-
-            Yii::app()->db->createCommand('SET FOREIGN_KEY_CHECKS=1')->execute();
-            $transaction->commit();
-
-            Yii::app()->user->setFlash('success', Yii::t('default', 'Importação realizada com sucesso!'));
-            $this->redirect(['index']);
-        } catch (Exception $e) {
-            $transaction->rollback();
-            Yii::app()->user->setFlash('error', Yii::t('default', 'Error na importação: ' . $e->getMessage()));
-            $this->redirect(['index']);
         }
     }
 
