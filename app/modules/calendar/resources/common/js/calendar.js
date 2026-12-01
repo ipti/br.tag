@@ -161,7 +161,7 @@ $(document).on("click", ".manage-unity-periods", function (e) {
             });
             $(".unity-periods-container").html(html);
 
-            $(".grade-unity-initial-date").mask("99/99/9999").datepicker({
+            $(".grade-unity-initial-date").mask("99/99/9999").bsDatepicker({
                 container: "#unity-periods-modal .modal-dialog",
                 language: "pt-BR",
                 format: "dd/mm/yyyy",
@@ -392,7 +392,7 @@ $(document).on("click", ".change-event", function () {
                 $(event).closest(".accordion-inner").find(".centered-loading-gif").show();
             },
             success: function (data) {
-                data = $.parseJSON(data);
+                data = JSON.parse(data);
                 $("#CalendarEvent_id").val(data.id);
                 $("#CalendarEvent_calendar_fk").val(data.calendar_fk);
                 $("#CalendarEvent_name").val(data.name);

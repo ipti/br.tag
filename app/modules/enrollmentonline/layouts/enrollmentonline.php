@@ -11,6 +11,8 @@ $cs->registerCssFile($baseUrl . '/css/responsive.min.css');
 $cs->registerCssFile($baseUrl . '/css/template.css?v=1.0');
 $cs->registerCssFile($baseUrl . '/css/template2.css');
 $cs->registerCssFile($baseUrl . '/css/select2.css');
+// Tema do jQuery UI (R2-FRONT-05): o CJuiDatePicker não injeta mais o tema base (widgetFactory em app/config/main.php).
+$cs->registerCssFile($baseUrl . '/css/vendor/jquery-ui-1.12.1.custom.min.css');
 TFrontend::registerStyle('styles/main.scss');
 ?>
 <!DOCTYPE html>
@@ -50,11 +52,12 @@ TFrontend::registerStyle('styles/main.scss');
         })(window, document, 'https://static.hotjar.com/c/hotjar-', '.js?sv=');
     </script>
       <!-- // Main Container Fluid END -->
-      <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/jquery-ui-1.9.2.custom.min.js"></script>
+      <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/vendor/jquery-ui-1.12.1.custom.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/jquery/jquery.mask.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/bootstrap.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/bootstrap-datepicker.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/bootstrap-datepicker.pt-BR.min.js"></script>
+    <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/vendor/bootstrap-datepicker-noconflict.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/common.js?v=<?= TAG_VERSION ?>"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/util.js?v=<?= TAG_VERSION ?>"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/select2.js"></script>

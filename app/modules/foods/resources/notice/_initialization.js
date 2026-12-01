@@ -33,7 +33,7 @@ let table = $('table').DataTable({
 });
 $('.js-date').mask("99/99/9999");
 
-$(".js-date").datepicker({
+$(".js-date").bsDatepicker({
   language: "pt-BR",
   format: "dd/mm/yyyy",
   autoclose: true,

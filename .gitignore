@@ -19,6 +19,8 @@ vendor
 !/frontend/vendor/
 # Exceção: themes/default/js/vendor/ guarda o jQuery 1.12.4 e o Migrate 1.4.1 versionados (R2-FRONT-04), pela mesma razão.
 !/themes/default/js/vendor/
+# Exceção: themes/default/css/vendor/ guarda o tema do jQuery UI 1.12.1 e seus ícones (R2-FRONT-05), pela mesma razão.
+!/themes/default/css/vendor/
 docker/mysql/dbfiles
 node_modules
 app/import/*
