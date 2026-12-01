@@ -67,11 +67,9 @@
     <?php else: ?>
 
         <?php
-        $widget = $this->widget('zii.widgets.CListView', [
-            'dataProvider' => $dataProvider,
-            'itemView'     => false,
-            'template'     => '{pager}{items}{pager}',
-        ]);
+        // O CListView com itemView => false quebrava (ValueError "Path cannot be empty" no renderPartial) assim que
+        // havia log. Os itens já são desenhados abaixo; aqui só o paginador, no topo e no fim.
+        $this->widget('CLinkPager', ['pages' => $dataProvider->getPagination()]);
         ?>
 
         <?php foreach ($dataProvider->getData() as $entry): ?>

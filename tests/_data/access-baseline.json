@@ -6,7 +6,6 @@
         "administrator/export",
         "administrator/exportstudentidentify",
         "administrator/import",
-        "administrator/index",
         "administrator/multistageclassroomverify",
         "administrator/savemultistage",
         "aeerecord/default/index",

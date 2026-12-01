@@ -118,6 +118,67 @@ out.push(
   }),
 );
 
+// Matriz curricular do 1º ano (etapa 14, ano fixo) e uma nota: a ata de desempenho (schoolreport/forms/ataSchoolPerformance)
+// só monta a tabela de notas quando a turma tem disciplinas na matriz; sem nota lançada ela cobre também o caminho "sem resultado".
+// Disciplinas do Censo: 3 = Matemática, 5 = Ciências.
+for (const disciplineId of [3, 5]) {
+  out.push(
+    insert('curricular_matrix', { stage_fk: 14, discipline_fk: disciplineId, workload: 200, credits: 5, school_year: ids.year }),
+  );
+}
+out.push(
+  insert('grade_results', {
+    enrollment_fk: ids.enrollmentId,
+    discipline_fk: 3,
+    grade_1: 8,
+    final_media: 8,
+    situation: 'Aprovado',
+  }),
+);
+
+// Cardápio (foods/reports/foodMenuReport): um cardápio de segunda a sexta com uma refeição e um componente.
+out.push(
+  insert('food_public_target', { id: ids.foodPublicTargetId, name: 'Alunos do ensino fundamental' }),
+  insert('food_meal_type', { id: ids.foodMealTypeId, description: 'Lanche da manhã' }),
+  insert('food_menu', {
+    id: ids.foodMenuId,
+    description: 'Cardápio Teste E2E',
+    start_date: '2026-02-02',
+    final_date: '2026-02-06',
+    include_saturday: 0,
+    week: '1',
+  }),
+  insert('food_menu_vs_food_public_target', { food_menu_fk: ids.foodMenuId, food_public_target_fk: ids.foodPublicTargetId }),
+  insert('food_menu_vs_edcenso_stage_vs_modality', { edcenso_stage_vs_modality_fk: 14, food_menu_fk: ids.foodMenuId }),
+  insert('food_menu_meal', {
+    id: ids.foodMenuMealId,
+    description: 'Lanche da manhã',
+    sequence: 1,
+    food_meal_type_fk: ids.foodMealTypeId,
+    monday: 1,
+    tuesday: 1,
+    wednesday: 1,
+    thursday: 1,
+    friday: 1,
+    food_menuId: ids.foodMenuId,
+    meal_time: '09:30:00',
+    turn: 'M',
+  }),
+  insert('food_menu_meal_component', { description: 'Pão com ovo', food_menu_mealId: ids.foodMenuMealId }),
+);
+
+// Cotação do almoxarifado (inventory/quotation/report): um item cotado por dois fornecedores fictícios.
+// user_id = 1: o primeiro usuário criado por `yiic seedtestusers` (teste_superuser); as chaves estrangeiras ficam desligadas
+// durante a carga das fixtures.
+out.push(
+  insert('inventory_item', { id: ids.inventoryItemId, name: 'Arroz branco', unit: 'Kg', minimum_stock: 10 }),
+  insert('inventory_supplier', { id: ids.supplierId, name: 'Fornecedor Teste A', document: '00000000000191' }),
+  insert('inventory_supplier', { id: ids.supplierId + 1, name: 'Fornecedor Teste B', document: '00000000000272' }),
+  insert('inventory_quotation', { id: ids.quotationId, title: 'Cotação Teste E2E', date: '2026-02-02', status: 0, user_id: 1 }),
+  insert('inventory_quotation_item', { quotation_id: ids.quotationId, item_id: ids.inventoryItemId, supplier_id: ids.supplierId, quoted_value: 5.5 }),
+  insert('inventory_quotation_item', { quotation_id: ids.quotationId, item_id: ids.inventoryItemId, supplier_id: ids.supplierId + 1, quoted_value: 6.2 }),
+);
+
 out.push('SET FOREIGN_KEY_CHECKS = 1;', '');
 writeFileSync(join(here, 'fixtures.sql'), out.join('\n'));
 console.log(`fixtures.sql: ${out.length} linhas`);

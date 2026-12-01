@@ -7,5 +7,12 @@
   "instructorId": 9001,
   "enrollmentId": 9001,
   "guardianCpf": "52998224725",
-  "guardianPassword": "MTS"
+  "guardianPassword": "MTS",
+  "foodPublicTargetId": 9001,
+  "foodMealTypeId": 9001,
+  "foodMenuId": 9001,
+  "foodMenuMealId": 9001,
+  "inventoryItemId": 9001,
+  "supplierId": 9001,
+  "quotationId": 9001
 }

@@ -217,10 +217,10 @@ class FormsRepository
         $enrollment = StudentEnrollment::model()->with(['classFaults', 'classroomFk'])->findByPk($enrollmentId);
         $gradesResult = GradeResults::model()->findAllByAttributes(['enrollment_fk' => $enrollmentId]); // medias do aluno na turma
         $classFaults = ClassFaults::model()->findAllByAttributes(['student_fk' => $enrollment->studentFk->id]); // faltas do aluno na turma
-        
+
         $stageId = !empty($enrollment->edcenso_stage_vs_modality_fk) ? $enrollment->edcenso_stage_vs_modality_fk : $enrollment->classroomFk->edcenso_stage_vs_modality_fk;
         $stageModel = !empty($enrollment->edcenso_stage_vs_modality_fk) ? $enrollment->edcensoStageVsModalityFk : $enrollment->classroomFk->edcensoStageVsModalityFk;
-        
+
         $unities = $this->getUnities($enrollment->classroomFk->id, $stageId); // unidades da turma
         $curricularMatrix = CurricularMatrix::model()->with('disciplineFk')->findAllByAttributes(['stage_fk' => $stageId, 'school_year' => $enrollment->classroomFk->school_year]); // matriz da turma
         $isMinorEducation = TagUtils::isStageMinorEducation($stageModel->edcenso_associated_stage_id);
@@ -1084,6 +1084,12 @@ class FormsRepository
      */
     public function getAtaSchoolPerformance($classroomId): array
     {
+        // O parâmetro é o id da TURMA (não o INEP da escola). Turma que não existe é 404, e não erro fatal.
+        $classroom = Classroom::model()->findByPk($classroomId);
+        if ($classroom === null) {
+            throw new CHttpException(404, 'A turma solicitada não existe.');
+        }
+
         $sql = 'SELECT
                 se.id AS enrollment_id,
                 si.name AS student_name,
@@ -1117,13 +1123,6 @@ class FormsRepository
             ->bindParam(':classroom_id', $classroomId)
             ->queryAll();
 
-        setlocale(LC_ALL, null);
-        setlocale(LC_ALL, 'pt_BR.utf8', 'pt_BR', 'ptb', 'ptb.utf8');
-
-        $time = mktime(0, 0, 0, $result['month']);
-        $result['month'] = strftime('%B', $time);
-
-        $classroom = Classroom::model()->findByPk($classroomId);
         $isMinorStage = TagUtils::isStageMinorEducation($classroom->edcenso_stage_vs_modality_fk);
 
         $isMinorEducation = TagUtils::isStageMinorEducation($classroom->edcensoStageVsModalityFk->edcenso_associated_stage_id);

@@ -21,6 +21,12 @@ export interface PageDef {
    * O visual é pulado, para não gravar uma página quebrada como snapshot-base.
    */
   knownIssue?: { reason: string; removedBy: string };
+  /**
+   * `false` pula o teste visual de uma página cujo conteúdo não é determinístico (por exemplo, o log da aplicação do
+   * dia). O smoke continua rodando. Diga o motivo em `visualSkipReason`.
+   */
+  visual?: false;
+  visualSkipReason?: string;
 }
 
 /** Máscara padrão: gráficos e elementos que mudam com a data ou com contadores. */
@@ -63,6 +69,7 @@ export function definePages(group: string, pages: PageDef[], options: { unauthen
 
       test(`${def.id}: ${def.title} @visual`, async ({ page }) => {
         test.skip(!!def.knownIssue, `Defeito conhecido (${def.knownIssue?.removedBy}): sem snapshot-base de página quebrada`);
+        test.skip(def.visual === false, def.visualSkipReason ?? 'Conteúdo não determinístico: sem snapshot visual');
         if (def.prepare) await def.prepare(page);
         await page.goto(urlOf(def));
         if (def.ready) await page.locator(def.ready).first().waitFor();
