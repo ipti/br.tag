@@ -1,7 +1,7 @@
 // Ponto de entrada do design system. A ordem dos @use é a ordem do CSS compilado (cada módulo emite o CSS uma vez, no
 // primeiro @use). Tokens e mixins vêm de abstracts/ (@forward de _tokens e _functions): cada parcial que os usa começa
 // com @use '<caminho>/abstracts' as *;. Parcial novo: crie o arquivo e acrescente o @use aqui, no lugar certo da ordem.
-// @use 'reset';
+// O parcial _reset.scss existe, mas não é carregado (já era assim com @import): não o acrescente sem um card.
 
 // Os tokens como --t-* em :root. Só aqui, uma vez.
 @use 'custom-properties';
