@@ -74,9 +74,9 @@ $year = Yii::app()->user->year;
 </div>
 
 <?php /* jQuery 1.12.4 versionado no tema (R2-FRONT-04), no lugar do 1.11.3 do CDN do Google. Esta "ilha" não usa o Migrate, por isso
-   não passa pelo pacote `jquery` do Yii (que o inclui). O jQuery UI, o Bootstrap 3 e o select2 abaixo seguem nos CDNs (R3). */ ?>
+   não passa pelo pacote `jquery` do Yii (que o inclui). O jQuery UI (mesma versão 1.11.4, agora pelo cdnjs), o Bootstrap 3 e o select2 abaixo seguem em CDNs (R3). A ilha é depreciada (R7-RESULTSMANAGEMENT). */ ?>
 <script src="<?= $themeUrl ?>/js/vendor/jquery-1.12.4.min.js"></script>
-<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.11.4/jquery-ui.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.11.4/jquery-ui.min.js"></script>
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.0/js/select2.min.js"></script>
 <script src="<?=$baseScriptUrl?>/common/js/resultsLayout.js"></script>
