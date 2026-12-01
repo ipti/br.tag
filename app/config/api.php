@@ -1,0 +1,115 @@
+<?php
+
+/**
+ * Configuração da entrada HTTP da API (`api.php`).
+ *
+ * Parte de `app/config/main.php` sem usar `CMap::mergeArray` (para não mesclar regras do `urlManager` web):
+ * - substitui `urlManager` inteiro por formato `path`, `useStrictParsing`, `routeVar` neutro e regras REST;
+ * - remove gii, módulos web e `application.controllers.*` dos imports;
+ * - remove `session` (sem PHPSESSID) e substitui `request` por `CHttpRequest` sem CSRF nem cookie validation;
+ * - aponta `user` para `ApiWebUser` (instanciação preguiçosa; classe nasce no R3-API-02);
+ * - protege `sentry.options.before_send` contra `user`/`loginInfos` nulos e remove rotas de log HTML.
+ */
+$main = require __DIR__ . '/main.php';
+
+$imports = array_values(array_filter(
+    require __DIR__ . '/parts/imports.php',
+    static function (string $alias): bool {
+        return $alias !== 'application.controllers.*';
+    }
+));
+
+$components = $main['components'];
+
+// API não tem sessão (sem PHPSESSID) nem camada visual web.
+unset(
+    $components['session'],
+    $components['assetManager'],
+    $components['clientScript'],
+    $components['widgetFactory']
+);
+
+// Substitui `TagHttpRequest` (CSRF web em onBeginRequest) por `CHttpRequest` puro, sem CSRF nem cookies.
+$components['request'] = [
+    'class' => 'CHttpRequest',
+    'enableCsrfValidation' => false,
+    'enableCookieValidation' => false,
+];
+
+// Substitui o componente inteiro (nunca mesclar com as regras web de main.php).
+$components['urlManager'] = [
+    'urlFormat' => 'path',
+    'showScriptName' => false,
+    'caseSensitive' => false,
+    'useStrictParsing' => true,
+    'routeVar' => '__route',
+    'rules' => [
+        // As rotas REST de api/v1 entram nos cards seguintes (R3-API-02 em diante).
+    ],
+];
+
+// Instanciação preguiçosa; a classe nasce no R3-API-02.
+$components['user'] = [
+    'class' => 'Tag\\Shared\\Infrastructure\\Yii\\ApiWebUser',
+];
+
+// Sem action HTML web de erro: ApiWebApplication formata tudo como application/problem+json.
+$components['errorHandler'] = [
+    'errorAction' => null,
+];
+
+// Garante que nenhuma rota de log HTML (ex.: CProfileLogRoute) seja anexada às respostas JSON da API.
+if (isset($components['log']['routes']) && is_array($components['log']['routes'])) {
+    $components['log']['routes'] = array_values(array_filter(
+        $components['log']['routes'],
+        static function (array $route): bool {
+            $class = $route['class'] ?? '';
+            return $class !== 'CProfileLogRoute' && $class !== 'CWebLogRoute';
+        }
+    ));
+}
+
+// Desliga o Sentry JS (evita instanciar CClientScript/Raven.js em cada chamada da API) e protege before_send.
+if (isset($components['sentry']) && is_array($components['sentry'])) {
+    $components['sentry']['jsDsn'] = null;
+}
+
+if (isset($components['sentry']['options']) && is_array($components['sentry']['options'])) {
+    $components['sentry']['options']['before_send'] = static function (\Sentry\Event $event): \Sentry\Event {
+        $app = Yii::app();
+        $user = $app !== null ? $app->getComponent('user', false) : null;
+        if ($user instanceof CWebUser && !$user->getIsGuest()) {
+            $loginInfos = $user->getState('loginInfos');
+            if ($loginInfos instanceof \Tag\Shared\Auth\LoginInfo) {
+                \Sentry\configureScope(
+                    static function (\Sentry\State\Scope $scope) use ($app, $loginInfos): void {
+                        $authManager = $app->getComponent('authManager', false);
+                        $scope->setUser([
+                            'id' => $loginInfos->id,
+                            'username' => $loginInfos->username,
+                            'role' => $authManager instanceof CAuthManager
+                                ? $authManager->getRoles($loginInfos->id)
+                                : [],
+                        ]);
+                    }
+                );
+            }
+        }
+
+        return $event;
+    };
+}
+
+return [
+    'basePath' => $main['basePath'],
+    'name' => $main['name'],
+    'sourceLanguage' => $main['sourceLanguage'],
+    'language' => $main['language'],
+    'preload' => $main['preload'],
+    'import' => $imports,
+    'modules' => [
+        // Módulo `api` entra no R3-API-02; sem gii e sem módulos web.
+    ],
+    'components' => $components,
+    'params' => $main['params'],
+];
