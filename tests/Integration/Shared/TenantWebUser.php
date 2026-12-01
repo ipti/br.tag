@@ -12,8 +12,16 @@ use Tag\Shared\Infrastructure\Yii\WebUser;
  */
 final class TenantWebUser extends WebUser
 {
+    /** Marca que `logout()` foi chamado (o app de console dos testes não tem sessão para destruir). */
+    public bool $loggedOut = false;
+
     public function __construct(private readonly string $tenant, private readonly ?IAuthManager $manager = null)
     {
+    }
+
+    public function logout($destroySession = true)
+    {
+        $this->loggedOut = true;
     }
 
     /**

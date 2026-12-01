@@ -67,6 +67,23 @@ class WebUser extends CWebUser
     }
 
     /**
+     * Encerra a sessão se ela foi aberta em outro tenant (o estado `tenant` não bate). O prefixo das chaves já isola
+     * os tenants, então na prática isto é a segunda trava.
+     *
+     * @return bool true se a sessão foi encerrada
+     */
+    public function endForeignSession(): bool
+    {
+        if ($this->getIsGuest() || $this->belongsToCurrentTenant()) {
+            return false;
+        }
+
+        $this->logout();
+
+        return true;
+    }
+
+    /**
      * @param string       $operation
      * @param array<mixed> $params
      * @param bool         $allowCaching

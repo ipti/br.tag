@@ -14,6 +14,13 @@ class UserIdentity extends CUserIdentity
     {
         $record = Users::model()->findByAttributes(['username' => $this->username]);
 
+        // Usuário que não existe: antes o `$record->password` abaixo era lido com `$record` nulo (erro do PHP no login).
+        if ($record === null) {
+            $this->errorCode = self::ERROR_USERNAME_INVALID;
+
+            return false;
+        }
+
         if ($this->isMd5($record->password)) {
             if ($record->password === md5($this->password)) {
                 $passwordHasher = new PasswordHasher();
@@ -24,7 +31,7 @@ class UserIdentity extends CUserIdentity
             }
         }
 
-        if ($record === null || !$record->active) {
+        if (!$record->active) {
             $this->errorCode = self::ERROR_USERNAME_INVALID;
         } elseif (!password_verify($this->password, $record->password)) {
             $this->errorCode = self::ERROR_PASSWORD_INVALID;

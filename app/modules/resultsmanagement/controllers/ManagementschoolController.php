@@ -1,7 +1,13 @@
 <?php
 
-class ManagementschoolController extends CController
+class ManagementschoolController extends Controller
 {
+    /**
+     * Estende o Controller do TAG (e não o CController) para passar pela AccessPolicy (R2-SEC-02). `null` mantém o layout
+     * do módulo (ResultsmanagementModule), em vez do `fullmenu` que o Controller define por padrão.
+     */
+    public $layout = null;
+
     public $headerDescription = '';
 
     public function actionIndex($sid)

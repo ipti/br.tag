@@ -205,7 +205,7 @@ Legenda: P ≈ dias · M ≈ 1–4 semanas · G ≈ mais de 1 mês, para 1–2 p
 | R8 | F6 e fim da F5 |
 
 **Onde as trilhas se encontram:**
-- O CSRF (B2) precisa que o front envie o token. Até a F3, isso vem de uma `<meta name="csrf-token">` no layout mais um `$.ajaxSetup` provisório no `common.js`.
+- O CSRF (B2) precisa que o front envie o token. Até a F3, isso vem de uma `<meta name="csrf-token">` no layout mais um `$.ajaxPrefilter` provisório no `common.js` (e não um `$.ajaxSetup`: o `beforeSend` passado numa chamada substitui o do `ajaxSetup`, e várias chamadas têm o próprio; decisão do R2-SEC-03).
 - O nginx versionado (B0) também passa a atender `/api/` (B4) e o cache de `/build/` (F1).
 - O Dockerfile multi-stage (B1) ganha o estágio Node na F1.
 - A suíte Playwright (F0) é a rede de segurança para ligar o bloqueio da B2.

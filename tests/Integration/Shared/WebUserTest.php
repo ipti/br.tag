@@ -95,6 +95,43 @@ final class WebUserTest extends IntegrationTestCase
         self::assertFalse($user->belongsToCurrentTenant());
     }
 
+    public function testAGuestHasNoForeignSessionToEnd(): void
+    {
+        $user = new TenantWebUser('tenant-a');
+
+        self::assertFalse($user->endForeignSession());
+        self::assertFalse($user->loggedOut);
+    }
+
+    public function testASessionOpenedInThisTenantIsKept(): void
+    {
+        $user = new TenantWebUser('tenant-a');
+        $user->setState('__id', 'maria');
+        $user->fireAfterLogin();
+
+        self::assertFalse($user->endForeignSession());
+        self::assertFalse($user->loggedOut);
+    }
+
+    public function testASessionWhoseTenantStateIsAnotherTenantIsEnded(): void
+    {
+        $user = new TenantWebUser('tenant-b');
+        $user->setState('__id', 'maria');
+        $user->setState(WebUser::TENANT_STATE, 'tenant-a');
+
+        self::assertTrue($user->endForeignSession());
+        self::assertTrue($user->loggedOut);
+    }
+
+    public function testALoggedInSessionWithoutATenantStateIsEnded(): void
+    {
+        $user = new TenantWebUser('tenant-a');
+        $user->setState('__id', 'maria');
+
+        self::assertTrue($user->endForeignSession());
+        self::assertTrue($user->loggedOut);
+    }
+
     public function testTheIdStaysTheUsernameBecauseTheAccessRulesCompareByIt(): void
     {
         $user = new TenantWebUser('tenant-a');
