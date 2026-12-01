@@ -57,7 +57,7 @@ Sobras do R2-SEC-01 que o R2-SEC-04 deixou de fora, porque mexem em contrato de 
 
 ## Decisões prévias (humanas, antes de codar)
 - **Item 2:** confirmar com o almoxarifado que o gerente nunca grava saída em outra escola, e o que acontece com o administrador (que não tem o papel `manager` e hoje escolhe a escola). É regra de negócio: o agente não decide sozinho.
-  - **Decidido em 2026-12-01 (pelo responsável pelo plano, na execução do card):** só o gerente fica preso à escola da sessão; administrador e demais perfis continuam escolhendo a escola. A confirmação do almoxarifado continua pendente (ver Handoff).
+  - **Decidido em 2026-12-01 (pelo responsável pelo plano, na execução do card):** só o gerente fica preso à escola da sessão; administrador e demais perfis continuam escolhendo a escola. **Confirmado em 2026-12-01 pelo responsável pelo plano:** o administrador gerencia o central e o gerente fica preso à escola dele (as decisões completas estão no R2-SEC-07).
 
 ## Objetivo
 Sessão sem objetos do ActiveRecord, gerente preso à própria escola no servidor e `Shared/Auth` sem dependência do `Users`.
@@ -127,7 +127,7 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL, credenciai
 - **Cards futuros a atualizar antes de executar:** R3-API-02 (`authenticateFromClaims(..., array $usersSchools)`) e R4-API-01 (`usersSchools`) descrevem registros do ActiveRecord; o estado agora é `list<SchoolRef>`, e gravar outro formato faz o `hasLegacySchools()` derrubar a sessão.
 
 ### Pendências e issues sugeridas
-- **Confirmar com o almoxarifado** a regra do item 2 (gerente preso à escola; administrador livre). Hoje ela está aplicada com base na decisão registrada acima.
+- ~~Confirmar a regra do item 2 (gerente preso à escola; administrador livre)~~: **confirmada** pelo responsável pelo plano em 2026-12-01 (ver R2-SEC-07 para o que muda no administrador).
 - Gerente **sem escola na sessão** (`user->school` nulo): a escola resolvida é nula, ou seja, o estoque central, o mesmo que ele já conseguia postando a escola vazia. Não bloqueei: a decisão depende de como o central será modelado e ficou no **R2-SEC-07**.
 - Gerente que também tem outro papel (ex.: administrador): `checkAccess('manager')` é verdadeiro, então fica preso. É o mesmo critério que as listagens já usam desde o R2-SEC-01.
 - O administrador pode postar qualquer escola ativa, não só as da própria lista: é o comportamento de hoje e a segunda opção da decisão (validar o administrador) ficou de fora.

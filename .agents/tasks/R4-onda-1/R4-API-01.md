@@ -45,12 +45,12 @@ acceptance:
 O app mobile precisa autenticar pessoas na API v1 (seção 6, B5). A infraestrutura de JWT, `ApiWebApplication`, `ApiWebUser` e as tabelas `api_refresh_token` e `api_auth_attempt` vem do R3-API-04 e dos cards anteriores do R3 (confirmar o escopo exato desse card). Este card entrega os quatro endpoints de pessoa.
 
 A regra de senha está em `app/components/UserIdentity.php`, acoplada ao `CUserIdentity` e à sessão:
-- **Bug do `$record` (≈L15 e ≈L25):** `authenticate()` lê `$record->password` em `isMd5(...)` (≈L15) **antes** do teste `$record === null` (≈L25). Com usuário inexistente, o PHP 8.3 emite aviso de propriedade em `null`.
+- **Bug do `$record`: já corrigido no R2-SEC-04.** O `authenticate()` agora testa `$record === null` logo no início (usuário inexistente responde `ERROR_USERNAME_INVALID`, sem o aviso do PHP). Mantenha essa guarda e o teste ao extrair o authenticator.
 - **Upgrade MD5 para bcrypt (≈L15–23):** se o hash é MD5 e confere, regrava com `PasswordHasher::bcriptHash` e dá `save()`, até para usuário inativo (o teste de `active` vem depois). Se o MD5 não confere, grava `ERROR_PASSWORD_INVALID` e o fluxo segue.
-- **Escolas (≈L30–40):** quem tem `admin`, `nutritionist`, `reader`, `guardian` ou `superuser` enxerga **todas as escolas ativas** (`situation = '1'`, `hardfoot = false`). Os demais ficam com `$record->usersSchools`, e a escola inicial é a primeira.
-- **Sessão (≈L41–44):** guarda o ActiveRecord inteiro em `loginInfos` (com o hash). Nada disso vai para o JWT.
+- **Escolas (≈L30–40):** quem tem `admin`, `nutritionist`, `reader`, `guardian` ou `superuser` enxerga **todas as escolas ativas** (`situation = '1'`, `hardfoot = false`). Os demais ficam com as escolas de `$record->usersSchools`, e a escola inicial é a primeira.
+- **Sessão (R2-SEC-01 e R2-SEC-05):** `loginInfos` é o `LoginInfo{id, username, name}` (`LoginInfoFactory`, sem hash) e `usersSchools` é `list<SchoolRef>{inep, name}` (`SchoolRefFactory`), nos dois formatos de origem (`SchoolIdentification` e `UsersSchool`). O `AuthenticatedUser` deve entregar `list<SchoolRef>` para o `UserIdentity` continuar gravando o mesmo. Nada disso vai para o JWT.
 
-O `LoginForm` exige `username`, `password` e `year` (≈L26); o ano vai de 2014 até o corrente, e do ano seguinte a partir de novembro (`SiteController` ≈L117–126). **Atenção:** `SiteController::actionChangeSchool` (≈L140–149) e `actionChangeYear` (≈L151–158) gravam escola e ano na sessão **sem validar** contra `usersSchools`; o `auth/context` não pode copiar isso.
+O `LoginForm` exige `username`, `password` e `year` (≈L26); o ano vai de 2014 até o corrente, e do ano seguinte a partir de novembro (`SiteController` ≈L117–126). **Atenção:** `SiteController::actionChangeSchool` hoje valida a escola contra `usersSchools` (R0-SQL-01 e R2-SEC-05: lista de `SchoolRef`, 403 se não estiver) e `actionChangeYear` só aceita ano inteiro de 2014 até o ano seguinte (`validateYearParam`); o `auth/context` deve seguir o mesmo critério, não o de antes dessas correções.
 
 ## Objetivo
 Login, renovação, logout e troca de contexto por JWT, sobre um `Tag\Shared\Auth\Application\PasswordAuthenticator` que o login web também usa, sem mudar o comportamento atual.
@@ -59,7 +59,7 @@ Login, renovação, logout e troca de contexto por JWT, sobre um `Tag\Shared\Aut
 1. **Spec primeiro.** No `v1.yaml`: `POST /auth/login`, `/auth/refresh`, `/auth/logout` e `/auth/context`, schemas e erros `application/problem+json` (401, 403, 422, 429).
 2. **Extraia o `PasswordAuthenticator`** para `app/src/Shared/Auth/Application/`:
    - entrada `username` e `password`; saída um DTO `AuthenticatedUser` (id, nome, papéis, escolas permitidas, escola inicial), sem ActiveRecord e com o `Users` lido por repositório em `Infrastructure/Yii`;
-   - **corrija o null-check:** `$record === null || !$record->active` antes de olhar o hash; o upgrade MD5 só para usuário ativo e depois de o MD5 conferir;
+   - **mantenha a guarda de `$record === null`** (R2-SEC-04) e inclua `!$record->active` antes de olhar o hash; o upgrade MD5 só para usuário ativo e depois de o MD5 conferir (hoje o `UserIdentity` regrava o hash até de usuário inativo);
    - a mesma resposta de erro para usuário inexistente, senha errada e inativo.
 3. **O `UserIdentity::authenticate()` delega** ao authenticator e mantém os mesmos `setState` (`hardfoot`, `loginInfos`, `usersSchools`, `school`). O login web não muda.
 4. **`auth/login`:** `username`, `password`, `year` (mesma faixa da tela). Emita o access token de 15 minutos (claims da B4, com `school` e `year`, sem papéis) e o refresh token opaco. Registre a tentativa em `api_auth_attempt` e responda 429 acima do limite.
