@@ -56,7 +56,6 @@ final class FoodsGoldenMasterTest extends TestCase
         parent::setUpBeforeClass();
 
         self::$pdo = FoodsHttpServer::connectPdo();
-        (new FoodsGoldenMasterDatasetBuilder(self::$pdo))->alignSchemaWithProduction();
 
         self::$validToken = FoodsHttpServer::generateToken();
         self::$wrongToken = FoodsHttpServer::generateToken();
