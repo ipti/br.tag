@@ -37,6 +37,7 @@ services:
       SEDSP_USER: ''
       SEDSP_PASSWORD: ''
       ACCESS_POLICY_MODE: 'log' # negar por padrão (R2-SEC-02): log só registra security.access; enforce barra visitante em rota fora de app/config/public-routes. Só ligue o enforce depois de revisar o log (R3-SEC-01)
+      CSRF_MODE: 'log' # CSRF (R2-SEC-03): log só registra security.csrf e deixa passar; enforce responde 400 a escrita sem token. Só ligue o enforce depois de corrigir os formulários do inventário (docs/arquitetura/csrf-inventario.md), começando pelo login (R3-SEC-02)
     volumes:
       - .:/app
       # - ./docker/php/conf.d/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
