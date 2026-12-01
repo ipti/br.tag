@@ -1,0 +1,49 @@
+{
+    "case": "accepted_01_happy_path",
+    "request": {
+        "method": "POST",
+        "route": "foods/foodrequest/updateAcceptedFoods",
+        "authorization": "valid",
+        "post": {
+            "requestId": "{request.reference_id}",
+            "foodId": "food.A",
+            "amount": "10",
+            "measurementUnit": "Kg",
+            "farmerCpf": "{farmer.1.cpf}"
+        }
+    },
+    "response": {
+        "status": 200,
+        "content_type": "text/html; charset=UTF-8",
+        "body": {
+            "success": "Status da solicitacao modificado com sucesso"
+        }
+    },
+    "database": {
+        "food_request": [
+            {
+                "id": "request",
+                "status": "Aceita por agricultor",
+                "notice": "notice",
+                "reference_id": "{request.reference_id}",
+                "date": "2026-01-15 08:00:00",
+                "created_at": null,
+                "updated_at": "<datetime>"
+            }
+        ],
+        "food_request_item_accepted": [
+            {
+                "id": "#1",
+                "food": "food.A",
+                "farmer": "farmer.1",
+                "request": "request",
+                "amount": 10,
+                "measurementUnit": "Kg",
+                "created_at": "<datetime>",
+                "updated_at": "<datetime>",
+                "date": "<datetime>"
+            }
+        ],
+        "food_request_item_received": []
+    }
+}
