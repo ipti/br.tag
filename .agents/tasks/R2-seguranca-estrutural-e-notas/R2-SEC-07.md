@@ -48,16 +48,21 @@ Saiu do R2-SEC-05 (que só prendeu o **gerente** à escola da sessão na saída 
 - Os textos "Almoxarifado Central" estão escritos nas views (`createEntry.php` ≈L41, `createExit.php` ≈L52, `history.php` ≈L102, `index.php` ≈L65, `transfer.php`); o administrador recebe a opção com valor vazio.
 
 **Furos que dependem dessa decisão (já existiam)**
-1. **Gerente sem escola na sessão** (`user->school` nulo): a escola resolvida é `NULL`, ou seja, o estoque central. Já era possível antes (postando a escola vazia); o R2-SEC-05 não mudou isso e não decidiu bloquear.
+1. **Gerente sem escola na sessão** (`user->school` nulo): a escola resolvida é `NULL`, ou seja, o estoque central. Já era possível antes (postando a escola vazia); o R2-SEC-05 não mudou isso. Pela decisão acima, passa a responder 403.
 2. **`MovementController::actionCreateEntry`** (≈L76–95): o gerente posta qualquer `school_inep_fk`, inclusive vazio (central), e dá entrada em outra escola. A action é liberada para qualquer `@` (`accessRules`, ≈L19). É o mesmo furo que o R2-SEC-05 fechou na saída.
 3. **`actionCreateExit` e `actionCreateEntry` fazem `$model->attributes = $_POST[...]`**: o POST pode definir `type`, `user_id` e `quantity` (negativa sobe o estoque, e a autoria pode ser forjada). Conferir as `rules()` de `InventoryMovement` antes de afirmar.
-4. **Quem pode mexer no central**: a `transfer` é só do administrador (`TagUtils::isAdmin()`), mas entrada e saída do central dependem só de a escola postada vir vazia.
+4. **Quem pode mexer no central**: a `transfer` é só do administrador (`TagUtils::isAdmin()`), mas entrada e saída do central dependem só de a escola postada vir vazia. Pela decisão acima, todas as operações do central passam a exigir administrador.
 5. `RequestController::actionApprove` gera a entrada de uma requisição aprovada: **confirmar** em que estoque ela cai e se grava as duas pontas numa transação (a mesma dúvida do épico R6-INVENTORY sobre `transfer`).
 
 ## Decisões prévias (humanas, antes de codar)
-- **O que é o central e quem opera**: só administrador? Algum papel de Secretaria? O gerente nunca vê nem movimenta o central?
-- **Gerente sem escola**: não opera (bloqueia com erro) ou o perfil não deve existir?
-- **Modelo de dados**: o central vira uma linha de verdade (por exemplo uma "escola" ou unidade de estoque própria, com chave e nome), ou continua `NULL` com regras explícitas e um índice que o proteja? A escolha muda migration, consultas, views e o histórico já gravado.
+
+**Decididas em 2026-12-01 pelo responsável pelo plano:**
+- **Quem opera o central:** o **administrador** gerencia o Almoxarifado Central (entrada, saída, transferência para escola e aprovação de requisição). O gerente nunca movimenta o central.
+- **Gerente:** fica **amarrado à escola dele**, em todas as actions. Consequência registrada aqui (o responsável não falou do caso, então confirme no Handoff): gerente **sem escola** na sessão não opera nada e responde 403, em vez de cair no central.
+- **Administrador e a escola:** para **ver o estoque de uma escola** o administrador precisa **selecionar a escola**; a listagem não mistura mais todas as escolas e o central numa lista só (hoje, `MovementController::actionIndex` só filtra para o gerente e o administrador vê tudo junto). Em aberto para a análise: a seleção é a escola da sessão (o seletor do menu) ou um filtro da própria tela, e como se escolhe "Almoxarifado Central" (hoje é a opção de valor vazio).
+
+**Ainda em aberto (a análise do passo 1 alimenta):**
+- **Modelo de dados**: o central vira uma linha de verdade (por exemplo uma "escola" ou unidade de estoque própria, com chave e nome), ou continua `NULL` com regras explícitas e um índice que o proteja? A escolha muda migration, consultas, views e o histórico já gravado. É a decisão central do card.
 - **Dados existentes**: o que fazer com linhas duplicadas de estoque central e com movimentações antigas com `NULL`.
 
 ## Objetivo
@@ -68,7 +73,8 @@ O estoque central tem representação e dono definidos, e nenhum papel movimenta
 2. Escrever a migration (SQL idempotente em `app/migrations/<versão>/`, `composer migrate:dry` antes) conforme a decisão, com o preenchimento dos dados existentes.
 3. Centralizar a regra "qual estoque este usuário pode movimentar" numa classe testada (em `app/src/Inventory/`), usada por `createEntry`, `createExit`, `transfer` e `RequestController::actionApprove`, no lugar do `school_inep_fk` vindo do POST. Reaproveitar o `Tag\Shared\Auth\SchoolScope` do R2-SEC-05 no que servir.
 4. Trocar o `$model->attributes = $_POST[...]` por atribuição só dos campos que o formulário envia; `type` e `user_id` vêm do servidor.
-5. Teste de integração por papel (administrador, gerente com escola, gerente sem escola) e escola postada diferente da sessão, em cada action; nota no `CHANGELOG.md`.
+5. **Listagem do administrador:** `MovementController::actionIndex` (estoque e alerta de estoque baixo), `history` e a busca de `InventoryStock`/`InventoryMovement` passam a filtrar pela escola selecionada pelo administrador (ou pelo central, quando a modelagem decidir como escolhê-lo); sem seleção, não lista tudo misturado. O gerente continua filtrado pela escola da sessão. Atualize `docs/modules/inventory/` e a nota de release (muda o que o administrador vê).
+6. Teste de integração por papel (administrador, gerente com escola, gerente sem escola) e escola postada diferente da sessão, em cada action; nota no `CHANGELOG.md`.
 
 ## Fora de escopo
 - Reescrever o módulo inventory além do necessário (o épico R6-INVENTORY cuida de services, JS e CSS).
@@ -76,7 +82,8 @@ O estoque central tem representação e dono definidos, e nenhum papel movimenta
 
 ## Critérios de aceite
 - [ ] Decisão sobre o modelo do central registrada neste card antes do código.
-- [ ] Gerente (com ou sem escola) não movimenta estoque de outra escola nem o central, em entrada, saída, transferência e aprovação de requisição, com teste de integração.
+- [ ] Só o administrador movimenta o central (entrada, saída, transferência, aprovação de requisição); o gerente movimenta só a escola dele; gerente sem escola recebe 403. Com teste de integração por action.
+- [ ] O administrador só vê o estoque (e o alerta de estoque baixo) da escola que selecionou; o gerente, o da escola dele.
 - [ ] `type`, `user_id` e `quantity` não vêm sem validação do POST.
 - [ ] A migration passa no `composer migrate:dry` e é idempotente.
 

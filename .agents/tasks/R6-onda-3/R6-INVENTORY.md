@@ -41,7 +41,7 @@ acceptance:
 # R6-INVENTORY: inventory (almoxarifado): módulo pronto, com a correção do checkAccess nas regras de gestor
 
 ## Contexto
-**Para que serve** (`docs/modules/inventory/index.md`): controla o estoque de materiais das escolas e do Almoxarifado Central (Secretaria). Cobre itens com estoque mínimo, movimentações (entrada, saída, transferência do central para a escola), requisições de material (a escola pede, o admin aprova e o sistema gera a entrada) e, no código, fornecedores e cotações. Gestor escolar só movimenta a própria escola; admin vê todas.
+**Para que serve** (`docs/modules/inventory/index.md`): controla o estoque de materiais das escolas e do Almoxarifado Central (Secretaria). Cobre itens com estoque mínimo, movimentações (entrada, saída, transferência do central para a escola), requisições de material (a escola pede, o admin aprova e o sistema gera a entrada) e, no código, fornecedores e cotações. Gestor escolar só movimenta a própria escola; admin gerencia o central e seleciona a escola para ver o estoque dela (decisões de 2026-12-01, aplicadas no **R2-SEC-07**, que vem antes deste épico: modelo de dados do central, quem opera e a listagem por escola).
 
 **Linha do inventário:** 5 controllers, 890 LOC, 28 actions, 0 sem `accessControl`, 41 superglobais, 0 `createCommand`, 0 JSON, 26 views, 2 `<script>`, 4 `style=`, 0 Bootstrap 2, JS 1 arquivo/23 linhas, 0 CSS, 7 models, 0 services.
 
