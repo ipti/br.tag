@@ -6,7 +6,7 @@ module: grades
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R2-GRADES-02]
 size: M
 risk: alto
@@ -74,11 +74,11 @@ A decisão de situação vive em `Tag\Grades\Domain` como política pura, tipada
 - Alterar os controllers.
 
 ## Critérios de aceite
-- [ ] A política está em `app/src/Grades/Domain`, sem Yii nem ActiveRecord, com PHPStan max sem baseline.
-- [ ] Os testes unitários cobrem todos os ramos e as fronteiras listadas.
-- [ ] O golden master passa sem alteração do teste e do snapshot.
-- [ ] O 0% como `int`, `float` e `'0'` tem teste de caracterização, e o bug está registrado com teste incompleto.
-- [ ] Nenhum controller foi alterado.
+- [x] A política está em `app/src/Grades/Domain`, sem Yii nem ActiveRecord, com PHPStan max sem baseline.
+- [x] Os testes unitários cobrem todos os ramos e as fronteiras listadas.
+- [x] O golden master passa sem alteração do teste e do snapshot.
+- [x] O 0% como `int`, `float` e `'0'` tem teste de caracterização, e o bug está registrado com teste incompleto.
+- [x] Nenhum controller foi alterado.
 
 ## Como verificar
 ```bash
@@ -91,4 +91,30 @@ git diff --stat main -- app/modules/grades/controllers   # esperado: vazio
 - Confirmar: se `approvation_media` pode ser `null` numa regra. `final_media >= null` compara como booleano; se existir no golden master, a fachada deve reproduzir.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Branch:** `task/R2-GRADES-03` (baseada em `docs/plano-modernizacao`).
+- **Arquivos criados/alterados (100% dentro do `write_scope`; nenhum controller nem golden master alterado):**
+  - `app/src/Grades/Domain/Situation.php` — enum `string` (`Approved = 'APROVADO'`, `Disapproved = 'REPROVADO'`, `Recovery = 'RECUPERAÇÃO'`).
+  - `app/src/Grades/Domain/SituationPolicy.php` — política `final`, `declare(strict_types=1)`, pura (zero `Yii::app()`, ActiveRecord ou superglobais), com `decide(float $finalMedia, float $approvationMedia, ?float $frequency, bool $hasFinalRecovery, ?float $recFinal, float $finalRecoverMedia): Situation`. Trata `$frequency === null` como "sem frequência" e desconhece o quirk de `0`/`0.0`.
+  - `app/modules/grades/usecases/ChageStudentStatusByGradeUsecase.php` — fachada mantendo o construtor de 5 parâmetros na mesma ordem (`($gradeResult, $gradeRule, $numUnities, $stage, $frequency = null)`, preservando compatibilidade com `DefaultController`, `EntryController` e `phpstan/baseline/grades.neon:58`), `isEnrollmentStatusAllowed()`, `hasAllGrades()`, exceção `'Aluno não tem média final'`, `save()`, `ChangeEnrollmentStatusUsecase` e `TLog`. Delega a decisão de situação via `normalizeLegacyFrequency()` + `decideSituationFromLegacyValues()`.
+  - `tests/Unit/Grades/SituationPolicyTest.php` — 26 testes unitários puros (sem banco e sem Yii) cobrindo todos os ramos e fronteiras (`finalMedia == approvationMedia`, `recFinal == finalRecoverMedia`, frequência `74`/`75`/`76`/`0.0`/`null`, sem RF, `recFinal = 0.0`), caracterização do adaptador legado para `null`/`0`/`0.0`/`''`/`'0'` e strings numéricas/nulos do ActiveRecord, mais `testFacadeShouldDisapproveOnZeroNumericFrequencyAfterProductDecision()` marcado com `markTestIncomplete('Bug: R2-GRADES-08')`.
+- **Decisões de preservação e confirmações:**
+  1. **Propriedade dinâmica removida:** removida a atribuição legada `$this->$stage = $stage` (`ChageStudentStatusByGradeUsecase.php:28`, nunca lida e `E_DEPRECATED` no PHP 8.2+), trocada por `$this->stage = $stage`.
+  2. **Quirk do 0% isolado no adaptador:** `ChageStudentStatusByGradeUsecase::normalizeLegacyFrequency()` reproduz `$frequency == null` (`null`, `0`, `0.0` e `''` → `null`; `'0'` → `0.0`). Após decisão de produto em `R2-GRADES-08`, corrigir o bug exige alterar uma única linha no adaptador (e fazer `StudentEnrollment` retornar `null` quando `totalClasses === 0`).
+  3. **Tipos devolvidos pelo ActiveRecord:** com `emulatePrepare => true`, colunas `float` do MySQL (`grade_results.final_media`, `grade_rules.approvation_media`, `grade_rules.final_recover_media`) chegam como string numérica após `find*()` e como `float` logo após `saveFinalMedia()`. Ambos os formatos estão cobertos em `SituationPolicyTest::testFacadeHandlesNumericStringsAndNullThresholdsFromActiveRecord()`.
+  4. **`approvation_media` e `final_recover_media` nulos:** confirmado em `tests/_data/schema.sql:1835-1836` que ambas as colunas são `float DEFAULT NULL`. No PHP legado, qualquer valor comparado com `null` via `>=` avalia `true` (conversão booleana, inclusive para notas negativas como `-1 >= null`). A fachada converte thresholds nulos para `-INF` para preservar 100% essa comparação (coberto em `SituationPolicyTest` inclusive para `-1.0`).
+- **Gates executados e riscos:**
+
+| Verificação | Resultado |
+|---|---|
+| `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run --diff` | OK (0 diffs) |
+| `php-cs-fixer --config=.php-cs-fixer.dist.php --dry-run --diff` (`ChageStudentStatusByGradeUsecase.php`) | OK (0 diffs) |
+| `sh phpstan/run-src.sh --memory-limit=1G` (PHPStan `level: max` + strict + disallowed) | `[OK] No errors` |
+| `phpstan analyse -c phpstan.legacy.neon` (`ChageStudentStatusByGradeUsecase.php` + `EntryController.php`) | `[OK] No errors` (baseline `grades.neon:58` intacta) |
+| `phpunit --testsuite Unit --filter Grades` | `Tests: 49, Assertions: 71, Incomplete: 1` (exit 0) |
+| `phpunit --testsuite Integration --filter GradesGoldenMaster` | `OK (1 test, 3 assertions)` sem alteração no teste nem no `snapshot.json` |
+| `phpunit` completo | `Tests: 176, Assertions: 429, Incomplete: 6` (exit 0) |
+| `git diff --stat docs/plano-modernizacao -- app/modules/grades/controllers tests/Integration/Grades/GoldenMaster tests/_data` | Vazio (controllers e golden master intocados) |
+| `git grep -En 'Yii::app\|\$_POST\|\$_GET\|\$_REQUEST' -- app/src/Grades/Domain` | Sem resultados |
+| `scripts/check-task-scope --validate-cards` + `ScopeChecker` | `123 cards validados`, `0` violações nos 4 arquivos alterados |
+
+- **Risco conhecido:** o quirk de frequência `0`/`0.0 == null` permanece intencionalmente ativo na fachada até decisão de produto (`R2-GRADES-08`) para preservar o golden master; nenhum comportamento de produção foi alterado.
