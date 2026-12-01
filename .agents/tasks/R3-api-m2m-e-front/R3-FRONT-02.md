@@ -6,7 +6,7 @@ module: plataforma
 type: frontend
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R3-FRONT-01]
 size: P
 risk: medio
@@ -67,11 +67,11 @@ Validators puros em `frontend/validators/`, com o mesmo comportamento do `util.j
 - As quatro funções com AJAX e as de apresentação de erro (`addError`, `errorMessage`…; o `ui/form-errors.js` do R3-FRONT-01 as substitui).
 
 ## Critérios de aceite
-- [ ] Para cada função exportada, os testes lado a lado com o `util.js` passam com as tabelas e com as entradas semeadas.
-- [ ] Nenhum teste de caracterização foi enfraquecido para passar.
-- [ ] Os defeitos (31/02, ano de 2 dígitos, `validateBirthdayPerson`, `$` ausente em `personName`, `until4`, mensagem de maiúsculas, globais de `compareSimilarName`) estão listados no Handoff como issues sugeridas, com o comportamento atual e o esperado.
-- [ ] `frontend/validators` não usa jQuery, `window`, nem globais.
-- [ ] `npm run lint`, `typecheck`, `test` e `build` passam; `themes/` ficou intacto.
+- [x] Para cada função exportada, os testes lado a lado com o `util.js` passam com as tabelas e com as entradas semeadas.
+- [x] Nenhum teste de caracterização foi enfraquecido para passar.
+- [x] Os defeitos (31/02, ano de 2 dígitos, `validateBirthdayPerson`, `$` ausente em `personName`, `until4`, mensagem de maiúsculas, globais de `compareSimilarName`) estão listados no Handoff como issues sugeridas, com o comportamento atual e o esperado.
+- [x] `frontend/validators` não usa jQuery, `window`, nem globais.
+- [x] `npm run lint`, `typecheck`, `test` e `build` passam; `themes/` ficou intacto.
 
 ## Como verificar
 ```bash
@@ -82,4 +82,55 @@ git diff --stat main...HEAD -- themes/    # vazio
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- `frontend/validators/` (módulos ES com JSDoc, `checkJs` estrito, sem jQuery, `window` nem globais):
+  - `date.js`: `isValidDate`, `isValidTime`, `isValidYear`, `stringToDate`, `isValidBirthday` e `dateRules`.
+  - `cpf.js`: `validateCpf` (mesmo retorno `{valid, message}` e as mesmas mensagens).
+  - `cep.js` (`validateCep`), `nis.js` (`validateNis`), `cns.js` (`validateCns`).
+  - `educacenso.js`: `stringRules`, `numberRules` e os `validate*` (nome e sala, RG, endereços de professor e de aluno, DDD, telefone, e-mail, contagem, login e senha).
+  - `similar-name.js`: `compareSimilarName` sem as globais.
+  - `rule.js` (`matchesRule`, o `rule()` do legado, sempre booleano) e `index.js` (nomes estáveis para o R3-FRONT-04).
+- Testes de caracterização que carregam o **`themes/default/js/util.js` real** no jsdom (`?raw` + `window.eval`) e rodam legado e novo com as mesmas entradas: tabelas à mão com os casos-limite do card e **2.000 entradas semeadas por validator** (gerador mulberry32, sementes fixas). Documentos fictícios gerados como o `CustomProvider.php` (CPF sorteado com dígitos verificadores certos, NIS = "1" + 10 dígitos, CNS = 15 dígitos).
+- Um teste por defeito (`bugs.test.js`): afirma o comportamento atual, no legado e no novo, e guarda o esperado em `it.todo('Bug: ...')` (7 pendências).
+- `themes/` e o `util.js` **não mudaram**.
+
+### Decisões de porte (confirmar na revisão)
+- **Retorno booleano.** O legado devolve o resultado cru do `&&` (`null`, `false` ou `true`); o novo devolve sempre booleano. Os testes comparam por verdade e conferem que o tipo é `boolean`. Quem testa `=== null` ou `=== false` no legado (não achei ninguém) deixa de funcionar.
+- **Escapes inúteis nas regexes.** `\/` e `\.` dentro de `[...]` (em `schoolAddress` e nos endereços) foram escritos sem a barra, porque o ESLint de `frontend/` recusa o escape e ele não muda nada. Um teste confere que cada regra só difere do legado nesses escapes, e os testes semeados provam que casam igual.
+- **`validateCpf`**: não portei as duas checagens do fim da função original (`00000000000` e o formato de 11 dígitos), que nunca mudam o resultado; o `00000000191` continua recusado à parte.
+- **`validateAddress('')` é falso**, como no legado: a regex aceita vazio, mas o `rule()` exige texto não vazio (um teste fixa isso).
+- Fora do contrato, como o card diz: entradas que não são texto (o legado lança `TypeError`).
+- As quatro funções com AJAX ficaram de fora. Só usei `validateNamePerson` **no legado, com o AJAX trocado por uma resposta sem nomes parecidos**, para provar dois defeitos que moram nela (itens 5 e 6).
+
+### Defeitos preservados (issues sugeridas, para decisão de produto)
+Cada um tem teste de caracterização (atual, no legado e no novo) e `it.todo`.
+1. **`isValidDate` aceita datas que não existem**: 31/02, 31/04, 31/06 e 29/02 de ano comum. *Atual:* passam. *Esperado:* recusar o que não existe no calendário.
+2. **`isValidDate` aceita ano de 2 dígitos** (`15/03/90`). *Esperado:* exigir 4 dígitos (ou definir como o século é completado).
+3. **`isValidBirthday` (`validateBirthdayPerson`)**: `new Date("dd/mm/aaaa")` lê mês/dia. *Atual:* recusa **todo dia maior que 12** (data inválida) e, com dia até 12, troca dia e mês (só o ano é lido); a faixa de anos é fixa em 1918 a 1999. *Esperado:* ler dd/mm/aaaa sem depender do navegador, com a faixa decidida pelo produto. **Observação:** hoje **nenhum arquivo do repositório chama** `validateBirthdayPerson` (só a definição no `util.js`), então o defeito está dormente; confirme antes de investir nele.
+4. **`stringRules.personName` sem `$`**: `JOAO123`, `MARIA!!!` e `ANA@#$` passam; só é recusado quem não começa com letra ou espaço. *Esperado:* terminar com `$`.
+5. **`validateNamePerson`: `until4 > 4`** recusa a mesma letra só a partir de **5** vezes seguidas, mas a mensagem diz "4 vezes"; o espaço também conta como letra repetida. *Esperado:* alinhar a regra e a mensagem.
+6. **Mensagem de nome ("maiúsculos de A a Z, sem cedilhas e/ou acentos") contradiz a regra**, que aceita minúsculas e acentos (`João da Silva` passa). *Esperado:* alinhar a mensagem ou a regra.
+7. **Globais implícitas no legado:** `compareSimilarName` vaza `name_test_1` e `name_test_2`; achei também `student_teste` (dentro de `validateNamePerson`) e os `const origin, pathname` no escopo global do `util.js`. O validator novo não vaza; o R3-FRONT-04, ao trocar o `util.js` pela ponte, resolve.
+
+Observações sem issue: **NIS e CNS só conferem o tamanho** (sem dígito verificador, como o legado; adicionar é decisão de produto); `validateCount` trata como zero qualquer texto que o JavaScript compare igual a 0 (`" "`, `"0x0"`, `"0.0"`); o `00000000191` é recusado à mão no legado, embora os dígitos fechem.
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | sem erro |
+| `npm run typecheck` | sem erro |
+| `npm test` (todo o front) | 18 arquivos, 304 testes ok, 7 pendentes (`it.todo` dos defeitos); `npm test -- validators`: 8 arquivos, 231 ok |
+| `npm run build` e `npm run entries:check` | ok |
+| `prettier --check frontend` | ok |
+| Cobertura de `frontend/validators` (v8) | 100% de linhas, ramos e funções |
+| Mutações (11) nos validators | **todas reprovam os testes** (CPF sem a recusa do `00000000191`, pesos errados e sem repetidos; CEP sem dígitos iguais; tamanho do NIS; zero de `validateCount`; `validateAddress` aceitando vazio; ano de 2 dígitos; faixa de nascimento; peso do nome parecido; limite do ano) |
+| `git diff --stat -- themes/` | vazio |
+
+### Limites da verificação
+- O comportamento de `isValidBirthday` (e o do legado) depende do motor que lê `new Date("dd/mm/aaaa")`; os testes rodaram no Node/jsdom (V8). Outro navegador pode divergir, no legado e no novo igualmente.
+- Não rodei teste de navegador: não há página usando estes validators ainda (o R3-FRONT-04 os liga).
+- O `check-task-scope` não rodou localmente (o worktree não tem `vendor` do PHP); o CI roda.
+
+### Riscos
+Baixo: código novo sem nenhum chamador. O risco real é do R3-FRONT-04 ao trocar o `util.js`: o retorno booleano e as globais que somem (`name_test_*`) precisam ser conferidos nas páginas.
