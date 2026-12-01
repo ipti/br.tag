@@ -6,7 +6,7 @@ module: plataforma
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R2-SEC-01]
 size: M
 risk: alto
@@ -16,6 +16,8 @@ plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 2 (achado 3) e seçã
 write_scope:
   - app/src/Shared/Infrastructure/Yii/AccessPolicy.php
   - app/src/Shared/Infrastructure/Yii/PublicRoutes.php
+  - app/src/Shared/Infrastructure/Yii/AccessDecision.php
+  - app/src/Shared/Infrastructure/Yii/AccessPolicyMode.php
   - app/config/public-routes/**
   - app/components/Controller.php
   - app/config/main.php
@@ -102,4 +104,54 @@ ACCESS_POLICY_MODE=enforce   # só em teste: a mesma rota passa a redirecionar p
 - Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação antes de rodar.
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- `AccessPolicy` (`decide(route, isGuest): AccessDecision`, pura), `PublicRoutes` (carrega `app/config/public-routes/*.php` por glob; rota em minúsculas, `*` vale para exatamente um segmento; pasta sem arquivos ou arquivo inválido derruba a carga) e dois enums pequenos: `AccessDecision` (`Allow`, `RequireLogin`) e `AccessPolicyMode` (`Log`, `Enforce`; valor ausente, vazio ou inválido vale `Log`). Tudo em `app/src/Shared/Infrastructure/Yii/`.
+- `Controller::runActionWithFilters()`: rota = `getUniqueId() . '/' . action id` em minúsculas. Logado passa direto, sem ler a lista. Visitante em rota pública passa. Visitante em rota fora da lista: em `log` registra `Yii::log(..., LEVEL_WARNING, 'security.access')` uma vez por request (rota, método, AJAX e modo, sem dados do usuário); em `enforce` responde 401 JSON (AJAX, mesma resposta do `init()`) ou chama `user->loginRequired()` (o que o `accessControl` já faz). Lista pública que não carrega (formato inválido, erro de sintaxe, pasta vazia; qualquer `Throwable`): em `log` registra erro e segue, em `enforce` lança. Reproduzido com um arquivo de lista com erro de sintaxe em modo `log`: as respostas do visitante não mudam.
+- `main.php`: a rota de arquivo do log ganhou `security.*`.
+- Listas iniciais em `app/config/public-routes/`: `site.php` (login, logout, error, index), `enrollmentonline.php` (7 rotas, 3 delas marcadas `REVISAR`), `schoolreport.php` (login e error do portal), `lunch.php` (error), `foods.php` (as 2 do br-nham). Cada rota tem comentário.
+- `AccessPolicyCoverageTest` + `tests/_data/access-baseline.json` (302 rotas que um visitante alcança hoje e que não estão na lista; só pode encolher; `ACCESS_BASELINE_UPDATE=1` remove o que foi protegido e recusa crescer). O teste também falha se uma rota pública não existir em nenhum controller e se um controller não estender o `Controller` fora da lista de exceções da baseline.
+- Testes novos: 42 unitários (`PublicRoutesTest`, `AccessPolicyTest`, `AccessPolicyModeTest`) e 6 de integração (`AccessPolicyCoverageTest`, que também confere que nenhum controller sobrescreve `run()` ou `runActionWithFilters()`).
+
+### Decisões e desvios do card
+- **`write_scope` ampliado** com `AccessDecision.php` e `AccessPolicyMode.php` (uma classe por arquivo; o card só citava `AccessPolicy` e `PublicRoutes`).
+- **`site/captcha` fora da lista** (o card manda listar): só a página `site/contact` usa, e `contact` e `site/page` são sobra do esqueleto do Yii que nenhuma tela chama. As três aparecem no log se alguém acessar. O passo 4 do card manda confirmar antes de listar, e não há o que confirmar.
+- **Três rotas da matrícula online na lista com `REVISAR` (achado do Guardião):** `studentidentification/index`, `preenrollmenteventonline/index` e `preenrollmenteventonline/view` têm `'users' => ['*']` nas accessRules, mas são telas internas (listam por `user->school` no layout fullmenu, que redireciona o visitante, ou o `beforeAction` do controller redireciona). A tela pública real é `create` mais os AJAX `getCities`, `getSchools` e `getPreEnrollmentStages`. Ficam na lista porque o card manda listar as actions com regra pública; o log mostra se alguém chega nelas e a decisão de tirar é de produto (R3-SEC-01).
+- **`enrollmentonline/.../view` fora da lista:** as `accessRules` do `EnrollmentonlinestudentidentificationController` citam `view`, mas o controller não tem `actionView`. O teste de existência achou isso. **`enrollmentonline/default/index` fora da lista:** lista as turmas com a contagem de matrículas, no layout fullmenu; não é tela pública.
+- **`farmer.php` não foi criado e `foods/foodnotice/*` não está listada:** o `FarmerModule` e o `FoodsModule` definem o layout fullmenu (que lê `user->loginInfos`), e as chamadas AJAX de visitante já recebem 401 do `Controller::init()`. Não achei tela pública nem chamador **neste repositório**. Isso não prova que não haja consumidor externo: um cliente que não manda `X-Requested-With` (a Cloud Function do br-nham, `curl`) chega nessas actions sem passar pelo 401 do `init()`. **Conciliar com o time do br-nham antes do `enforce` (R3-SEC-01).** Está comentado em `foods.php` ("REVISAR"); o log `security.access` mostra quem chama.
+- **Portal dos pais:** o módulo troca o `user` por um `CWebUser` da ilha em `beforeControllerAction`, que roda antes do gancho; "visitante" ali é quem não entrou no portal. `index`, `select`, `grades`, `frequency` e `logout` já redirecionam o visitante ao login dentro da action, e a política faria o mesmo (`loginUrl` da ilha), por isso só `login` e `error` estão listadas.
+- **Rotas de erro:** `site/error`, `schoolreport/default/error` e `lunch/default/error` (os `errorAction`) passam pelo gancho e precisam ser públicas, senão o erro de um visitante viraria redirecionamento.
+- Controllers que não estendem o `Controller` escapam da política: só o `resultsmanagement/ManagementschoolController` (`extends CController`, ilha depreciada). Está em `controllersOutsideBase` da baseline.
+
+### Como ligar o `enforce` (a decisão é do R3)
+1. Defina `ACCESS_POLICY_MODE=enforce` no ambiente do PHP (`docker-compose.yml`, `environment` do serviço `tag`, e o equivalente no deploy). Sem a variável, ou com qualquer outro valor, o modo é `log`.
+2. Antes de ligar, olhe o log `security.access` por cerca de 2 semanas (arquivo `app/runtime/<INSTANCE>/<data>/application.log`; no Sentry com `!YII_DEBUG`, porque a rota do Sentry pega todo `warning` sem filtro de categoria) e decida cada rota que aparece: protege, lista como pública ou remove a action.
+3. Cada rota que vira pública entra em `app/config/public-routes/<módulo>.php` com comentário; cada controller protegido sai da baseline (`ACCESS_BASELINE_UPDATE=1`).
+4. Voltar atrás é trocar a variável para `log` e recriar o container (sem deploy de código). `ACCESS_POLICY_MODE` **ainda não está** no `docker-compose.yml` nem no `.env.example` (arquivos do coordenador, fora do `write_scope` deste card): acrescentar no card que ligar o `enforce` (R3-SEC-01). Verificado: o php-fpm da imagem repassa variáveis de ambiente aos workers (o modo `enforce` entrou em vigor ao iniciar o php-fpm com `-e ACCESS_POLICY_MODE=enforce`).
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `composer test:unit` (suíte inteira) | 162 testes, ok (1 incompleto que já existia) |
+| `composer test:unit -- --filter AccessPolicy` (e `PublicRoutes`) | 42 testes, ok |
+| `composer test:integration -- --filter AccessPolicyCoverage` | 6 testes, ok. Mutação: tirar uma rota da baseline reprova o teste (rota nova sem proteção); pôr uma rota já protegida na baseline também reprova (baseline velha) |
+| `composer test:integration` (suíte inteira) | 84 testes, ok (5 incompletos que já existiam) |
+| `composer lint` | `app/src` ok. Regras legadas ok nos arquivos tocados (`Controller.php`, `main.php`, `public-routes/*`), porque o comando inteiro trava num diretório do gii ilegível neste Windows |
+| `composer analyse` | src: sem erros. legacy: 4 erros em arquivos do sedsp, que não toquei, no container local só com os arquivos versionados (o CI é a fonte) |
+| Visitante por curl, stack efêmera (MySQL novo semeado, app deste branch) | Modo `log` contra a base: status e redirecionamento idênticos nas 20 rotas testadas; só muda o tamanho das páginas 500 em debug (stack trace com um frame a mais). 8 linhas `security.access` (uma por requisição de visitante a rota fora da lista que chegou ao gancho; as AJAX que o `init()` já barra com 401 não chegam lá), sem dado de usuário. Modo `enforce`: as 6 rotas não públicas de navegação vão ao login (302), as 2 AJAX recebem 401 JSON, e as 12 públicas respondem como na base (login, erro, matrícula online, portal, lunch, br-nham) |
+| Playwright smoke + visual, superuser | `log`: 56 passaram, 2 pulados. `enforce`: 56 passaram, 2 pulados, 0 diferença visual. Nenhuma requisição logada gera `security.access` |
+
+### Pendências e issues sugeridas
+- `enrollmentonline/enrollmentonlinepreenrollmenteventonline/index` está nas regras públicas e na lista, mas o `beforeAction` do próprio controller redireciona o visitante ao login (na base também). Ou a rota não é pública de fato, ou o `beforeAction` está errado. Decisão de produto.
+- `enrollmentonline/enrollmentonlinestudentidentification/index` precisa de `eventId` existente; sem ele dá 500 (na base também). Fora de escopo.
+- Visitante em `courseplan/*` e em `enrollmentonline/default/index` recebe 500 hoje (os layouts leem `user->loginInfos`); em `enforce` vira redirecionamento ao login.
+- `ManagementschoolController` (resultsmanagement, depreciado) estende `CController`: precisa passar a estender o `Controller` para a política valer. Card sugerido (R7-RESULTSMANAGEMENT ou antes).
+- Remover `site/contact`, `site/page` e `site/captcha` (sobra do esqueleto do Yii) quando o log confirmar que ninguém usa.
+- Sentry: a entrega do evento `security.access` não foi verificada (sem DSN no ambiente local); a configuração da rota de log do Sentry (`levels error,warning`, sem filtro de categoria, só com `!YII_DEBUG`) foi lida, não executada.
+
+### Riscos
+- Em modo `log` (padrão) nada muda para o usuário. O custo é uma linha de log por request de visitante a rota fora da lista. Robôs batendo em `courseplan`, por exemplo, enchem o `application.log`; a rota de arquivo já tem rotação (`maxFileSize`, `maxLogFiles`).
+- Ligar o `enforce` sem revisar o log quebra o que ainda é acessado anonimamente (por exemplo, o br-nham se deixar de estar na lista). A lista é validada por teste: uma rota pública que não existe no código reprova o CI.
+- Em modo `log`, cada request de visitante a rota fora da lista gera **um evento `warning` no Sentry** (a rota do Sentry pega todo `warning` sem filtro de categoria nem amostragem, só com `!YII_DEBUG`). Robôs podem gastar a cota. Se acontecer, filtrar ou amostrar `security.access` na rota do Sentry (`main.php`, arquivo do coordenador).
+- O gancho no `Controller` não tem teste PHP (depende do app web); está coberto por curl e Playwright. A decisão "modo + AJAX + login" poderia ser extraída para `app/src` e testada (sugestão do Guardião, fica para o R3-SEC-01).
+- A baseline "só encolhe" é garantida pelo teste nos dois sentidos, mas um PR pode acrescentar à mão uma rota nova no JSON e o teste passa: a revisão do diff de `access-baseline.json` é obrigatória. As actions externas de `actions()` (`site/captcha`, `site/page`) não entram no inventário nem na baseline.

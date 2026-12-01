@@ -13,7 +13,7 @@ $log_config = [
             'class' => 'CFileLogRoute',
             'levels' => 'error,warning,info,trace',
             // exception.*: o CApplication registra toda exceção (inclusive 403/404) com a categoria exception.<Classe>[.<status>]
-            'categories' => 'application,system.*,exception.*',
+            'categories' => 'application,system.*,exception.*,security.*',
             'logPath' => $LOG_PATH,
             'maxFileSize' => 10240,
             'maxLogFiles' => 5,
