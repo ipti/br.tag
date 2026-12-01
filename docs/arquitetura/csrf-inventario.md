@@ -90,7 +90,7 @@ O prefilter do jQuery **não** cobre estas chamadas.
 | Arquivo | Linha | Tipo | O que faz | Tratamento sugerido |
 |---|---|---|---|---|
 | `app/modules/grades/views/default/batchclose.php` | 35 | `fetch` POST | Fecha a turma (`grades/default/ClassClosure`) | **Corrigido (R2-SEC-04):** envia o header `X-CSRF-Token` lendo o `<meta name="csrf-token">` (verificado no navegador) |
-| `app/modules/courseplan/resources/_initialization.js` | 529 | `XMLHttpRequest` POST | Salva o plano de curso enviando o `FormData` de `#course-plan-form` | **Corrigido (R2-SEC-04):** envia o header `X-CSRF-Token` lendo o `<meta>` (conferido por leitura; o envio depende da validação do formulário e não foi exercitado no navegador) |
+| `app/modules/courseplan/resources/_initialization.js` | 529 | `XMLHttpRequest` POST | Salva o plano de curso enviando o `FormData` de `#course-plan-form` | **Corrigido (R2-SEC-04), embora já funcionasse:** o `FormData` de `#course-plan-form` já leva o `YII_CSRF_TOKEN` (o formulário é um `CActiveForm`, `courseplan/_form.php` L21), e agora também vai o header `X-CSRF-Token` (redundante e inofensivo; conferido por leitura, o envio depende da validação do formulário) |
 | `app/modules/tools/views/default/index.php` | 294 | `XMLHttpRequest` POST | Terminal de ferramentas | **Já envia** o token no corpo (`csrfTokenName`); é o padrão a copiar |
 | `app/modules/schoolreport/resources/common/js/grades.js` | 38 | `fetch` GET | Notas do portal dos pais | Leitura, não precisa |
 | `app/components/utils/TUrlBridge.php` | 21 | comentário | Exemplo na documentação | Nada |

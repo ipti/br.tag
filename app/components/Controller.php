@@ -13,9 +13,9 @@ use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Infrastructure\Yii\AccessDecision;
 use Tag\Shared\Infrastructure\Yii\AccessPolicy;
 use Tag\Shared\Infrastructure\Yii\AccessPolicyMode;
+use Tag\Shared\Infrastructure\Yii\ContainerComponent;
 use Tag\Shared\Infrastructure\Yii\PublicRoutes;
 use Tag\Shared\Infrastructure\Yii\RequestMethod;
-use Tag\Shared\Infrastructure\Yii\ContainerComponent;
 use Tag\Shared\Infrastructure\Yii\UserContextFactory;
 use Tag\Shared\Infrastructure\Yii\WebUser;
 

@@ -14,7 +14,7 @@ class UserIdentity extends CUserIdentity
     {
         $record = Users::model()->findByAttributes(['username' => $this->username]);
 
-        // Usuário que não existe: antes o `$record->password` abaixo era lido com `$record` nulo (erro do PHP no login).
+        // Usuário que não existe: antes o `$record->password` abaixo era lido com `$record` nulo (aviso do PHP no login).
         if ($record === null) {
             $this->errorCode = self::ERROR_USERNAME_INVALID;
 

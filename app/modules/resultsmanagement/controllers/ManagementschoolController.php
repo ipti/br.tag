@@ -25,8 +25,8 @@ class ManagementschoolController extends Controller
             $unity = $i;
             $sql = "select b.grade, count(b.grade) count
 					  from (select if(a.grade > :media+1, 1, if(a.grade <= :media+1 && a.grade >= :media, 0, -1)) grade
-						from (select if(ifnull(g.grade$unity, 0) > :media , ifnull(g.grade$unity, 0), ifnull(g.recovery_grade$unity, 0)) grade from student_enrollment se
-							left join grade g on g.enrollment_fk = se.id
+						from (select if(ifnull(g.grade_$unity, 0) > :media , ifnull(g.grade_$unity, 0), ifnull(g.rec_partial_$unity, 0)) grade from student_enrollment se
+							left join grade_results g on g.enrollment_fk = se.id
 							join classroom c on c.id = se.classroom_fk
 						  where c.school_year = :year && c.school_inep_fk = :sid
 						) a
@@ -126,15 +126,15 @@ class ManagementschoolController extends Controller
         $results = null;
         $cFilter = ($cid != 'all' ? ' && c.id = :cid' : ' ');
         $sql = "select distinct g.bimester unit, g.discipline_fk did, d.name discipline, se.classroom_fk cid from (
-				   select grade1 grade, id, 'g1' bimester, discipline_fk, enrollment_fk from grade
-				   union ( SELECT grade2 grade, id, 'g2' bimester, discipline_fk, enrollment_fk FROM grade)
-				   union ( SELECT grade3 grade, id, 'g3' bimester, discipline_fk, enrollment_fk FROM grade)
-				   union ( SELECT grade4 grade, id, 'g4' bimester, discipline_fk, enrollment_fk FROM grade)
-				   union ( SELECT recovery_grade1 grade, id, 'r1' bimester, discipline_fk, enrollment_fk FROM grade)
-				   union ( SELECT recovery_grade2 grade, id, 'r2' bimester, discipline_fk, enrollment_fk FROM grade)
-				   union ( SELECT recovery_grade3 grade, id, 'r3' bimester, discipline_fk, enrollment_fk FROM grade)
-				   union ( SELECT recovery_grade4 grade, id, 'r4' bimester, discipline_fk, enrollment_fk FROM grade)
-				   union ( SELECT recovery_final_grade grade, id, 'rf' bimester, discipline_fk, enrollment_fk FROM grade)
+				   select grade_1 grade, id, 'g1' bimester, discipline_fk, enrollment_fk from grade_results
+				   union ( SELECT grade_2 grade, id, 'g2' bimester, discipline_fk, enrollment_fk FROM grade_results)
+				   union ( SELECT grade_3 grade, id, 'g3' bimester, discipline_fk, enrollment_fk FROM grade_results)
+				   union ( SELECT grade_4 grade, id, 'g4' bimester, discipline_fk, enrollment_fk FROM grade_results)
+				   union ( SELECT rec_partial_1 grade, id, 'r1' bimester, discipline_fk, enrollment_fk FROM grade_results)
+				   union ( SELECT rec_partial_2 grade, id, 'r2' bimester, discipline_fk, enrollment_fk FROM grade_results)
+				   union ( SELECT rec_partial_3 grade, id, 'r3' bimester, discipline_fk, enrollment_fk FROM grade_results)
+				   union ( SELECT rec_partial_4 grade, id, 'r4' bimester, discipline_fk, enrollment_fk FROM grade_results)
+				   union ( SELECT rec_final grade, id, 'rf' bimester, discipline_fk, enrollment_fk FROM grade_results)
 				 ) g
 				  JOIN student_enrollment se on g.enrollment_fk = se.id
 				  JOIN classroom c on c.id =  se.classroom_fk
@@ -232,15 +232,15 @@ class ManagementschoolController extends Controller
         $bFilter = ($bid === 'all') ? ' ' : $this->buildInCondition('g.bimester', $this->parseBimesterList($bid), 'b', $params, '&&');
         $dFilter = ($did === 'all') ? ' ' : $this->buildInCondition('g.discipline_fk', $this->parseIntIdList($did), 'd', $params, '&&');
         $sql = "select g.id, g.grade, g.bimester, g.discipline_fk did, g.enrollment_fk eid, se.classroom_fk cid from (
-					select grade1 grade, id, 'g1' bimester, discipline_fk, enrollment_fk from grade
-					union ( SELECT grade2 grade, id, 'g2' bimester, discipline_fk, enrollment_fk FROM grade)
-					union ( SELECT grade3 grade, id, 'g3' bimester, discipline_fk, enrollment_fk FROM grade)
-					union ( SELECT grade4 grade, id, 'g4' bimester, discipline_fk, enrollment_fk FROM grade)
-					union ( SELECT recovery_grade1 grade, id, 'r1' bimester, discipline_fk, enrollment_fk FROM grade)
-					union ( SELECT recovery_grade2 grade, id, 'r2' bimester, discipline_fk, enrollment_fk FROM grade)
-					union ( SELECT recovery_grade3 grade, id, 'r3' bimester, discipline_fk, enrollment_fk FROM grade)
-					union ( SELECT recovery_grade4 grade, id, 'r4' bimester, discipline_fk, enrollment_fk FROM grade)
-					union ( SELECT recovery_final_grade grade, id, 'rf' bimester, discipline_fk, enrollment_fk FROM grade)
+					select grade_1 grade, id, 'g1' bimester, discipline_fk, enrollment_fk from grade_results
+					union ( SELECT grade_2 grade, id, 'g2' bimester, discipline_fk, enrollment_fk FROM grade_results)
+					union ( SELECT grade_3 grade, id, 'g3' bimester, discipline_fk, enrollment_fk FROM grade_results)
+					union ( SELECT grade_4 grade, id, 'g4' bimester, discipline_fk, enrollment_fk FROM grade_results)
+					union ( SELECT rec_partial_1 grade, id, 'r1' bimester, discipline_fk, enrollment_fk FROM grade_results)
+					union ( SELECT rec_partial_2 grade, id, 'r2' bimester, discipline_fk, enrollment_fk FROM grade_results)
+					union ( SELECT rec_partial_3 grade, id, 'r3' bimester, discipline_fk, enrollment_fk FROM grade_results)
+					union ( SELECT rec_partial_4 grade, id, 'r4' bimester, discipline_fk, enrollment_fk FROM grade_results)
+					union ( SELECT rec_final grade, id, 'rf' bimester, discipline_fk, enrollment_fk FROM grade_results)
 				) g
 				  join student_enrollment se on g.enrollment_fk = se.id
 				  join classroom c on c.id = se.classroom_fk
@@ -250,7 +250,9 @@ class ManagementschoolController extends Controller
 					$dFilter
 				  c.school_year = :year && c.school_inep_fk = :sid";
 
-        $grades = yii::app()->db->createCommand($sql)->queryAll(true, $params);
+        // Os filtros interpolados em $sql ($cFilter, $bFilter, $dFilter) são montados por buildInCondition(), que só
+        // acrescenta placeholders (:c0, :b0...) e põe os valores em $params (R0-SQL-05): não há valor de requisição no SQL.
+        $grades = yii::app()->db->createCommand($sql)->queryAll(true, $params); // nosemgrep: tag-php-sql-injection-command-or-query
 
         echo json_encode(['grades' => $grades]);
     }
@@ -261,7 +263,7 @@ class ManagementschoolController extends Controller
         $cFilter = ($cid === 'all') ? ' ' : $this->buildInCondition('c.id', $this->parseIntIdList($cid), 'c', $params, 'and');
         $sql = "select distinct c.id cid, ed.id did, ed.name discipline, c.school_year `year` from classroom c
 					join student_enrollment se on c.id = se.classroom_fk
-					join grade g on se.id = g.enrollment_fk
+					join grade_results g on se.id = g.enrollment_fk
 					JOIN edcenso_discipline ed on ed.id = g.discipline_fk
 				where
 					$cFilter
@@ -280,10 +282,10 @@ class ManagementschoolController extends Controller
         $dFilter = ($did === 'all') ? ' ' : $this->buildInCondition('d.id', $this->parseIntIdList($did), 'd', $params, 'and');
         $sql = "select if(grade >= $grade , grade, recovery) grade, g.discipline_fk did, se.classroom_fk cid, bimester, count(*) count
 					from
-					(select grade1 grade, id, 'g1' bimester, discipline_fk, enrollment_fk, recovery_grade1 recovery from grade
-					  union ( SELECT grade2 grade, id, 'g2' bimester, discipline_fk, enrollment_fk, recovery_grade2 recovery FROM grade)
-					  union ( SELECT grade3 grade, id, 'g3' bimester, discipline_fk, enrollment_fk, recovery_grade3 recovery FROM grade)
-					  union ( SELECT grade4 grade, id, 'g4' bimester, discipline_fk, enrollment_fk, recovery_grade4 recovery FROM grade)
+					(select grade_1 grade, id, 'g1' bimester, discipline_fk, enrollment_fk, rec_partial_1 recovery from grade_results
+					  union ( SELECT grade_2 grade, id, 'g2' bimester, discipline_fk, enrollment_fk, rec_partial_2 recovery FROM grade_results)
+					  union ( SELECT grade_3 grade, id, 'g3' bimester, discipline_fk, enrollment_fk, rec_partial_3 recovery FROM grade_results)
+					  union ( SELECT grade_4 grade, id, 'g4' bimester, discipline_fk, enrollment_fk, rec_partial_4 recovery FROM grade_results)
 					  ) g
 				  JOIN edcenso_discipline d on d.id = g.discipline_fk
 				  JOIN student_enrollment se on se.id = g.enrollment_fk
@@ -319,10 +321,10 @@ class ManagementschoolController extends Controller
         $dFilter = ($did === 'all') ? ' ' : $this->buildInCondition('d.id', $this->parseIntIdList($did), 'd', $params, 'and');
         $sql = "select distinct if(grade >= $grade , grade, recovery) grade, g.bimester bimester, g.discipline_fk did, se.classroom_fk cid, count(*) count
 				  from
-				  (select grade1 grade, id, 'g1' bimester, discipline_fk, enrollment_fk, recovery_grade1 recovery from grade
-					 union ( SELECT grade2 grade, id, 'g2' bimester, discipline_fk, enrollment_fk, recovery_grade2 recovery FROM grade)
-					 union ( SELECT grade3 grade, id, 'g3' bimester, discipline_fk, enrollment_fk, recovery_grade3 recovery FROM grade)
-					 union ( SELECT grade4 grade, id, 'g4' bimester, discipline_fk, enrollment_fk, recovery_grade4 recovery FROM grade)
+				  (select grade_1 grade, id, 'g1' bimester, discipline_fk, enrollment_fk, rec_partial_1 recovery from grade_results
+					 union ( SELECT grade_2 grade, id, 'g2' bimester, discipline_fk, enrollment_fk, rec_partial_2 recovery FROM grade_results)
+					 union ( SELECT grade_3 grade, id, 'g3' bimester, discipline_fk, enrollment_fk, rec_partial_3 recovery FROM grade_results)
+					 union ( SELECT grade_4 grade, id, 'g4' bimester, discipline_fk, enrollment_fk, rec_partial_4 recovery FROM grade_results)
 					) g
 				  JOIN student_enrollment se on g.enrollment_fk = se.id
 				  JOIN classroom c on c.id = se.classroom_fk
@@ -348,7 +350,8 @@ class ManagementschoolController extends Controller
 
         $result = ['g1' => 0, 'g2' => 0, 'g3' => 0, 'g4' => 0];
         foreach ($result as $i => $v) {
-            $result[$i] = number_format(($approveCount[$i] / $allCount[$i]) * 100, 1, '.', '');
+            // Sem notas no bimestre a divisão por zero vira erro no PHP 8: o resultado é 0.
+            $result[$i] = $allCount[$i] > 0 ? number_format(($approveCount[$i] / $allCount[$i]) * 100, 1, '.', '') : '0.0';
         }
 
         echo json_encode($result);

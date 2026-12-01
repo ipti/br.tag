@@ -31,6 +31,7 @@ write_scope:
   - app/modules/student/views/student/index.php
   - app/modules/timesheet/views/timesheet/index.php
   - tests/Integration/Shared/**
+  - tests/_data/csrf-forms-baseline.json
   - docs/arquitetura/csrf-inventario.md
 read_only:
   - themes/default/views/layouts/**
@@ -50,6 +51,8 @@ acceptance:
 
 ## Contexto
 O R2-SEC-03 ligou a validação de CSRF em modo `log` e entregou o inventário `docs/arquitetura/csrf-inventario.md`. A seção **1a** lista os `<form method="post">` isolados (fora de um `CActiveForm`/`CHtml::beginForm`) que não têm o campo do token: **44 formulários em 17 arquivos**, dois deles (os do `fullmenu`) já corrigidos no R2-SEC-03. Com `CSRF_MODE=enforce` os 42 restantes respondem 400. Este card é a entrada do R3-SEC-02 (enforce).
+
+**Não rode em paralelo com o R2-SEC-05**: os dois editam `notifications/views/notifications/create.php`.
 
 Antes de começar, **refaça a análise**: um `<form>` dentro de um `CActiveForm` é ignorado pelo navegador (a tabela 1b do inventário), e a tag pode ocupar várias linhas e ter PHP dentro, o que quebra buscas por regex simples. O login (`themes/default/views/site/login.php`) está na 1b e passa.
 

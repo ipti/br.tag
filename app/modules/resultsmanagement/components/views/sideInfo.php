@@ -95,23 +95,50 @@ foreach ($schools as $school) {
     if (isset($structure)) {
         $structure->consumed_water_type == 2 ? $waterFiltrated++ : $waterNotFiltrated++;
 
-        $structure->water_supply_public == 1 ? $waterPublic++ :
-            $structure->water_supply_artesian_well == 1 ? $waterArtWell++ :
-                $structure->water_supply_well == 1 ? $waterCistern++ :
-                    $structure->water_supply_river == 1 ? $waterRiver++ : $waterInexistent++;
+        // Ternário aninhado sem parênteses é erro de sintaxe no PHP 8; era uma cadeia if/elseif (fonte de água).
+        if ($structure->water_supply_public == 1) {
+            $waterPublic++;
+        } elseif ($structure->water_supply_artesian_well == 1) {
+            $waterArtWell++;
+        } elseif ($structure->water_supply_well == 1) {
+            $waterCistern++;
+        } elseif ($structure->water_supply_river == 1) {
+            $waterRiver++;
+        } else {
+            $waterInexistent++;
+        }
 
-        $structure->energy_supply_public == 1 ? $electricityPublic++ :
-            $structure->energy_supply_generator == 1 ? $electricityGenerator++ :
-                $structure->energy_supply_other == 1 ? $electricityOther++ : $electricityInexistent++;
+        if ($structure->energy_supply_public == 1) {
+            $electricityPublic++;
+        } elseif ($structure->energy_supply_generator == 1) {
+            $electricityGenerator++;
+        } elseif ($structure->energy_supply_other == 1) {
+            $electricityOther++;
+        } else {
+            $electricityInexistent++;
+        }
 
-        $structure->sewage_public == 1 ? $sewagePublic++ :
-            $structure->sewage_fossa == 1 ? $sewageFossa++ : $sewageInexistent++;
+        if ($structure->sewage_public == 1) {
+            $sewagePublic++;
+        } elseif ($structure->sewage_fossa == 1) {
+            $sewageFossa++;
+        } else {
+            $sewageInexistent++;
+        }
 
-        $structure->garbage_destination_collect == 1 ? $garbageCollect++ :
-            $structure->garbage_destination_burn == 1 ? $garbageBurn++ :
-                $structure->garbage_destination_throw_away == 1 ? $garbageThrow++ :
-                    $structure->garbage_destination_recycle == 1 ? $garbageRecycle++ :
-                        $structure->garbage_destination_bury == 1 ? $garbageBury++ : $garbageOther++;
+        if ($structure->garbage_destination_collect == 1) {
+            $garbageCollect++;
+        } elseif ($structure->garbage_destination_burn == 1) {
+            $garbageBurn++;
+        } elseif ($structure->garbage_destination_throw_away == 1) {
+            $garbageThrow++;
+        } elseif ($structure->garbage_destination_recycle == 1) {
+            $garbageRecycle++;
+        } elseif ($structure->garbage_destination_bury == 1) {
+            $garbageBury++;
+        } else {
+            $garbageOther++;
+        }
 
         $structureCount++;
     }
@@ -121,30 +148,32 @@ $earlyEducationCount = $earlyEducationDayCare + $earlyEducationKindergarten;
 $primarySchoolCount = $primarySchoolLower + $primarySchoolHigher + $primarySchoolMulti;
 
 $decimalPoint = 1;
-$waterPublicPercent = number_format(($waterPublic / $structureCount) * 100, $decimalPoint) . '%';
-$waterArtWellPercent = number_format(($waterArtWell / $structureCount) * 100, $decimalPoint) . '%';
-$waterCisternPercent = number_format(($waterCistern / $structureCount) * 100, $decimalPoint) . '%';
-$waterRiverPercent = number_format(($waterRiver / $structureCount) * 100, $decimalPoint) . '%';
-$waterInexistentPercent = number_format(($waterInexistent / $structureCount) * 100, $decimalPoint) . '%';
+// Sem nenhuma escola com estrutura cadastrada a divisão por zero vira erro no PHP 8: os percentuais ficam em 0%.
+$structureDivisor = max($structureCount, 1);
+$waterPublicPercent = number_format(($waterPublic / $structureDivisor) * 100, $decimalPoint) . '%';
+$waterArtWellPercent = number_format(($waterArtWell / $structureDivisor) * 100, $decimalPoint) . '%';
+$waterCisternPercent = number_format(($waterCistern / $structureDivisor) * 100, $decimalPoint) . '%';
+$waterRiverPercent = number_format(($waterRiver / $structureDivisor) * 100, $decimalPoint) . '%';
+$waterInexistentPercent = number_format(($waterInexistent / $structureDivisor) * 100, $decimalPoint) . '%';
 
-$waterFiltratedPercent = number_format(($waterFiltrated / $structureCount) * 100, $decimalPoint) . '%';
-$waterNotFiltratedPercent = number_format(($waterNotFiltrated / $structureCount) * 100, $decimalPoint) . '%';
+$waterFiltratedPercent = number_format(($waterFiltrated / $structureDivisor) * 100, $decimalPoint) . '%';
+$waterNotFiltratedPercent = number_format(($waterNotFiltrated / $structureDivisor) * 100, $decimalPoint) . '%';
 
-$electricityPublicPercent = number_format(($electricityPublic / $structureCount) * 100, $decimalPoint) . '%';
-$electricityGeneratorPercent = number_format(($electricityGenerator / $structureCount) * 100, $decimalPoint) . '%';
-$electricityOtherPercent = number_format(($electricityOther / $structureCount) * 100, $decimalPoint) . '%';
-$electricityInexistentPercent = number_format(($electricityInexistent / $structureCount) * 100, $decimalPoint) . '%';
+$electricityPublicPercent = number_format(($electricityPublic / $structureDivisor) * 100, $decimalPoint) . '%';
+$electricityGeneratorPercent = number_format(($electricityGenerator / $structureDivisor) * 100, $decimalPoint) . '%';
+$electricityOtherPercent = number_format(($electricityOther / $structureDivisor) * 100, $decimalPoint) . '%';
+$electricityInexistentPercent = number_format(($electricityInexistent / $structureDivisor) * 100, $decimalPoint) . '%';
 
-$sewagePublicPercent = number_format(($sewagePublic / $structureCount) * 100, $decimalPoint) . '%';
-$sewageFossaPercent = number_format(($sewageFossa / $structureCount) * 100, $decimalPoint) . '%';
-$sewageInexistentPercent = number_format(($sewageInexistent / $structureCount) * 100, $decimalPoint) . '%';
+$sewagePublicPercent = number_format(($sewagePublic / $structureDivisor) * 100, $decimalPoint) . '%';
+$sewageFossaPercent = number_format(($sewageFossa / $structureDivisor) * 100, $decimalPoint) . '%';
+$sewageInexistentPercent = number_format(($sewageInexistent / $structureDivisor) * 100, $decimalPoint) . '%';
 
-$garbageCollectPercent = number_format(($garbageCollect / $structureCount) * 100, $decimalPoint) . '%';
-$garbageBurnPercent = number_format(($garbageBurn / $structureCount) * 100, $decimalPoint) . '%';
-$garbageThrowPercent = number_format(($garbageThrow / $structureCount) * 100, $decimalPoint) . '%';
-$garbageRecyclePercent = number_format(($garbageRecycle / $structureCount) * 100, $decimalPoint) . '%';
-$garbageBuryPercent = number_format(($garbageBury / $structureCount) * 100, $decimalPoint) . '%';
-$garbageOtherPercent = number_format(($garbageOther / $structureCount) * 100, $decimalPoint) . '%';
+$garbageCollectPercent = number_format(($garbageCollect / $structureDivisor) * 100, $decimalPoint) . '%';
+$garbageBurnPercent = number_format(($garbageBurn / $structureDivisor) * 100, $decimalPoint) . '%';
+$garbageThrowPercent = number_format(($garbageThrow / $structureDivisor) * 100, $decimalPoint) . '%';
+$garbageRecyclePercent = number_format(($garbageRecycle / $structureDivisor) * 100, $decimalPoint) . '%';
+$garbageBuryPercent = number_format(($garbageBury / $structureDivisor) * 100, $decimalPoint) . '%';
+$garbageOtherPercent = number_format(($garbageOther / $structureDivisor) * 100, $decimalPoint) . '%';
 ?>
 
 <div class="widget">
