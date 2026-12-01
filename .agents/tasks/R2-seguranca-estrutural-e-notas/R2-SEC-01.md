@@ -6,7 +6,7 @@ module: plataforma
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-refactorer, tag-qa, tag-plan-guardian]
-status: em-andamento
+status: em-revisao
 depends_on: [R1-BASE-07]
 size: M
 risk: alto
@@ -102,4 +102,44 @@ curl -i -c /tmp/c.txt -d "LoginForm[username]=<usuário>&LoginForm[password]=<se
 - Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação antes de rodar.
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- `Tag\Shared\Auth\LoginInfo` (`final readonly`: `id`, `username`, `name`, fábrica `fromRecord(Users)`). O `UserIdentity` grava ele em `loginInfos` no lugar do registro `Users`, então o hash da senha não entra mais na sessão serializada.
+- `Tag\Shared\Infrastructure\Yii\WebUser`: o prefixo das chaves de estado inclui o tenant (`tenantId()`, protegido, devolve `INSTANCE`); `afterLogin()` grava o estado `tenant`; `belongsToCurrentTenant()`; `checkAccess()` usa o `id` do `LoginInfo` (visitante, sessão sem `LoginInfo` e sessão antiga com `Users` devolvem `false`). `getId()` continua devolvendo o username.
+- `main.php`: `user.class` = `WebUser::class` e componente `session` com `httponly`, `samesite=Lax` e `secure` quando `HTTPS` está ligado ou `X-Forwarded-Proto` é `https`.
+- `Controller::init()`: sessão de usuário `WebUser` cujo tenant não bate é encerrada (`logout()`) e segue como visitante (AJAX recebe o 401 JSON que já existia; o resto cai no login pelo controle de acesso).
+- `SchoolreportModule`: prefixo `'_schoolreport_' . INSTANCE`.
+- `CHANGELOG.md`: seção `[Não lançado]` com a queda das sessões no deploy e a mudança do inventory.
+
+### Decisões
+- **`write_scope` ampliado** com `app/src/Shared/Infrastructure/Yii/UserContextFactory.php` e `phpstan/stubs/yii.stub`. O `UserContextFactory` (R1-BASE-07) exigia `loginInfos instanceof Users`; sem o ajuste, todo `userContext()` falharia com `AccessDenied` depois desta mudança. O stub declarava `loginInfos` como `Users` e foi atualizado, com a classe vazia `LoginInfo` declarada no próprio stub (padrão do arquivo para o PHPStan validar o stub isolado). O `UserContextFactoryTest` passou a usar `LoginInfo` e ganhou o caso "sessão antiga com `Users` é recusada".
+- **`LoginInfo::$id` é `int|string`**, no tipo que o registro devolve. Converter para `int` poderia mudar comparações com `===` nas ~200 leituras de `loginInfos->id`. O `UserContextFactory` continua normalizando para `int`.
+- **O prefixo com tenant já isola as sessões**; por isso o `Controller::init()` nunca vê, na prática, o estado de outro tenant. A checagem do estado `tenant` é a segunda trava, como o card pede.
+- **`Secure` e proxy:** o repositório não trata `X-Forwarded-Proto` em lugar nenhum, então `main.php` olha `HTTPS` e o cabeçalho. Um cliente que envie o cabeçalho por HTTP só faz o navegador descartar o próprio cookie. **Confirmar em homologação onde o TLS termina.**
+- **Fora do check do `Controller::init()`:** a ilha schoolreport (usa `CWebUser`) e os dois controllers do enrollmentonline que sobrescrevem `init()` sem `parent::init()`. O prefixo já os isola.
+- **`allowAutoLogin`:** o login não grava cookie de "lembrar-me" (`user->login($identity)` sem duração), então a opção não é usada por nenhum fluxo.
+- **Grep de `loginInfos` (passo 1):** só `id`, `username` e `name`, mais `getAttribute('id')` no `UserContextFactory` (tratado acima), `isset(user->loginInfos)` e `TagUtils::checkAccess()`, que usa `->id`. Nenhum campo além dos esperados.
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `composer test:unit -- --filter Shared` | 53 testes, ok |
+| `composer test:integration -- --filter Shared` | 62 testes, ok. Desfazer o prefixo por tenant e o `checkAccess` pelo id faz 5 dos 14 testes do `WebUser` falharem |
+| `composer lint` (regras `app/src`) | ok |
+| `composer lint` (regras legadas) | **ok só nos 4 arquivos alterados**: o comando inteiro trava num diretório do gii com erro de I/O neste Windows (ambiente, não o código) |
+| `composer analyse` (src e legacy) | sem erros |
+| `check-task-scope` | ok, 14 arquivos dentro do `write_scope` |
+| Smoke no navegador e curl (cookie, tenant) | ver o comentário do PR; o resultado é registrado lá |
+
+### Pendências e issues sugeridas
+- `UserIdentity::authenticate()` chama `isMd5($record->password)` antes de testar `$record === null`: usuário inexistente gera erro em vez de "usuário inválido". Já existia, não mexi (a skill de API B5 prevê a correção).
+- `TagUtils::generateCacheKey()` usa `user->id` (username) com `getRoles()`, então o papel cai em `default_role`; corrigir muda as chaves de cache. Card sugerido, como o card já indica.
+- `FoodrequestController` ≈L251 faz `setState('loginInfos', null)` num endpoint sem sessão; não mexi.
+- O estado `usersSchools` continua guardando registros do ActiveRecord na sessão.
+- O lint legado inteiro falha neste ambiente por um diretório do gii (`app/gii/.../semantic/dist`) ilegível no Windows.
+
+### Riscos
+- **Todas as sessões caem no deploy** (prefixo novo): cada usuário entra de novo uma vez.
+- **Inventory:** o gerente passa a ver só a própria escola (o filtro nunca rodava). Nota no CHANGELOG. Vale avisar os gerentes antes do release.
+- Sessões antigas com `Users` em `loginInfos` são recusadas pelo `UserContextFactory`; como o prefixo mudou, elas já não chegam a valer.
+- `Secure` depende de onde o TLS termina (ver Decisões).
