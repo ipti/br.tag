@@ -12,7 +12,13 @@
         $guestCs->registerCssFile($guestTheme . '/css/responsive.min.css');
         $guestCs->registerCssFile($guestTheme . '/css/template.css?v=1.0');
         $guestCs->registerCssFile($guestTheme . '/css/template2.css');
-        TFrontend::registerStyle('styles/main.scss');
+        // A página de erro não pode depender do build do front: sem o manifest do Vite, a ViteManifestException
+        // sairia daqui e esconderia o erro real. Segue sem o CSS do design system e deixa um aviso no log.
+        try {
+            TFrontend::registerStyle('styles/main.scss');
+        } catch (Tag\Shared\Frontend\ViteManifestException $manifestError) {
+            Yii::log($manifestError->getMessage(), CLogger::LEVEL_WARNING, 'application.frontend');
+        }
     }
     ?>
 
