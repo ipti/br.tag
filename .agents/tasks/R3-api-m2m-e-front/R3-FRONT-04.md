@@ -4,7 +4,7 @@ title: "Ponte legada: script clássico que substitui common.js e util.js em todo
 release: R3
 module: plataforma
 type: frontend
-skill: tag-js-page-migration
+skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
 depends_on: [R3-FRONT-01, R3-FRONT-02, R3-FRONT-03]

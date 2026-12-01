@@ -4,7 +4,7 @@ title: "API: entrada api.php, rota /api/ no nginx, app/config/api.php e ApiWebAp
 release: R3
 module: plataforma
 type: api
-skill: tag-add-api-endpoint
+skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
 depends_on: [R0-INFRA-02, R2-SEC-01]

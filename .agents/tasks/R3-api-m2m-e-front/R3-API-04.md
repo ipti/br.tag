@@ -4,7 +4,7 @@ title: "API: POST /api/v1/oauth/token (client_credentials), rate limit, OpenAPI 
 release: R3
 module: plataforma
 type: api
-skill: tag-add-api-endpoint
+skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
 depends_on: [R3-API-03]

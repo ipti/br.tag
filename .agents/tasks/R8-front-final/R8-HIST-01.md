@@ -4,7 +4,7 @@ title: "Remover do histórico do git os dados pessoais, dumps e segredos (card v
 release: R8
 module: plataforma
 type: seguranca
-skill: .agents/playbooks/release.md
+skill: tag-release
 agents: [tag-qa, tag-plan-guardian]
 status: rascunho
 depends_on: [R8-FRONT-03, R8-CSS-01]

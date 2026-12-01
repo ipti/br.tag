@@ -4,7 +4,7 @@ title: "Núcleo JS em frontend/: http, html, rotas geradas, toast, dialog, form-
 release: R3
 module: plataforma
 type: frontend
-skill: tag-js-page-migration
+skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
 depends_on: [R2-FRONT-02]

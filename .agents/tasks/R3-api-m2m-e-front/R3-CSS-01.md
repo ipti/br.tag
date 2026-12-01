@@ -4,7 +4,7 @@ title: "CSS: classes no body por módulo e página, parciais sass/scss/pages e t
 release: R3
 module: plataforma
 type: css
-skill: .agents/playbooks/ui-refactor.md
+skill: tag-ui-refactor
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
 depends_on: [R2-FRONT-03]
