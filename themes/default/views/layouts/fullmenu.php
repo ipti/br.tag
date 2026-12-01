@@ -148,7 +148,7 @@ $cs->registerCssFile(Yii::app()->baseUrl . '/sass/css/notifications.css?v=' . TA
     </script>
 </head>
 
-<body>
+<body class="<?= CHtml::encode(\Tag\Shared\Frontend\BodyClass::forRoute(Yii::app()->controller?->module?->id, (string) Yii::app()->controller?->id, Yii::app()->controller?->action?->id)) ?>">
     <!-- Main Container Fluid -->
     <div class="container-fluid fluid menu-left">
         <!-- Top navbar -->

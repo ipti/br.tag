@@ -34,7 +34,7 @@ $year = Yii::app()->user->year;
     <script type="text/javascript">var $baseScriptUrl = "<?=$baseScriptUrl?>";</script>
 </head>
 
-<body>
+<body class="<?= CHtml::encode(\Tag\Shared\Frontend\BodyClass::forRoute(Yii::app()->controller?->module?->id, (string) Yii::app()->controller?->id, Yii::app()->controller?->action?->id)) ?>">
 
 <div class="container fluid menu-left">
     <div class="navbar main hidden-print">
