@@ -18,7 +18,7 @@ TFrontend::registerStyle('styles/main.scss');
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
     <link href="<?= $baseScriptUrl ?>/common/css/layout.css" rel="stylesheet"/>
 </head>
-<body class="portal">
+<body class="portal <?= CHtml::encode(\Tag\Shared\Frontend\BodyClass::forRoute(Yii::app()->controller?->module?->id, (string) Yii::app()->controller?->id, Yii::app()->controller?->action?->id)) ?>">
 
     <header class="portal-header">
         <div class="portal-container portal-header__content">

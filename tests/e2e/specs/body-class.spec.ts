@@ -15,6 +15,13 @@ const pages: Array<{ layout: string; route: string; classes: string; unauthentic
   },
   { layout: 'reportsclean', route: 'foods/reports/ShoppingListReport', classes: 'tag-m-foods tag-p-foods-reports-shoppinglistreport' },
   {
+    // layout do módulo schoolreport (portal dos pais): mantém as classes que ele já tinha (portal portal-login)
+    layout: 'schoolreport (portal-login)',
+    route: 'schoolreport/default/login',
+    classes: 'portal portal-login tag-m-schoolreport tag-p-schoolreport-default-login',
+    unauthenticated: true,
+  },
+  {
     layout: 'enrollmentonline',
     route: 'enrollmentonline/default/index',
     classes: 'tag-m-enrollmentonline tag-p-enrollmentonline-default-index',
