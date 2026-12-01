@@ -27,6 +27,7 @@ write_scope:
   - app/modules/schoolreport/views/layouts/schoolreport.php
   - app/modules/schoolreport/resources/common/css/layout.css
   - .github/workflows/e2e.yml
+  - vite.config.js
   - app/modules/aeerecord/views/reports/**
   - app/modules/foods/views/reports/**
   - app/modules/schoolreport/views/forms/**
@@ -121,13 +122,13 @@ git ls-files sass/css   # esperado: só notifications.css
 - O `php-cs-fixer` reformatou 6 views legadas que o lint do CI exige limpas por serem arquivos alterados (`fullmenu`, `reportsclean`, `error`, `login`, `StudentIMCReport`, `StudentIMCHistoryReport`): só formatação (`array()` → `[]`, indentação de blocos PHP), sem mudança de lógica.
 
 ### Decisões
-- **`write_scope` ampliado** com 5 arquivos que o card não previa e que também referenciavam o `main.css` ou precisavam do build: `site/error.php`, os dois layouts do portal (`schoolreport.php`, `login.php`, do R1-FRONT-07), o comentário de `layout.css` e o `e2e.yml`. Os arquivos de `aeerecord`, `foods` e `systemadmin` que o card citava já não registram o `main.css` (o R1-FRONT-05 os limpou).
+- **`write_scope` ampliado** com 6 arquivos que o card não previa e que também referenciavam o `main.css` ou precisavam do build: `site/error.php`, os dois layouts do portal (`schoolreport.php`, `login.php`, do R1-FRONT-07), o comentário de `layout.css`, o `e2e.yml` e o `vite.config.js` (só a linha do `cssTarget`; o `read_only` do card apontava para `frontend/vite.config.js`, caminho que não existe, o arquivo fica na raiz). Os arquivos de `aeerecord`, `foods` e `systemadmin` que o card citava já não registram o `main.css` (o R1-FRONT-05 os limpou).
 - `?v=TAG_VERSION` saiu das chamadas: o hash no nome do arquivo faz esse papel.
 - `sonar-project.properties` ficou como está (a exclusão `sass/css/**` ainda vale para o `notifications.css`).
 
 ### Comparação do CSS (passo 2)
 Comparei o `sass/css/main.css` antigo com o `main-<hash>.css` do manifest (script de comparação por regra e por declaração, normalizando as formas que o minificador reescreve). Resultado: o **mesmo conjunto de seletores e propriedades**; as 48 diferenças que sobram são só reescritas de minificação (`::after` → `:after`, `overflow-x/-y` → `overflow`, `bold` → `700`, `nth-child(2n+1)` → `odd`, `rgba(0,0,0,0)` → `#0000`, `calc(2em/2)` → `1em`, `line-height:1.42857143` → `1.42857`, ordem dos componentes de `border`) e a URL do ícone do multiselect, mudada de propósito. A ordem das regras muda pouco (o minificador junta regras adjacentes iguais: 670 regras antes, 655 depois). Não há seletor nem propriedade a mais ou a menos.
-- **Decisão humana pendente:** o minificador do Vite reescreveu **todas** as media queries do design system (cerca de 36: `min-width` de 640, 768 e 1536 px e `max-width` de 768 e 900 px) para a sintaxe de intervalo (`(width>=640px)`, `(width<=768px)`). Isso é todo o layout responsivo, não umas poucas regras. A sintaxe vale desde Chrome 104, Firefox 63 e Safari 16.4; em navegador mais antigo (por exemplo iPad ou iOS antigo, Safari abaixo de 16.4) a regra é descartada e o layout quebra. A meta padrão do Vite (Chrome 111, Safari 16.4, Firefox 114) a aceita. O minificador também usa outras formas modernas (`#0000`, `:nth-child(odd)`, `:after`), todas antigas e seguras, mas o risco não se limita às media queries. A suíte visual roda em Chromium recente e não detecta isso. Se as escolas usam aparelhos antigos, o ajuste é `build.cssTarget` mais conservador no `vite.config.js` (fora do escopo e `read_only` neste card): decidir antes do merge entre fixar o alvo e aceitar o piso de navegadores por escrito.
+- **Media queries (resolvido com `build.cssTarget`):** com a meta padrão do Vite (Chrome 111, Safari 16.4, Firefox 114) o minificador reescrevia **todas** as media queries do design system (cerca de 36: `min-width` de 640, 768 e 1536 px e `max-width` de 768 e 900 px) para a sintaxe de intervalo (`(width>=640px)`), que Safari abaixo de 16.4 e Chrome abaixo de 104 ignoram: todo o layout responsivo quebraria em iPad ou iOS antigo, e a suíte visual (Chromium recente) não detecta isso. Fixei `build.cssTarget: ['chrome87', 'edge88', 'firefox78', 'safari13']` no `vite.config.js` (só afeta o CSS). Depois disso o CSS gerado volta a ter `@media (min-width:...)` e `(max-width:...)`, sem nenhuma sintaxe de intervalo, e a comparação por regra dá o mesmo resultado (44 diferenças de minificação). **O piso de navegadores é uma suposição minha** (cerca de 2020 a 2021): se as escolas usam aparelhos ainda mais antigos ou só recentes, basta ajustar essa linha.
 - Em modo desenvolvimento (`build/hot`) o CSS entra por JavaScript, depois dos `<link>` das outras folhas, e a cascata pode diferir da produção (documentado em `docs/sass_commands.md`).
 
 ### Gates
@@ -138,16 +139,16 @@ Comparei o `sass/css/main.css` antigo com o `main-<hash>.css` do manifest (scrip
 | `git ls-files sass/css` | Só `notifications.css` |
 | `php -l` nos 9 PHP alterados; `php-cs-fixer --dry-run` (`.php-cs-fixer.dist.php`) nos mesmos | Limpo, saída 0 |
 | `php scripts/frontend-metrics --base=origin/docs/plano-modernizacao` (catraca) | Saída 0 |
-| `check-task-scope` | 20 arquivos dentro do `write_scope` |
-| Suíte Playwright (smoke e visual) na stack descartável, contra os snapshots-base antigos | 55 passaram, 2 ignorados (ignorados de antes: `classdiary-index` visual e `resultsmanagement-index` visual), 1 falhou: `instructor-form` smoke, `pageerror` do Select2 (flake conhecido, não relacionado). **Todos os visuais passaram**: login, home, relatórios, IMC e portal dos pais, sem diferença de pixel |
+| `check-task-scope` | 21 arquivos dentro do `write_scope` |
+| Suíte Playwright (smoke e visual) na stack descartável, contra os snapshots-base antigos; repetida depois do `cssTarget` (CSS `main-CSK4FTU2.css`) | Nas duas rodadas: 55 passaram, 2 ignorados (ignorados de antes: `classdiary-index` visual e `resultsmanagement-index` visual), 1 falhou: `instructor-form` smoke, `pageerror` do Select2 (flake conhecido, não relacionado). **Todos os visuais passaram**: login, home, relatórios, IMC e portal dos pais, sem diferença de pixel |
 
 ### Pendências e issues sugeridas
 - **Quem desenvolve precisa rodar `composer front:build`** depois de clonar ou trocar de branch (o `build/` não vai no git). Sem o manifest o `TFrontend` lança exceção e as páginas, **inclusive a `site/error.php`**, respondem 500. Está dito em `docs/sass_commands.md`. Se quiserem uma página de erro que não dependa do build, é um card à parte.
 - **Deploy:** a imagem de produção já tem o estágio `frontend` do `Dockerfile` (R2-FRONT-01), então o `build/` entra na imagem. **Não confirmei** se algum outro processo de deploy fora do repositório lê `sass/css/main.css` ou usa o serviço `sass` (pergunta 1 da seção 16 do plano). Confirmar com quem administra o deploy.
-- O `package-lock.json`/Vite não mudaram.
+- O `package-lock.json` não mudou; o `vite.config.js` só ganhou a linha do `cssTarget`.
 
 ### Riscos
 - **Revisão humana obrigatória** (card do coordenador): mudança de `composer.json`, `docker-compose.yml`, layouts e CI.
-- Sintaxe de intervalo nas media queries (acima).
+- Piso de navegadores do CSS (`cssTarget`, acima): é uma suposição; confirmar o perfil real de aparelhos das escolas.
 - **Verificação local:** o bind mount do Docker Desktop (Windows) devolve `EIO` sob carga (500 em estáticos, `npm ci` falho). Para rodar o e2e local, a stack descartável usou a imagem sem bind mount (como o CI) e o `npm ci` rodou dentro do container; as 3 rodadas com bind mount foram descartadas.
 - **Rollback:** reverter o commit da branch `task/R2-FRONT-03` (restaura `main.css` e o serviço `sass`).
