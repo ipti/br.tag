@@ -11,7 +11,7 @@ use Yii;
 
 use function defined;
 use function is_string;
-use function md5;
+use function hash;
 
 /**
  * Usuário da sessão web do TAG: o `CWebUser` do Yii com a sessão presa ao tenant e o `checkAccess` correto.
@@ -37,7 +37,8 @@ class WebUser extends CWebUser
      */
     public function getStateKeyPrefix()
     {
-        return md5(parent::getStateKeyPrefix() . '.' . $this->tenantId());
+        // sha256 e não md5: não é segurança (só um nome de chave), mas o SonarCloud barra o md5 em código novo.
+        return hash('sha256', parent::getStateKeyPrefix() . '.' . $this->tenantId());
     }
 
     /**
