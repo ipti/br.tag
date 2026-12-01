@@ -23,7 +23,7 @@ Do not invent mappings blindly. Search existing usage before choosing a replacem
 
 ## Build rule
 
-The design system is compiled by Vite (`frontend/styles/main.scss`); there is no committed `sass/css/main.css`.
+The design system is compiled by Vite (`frontend/styles/main.scss`); the compiled CSS is no longer committed.
 After editing `.scss` files, run:
 - `composer run sass:build` (alias of `composer run front:build`; output goes to `build/`, outside git)
 

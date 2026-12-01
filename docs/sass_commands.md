@@ -2,8 +2,8 @@
 
 ## Visão geral
 
-O design system do TAG (SCSS em `sass/scss/`) é compilado pelo **Vite**, no serviço `node` do Docker. Não existe mais
-`sass/css/main.css` no repositório: o CSS sai em `build/assets/main-<hash>.css`, fora do git, e o PHP o registra com
+O design system do TAG (SCSS em `sass/scss/`) é compilado pelo **Vite**, no serviço `node` do Docker. O CSS compilado
+não é mais versionado: ele sai em `build/assets/main-<hash>.css`, fora do git, e o PHP o registra com
 `TFrontend::registerStyle('styles/main.scss')` (`app/components/utils/TFrontend.php`), pelo manifest em
 `build/.vite/manifest.json`.
 
@@ -35,6 +35,10 @@ Sobe o servidor do Vite em `127.0.0.1:5173` e grava `build/hot`. Com esse arquiv
 `TFrontend` aponta o CSS para o servidor do Vite, e as mudanças em `sass/scss/` aparecem sem novo build.
 
 **Para parar:** `Ctrl+C` (o `build/hot` é apagado).
+
+**Atenção:** nesse modo o CSS entra por JavaScript (o Vite o injeta na página), depois dos `<link>` das outras folhas
+(`form.css`, `notifications.css`, `layout.css`). A ordem da cascata pode diferir da produção; confira o resultado
+final com `composer sass:build` antes de abrir o PR.
 
 ### 3. Comando Docker direto
 
