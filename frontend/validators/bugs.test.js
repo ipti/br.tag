@@ -42,7 +42,7 @@ describe('defeito 1: isValidDate aceita datas que não existem (31/02, 31/04, 29
     });
 
     it.todo(
-        'Bug: isValidDate deve recusar datas que não existem no calendário (31/02, 31/04, 29/02 em ano não bissexto)',
+        'Bug #1308: isValidDate deve recusar datas que não existem no calendário (31/02, 31/04, 29/02 em ano não bissexto)',
     );
 });
 
@@ -53,7 +53,7 @@ describe('defeito 2: isValidDate aceita ano de 2 dígitos', () => {
     });
 
     it.todo(
-        'Bug: isValidDate deve exigir ano de 4 dígitos (ou o formulário deve completar o século de forma definida)',
+        'Bug #1309: isValidDate deve exigir ano de 4 dígitos (ou o formulário deve completar o século de forma definida)',
     );
 });
 
@@ -80,7 +80,7 @@ describe('defeito 3: isValidBirthday depende de como o navegador lê "dd/mm/aaaa
     });
 
     it.todo(
-        'Bug: isValidBirthday deve ler dd/mm/aaaa sem depender do navegador (aceitar 25/03/1990) e ter a faixa de anos decidida pelo produto',
+        'Bug #1310: isValidBirthday deve ler dd/mm/aaaa sem depender do navegador (aceitar 25/03/1990) e ter a faixa de anos decidida pelo produto',
     );
 });
 
@@ -99,7 +99,7 @@ describe('defeito 4: stringRules.personName não tem `$` no fim', () => {
         }
     });
 
-    it.todo('Bug: personName deve terminar com `$` (recusar números e símbolos depois das letras)');
+    it.todo('Bug #1311: personName deve terminar com `$` (recusar números e símbolos depois das letras)');
 });
 
 describe('defeito 5: validateNamePerson conta "4 vezes" mas recusa a partir de 5 (`until4 > 4`)', () => {
@@ -116,7 +116,7 @@ describe('defeito 5: validateNamePerson conta "4 vezes" mas recusa a partir de 5
     });
 
     it.todo(
-        'Bug: a regra deve recusar 4 letras iguais seguidas, como a mensagem diz (hoje `until4 > 4` recusa só a partir de 5)',
+        'Bug #1312: a regra deve recusar 4 letras iguais seguidas, como a mensagem diz (hoje `until4 > 4` recusa só a partir de 5)',
     );
 });
 
@@ -147,9 +147,11 @@ describe('defeito 6: a mensagem de nome fala em "maiúsculos de A a Z", mas a re
     });
 
     it.todo(
-        'Bug: a mensagem (ou a regra) deve ser alinhada: hoje a mensagem exige maiúsculas sem acento e a regra aceita minúsculas e acentuadas',
+        'Bug #1313: a mensagem (ou a regra) deve ser alinhada: hoje a mensagem exige maiúsculas sem acento e a regra aceita minúsculas e acentuadas',
     );
-    it.todo('Bug: espaço duplo entre as palavras deve ter mensagem própria (hoje recebe a de "maiúsculos de A a Z")');
+    it.todo(
+        'Bug #1313: espaço duplo entre as palavras deve ter mensagem própria (hoje recebe a de "maiúsculos de A a Z")',
+    );
 });
 
 describe('defeito 7: compareSimilarName vaza as globais name_test_1 e name_test_2 no legado', () => {
@@ -167,6 +169,6 @@ describe('defeito 7: compareSimilarName vaza as globais name_test_1 e name_test_
     });
 
     it.todo(
-        'Bug: o legado deve declarar name_test_1 e name_test_2 como locais (o R3-FRONT-04 troca o util.js pela ponte, que usa o validator novo)',
+        'Bug #1314: o legado deve declarar name_test_1 e name_test_2 como locais (o R3-FRONT-04 troca o util.js pela ponte, que usa o validator novo)',
     );
 });
