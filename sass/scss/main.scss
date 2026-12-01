@@ -1,5 +1,7 @@
 // @import '_reset.scss';
 @import '_tokens.scss';
+// Os tokens como --t-* em :root. Só aqui, uma vez: com @import, cada importação repete a saída CSS.
+@import 'custom-properties';
 @import '_base.scss';
 @import '_grid.scss';
 @import '_button.scss';
@@ -36,6 +38,8 @@
 @import '_lists';
 @import 'components/macete';
 @import 'components/inventory-quotation';
+// CSS por módulo e página, escopado por .tag-m-<módulo> (R3-CSS-01). Cada módulo edita só o próprio pages/_<módulo>.scss.
+@import 'pages/index';
 
 
 // place imports before that

@@ -6,7 +6,7 @@ module: plataforma
 type: css
 skill: tag-ui-refactor
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R2-FRONT-03]
 size: M
 risk: medio
@@ -76,13 +76,13 @@ Todo `<body>` carrega `tag-m-<módulo> tag-p-<módulo>-<controller>-<action>`, `
 - Criar tokens novos (por exemplo fundo e borda de alerta crítico) ou mudar valores de design.
 
 ## Critérios de aceite
-- [ ] Os seis layouts emitem as classes; o teste unitário de `BodyClass` passa.
-- [ ] Existem 36 parciais em `sass/scss/pages/` e o `_index.scss` as importa, uma por linha.
-- [ ] O CSS compilado difere do anterior apenas pelo bloco `:root` com `--t-*` (uma ocorrência).
-- [ ] Cada `$token` de `_tokens.scss` tem sua `--t-*` (teste de paridade).
-- [ ] `$borderWidthCard` tem uma única declaração (`0.5px`) e as sombras usam alfa; nenhuma regra existente mudou.
-- [ ] O `@import url()` das fontes (`_base.scss` ≈L1) continua no topo do CSS compilado, antes do bloco `:root`.
-- [ ] Suíte visual e smoke sem diferença não aprovada.
+- [x] Os seis layouts emitem as classes (cinco verificados no navegador; o `resultsmanagement` só no código, ver Handoff); o teste unitário de `BodyClass` passa.
+- [x] Existem 36 parciais em `sass/scss/pages/` e o `_index.scss` as importa, uma por linha.
+- [x] O CSS compilado difere do anterior apenas pelo bloco `:root` com `--t-*` (uma ocorrência): sem o bloco, é idêntico byte a byte.
+- [x] Cada `$token` de `_tokens.scss` tem sua `--t-*` (teste de paridade).
+- [x] `$borderWidthCard` tem uma única declaração (`0.5px`) e as sombras usam alfa; nenhuma regra existente mudou.
+- [x] O `@import url()` das fontes (`_base.scss` ≈L1) continua no topo do CSS compilado, antes do bloco `:root`.
+- [x] Suíte visual e smoke sem diferença não aprovada.
 
 ## Como verificar
 ```bash
@@ -94,4 +94,29 @@ curl -s "http://localhost/?r=site/login" | grep -o '<body class="[^"]*"'    # ta
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação do plano.
 
 ## Handoff
-_Preenchido por quem executar._
+### Feito
+- **`Tag\Shared\Frontend\BodyClass::forRoute(?string $module, string $controller, ?string $action)`** (`app/src/Shared/Frontend/BodyClass.php`): puro, `strict_types`, sem Yii. Minúsculas; cada caractere fora de `a-z0-9-` vira `-` (uma letra acentuada vira **um** hífen só, com `/u`; UTF-8 inválido é limpo antes com `mb_scrub`, para o `preg_replace` não devolver `null`); módulo ausente ou vazio vira `app`; ação nula omite a classe `tag-p-…`. Teste `BodyClassTest` (12 casos, incluindo caixa mista, ação nula, caracteres estranhos, acento, UTF-8 inválido e uma checagem de que nada perigoso chega ao atributo).
+- **Seis layouts** (`fullmenu`, `reports`, `reportsclean`, `login`, `resultsmanagement`, `enrollmentonline`): `<body class="<?= CHtml::encode(\Tag\Shared\Frontend\BodyClass::forRoute(Yii::app()->controller?->module?->id, (string) Yii::app()->controller?->id, Yii::app()->controller?->action?->id)) ?>">`. `main.php` e `column1/2` já não existem em `themes/default/views/layouts/` (só os seis, mais `menus/` e `_session_timer.php`).
+- **`sass/scss/pages/`**: 35 parciais de módulo (lista lida de `app/config/main.php`, sem `gii`) + `_app.scss` = **36**, cada um só com o cabeçalho `// Escopo obrigatório: .tag-m-<módulo>; o card do módulo é o dono deste arquivo` e a dica dos dois `@import` de tokens/funções; `_index.scss` com uma linha `@import` por módulo, em ordem alfabética. `main.scss` importa `pages/index` depois dos componentes e **antes** de `_helpers.scss`. Nenhum nome colide com parcial da raiz (`tag` resolve em `pages/`, primeiro na própria pasta; o CSS compilado não mudou).
+- **`sass/scss/_custom-properties.scss`**: mapa `$tokens` (**134** tokens, nome em kebab-case → variável Sass) e `@each` que emite `:root { --t-<nome>: <valor> }` com `meta.inspect`, importado **uma vez** em `main.scss`, logo depois de `_tokens.scss`. Regra do nome (documentada no arquivo): hífen antes de maiúscula que segue minúscula ou dígito; sequências de maiúsculas ficam juntas (`$SizeXXXXSmall` → `--t-size-xxxxsmall`, `$colorsBaseProductNormal` → `--t-colors-base-product-normal`, `$Shadow-Md` → `--t-shadow-md`, `$FontSizeHeadingTitle1` → `--t-font-size-heading-title1`). O mapa foi gerado a partir de `_tokens.scss`; o teste de paridade cuida do resto.
+- **`_tokens.scss`:** removida a primeira declaração morta de `$borderWidthCard` (1px); **fica 0.5px**, o valor em vigor. As sete sombras passaram a usar alfa (`rgb(0 0 0 / 5%)` etc., mesmos deslocamentos); nenhum parcial as usa, então a página não muda.
+- **Testes** (`tests/Unit/Shared/Frontend/`): `DesignTokensParityTest` (todo `$token` tem `--t-*`; nenhuma propriedade órfã; o nome deriva do token; nomes não se repetem; `custom-properties` é importado exatamente uma vez e emite um único `:root`; `$borderWidthCard` com uma declaração `0.5px`; nenhuma sombra no formato antigo de três canais) e `PagesIndexTest` (o índice lista exatamente os parciais, em ordem; existe `app`; cada parcial declara o escopo `.tag-m-<módulo>`). Playwright: `tests/e2e/specs/body-class.spec.ts` (smoke; uma página de cada layout, 6 testes).
+
+### O que o teste visual pegou, e foi corrigido
+- **Regressão real no layout `login`:** as views `site/login.php` e `site/_maintenance_mode.php` trazem **um segundo `<body class="login" style="...">`** dentro do conteúdo. O navegador mescla os atributos desse segundo `<body>` no `<body>` do layout, **só os que o layout ainda não tem**. Com o `class` do layout (`tag-m-app tag-p-…`), a classe `login` da view passou a ser ignorada e o `body.login` do `template.css` (o estilo da tela de login inteira) deixou de valer: a tela saiu sem estilo, e o screenshot `login` reprovou (20395 px). Correção: a classe `login` passou a morar no `<body>` do layout (`class="login tag-m-app tag-p-app-site-login"`), com comentário. Com isso a mescla fica igual à de antes. Não há outro `<body class=…>` nas views dos outros layouts (`git grep "<body"`: só as duas views de login e os layouts do próprio módulo `schoolreport`, que não entram neste card).
+- **`Yii::app()->controller` em vez de `$this` nos layouts:** a baseline do PHPStan do `enrollmentonline` conta **1** ocorrência de `Variable $this might not be defined` (a de `$this->pageTitle`); o `$this->module/->id/->action` do `<body>` fez o PHPStan legacy acusar 4. Com `Yii::app()->controller` o resultado volta a zero e o trecho é igual nos seis.
+
+### Verificação
+- **CSS compilado** (`npm run build`, Vite 8; a imagem Docker gerou o mesmo arquivo, `main-HXWKmPk0.css`): antes `main-CSK4FTU2.css` (54 740 bytes), depois 59 289. **Removido o bloco `:root{--t-…}`, o novo é idêntico ao antigo byte a byte.** `:root{--t-` aparece **1 vez**, com **134** propriedades; o `@import url()` das fontes está na posição 0, antes do `:root`. Valores conferidos: `--t-colors-base-product-normal:#3f45ea`, `--t-border-width-card:.5px`, `--t-shadow-md:0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a`, `--t-shadow-none:0 0 #0000`, `--t-font-family-text-normal:"Inter", sans-serif`, `--t-border-radius-left:3px 0 0 3px`, `--t-layout-2xs:calc(4px - .25rem)`, `--t-space-empty:0em`.
+- **Navegador** (stack descartável, imagem dev, banco semeado, Playwright v1.65.1 na imagem oficial): `<body class>` conferido em login (`tag-m-app tag-p-app-site-login`), fullmenu raiz e de módulo (`tag-m-macete tag-p-macete-lessonsplan-index`), reports (`tag-m-schoolreport tag-p-schoolreport-reports-totalnumberofstudentsenrolled`), reportsclean (`tag-m-foods tag-p-foods-reports-shoppinglistreport`) e enrollmentonline (`tag-m-enrollmentonline tag-p-enrollmentonline-default-index`). **Suíte completa (smoke + visual) duas vezes: 74 passaram, 2 puladas (os `knownIssue`/sem visual de antes), nenhum snapshot mudou.**
+- **Gates** (contêiner novo, PHP 8.3, árvore do working tree): `php -l` e `php-cs-fixer` (duas configs, nos arquivos tocados), `phpunit --testsuite Unit` 305 OK (4 incompletos, já existentes; os 44 do Frontend OK), PHPStan `src` e `legacy` sem erros; `npm run lint`, `typecheck`, `vitest` (13), `entries:check` e `build` ok; `frontend-metrics` sem regressão; `check-task-scope` e `--validate-cards`.
+
+### Pendências e issues sugeridas
+- **`resultsmanagement.php` recebeu o mesmo `<body class>` mas não foi exercitado no navegador:** a única tela do layout, `resultsmanagement/default/index`, ainda responde 500 (`knownIssue` em `islands.spec.ts`, achado do R1-FRONT-01). O trecho é o mesmo dos outros cinco; `php -l` passa. Confirme quando a tela voltar.
+- **`$lineHeightText: 1.4px` (`_tokens.scss`):** o card pedia confirmar e registrar. Confirmado: parece pretender `1.4` sem unidade e **nenhum parcial usa o token** (`git grep lineHeightText` só acha a declaração), então hoje não tem efeito. Como virou `--t-line-height-text: 1.4px`, quem for usar a propriedade herda o valor suspeito. Não corrigi (decisão de design); vale um card pequeno antes de o R3-FRONT-01 adotar as propriedades.
+- **Os layouts do `schoolreport` (`portal`, `portal-login`)** têm `<body class="portal">` próprio e ficaram fora (os arquivos não estão no `write_scope`). Quando o módulo for migrar, ele pode acrescentar as classes de módulo.
+- **O módulo `class`/`password` e `gii`** não geram parcial (`class` e `password` são chaves da configuração do `gii`, não módulos).
+- Quem criar módulo novo precisa de `pages/_<módulo>.scss` e da linha no `_index.scss`; o `PagesIndexTest` reprova se esquecer a linha, mas não sabe quais módulos existem em `main.php` (a lista de 35 vem de lá, uma vez).
+
+### Riscos
+- **Médio, pelo efeito do `<body class>` em páginas com estilos que dependem de classe/atributo de `body` ou de views com `<body>` próprio.** Verifiquei os dois casos conhecidos (`login` e `_maintenance_mode`, ambos sob o layout `login`) e os cinco layouts no navegador. **Rollback:** reverter o commit da branch `task/R3-CSS-01` (os parciais e o `:root` saem; as páginas voltam a abrir `<body>` sem classe).
