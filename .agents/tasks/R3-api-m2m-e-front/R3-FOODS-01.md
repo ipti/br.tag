@@ -18,6 +18,7 @@ write_scope:
   - tests/_data/foods/**
   - tests/Support/Builders/Foods*.php
   - .agents/tasks/R3-api-m2m-e-front/R3-FOODS-03.md
+  - .agents/tasks/R2-seguranca-estrutural-e-notas/R2-FRONT-06.md
 read_only:
   - app/modules/foods/**
   - app/models/**
@@ -127,7 +128,7 @@ Os 5 testes de `FoodsKnownBugsTest` apontam para estas issues (nenhuma foi corri
 
 ### Riscos
 - **Primeira rodada no CI falhou, e foi corrigida.** No job `integration` os 13 casos deram HTTP 500 com `ViteManifestException`. A causa: o checkout limpo do CI **não tem a pasta `assets/`** (não versionada), que o Yii exige gravável a cada request (o `e2e.yml` tem um passo só para isso), então toda requisição falhava, e a página de erro (`site/error.php`), que desde o R2-FRONT-03 exige o manifest do Vite e o job de integração não builda o front, escondia a causa. Nas minhas stacks a pasta já existia. Reproduzi num `php:8.3-cli` limpo (só `pdo_mysql`, `mysqli`, `mbstring`, `xml`, `intl`, usuário comum, sem `assets/` e sem `build/`) e a correção é do harness: o `FoodsHttpServer` cria `assets/` e `app/runtime/` se faltarem (`ensureWritableDirectories`). Com isso a suíte de integração inteira passa nesse ambiente (96 testes, 10 incompletos, como no CI).
-- **A página de erro depende do build do front (achado fora deste card).** Qualquer falha de uma requisição web num ambiente sem `build/` (job de integração, dev recém-clonado) vira `ViteManifestException` e esconde o erro real. Vale um card para a `site/error.php` não depender do manifest (o R2-FRONT-03 já registrou o risco).
+- **A página de erro depende do build do front (achado fora deste card).** Qualquer falha de uma requisição web num ambiente sem `build/` (job de integração, dev recém-clonado) vira `ViteManifestException` e esconde o erro real. O card **R2-FRONT-06** (pronto) trata disso: a `site/error.php` não deve depender do manifest.
 - A execução depende de `php -S`, `proc_open`, porta TCP local livre e diretório de sessão gravável (o CI já mostrou que `php -S` e a porta funcionam).
 - O campo `content_type` dos snapshots depende do `default_mimetype` do PHP (`text/html; charset=UTF-8`): frágil se o `php.ini` do CI mudar esse padrão.
 - O teste precisa do `php` CLI no `PATH`, de uma porta livre e do banco acessível pelo host `<tenant>.localhost`; se `TEST_DB_NAME` não tiver a forma `<tenant>.tag.ong.br`, falha com mensagem explícita. Há polling de até 15 s (`usleep` de 50 ms) para esperar o servidor: é infraestrutura, não espera de teste.
