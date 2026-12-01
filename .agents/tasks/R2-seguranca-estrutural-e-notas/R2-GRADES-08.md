@@ -68,7 +68,7 @@ Um rascunho de issue por bug, com evidência verificada, impacto e a pergunta de
 - [x] Há um rascunho completo para cada um dos bugs 1 a 4, e uma conclusão (confirmado ou "confirmar:") para cada um dos itens 5 a 9.
 - [x] Todas as referências de arquivo e linha foram conferidas na data da execução.
 - [x] O bug 2 tem a tabela de valores.
-- [x] Cada rascunho aponta o teste que fixa o comportamento atual.
+- [ ] Cada rascunho aponta o teste que fixa o comportamento atual *(Issues 1, 2, 3 e a parcela `DivisionByZeroError` da Issue 4 apontam testes existentes; a borda HTTP 200 da Issue 4 ainda não tem teste de regressão/incompleto porque `R2-GRADES-01` excluiu endpoints HTTP e `tests/**` é `forbidden` neste card — pendente para `R2-GRADES-05`)*.
 - [x] Nenhum arquivo além deste card foi alterado.
 
 ## Como verificar
@@ -218,8 +218,8 @@ A revisão humana é obrigatória: quem decide o comportamento é o produto.
 - **Opções:**
   - **Opção A (recomendada):** manter transação atômica, capturar `Throwable`, responder HTTP 422/500 em JSON e exibir feedback de erro na UI; para pesos somando 0, validar na configuração de `grade_rules` e tratar `0` defensivamente.
   - **Opção B:** manter resposta HTTP 200 com `{ valid: false, message: "..." }` para compatibilidade com o JS legado até a migração do front.
-- **Teste que fixa hoje o comportamento:** `tests/Integration/Grades/GoldenMaster/GradesGoldenMasterTest.php` + `tests/_data/grades-golden-master/snapshot.json` (cenário `14b_edge_zero_weights_rf_division_by_zero` grava `DivisionByZeroError`; a borda HTTP 200 está fora do runner de usecases e será coberta em `R2-GRADES-05`).
-- **`markTestIncomplete` correspondente:** `tests/Integration/Grades/GoldenMaster/GradesKnownBugsTest.php:15-16` (nota de borda HTTP) e `L37-42` (`testWeightedFinalMediaWithZeroSumWeightsShouldNotThrowDivisionByZeroError`).
+- **Teste que fixa hoje o comportamento:** para `DivisionByZeroError`, `tests/Integration/Grades/GoldenMaster/GradesGoldenMasterTest.php` + `tests/_data/grades-golden-master/snapshot.json` (cenário `14b_edge_zero_weights_rf_division_by_zero`); **para a borda HTTP 200 com rollback silencioso, ainda não existe teste** (o `R2-GRADES-01` deixou endpoints HTTP fora de escopo e este card tem `tests/**` em `forbidden`; o teste de controller/HTTP fica pendente para `R2-GRADES-05`).
+- **`markTestIncomplete` correspondente:** `tests/Integration/Grades/GoldenMaster/GradesKnownBugsTest.php:37-42` (`testWeightedFinalMediaWithZeroSumWeightsShouldNotThrowDivisionByZeroError`) cobre apenas `DivisionByZeroError`; para a borda HTTP 200 existe apenas nota documental no docblock (`GradesKnownBugsTest.php:15-16`), sem teste `markTestIncomplete` ainda (a criar em `R2-GRADES-05`).
 
 ---
 
@@ -236,9 +236,9 @@ A revisão humana é obrigatória: quem decide o comportamento é o produto.
 ---
 
 ### 3. Achados extras registrados no `R2-GRADES-01` (técnicos / infraestrutura)
-- **Extra A — Bug MySQL 8.0 (`GetGradeUnitiesByDisciplineUsecase.php:38`):** usa `$this->criteria->group = 'gu.id'` sem `ORDER BY`. No MySQL 8.0 (`TempTable`/`MEMORY`), as unidades podem voltar fora de ordem (inclusive invertidas), desalinhando `grade_1..N` em relação aos pesos em `CalculateFinalMediaUsecase:52-58` (chegando a alterar média final de `7.0` para `6.8`). `CalculateConceptGradeUsecase:158` já faz `usort` por `id`. **Recomendação:** correção técnica direta (`ORDER BY gu.id ASC`) no `R2-GRADES-05` sem mudança de regra pedagógica. Teste incompleto: `GradesKnownBugsTest.php:54-61`.
+- **Extra A — Bug MySQL 8.0 (`GetGradeUnitiesByDisciplineUsecase.php:38`):** usa `$this->criteria->group = 'gu.id'` sem `ORDER BY`. No MySQL 8.0 (`TempTable`/`MEMORY`), as unidades podem voltar fora de ordem (inclusive invertidas), desalinhando `grade_1..N` em relação aos pesos em `CalculateFinalMediaUsecase:52-58` (chegando a alterar média final de `7.0` para `6.8`). `CalculateConceptGradeUsecase:158` já faz `usort` por `id`. **Escopo:** `GetGradeUnitiesByDisciplineUsecase.php` **não** está no `write_scope` de `R2-GRADES-05`; o novo `GradeRulesRepository` (`app/src/Grades/Infrastructure/Yii/`, em `R2-GRADES-05`) já pode consultar com `ORDER BY gu.id ASC` (mantendo o snapshot do golden master intacto), enquanto a correção no usecase legado exige **card de follow-up dedicado**. Teste incompleto: `GradesKnownBugsTest.php:54-61`.
 - **Extra B — Regra com `has_final_recovery = 1` e sem unidade `RF` (`CalculateFinalMediaUsecase.php:66-98, 124-138`):** quando falta a unidade `RF`, gera múltiplos warnings de propriedade em `null` e cai no `default: OP_SUM` de `ApplyFormulaOnGradesUsecase:40-41`, salvando `rec_final = final_media`. Documentado no golden master `21_edge_final_recovery_without_rf_unity` e `GradesKnownBugsTest.php:44-52`.
-- **Extra C — Warnings PHP 8.3 pré-existentes:** `$this->$stage = $stage` (`ChageStudentStatusByGradeUsecase.php:28`, `E_DEPRECATED`) e `$this->gradeResult->status` inexistente (`ChangeEnrollmentStatusUsecase.php:39`, `E_WARNING`). Serão eliminados naturalmente na extração para `app/src` (`R2-GRADES-03` e `R2-GRADES-05`).
+- **Extra C — Warnings PHP 8.3 pré-existentes:** `$this->$stage = $stage` (`ChageStudentStatusByGradeUsecase.php:28`, `E_DEPRECATED`, evitado na extração de `SituationPolicy` em `R2-GRADES-03` e no escopo da fachada em `R2-GRADES-05`) e `$this->gradeResult->status` inexistente (`ChangeEnrollmentStatusUsecase.php:39`, `E_WARNING` — fora do `write_scope` de `R2-GRADES-05`, exigindo **card de follow-up dedicado**).
 
 ---
 
@@ -252,12 +252,29 @@ A revisão humana é obrigatória: quem decide o comportamento é o produto.
 5. **Bug 4 (exceção engolida HTTP 200 + `DivisionByZeroError`) + Extra B (`RF` ausente)** — impacto operacional/UX (rollback silencioso sem aviso).
 6. **Candidato 7 (`$gradesStudent` ausente em `gradesRelease`), Candidato 8 (`EntryController`) e Candidato 9 (handler `#close-grades-diary`)** — decisões de manutenção/remoção de legado.
 
-**Mapa de impacto nos cards de extração (`R2-GRADES-02` a `07`):**
-- **Nenhuma decisão bloqueia o início de `R2-GRADES-02` a `07` enquanto eles preservarem o golden master (`R2-GRADES-01`).** Os cards abaixo são onde cada decisão de produto será aplicada caso aprovada (sempre em commit separado com atualização aprovada de `snapshot.json`):
+**Mapa de impacto nos cards de extração (`R2-GRADES-02` a `07`) e follow-ups:**
+- **Nenhuma decisão bloqueia o início de `R2-GRADES-02` a `07` enquanto eles preservarem o golden master (`R2-GRADES-01`).** Qualquer mudança de comportamento decidida pelo produto ocorre em commit/card dedicado com aprovação humana do novo `snapshot.json`:
   - **`R2-GRADES-02` (`FormulaCalculator`):** Bug 2 (`floor` vs `round`) e `DivisionByZeroError` (pesos somando `0`).
-  - **`R2-GRADES-03` (`SituationPolicy`):** Bug 3 (`$frequency == null` vs `=== null`) e Extra C (`$this->$stage`).
+  - **`R2-GRADES-03` (`SituationPolicy`):** Bug 3 (`$frequency == null` vs `=== null`) e Extra C (`$this->$stage`, apenas no domínio novo).
   - **`R2-GRADES-04` (`FinalMediaPolicy`):** Candidato 6 (ordem `[weight_final_recovery, weight_final_media]`) e Extra B (`has_final_recovery` sem unidade `RF`).
-  - **`R2-GRADES-05` (`RecalculateFinalMediaService` + repositórios):** Bug 4 (contrato HTTP de erro em `actionCalculateFinalMedia`), Extra A (`ORDER BY gu.id ASC` no repositório de unidades) e Extra C (`ChangeEnrollmentStatusUsecase:39`).
+  - **`R2-GRADES-05` (`RecalculateFinalMediaService` + repositórios + `DefaultController`):** Bug 4 (contrato HTTP de erro em `actionCalculateFinalMedia` e criação do teste `markTestIncomplete` da borda HTTP 200) e ordenação determinística no novo `GradeRulesRepository` (sem editar `GetGradeUnitiesByDisciplineUsecase.php` nem `ChangeEnrollmentStatusUsecase.php`, que não estão no `write_scope` de `R2-GRADES-05`).
   - **`R2-GRADES-06` (`SaveGradesReleaseService`):** Bug 1 (`$frequency` na posição de `$stage`), Candidato 5 (precedência `?: 1`) e Candidato 7 (`$gradesStudent`).
-  - **`R2-GRADES-07` (`CloseClassroomService`):** herda indiretamente Bug 2, Bug 3 e Extra A (usa `totalStudentEnrolmentFrequency()`/`studentEnrolmentFrequencyPerDiscipline()` e `CalculateFinalMediaUsecase`).
-  - **Fora dos cards 02–07 (limpeza/follow-up):** Candidato 8 (`EntryController`) e Candidato 9 (`legacy/gradesRelease/_initialization.js`).
+  - **`R2-GRADES-07` (`CloseClassroomService`):** herda indiretamente Bug 2 e Bug 3 (usa `totalStudentEnrolmentFrequency()`/`studentEnrolmentFrequencyPerDiscipline()` e `CalculateFinalMediaUsecase`).
+  - **Cards de follow-up dedicados (fora do `write_scope` de `R2-GRADES-02`..`07`):** Extra A em `GetGradeUnitiesByDisciplineUsecase.php:38`, Extra C em `ChangeEnrollmentStatusUsecase.php:39`, Candidato 8 (`EntryController`) e Candidato 9 (`legacy/gradesRelease/_initialization.js`).
+
+---
+
+### 5. Gates executados e riscos
+
+| Verificação | Resultado |
+|---|---|
+| `git diff --stat docs/plano-modernizacao` | OK — apenas `.agents/tasks/R2-seguranca-estrutural-e-notas/R2-GRADES-08.md` alterado (`1 file changed`) |
+| `git diff --stat main` | Não aplicável como base do PR: a branch de integração desta trilha é `docs/plano-modernizacao` (comparação feita contra `docs/plano-modernizacao`) |
+| `git grep -n "markTestIncomplete('Bug: R2-GRADES-08" -- tests` | OK — 5 testes encontrados em `tests/Integration/Grades/GoldenMaster/GradesKnownBugsTest.php` (borda HTTP 200 da Issue 4 registrada como pendente para `R2-GRADES-05`) |
+| `docker exec -u root tag-app php /app/scripts/check-task-scope --validate-cards` | OK — `123 cards validados com sucesso` (executado no container `tag-app` com `vendor/autoload.php` instalado) |
+| Revisão `tag-plan-guardian` | Conferidas todas as linhas/contas no código real; corrigido Achado #1 (`COALESCE(s_cnt.total_classes, 0) = 0` na query de diagnóstico do Bug 3) e nota de Fundamental Menor |
+
+**Riscos registrados:**
+- Corrigir o **Bug 3** (`== null` → `=== null`) sem ajustar `StudentEnrollment` para retornar `null` quando `$totalClasses === 0` reprovaria todas as escolas que não usam o diário de frequência.
+- Corrigir o **Bug 1** sem corrigir o **Candidato 5** (`DefaultController.php:367`) faria alunos com 0% de presença virarem 100% de frequência.
+- Qualquer alteração de cálculo em `grades` só pode ocorrer após decisão explícita de produto e aprovação humana para atualizar `tests/_data/grades-golden-master/snapshot.json`.
