@@ -59,6 +59,12 @@ $assetUrl = Yii::app()->theme->baseUrl;
 
 $cs = Yii::app()->getClientScript();
 
+// Um único jQuery por página (R2-FRONT-04): o pacote `jquery` (1.12.4 com o Migrate 1.4.1, versionados em
+// themes/default/js/vendor, ver app/config/main.php). É o mesmo pacote que os widgets registram, então não há segunda
+// cópia. O Yii coloca esses arquivos no <head> antes do <title>, na ordem de registro.
+$cs->registerCoreScript('jquery');
+$cs->registerScriptFile($assetUrl . '/js/jquery-ba-bbq.js', CClientScript::POS_HEAD);
+
 // Base Layout
 $cs->registerCssFile($assetUrl . "/css/bootstrap.min.css");
 $cs->registerCssFile($assetUrl . "/css/responsive.min.css");
@@ -98,9 +104,6 @@ $cs->registerCssFile(Yii::app()->baseUrl . "/sass/css/notifications.css?v=" . TA
 <html><!-- <![endif]-->
 
 <head>
-    <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/jquery.min.js"></script>
-    <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/jquery-ba-bbq.js"></script>
-
     <title><?php echo CHtml::encode($this->pageTitle); ?></title>
 
     <meta charset="UTF-8" />
