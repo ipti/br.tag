@@ -213,9 +213,10 @@ SELECT
             left join edcenso_stage_vs_modality esvm
             on (se.edcenso_stage_vs_modality_fk = esvm.id)
         where 1=1
-        and c.school_year = " . Yii::app()->user->year;
+        and c.school_year = :school_year";
 
-        $result = Yii::app()->db->createCommand($sql)->queryAll();
+        // O ano vem da sessão (escolhido no login): vai por parâmetro, não concatenado na consulta
+        $result = Yii::app()->db->createCommand($sql)->queryAll(true, [':school_year' => Yii::app()->user->year]);
 
         foreach ($result as &$r) {
             switch ($r['cor_raca']) {
@@ -689,21 +690,20 @@ SELECT
         }
 
         $classroomIds = array_column($classrooms, 'id');
-        $placeholders = implode(',', array_fill(0, count($classroomIds), '?'));
+        // Query builder do Yii (IN com parâmetros), em vez de montar a lista de "?" na string da consulta
+        $students = Yii::app()->db->createCommand()
+            ->select('se.classroom_fk, se.student_fk, si.inep_id, si.name')
+            ->from('student_enrollment se')
+            ->join('student_identification si', 'si.id = se.student_fk')
+            ->where(['in', 'se.classroom_fk', $classroomIds])
+            ->queryAll();
 
-        $students = Yii::app()->db->createCommand(
-            "select se.classroom_fk, se.student_fk, si.inep_id, si.name
-             from student_enrollment se
-             join student_identification si on si.id = se.student_fk
-             where se.classroom_fk in ($placeholders)"
-        )->queryAll(true, $classroomIds);
-
-        $faults = Yii::app()->db->createCommand(
-            "select s.classroom_fk, cf.student_fk, s.day, s.month, s.year
-             from class_faults cf
-             join schedule s on s.id = cf.schedule_fk
-             where s.classroom_fk in ($placeholders)"
-        )->queryAll(true, $classroomIds);
+        $faults = Yii::app()->db->createCommand()
+            ->select('s.classroom_fk, cf.student_fk, s.day, s.month, s.year')
+            ->from('class_faults cf')
+            ->join('schedule s', 's.id = cf.schedule_fk')
+            ->where(['in', 's.classroom_fk', $classroomIds])
+            ->queryAll();
 
         $studentsByClassroom = [];
         foreach ($students as $student) {

@@ -12,6 +12,9 @@ includes:
 
 parameters:
     level: 2
+    # Acrescenta ao bootstrap comum (phpstan/common.neon) a definição de INSTANCE, só para o legado.
+    bootstrapFiles:
+        - %currentWorkingDirectory%/phpstan/bootstrap-legacy.php
     paths:
         - app/components
         - app/models

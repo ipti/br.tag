@@ -2844,51 +2844,30 @@ class SagresConsultModel
     }
 
     /**
-     * Pasta temporária (fora do app) onde o ZIP do Sagres espera o download. Uma pasta por instância.
-     * R0-INFRA-05: antes era a pasta SagresEdu/File_<instância> dentro da pasta de exports do app, que guardava o XML e o ZIP com dados de pessoas.
-     */
-    public static function exportDirectory(): string
-    {
-        $instance = defined('INSTANCE') ? (string) INSTANCE : 'default';
-
-        return sys_get_temp_dir() . '/tag_sagres_' . preg_replace('/[^A-Za-z0-9_-]/', '_', $instance);
-    }
-
-    /** Caminho do ZIP gerado por actionExportSagresXML, que a action de download envia e apaga. */
-    public static function exportZipPath(): string
-    {
-        return self::exportDirectory() . '/Educacao.zip';
-    }
-
-    /**
-     * Gera o ZIP com o XML (Educacao.xml dentro do ZIP) numa pasta temporária fora do app. Não grava o XML solto.
-     * O ZIP fica só até o download (a action de download o apaga) e, se ninguém baixar, é varrido na próxima
-     * exportação depois de uma hora.
+     * Gera o ZIP com o XML (Educacao.xml só dentro do ZIP) num arquivo temporário fora do app e devolve o caminho.
+     * R0-INFRA-05: antes o XML e o ZIP ficavam na pasta de exports do app, com dados de pessoas. Agora quem chama envia o
+     * arquivo na resposta e o apaga na mesma requisição (DefaultController::actionExport).
      *
      * @param string $xml The XML content.
+     * @return string Caminho do ZIP temporário.
      * @throws ErrorException if write fails.
      */
     public function actionExportSagresXML($xml)
     {
-        $path = self::exportDirectory();
-
-        if (!is_dir($path) && !mkdir($path, 0700, true) && !is_dir($path)) {
+        $zipPath = tempnam(sys_get_temp_dir(), 'tag_sagres_');
+        if ($zipPath === false) {
             throw new ErrorException('Ocorreu um erro ao exportar o arquivo XML.');
         }
 
-        // Sobras de exportações que ninguém baixou
-        foreach (glob($path . '/*.zip') ?: [] as $oldZip) {
-            if (is_file($oldZip) && filemtime($oldZip) < time() - 3600) {
-                unlink($oldZip);
-            }
-        }
-
         $tempArchiveZip = new ZipArchive();
-        if ($tempArchiveZip->open(self::exportZipPath(), ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+        if ($tempArchiveZip->open($zipPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            unlink($zipPath);
             throw new ErrorException('Ocorreu um erro ao exportar o arquivo XML.');
         }
         $tempArchiveZip->addFromString('Educacao.xml', $xml);
         $tempArchiveZip->close();
+
+        return $zipPath;
     }
 
     /**

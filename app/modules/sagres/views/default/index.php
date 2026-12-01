@@ -212,15 +212,26 @@ if ($numInconsistencys != 0) {
 		$(".alert-success-export").hide();
 		$("#loading-popup").show();
 
-		$.get(href, function() {
-			$("#loading-popup").hide();
-			$(".alert-success-export")
-				.html('Exportação concluída! <a href="?r=sagres/default/download" class="btn btn-mini" target="_blank"><i class="icon-download-alt"></i> Clique aqui para baixar o arquivo</a>')
-				.show();
-		})
-		.fail(function(jqXHR, textStatus, errorThrown) {
-			$("#loading-popup").hide();
-			$(".alert-error-export").html('Erro ao gerar o arquivo: ' + errorThrown).show();
-		});
+		// R0-INFRA-05: a exportação responde com o próprio ZIP (nada fica guardado no servidor); aqui o arquivo vira um
+		// link de download local (blob), no lugar do segundo passo "?r=sagres/default/download".
+		fetch(href, { credentials: 'same-origin' })
+			.then(function(response) {
+				if (!response.ok) {
+					return response.text().then(function(message) {
+						throw new Error(message || response.statusText);
+					});
+				}
+				return response.blob();
+			})
+			.then(function(blob) {
+				$("#loading-popup").hide();
+				const link = $('<a class="btn btn-mini" download="Educacao.zip"><i class="icon-download-alt"></i> Clique aqui para baixar o arquivo</a>')
+					.attr('href', URL.createObjectURL(blob));
+				$(".alert-success-export").text('Exportação concluída! ').append(link).show();
+			})
+			.catch(function(error) {
+				$("#loading-popup").hide();
+				$(".alert-error-export").text('Erro ao gerar o arquivo: ' + error.message).show();
+			});
 	});
 </script>

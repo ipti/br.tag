@@ -1712,12 +1712,13 @@ class CensoController extends Controller
         $sql = "SELECT DISTINCT si.id,si.school_inep_id_fk ,sd.cpf,sd.civil_register_enrollment_number,sd.nis, si.inep_id , si.name , si.birthday , si.filiation_1 , si.filiation_2 , si.edcenso_uf_fk , si.edcenso_city_fk
 			FROM (student_enrollment as se join classroom as c on se.classroom_fk = c.id ) join student_identification as si on se.student_fk = si.id
 			JOIN student_documents_and_address as sd on(si.id=sd.id)
-			where c.school_year = $year order by si.name";
+			where c.school_year = :year order by si.name";
         $sql2 = "SELECT DISTINCT id.id, id.school_inep_id_fk , id.inep_id , id.name , id.birthday_date as birthday , id.filiation_1 , id.filiation_2 , id.edcenso_uf_fk , id.edcenso_city_fk
                 FROM (instructor_teaching_data as it join classroom as c on it.classroom_id_fk = c.id ) join instructor_identification as id on it.instructor_fk = id.id
-                where c.school_year = $year order by id.name";
-        $instructors = Yii::app()->db->createCommand($sql2)->queryAll();
-        $students = Yii::app()->db->createCommand($sql)->queryAll();
+                where c.school_year = :year order by id.name";
+        // O ano vem da sessão (escolhido no login): vai por parâmetro, não concatenado na consulta
+        $instructors = Yii::app()->db->createCommand($sql2)->queryAll(true, [':year' => $year]);
+        $students = Yii::app()->db->createCommand($sql)->queryAll(true, [':year' => $year]);
 
         if (count($students) == 0) {
             echo 'N&atilde;o h&aacute; alunos cadastrados nesta escola no ano de ' . $year;

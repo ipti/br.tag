@@ -3,8 +3,10 @@
 Confere, logado como administrador:
   - administrator/export, administrator/exportStudentIdentify, censo/export e censo/exportIdentification respondem
     200 com o arquivo na propria resposta (Content-Disposition: attachment, corpo com o mesmo tamanho do Content-Length);
+  - sagres/default/export responde 200 com o ZIP na propria resposta; exportStudents e exportFaults (systemadmin)
+    continuam respondendo 200;
   - as actions de download de dois passos (administrator/downloadExportFile, censo/downloadExportFile,
-    censo/downloadExportFileIdentification) respondem 410, porque o arquivo nao e mais guardado;
+    censo/downloadExportFileIdentification, sagres/default/download) respondem 410, porque o arquivo nao e mais guardado;
   - systemadmin/default/exportMaster e importMaster respondem 404 (removidas);
   - opcional (TAG_APP_CONTAINER): depois dos exports nao sobrou arquivo novo em app/export nem em /tmp do contêiner.
 
@@ -87,11 +89,23 @@ for path in [
     ok = status == 200 and disposition.startswith("attachment") and len(body) == int(headers.get("Content-Length", -1))
     check(path, ok, "HTTP %s, %s, %d bytes" % (status, disposition or "sem Content-Disposition", len(body)))
 
+# Sagres: o ZIP vem na propria resposta (a escola do usuario precisa ter diretor e unidade gestora no seed).
+status, headers, body = fetch("/?r=sagres/default/export&month=3&finalClass=false&noMovement=false&withoutCpf=true")
+check("/?r=sagres/default/export", status == 200 and body[:2] == b"PK" and "zip" in headers.get("Content-Type", ""),
+      "HTTP %s, %s, %d bytes" % (status, headers.get("Content-Type", ""), len(body)))
+
+# CSVs do systemadmin: o ano da sessao agora vai por parametro na consulta (mesmo resultado de antes). O exportFaults
+# redireciona (302) quando nao ha turma com calendario no ano; com turma e calendario no seed responde 200.
+for path, allowed in [("/?r=systemadmin/default/exportStudents", (200,)), ("/?r=systemadmin/default/exportFaults", (200, 302))]:
+    status, headers, body = fetch(path)
+    check(path, status in allowed, "HTTP %s, %d bytes" % (status, len(body)))
+
 # Segundo passo antigo: o arquivo nao e mais guardado.
 for path in [
     "/?r=administrator/downloadExportFile",
     "/?r=censo/downloadExportFile",
     "/?r=censo/downloadExportFileIdentification",
+    "/?r=sagres/default/download",
 ]:
     status, _, _ = fetch(path)
     check(path, status == 410, "HTTP %s (esperado 410)" % status)
