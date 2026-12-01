@@ -82,12 +82,12 @@ class DefaultController extends Controller
 
     public function actionDownload()
     {
-        $inst = 'File_' . INSTANCE . '/';
-        $fileDir = realpath('./app/export/SagresEdu/' . $inst . 'Educacao.zip');
+        // R0-INFRA-05: o ZIP espera o download numa pasta temporária fora do app (SagresConsultModel::exportZipPath)
+        $fileDir = realpath(SagresConsultModel::exportZipPath());
 
         if (!$fileDir || !file_exists($fileDir)) {
             Yii::app()->user->setFlash('error', Yii::t('default', 'Arquivo de exportação não encontrado! Tente exportar novamente.'));
-            $this->redirect(array('index'));
+            $this->redirect(['index']);
             return;
         }
 
@@ -106,6 +106,7 @@ class DefaultController extends Controller
 
         readfile($fileDir);
         unlink($fileDir);
+        @rmdir(dirname($fileDir)); // pasta temporária da instância, agora vazia
         exit(0);
     }
 }

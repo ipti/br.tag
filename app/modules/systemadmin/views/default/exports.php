@@ -17,11 +17,11 @@ $this->setPageTitle('TAG - Exportações');
 
 <div class="main">
     <?php
-    $form = $this->beginWidget('CActiveForm', array(
+    $form = $this->beginWidget('CActiveForm', [
         'id' => 'classes-form',
         'enableAjaxValidation' => false,
-    ));
-    ?>
+    ]);
+?>
     <div class="row-fluid">
         <div class="span12">
             <h1>Exportações</h1>
@@ -49,18 +49,6 @@ $this->setPageTitle('TAG - Exportações');
             <div class="span12">
                 <div class="row-fluid">
                     <div class="container-box">
-
-                        <a href="<?php echo Yii::app()->createUrl('systemadmin/default/exportMaster') ?>">
-                            <button type="button" class="admin-box-container">
-                                <div class="pull-left" style="margin-right: 20px;">
-                                    <span class="t-icon-submit-form t-reports_icons"></span>
-                                </div>
-                                <div class="pull-left">
-                                    <span class="title">Exportar</span><br>
-                                    <span class="subtitle">Exporte as informações do TAG em JSON</span>
-                                </div>
-                            </button>
-                        </a>
 
                         <a href="<?php echo Yii::app()->createUrl('systemadmin/default/exportStudents') ?>">
                             <button type="button" class="admin-box-container">
