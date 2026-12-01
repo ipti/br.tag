@@ -311,6 +311,33 @@ final class CsrfFormsTest extends TestCase
         self::assertBaselineDidNotGrow([], ['app/modules/foo/views/bar.php' => 1]);
     }
 
+    public function testDetectorHandlesGreaterThanInsideQuotedFormAttribute(): void
+    {
+        $php = <<<'PHP'
+            <form onsubmit="return x > y" method="post" action="/quoted">
+                <input type="text" name="x">
+            </form>
+            PHP;
+
+        self::assertSame([1], self::findStandalonePostFormsWithoutToken($php));
+    }
+
+    public function testDetectorRejectsPhpVariablesWithoutRenderedField(): void
+    {
+        $php = <<<'PHP'
+            <form method="post" action="/vars-only">
+                <?php
+                $csrfName = Yii::app()->request->csrfTokenName;
+                $csrfValue = Yii::app()->request->csrfToken;
+                ?>
+                <script>const token = "<?= Yii::app()->request->csrfToken ?>";</script>
+                <input type="text" name="x">
+            </form>
+            PHP;
+
+        self::assertSame([1], self::findStandalonePostFormsWithoutToken($php));
+    }
+
     /**
      * Varre todas as views do repositório e devolve um mapa `caminhoRelativo => list<int>` com as linhas dos
      * `<form method="post">` isolados sem token.
@@ -421,7 +448,7 @@ final class CsrfFormsTest extends TestCase
         $htmlStream = '';
         /** @var array<int, list<array{type: string, isActiveForm?: bool}>> $phpBlockEvents */
         $phpBlockEvents = [];
-        /** @var array<int, array{hasTokenValue: bool, hasTokenName: bool}> $phpBlockCsrf */
+        /** @var array<int, array{rendersField: bool, echoesTokenValue: bool, echoesTokenName: bool}> $phpBlockCsrf */
         $phpBlockCsrf = [];
 
         $blockIndex = 0;
@@ -480,9 +507,10 @@ final class CsrfFormsTest extends TestCase
             $htmlStream,
         );
 
-        // Captura em ordem: marcadores PHP, abertura `<form ...>`, fechamento `</form>`, e campo HTML literal `name="YII_CSRF_TOKEN"`.
+        // Captura em ordem: marcadores PHP, abertura `<form ...>` (respeitando aspas com `>`), fechamento `</form>`,
+        // e tags `<input ...>` (para detectar inputs HTML literais de CSRF).
         preg_match_all(
-            '/__PHP_(\d+)__|(<form\b[^>]*>)|(<\/form\s*>)|(\bname\s*=\s*(?:"YII_CSRF_TOKEN"|\'YII_CSRF_TOKEN\'|YII_CSRF_TOKEN\b))/i',
+            '/__PHP_(\d+)__|(<form\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*>)|(<\/form\s*>)|(<input\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*>)/i',
             $cleanHtml,
             $matches,
             PREG_OFFSET_CAPTURE,
@@ -493,7 +521,7 @@ final class CsrfFormsTest extends TestCase
         $activeFormDepth = 0;
         $beginFormDepth = 0;
 
-        /** @var array{line: int, hasTokenValue: bool, hasTokenName: bool, needsToken: bool}|null $openManualForm */
+        /** @var array{line: int, hasRenderedField: bool, needsToken: bool}|null $openManualForm */
         $openManualForm = null;
         /** @var list<int> $missingLines */
         $missingLines = [];
@@ -524,14 +552,8 @@ final class CsrfFormsTest extends TestCase
                     }
                 }
 
-                if ($openManualForm !== null) {
-                    $csrfInfo = $phpBlockCsrf[$idx] ?? ['hasTokenValue' => false, 'hasTokenName' => false];
-                    if ($csrfInfo['hasTokenValue']) {
-                        $openManualForm['hasTokenValue'] = true;
-                    }
-                    if ($csrfInfo['hasTokenName']) {
-                        $openManualForm['hasTokenName'] = true;
-                    }
+                if ($openManualForm !== null && ($phpBlockCsrf[$idx]['rendersField'] ?? false)) {
+                    $openManualForm['hasRenderedField'] = true;
                 }
 
                 continue;
@@ -545,7 +567,7 @@ final class CsrfFormsTest extends TestCase
 
                 // Se havia um <form> manual aberto sem fechar, encerra antes de abrir outro.
                 if ($openManualForm !== null) {
-                    if ($openManualForm['needsToken'] && !($openManualForm['hasTokenValue'] && $openManualForm['hasTokenName'])) {
+                    if ($openManualForm['needsToken'] && !$openManualForm['hasRenderedField']) {
                         $missingLines[] = $openManualForm['line'];
                     }
                     $openManualForm = null;
@@ -553,8 +575,7 @@ final class CsrfFormsTest extends TestCase
 
                 $openManualForm = [
                     'line' => $line,
-                    'hasTokenValue' => false,
-                    'hasTokenName' => false,
+                    'hasRenderedField' => false,
                     'needsToken' => !$insideYiiForm && $isWriteMethod,
                 ];
 
@@ -564,7 +585,7 @@ final class CsrfFormsTest extends TestCase
             // Fechamento `</form>`
             if ($matches[3][$i][1] !== -1) {
                 if ($openManualForm !== null) {
-                    if ($openManualForm['needsToken'] && !($openManualForm['hasTokenValue'] && $openManualForm['hasTokenName'])) {
+                    if ($openManualForm['needsToken'] && !$openManualForm['hasRenderedField']) {
                         $missingLines[] = $openManualForm['line'];
                     }
                     $openManualForm = null;
@@ -576,13 +597,13 @@ final class CsrfFormsTest extends TestCase
                 continue;
             }
 
-            // Atributo HTML literal `name="YII_CSRF_TOKEN"` dentro de um `<form>` aberto
-            if ($matches[4][$i][1] !== -1 && $openManualForm !== null) {
-                $openManualForm['hasTokenName'] = true;
+            // Tag `<input ...>` dentro de um `<form>` aberto: aceita se tiver name CSRF + value com token emitido.
+            if ($matches[4][$i][1] !== -1 && $openManualForm !== null && self::isCsrfInputTag($text, $phpBlockCsrf)) {
+                $openManualForm['hasRenderedField'] = true;
             }
         }
 
-        if ($openManualForm !== null && $openManualForm['needsToken'] && !($openManualForm['hasTokenValue'] && $openManualForm['hasTokenName'])) {
+        if ($openManualForm !== null && $openManualForm['needsToken'] && !$openManualForm['hasRenderedField']) {
             $missingLines[] = $openManualForm['line'];
         }
 
@@ -590,23 +611,88 @@ final class CsrfFormsTest extends TestCase
     }
 
     /**
+     * Verifica se uma tag `<input ...>` renderiza o campo de token CSRF (name=YII_CSRF_TOKEN ou echo de csrfTokenName,
+     * acompanhado de value com echo de csrfToken/getCsrfToken()).
+     *
+     * @param array<int, array{rendersField: bool, echoesTokenValue: bool, echoesTokenName: bool}> $phpBlockCsrf
+     */
+    private static function isCsrfInputTag(string $inputTag, array $phpBlockCsrf): bool
+    {
+        $nameVal = self::extractHtmlAttribute($inputTag, 'name');
+        if ($nameVal === null) {
+            return false;
+        }
+
+        $hasValidName = strtolower(trim($nameVal)) === 'yii_csrf_token';
+        if (!$hasValidName && preg_match_all('/__PHP_(\d+)__/', $nameVal, $namePhps) > 0) {
+            foreach ($namePhps[1] as $idxStr) {
+                if ($phpBlockCsrf[(int) $idxStr]['echoesTokenName'] ?? false) {
+                    $hasValidName = true;
+                    break;
+                }
+            }
+        }
+        if (!$hasValidName) {
+            return false;
+        }
+
+        $valueVal = self::extractHtmlAttribute($inputTag, 'value');
+        if ($valueVal === null) {
+            return false;
+        }
+
+        if (preg_match_all('/__PHP_(\d+)__/', $valueVal, $valPhps) > 0) {
+            foreach ($valPhps[1] as $idxStr) {
+                if ($phpBlockCsrf[(int) $idxStr]['echoesTokenValue'] ?? false) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static function extractHtmlAttribute(string $tag, string $attr): ?string
+    {
+        if (preg_match('/\b' . $attr . '\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s>]+))/i', $tag, $match) !== 1) {
+            return null;
+        }
+
+        if ($match[1] !== '') {
+            return $match[1];
+        }
+
+        $singleQuoted = $match[2] ?? '';
+        if ($singleQuoted !== '') {
+            return $singleQuoted;
+        }
+
+        return $match[3] ?? '';
+    }
+
+    /**
      * Analisa os tokens de um bloco PHP (ignorando comentários) e retorna:
      * - lista de eventos de abertura/fechamento de widgets/forms do Yii;
-     * - flags indicando emissão do valor do token CSRF e do nome do campo CSRF.
+     * - flags indicando se o bloco renderiza um campo CSRF (`CHtml::hiddenField` / `CHtml::tag('input', ...)`)
+     *   ou faz echo do nome/valor do token CSRF para um `<input>` HTML.
      *
      * @param list<array{0: int, 1: string, 2: int}|string> $tokens
      *
-     * @return array{0: list<array{type: string, isActiveForm?: bool}>, 1: array{hasTokenValue: bool, hasTokenName: bool}}
+     * @return array{0: list<array{type: string, isActiveForm?: bool}>, 1: array{rendersField: bool, echoesTokenValue: bool, echoesTokenName: bool}}
      */
     private static function analyzePhpBlock(array $tokens): array
     {
         /** @var list<array{0: int, 1: string, 2: int}|string> $significant */
         $significant = [];
         $activeCode = '';
+        $outputsContent = false;
 
         foreach ($tokens as $token) {
             if (is_array($token) && ($token[0] === T_COMMENT || $token[0] === T_DOC_COMMENT)) {
                 continue;
+            }
+            if (is_array($token) && $token[0] === T_OPEN_TAG_WITH_ECHO) {
+                $outputsContent = true;
             }
             $text = is_array($token) ? $token[1] : $token;
             $activeCode .= $text;
@@ -618,6 +704,7 @@ final class CsrfFormsTest extends TestCase
         }
 
         $events = [];
+        $hasHiddenFieldHelper = false;
         $count = count($significant);
         for ($i = 0; $i < $count; ++$i) {
             $tok = $significant[$i];
@@ -625,6 +712,10 @@ final class CsrfFormsTest extends TestCase
                 continue;
             }
             $lower = strtolower($tok[1]);
+
+            if ($lower === 'echo' || $lower === 'print') {
+                $outputsContent = true;
+            }
 
             if ($lower === 'beginwidget' && isset($significant[$i + 1]) && $significant[$i + 1] === '(') {
                 $arg = $significant[$i + 2] ?? null;
@@ -654,13 +745,29 @@ final class CsrfFormsTest extends TestCase
                 ) {
                     $events[] = ['type' => 'endForm'];
                 }
+            } elseif ($lower === 'hiddenfield' && isset($significant[$i + 1]) && $significant[$i + 1] === '(') {
+                $prev = $significant[$i - 1] ?? null;
+                $prev2 = $significant[$i - 2] ?? null;
+                if (
+                    is_array($prev) && $prev[1] === '::'
+                    && is_array($prev2) && ltrim(strtolower($prev2[1]), '\\') === 'chtml'
+                ) {
+                    $hasHiddenFieldHelper = true;
+                }
             }
         }
 
         $hasTokenValue = preg_match('/\b(?:getCsrfToken\s*\(\)|csrfToken)\b/i', $activeCode) === 1;
         $hasTokenName = preg_match('/\b(?:csrfTokenName|YII_CSRF_TOKEN)\b/', $activeCode) === 1;
 
-        return [$events, ['hasTokenValue' => $hasTokenValue, 'hasTokenName' => $hasTokenName]];
+        return [
+            $events,
+            [
+                'rendersField' => $outputsContent && $hasHiddenFieldHelper && $hasTokenValue && $hasTokenName,
+                'echoesTokenValue' => $outputsContent && $hasTokenValue,
+                'echoesTokenName' => $outputsContent && $hasTokenName,
+            ],
+        ];
     }
 
     private static function isWriteMethodFormTag(string $openTag): bool

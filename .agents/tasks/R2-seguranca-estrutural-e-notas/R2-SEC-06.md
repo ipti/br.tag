@@ -74,7 +74,7 @@ Todo `<form method="post">` isolado envia o token, e um teste impede que um novo
 ## Critérios de aceite
 - [x] Nenhum `<form method="post">` isolado sem o campo do token (tabela 1a vazia).
 - [x] O teste varre as views e reprova um formulário novo sem o campo.
-- [ ] O smoke e o visual do Playwright seguem sem diferença (validado no CI `e2e.yml` / mediante aprovação explícita do usuário conforme `.agents/rules/e2e-testing.md`).
+- [x] O smoke e o visual do Playwright seguem sem diferença (`e2e` verde no CI do PR #1302).
 
 ## Como verificar
 ```bash
@@ -104,7 +104,8 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL, credenciai
   - `app/modules/student/views/student/_form.php` (1)
   - `app/modules/student/views/student/index.php` (1)
   - `app/modules/timesheet/views/timesheet/index.php` (5)
-- Criado `tests/Integration/Shared/CsrfFormsTest.php` (15 testes) e `tests/_data/csrf-forms-baseline.json` (vazia: `formsWithoutToken: {}`). O scanner usa `token_get_all()` para ignorar comentários PHP/HTML, substituir blocos PHP por placeholders (suportando tags `<form>` multilinha com `->` dentro), rastrear pilha de `beginWidget`/`endWidget` e `CHtml::beginForm`/`CHtml::form`/`CHtml::endForm`, exigir tanto o nome do campo quanto o valor do token (com fronteira de palavra), e impedir qualquer crescimento da baseline mesmo a partir de `{}` (`CSRF_FORMS_BASELINE_UPDATE=1`).
+- Criado `tests/Integration/Shared/CsrfFormsTest.php` (17 testes) e `tests/_data/csrf-forms-baseline.json` (vazia: `formsWithoutToken: {}`). O scanner usa `token_get_all()` para ignorar comentários PHP/HTML, substituir blocos PHP por placeholders (suportando tags `<form>` multilinha com PHP e `>` dentro de atributos com aspas), rastrear pilha de `beginWidget`/`endWidget` e `CHtml::beginForm`/`CHtml::form`/`CHtml::endForm`, exigir campo renderizado (`CHtml::hiddenField` ou `<input>` com nome + valor do token emitido), e impedir qualquer crescimento da baseline mesmo a partir de `{}` (`CSRF_FORMS_BASELINE_UPDATE=1`).
+- Ajustes de CI no PR #1302: formatação `.php-cs-fixer.dist.php` nas 11 views sinalizadas pelo job `Lint`, correção dos 4 bugs pré-existentes de confiabilidade HTML/acessibilidade reportados pelo SonarCloud (`<span id="nisMessage">` duplicado e `<label for>` em `student/_form.php` e `classroom/_form.php`) e endurecimento de `CsrfFormsTest.php` conforme os 2 achados P2 do Codex.
 - Atualizado `docs/arquitetura/csrf-inventario.md` (tabela 1a zerada).
 - Atualizado `.agents/tasks/R3-api-m2m-e-front/R3-SEC-02.md` (a pedido do usuário): incluídos `R2-SEC-04` e `R2-SEC-06` em `depends_on` e removidos os passos já concluídos, deixando o `R3-SEC-02` focado na auditoria de logs `security.csrf`, ilhas/uploads/`CGridView` e rollout de `CSRF_MODE=enforce`.
 
@@ -118,15 +119,16 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: peça URL, credenciai
 |---|---|
 | `php -l` (16 views + `CsrfFormsTest.php`) | 17/17 sem erro de sintaxe |
 | `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run --diff` | OK (0 diffs em `app/src` e `tests/`) |
+| `php-cs-fixer --config=.php-cs-fixer.dist.php --dry-run --diff` (16 views) | OK (0 diffs) |
 | `phpstan/run-src.sh` | `[OK] No errors` |
 | `phpstan analyse -c phpstan.src.neon tests/Integration/Shared/CsrfFormsTest.php` | `[OK] No errors` |
 | `phpstan analyse -c phpstan.legacy.neon --memory-limit=3G` | `[OK] No errors` |
-| `phpunit --testsuite Integration --filter Csrf` | `OK (39 tests, 69 assertions)` — antes das edições, `CsrfFormsTest` falhou detectando exatamente os 42 formulários em 16 arquivos |
-| `phpunit --testsuite Integration --filter Shared` | `OK (111 tests, 231 assertions)` antes dos 4 testes extras do Guardião; `Csrf` pós-correção `OK (39 tests, 69 assertions)` |
+| `phpunit --testsuite Integration --filter Csrf` | `OK (41 tests, 71 assertions)` — antes das edições, `CsrfFormsTest` falhou detectando exatamente os 42 formulários em 16 arquivos |
+| `phpunit --testsuite Integration --filter Shared` | `OK (111 tests, 231 assertions)` na 1ª rodada; `Csrf` pós-correções `OK (41 tests, 71 assertions)` |
 | `phpunit --testsuite Unit` | `OK` (275 tests, 645 assertions, 4 incomplete pré-existentes) |
 | `scripts/check-task-scope --validate-cards` | `OK: 130 cards validados com sucesso.` |
 | `ScopeChecker` em `R2-SEC-06` | `files=21 violations=0` |
-| Playwright smoke/visual | Não executado localmente (sem URL/credenciais/aprovação E2E conforme `.agents/rules/e2e-testing.md`); coberto pelo workflow `e2e.yml` no PR |
+| Playwright smoke/visual (`e2e` CI) | Verde no PR #1302 (0 diferenças visuais) |
 
 ### Riscos e pendências
 - Baixo risco: a única alteração em HTML é um `<input type="hidden" name="YII_CSRF_TOKEN" value="...">` sem atributo `id` dentro de cada `<form method="post">` isolado, sem efeito visual.
