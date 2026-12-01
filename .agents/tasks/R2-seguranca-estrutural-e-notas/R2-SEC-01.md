@@ -142,7 +142,7 @@ curl -i -c /tmp/c.txt -d "LoginForm[username]=<usuário>&LoginForm[password]=<se
 - O estado `usersSchools` continua guardando registros do ActiveRecord na sessão.
 - O lint legado inteiro falha neste ambiente por um diretório do gii (`app/gii/.../semantic/dist`) ilegível no Windows.
 - Ambiente de teste local: o app montado direto da pasta do Windows devolvia 404 intermitente em arquivos estáticos; copiar os arquivos para dentro do container resolveu. O `curl` com `Host:` customizado não envia o cookie de outro host (o curl casa o cookie pelo `Host:`); o teste de tenant usa o `Cookie:` explícito.
-- Não coberto pelo smoke: troca de escola e de ano pelo menu (o login, o menu e as 28 páginas do smoke carregam), a ilha schoolreport logada (só o portal de login) e o `Secure` atrás do proxy real.
+- Não coberto pelo smoke: troca de escola e de ano pelo menu (o login, o menu e as páginas do smoke carregam), a ilha schoolreport logada (só o portal de login) e o `Secure` atrás do proxy real.
 
 ### Riscos
 - **Todas as sessões caem no deploy** (prefixo novo): cada usuário entra de novo uma vez.
