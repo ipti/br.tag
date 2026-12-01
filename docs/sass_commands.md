@@ -1,147 +1,89 @@
-# Comandos SASS - Docker
+# Comandos do SASS (design system)
 
-## Visão Geral
+## Visão geral
 
-O projeto usa o container Docker `michalklempa/dart-sass` para compilar arquivos SASS para CSS.
+O design system do TAG (SCSS em `sass/scss/`) é compilado pelo **Vite**, no serviço `node` do Docker. Não existe mais
+`sass/css/main.css` no repositório: o CSS sai em `build/assets/main-<hash>.css`, fora do git, e o PHP o registra com
+`TFrontend::registerStyle('styles/main.scss')` (`app/components/utils/TFrontend.php`), pelo manifest em
+`build/.vite/manifest.json`.
 
-## Comandos Disponíveis
+O ponto de entrada é `frontend/styles/main.scss`, que só faz `@use '../../sass/scss/main';`. Quem edita estilos edita
+`sass/scss/`; ninguém edita o CSS gerado.
 
-### 1. Build Único (Compilar uma vez)
+## Comandos
+
+### 1. Build único
 
 ```bash
-composer sass:build
+composer sass:build      # apelido de composer front:build
 ```
 
-Compila todos os arquivos SASS de `sass/scss/` para `sass/css/` uma única vez.
+Roda `npm ci` e `npm run build` no serviço `node` e gera `build/` (CSS, JS e a ponte legada).
 
 **Quando usar:**
-- Após fazer mudanças nos arquivos SASS
-- Antes de fazer commit
-- Para build de produção
+- Depois de clonar o repositório ou trocar de branch (o `build/` não vai no git; sem ele as páginas não carregam o CSS)
+- Depois de mudar arquivos `.scss`, sem o servidor de desenvolvimento ligado
+- Antes de rodar a suíte de testes de navegador (Playwright)
 
----
-
-### 2. Watch Mode (Compilação automática)
+### 2. Servidor de desenvolvimento (recarga automática)
 
 ```bash
-composer sass:watch
+composer sass:watch      # apelido de composer front:dev
 ```
 
-Inicia o container SASS em modo watch. Ele fica monitorando mudanças nos arquivos `.scss` e recompila automaticamente.
+Sobe o servidor do Vite em `127.0.0.1:5173` e grava `build/hot`. Com esse arquivo presente e `YII_DEBUG` ligado, o
+`TFrontend` aponta o CSS para o servidor do Vite, e as mudanças em `sass/scss/` aparecem sem novo build.
 
-**Quando usar:**
-- Durante desenvolvimento
-- Quando estiver fazendo várias mudanças no SASS
+**Para parar:** `Ctrl+C` (o `build/hot` é apagado).
 
-**Para parar:** Pressione `Ctrl+C`
-
----
-
-### 3. Comando Docker Direto
-
-Se preferir usar Docker Compose diretamente:
+### 3. Comando Docker direto
 
 ```bash
-# Build único
-docker compose run --rm sass /opt/dart-sass/sass --no-source-map --style=compressed /sass:/css
-
-# Watch mode
-docker compose up sass
+docker compose run --rm node sh -c "npm ci --no-audit --no-fund && npm run build"
 ```
 
----
-
-## Estrutura de Diretórios
+## Estrutura
 
 ```
 br.tag/
+├── frontend/styles/main.scss   # entrada do Vite: @use do design system
 ├── sass/
-│   ├── scss/          # Arquivos fonte SASS (.scss)
-│   │   ├── main.scss
-│   │   ├── _table.scss
-│   │   ├── _button.scss
-│   │   └── ...
-│   └── css/           # Arquivos compilados CSS (gerados automaticamente)
-│       └── main.css
+│   ├── scss/                   # fonte do design system (main.scss, components/, _helpers.scss por último)
+│   └── css/
+│       └── notifications.css   # CSS solto, mantido à mão (não passa pelo Vite)
+└── build/                      # saída do Vite (fora do git)
+    ├── .vite/manifest.json
+    └── assets/main-<hash>.css
 ```
 
----
-
-## Configuração do Container
-
-O container SASS está configurado no `docker-compose.yml`:
-
-```yaml
-sass:
-  image: michalklempa/dart-sass
-  volumes:
-    - ./sass/scss:/sass
-    - ./sass/css:/css
-  entrypoint: [ "/opt/dart-sass/sass", "--watch", "--no-source-map", "--style=compressed", "/sass:/css" ]
-```
-
-**Opções:**
-- `--watch` - Monitora mudanças automaticamente
-- `--no-source-map` - Não gera arquivos .map
-- `--style=compressed` - CSS minificado
-
----
-
-## Exemplo de Uso
-
-### Cenário 1: Mudança Rápida
+## Exemplo de uso
 
 ```bash
-# 1. Editar arquivo SASS
-vim sass/scss/_table.scss
+# 1. Editar o SCSS
+vim sass/scss/components/_table.scss
 
-# 2. Compilar
+# 2. Gerar o CSS
 composer sass:build
 
-# 3. Verificar resultado
-cat sass/css/main.css
+# 3. Conferir o arquivo do manifest
+grep -o '"styles/main.scss"[^}]*' build/.vite/manifest.json
 ```
-
-### Cenário 2: Desenvolvimento Contínuo
-
-```bash
-# 1. Iniciar watch mode
-composer sass:watch
-
-# 2. Editar arquivos SASS (em outro terminal)
-# Os arquivos CSS são atualizados automaticamente
-
-# 3. Parar watch (quando terminar)
-# Ctrl+C
-```
-
----
 
 ## Troubleshooting
 
-### Container não inicia
+### As páginas dão erro ou ficam sem estilo
+
+O `build/` não existe ou está antigo. Rode `composer sass:build`.
+
+### O build não gera o CSS
 
 ```bash
-# Verificar se o container existe
-docker compose ps
-
-# Recriar o container
-docker compose up --force-recreate sass
-```
-
-### CSS não está sendo gerado
-
-```bash
-# Verificar permissões dos diretórios
-ls -la sass/scss
-ls -la sass/css
-
-# Executar build manualmente
-docker compose run --rm sass /opt/dart-sass/sass /sass:/css
+# Rode o build e leia a saída (erros de SCSS aparecem aqui)
+composer front:build
 ```
 
 ### Mudanças não aparecem no navegador
 
-1. Limpar cache do navegador (Ctrl+Shift+R)
-2. Verificar se o arquivo CSS foi realmente atualizado
-3. Verificar se o layout está carregando o CSS correto
+1. Limpe o cache do navegador (Ctrl+Shift+R).
+2. Sem o servidor de desenvolvimento, rode `composer sass:build` de novo: o nome do arquivo muda com o conteúdo.
+3. Com o servidor de desenvolvimento, confira se `build/hot` existe.

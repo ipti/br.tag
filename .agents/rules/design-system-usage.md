@@ -23,8 +23,11 @@ Do not invent mappings blindly. Search existing usage before choosing a replacem
 
 ## Build rule
 
+The design system is compiled by Vite (`frontend/styles/main.scss`); there is no committed `sass/css/main.css`.
 After editing `.scss` files, run:
-- `composer run sass:build`
+- `composer run sass:build` (alias of `composer run front:build`; output goes to `build/`, outside git)
+
+Use `composer run sass:watch` (alias of `front:dev`) for live reload. See `docs/sass_commands.md`.
 
 ## Import rule
 

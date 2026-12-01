@@ -6,53 +6,47 @@ if (Yii::app()->user->isGuest) {
     $this->redirect(yii::app()->createUrl('site/login'));
 }
 
-$schoolLogo = $baseUrl . "/img/emblema-escola.svg";
+$schoolLogo = $baseUrl . '/img/emblema-escola.svg';
 $urlSchoolLogo = '/?r=school/school/displayLogo&id=' . Yii::app()->user->school;
 $schoolurl = yii::app()->createUrl('school/school/index');
 
-
 $selectSchool = '';
-
 
 if (TagUtils::checkAccess(['admin', 'nutritionist', 'reader'])) {
     $selectSchool = CHtml::activeDropDownList(
         SchoolIdentification::model(),
         'inep_id',
         Chtml::listData(Yii::app()->user->usersSchools, 'inep_id', 'name'),
-        array('empty' => 'Selecione a escola', 'class' => 'select-school', 'id2' => 'school', 'options' => array(Yii::app()->user->school => array('selected' => true)))
+        ['empty' => 'Selecione a escola', 'class' => 'select-school', 'id2' => 'school', 'options' => [Yii::app()->user->school => ['selected' => true]]]
     );
-}
-else {
+} else {
     if (TagUtils::checkAccess(TRole::GUARDIAN)) {
         $selectSchool = CHtml::activeDropDownList(
             UsersSchool::model(),
             'school_fk',
-        [],
-        [
-            'empty' => 'TAG',
-            'class' => 'select-school',
-            'disabled' => 'disabled',
-            'id2' => 'school',
-            'options' => [Yii::app()->user->school => array('selected' => true)]
-        ]
+            [],
+            [
+                'empty' => 'TAG',
+                'class' => 'select-school',
+                'disabled' => 'disabled',
+                'id2' => 'school',
+                'options' => [Yii::app()->user->school => ['selected' => true]]
+            ]
         );
-    }
-    else {
+    } else {
         $selectSchool = CHtml::activeDropDownList(
             UsersSchool::model(),
             'school_fk',
             Chtml::listData(Yii::app()->user->usersSchools, 'school_fk', 'schoolFk.name'),
-        [
-            'empty' => 'Selecione a escola',
-            'class' => 'select-school',
-            'id2' => 'school',
-            'options' => [Yii::app()->user->school => array('selected' => true)]
-        ]
+            [
+                'empty' => 'Selecione a escola',
+                'class' => 'select-school',
+                'id2' => 'school',
+                'options' => [Yii::app()->user->school => ['selected' => true]]
+            ]
         );
     }
 }
-
-
 
 $assetManager = Yii::app()->getAssetManager();
 $assetUrl = Yii::app()->theme->baseUrl;
@@ -60,29 +54,29 @@ $assetUrl = Yii::app()->theme->baseUrl;
 $cs = Yii::app()->getClientScript();
 
 // Base Layout
-$cs->registerCssFile($assetUrl . "/css/bootstrap.min.css");
-$cs->registerCssFile($assetUrl . "/css/responsive.min.css");
-$cs->registerCssFile($assetUrl . "/css/print.css", "print");
+$cs->registerCssFile($assetUrl . '/css/bootstrap.min.css');
+$cs->registerCssFile($assetUrl . '/css/responsive.min.css');
+$cs->registerCssFile($assetUrl . '/css/print.css', 'print');
 
 // 3rd party libraries
-$cs->registerCssFile($assetUrl . "/css/select2.css");
-$cs->registerCssFile($assetUrl . "/css/datatables.min.css");
-$cs->registerCssFile($assetUrl . "/css/bootstrap-datepicker.min.css");
+$cs->registerCssFile($assetUrl . '/css/select2.css');
+$cs->registerCssFile($assetUrl . '/css/datatables.min.css');
+$cs->registerCssFile($assetUrl . '/css/bootstrap-datepicker.min.css');
 $cs->registerCssFile($assetUrl . '/js/jquery/fullcalendar/fullcalendar.css');
 $cs->registerCssFile($assetUrl . '/js/jquery/fullcalendar/fullcalendar.print.css', 'print');
 $cs->registerCssFile($assetUrl . '/css/jquery-ui-1.9.2.custom.min.css');
 
-$cs->registerCssFile($assetUrl . "/css/glyphicons.min.css");
+$cs->registerCssFile($assetUrl . '/css/glyphicons.min.css');
 $cs->registerCssFile($assetUrl . '/css/font-awesome.min.css');
 
 // Custom styles
-$cs->registerCssFile($assetUrl . "/css/template.css?v=" . TAG_VERSION);
+$cs->registerCssFile($assetUrl . '/css/template.css?v=' . TAG_VERSION);
 $cs->registerCssFile($assetUrl . '/css/template2.css?v=' . TAG_VERSION);
-$cs->registerCssFile($assetUrl . "/css/admin.css?v=" . TAG_VERSION);
-$cs->registerCssFile($assetUrl . "/css/home.css?v=" . TAG_VERSION);
-$cs->registerCssFile(Yii::app()->baseUrl . "/css/form.css?v=" . TAG_VERSION);
-$cs->registerCssFile(Yii::app()->baseUrl . "/sass/css/main.css?v=" . TAG_VERSION);
-$cs->registerCssFile(Yii::app()->baseUrl . "/sass/css/notifications.css?v=" . TAG_VERSION);
+$cs->registerCssFile($assetUrl . '/css/admin.css?v=' . TAG_VERSION);
+$cs->registerCssFile($assetUrl . '/css/home.css?v=' . TAG_VERSION);
+$cs->registerCssFile(Yii::app()->baseUrl . '/css/form.css?v=' . TAG_VERSION);
+TFrontend::registerStyle('styles/main.scss');
+$cs->registerCssFile(Yii::app()->baseUrl . '/sass/css/notifications.css?v=' . TAG_VERSION);
 
 ?>
 <!DOCTYPE html>
@@ -192,12 +186,12 @@ $cs->registerCssFile(Yii::app()->baseUrl . "/sass/css/notifications.css?v=" . TA
                 </li>
 
                 <?php
-if (!Yii::app()->user->getState("rememberMe")):
-// $this->beginWidget('zii.widgets.CPortlet', array(
+if (!Yii::app()->user->getState('rememberMe')):
+    // $this->beginWidget('zii.widgets.CPortlet', array(
 //     'title' => '',
-// ));
-// echo $this->renderPartial('/layouts/_session_timer', ['sessionTime' => SessionTimer::getSessionTime()]);
-// $this->endWidget();
+    // ));
+    // echo $this->renderPartial('/layouts/_session_timer', ['sessionTime' => SessionTimer::getSessionTime()]);
+    // $this->endWidget();
 endif;
 ?>
                 </li>
@@ -239,7 +233,7 @@ endif;
                 </div>
                 <div class="slim-scroll" data-scroll-height="800px">
                     <ul class="t-menu">
-                       <?php $this->renderPartial("//layouts/menus/_admin_menu"); ?>
+                       <?php $this->renderPartial('//layouts/menus/_admin_menu'); ?>
                     </ul>
                 </div>
 
@@ -272,13 +266,13 @@ endif;
             <div class="modal-body">
                 <div class="row-fluid">
                     <div class=" span12">
-                        <?php echo CHtml::label(yii::t('default', 'Year'), 'years', array('class' => 'control-label')); ?>
+                        <?php echo CHtml::label(yii::t('default', 'Year'), 'years', ['class' => 'control-label']); ?>
                         <select name="years" id="years" placeholder="Selecione o ano" style="width:100%">
                             <?php
 $years = range(date('Y'), 2014);
 echo "<option value='' selected>Selecione o ano</option>";
 for ($i = 0; $i < count($years); $i++) {
-    echo "<option value=" . $years[$i] . ">" . $years[$i] . "</option>";
+    echo '<option value=' . $years[$i] . '>' . $years[$i] . '</option>';
 }
 ?>
                         </select>

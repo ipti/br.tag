@@ -1,33 +1,32 @@
 <?php
-	/* @var $this SiteController */
-	/* @var $error array */
+    /* @var $this SiteController */
+    /* @var $error array */
 
-	$this->pageTitle = Yii::app()->name . ' - Error';
+    $this->pageTitle = Yii::app()->name . ' - Error';
 
-	if (Yii::app()->user->isGuest) {
-		// O layout "login" (usado para visitante) não carrega CSS: quem carrega é a view, como em site/login.
-		$guestTheme = Yii::app()->theme->baseUrl;
-		$guestCs = Yii::app()->getClientScript();
-		$guestCs->registerCssFile($guestTheme . '/css/bootstrap.min.css');
-		$guestCs->registerCssFile($guestTheme . '/css/responsive.min.css');
-		$guestCs->registerCssFile($guestTheme . '/css/template.css?v=1.0');
-		$guestCs->registerCssFile($guestTheme . '/css/template2.css');
-		$guestCs->registerCssFile(Yii::app()->baseUrl . '/sass/css/main.css?v=' . TAG_VERSION);
-	}
-?>
+    if (Yii::app()->user->isGuest) {
+        // O layout "login" (usado para visitante) não carrega CSS: quem carrega é a view, como em site/login.
+        $guestTheme = Yii::app()->theme->baseUrl;
+        $guestCs = Yii::app()->getClientScript();
+        $guestCs->registerCssFile($guestTheme . '/css/bootstrap.min.css');
+        $guestCs->registerCssFile($guestTheme . '/css/responsive.min.css');
+        $guestCs->registerCssFile($guestTheme . '/css/template.css?v=1.0');
+        $guestCs->registerCssFile($guestTheme . '/css/template2.css');
+        TFrontend::registerStyle('styles/main.scss');
+    }
+    ?>
 
 
 
 <?php
-	/* @var $this ReportsController */
-	/* @var $report mixed */
-	$baseUrl = Yii::app()->baseUrl;
-	$themeUrl = Yii::app()->theme->baseUrl;
-	$cs = Yii::app()->getClientScript();
-	$cs->registerScriptFile($baseUrl . '/js/reports/BFReport/_initialization.js?v='.TAG_VERSION, CClientScript::POS_END);
+        /* @var $this ReportsController */
+        /* @var $report mixed */
+        $baseUrl = Yii::app()->baseUrl;
+    $themeUrl = Yii::app()->theme->baseUrl;
+    $cs = Yii::app()->getClientScript();
+    $cs->registerScriptFile($baseUrl . '/js/reports/BFReport/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
-
-?>
+    ?>
 
 <div class="row-fluid hidden-print">
 	<div class="span12">
@@ -45,9 +44,9 @@
 	<div>
 		<div class="alert alert-primary">
 			<?php
-				$error = Yii::app()->errorHandler->getError();
-				$safe = SiteController::safeErrorView($error);
-			?>
+                    $error = Yii::app()->errorHandler->getError();
+    $safe = SiteController::safeErrorView($error);
+    ?>
 			<button type="button" class="close" data-dismiss="alert">×</button>
 			<strong>Atenção!</strong> <?php echo CHtml::encode($safe['title']) ?><br>
 			<?php if ($safe['detail'] !== '') { ?>
@@ -65,10 +64,10 @@
 			<?php if ($safe['technical'] !== null) { ?>
 				Informações Técnicas (somente em desenvolvimento):</br>
 				<pre><?php foreach ($safe['technical'] as $key => $err) {
-						echo CHtml::encode($key) . ": ";
-						echo CHtml::encode(is_array($err) ? json_encode($err) : (string) $err);
-						echo "<br>";
-					} ?></pre>
+				    echo CHtml::encode($key) . ': ';
+				    echo CHtml::encode(is_array($err) ? json_encode($err) : (string) $err);
+				    echo '<br>';
+				} ?></pre>
 			<?php } ?>
 		</div>
 	</div>

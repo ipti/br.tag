@@ -4,7 +4,8 @@
  */
 $homeUrl = Yii::app()->controller->module->baseUrl;
 $baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$designSystemUrl = Yii::app()->baseUrl . '/sass/css/main.css?v=' . TAG_VERSION;
+// O Yii injeta o CSS do design system antes do <title>, ou seja, antes dos <link> abaixo (a cascata não muda).
+TFrontend::registerStyle('styles/main.scss');
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -15,7 +16,6 @@ $designSystemUrl = Yii::app()->baseUrl . '/sass/css/main.css?v=' . TAG_VERSION;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
-    <link href="<?= $designSystemUrl ?>" rel="stylesheet"/>
     <link href="<?= $baseScriptUrl ?>/common/css/layout.css" rel="stylesheet"/>
 </head>
 <body class="portal">

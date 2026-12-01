@@ -12,7 +12,14 @@ on:
       - "css/**"
       - "js/**"
       - "sass/**"
+      - "frontend/**"
+      - "vite.config.js"
+      - "vite.bridge.config.js"
+      - "package.json"
+      - "package-lock.json"
+      - "app/components/utils/TFrontend.php"
       - "app/modules/**/views/**"
+      - "app/modules/**/layouts/**"
       - "tests/e2e/**"
       - "scripts/e2e-seed.sh"
       - ".github/workflows/e2e.yml"
@@ -49,6 +56,11 @@ jobs:
         run: |
           mkdir -p app/runtime app/export app/import assets
           chmod -R a+rwX app/runtime app/export app/import assets
+
+      - name: Build do front (CSS do design system e JS pelo Vite)
+        # O compose monta o checkout em /app e esconde o build/ da imagem; sem o manifest o TFrontend não monta o
+        # <link> do CSS e as páginas respondem 500. O build/ fica fora do git (R2-FRONT-03).
+        run: docker compose run --rm node sh -c "npm ci --no-audit --no-fund && npm run build"
 
       - name: Subir a stack (tag + mysql)
         run: docker compose up -d --build tag mysql
