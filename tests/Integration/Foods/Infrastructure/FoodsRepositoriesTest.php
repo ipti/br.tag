@@ -8,10 +8,10 @@ use Tag\Foods\Domain\FoodQuantity;
 use Tag\Foods\Domain\FoodRequestData;
 use Tag\Foods\Domain\FoodRequestStatus;
 use Tag\Foods\Infrastructure\Yii\FarmerRegisterRepository;
+use Tag\Foods\Infrastructure\Yii\FoodCatalogRepository;
 use Tag\Foods\Infrastructure\Yii\FoodRequestItemRepository;
 use Tag\Foods\Infrastructure\Yii\FoodRequestRepository;
 use Tag\Tests\Support\IntegrationTestCase;
-use Yii;
 
 use function array_keys;
 use function array_map;
@@ -33,14 +33,9 @@ final class FoodsRepositoriesTest extends IntegrationTestCase
     private const string CPF_1 = '99500000001';
     private const string CPF_2 = '99500000002';
 
-    public static function setUpBeforeClass(): void
-    {
-        parent::setUpBeforeClass();
-
-        // Os models do foods só são importados quando o `FoodsModule` inicia (e `app/config/parts/imports.php` não
-        // os traz): aqui não há módulo, então o teste os importa como o módulo faria.
-        Yii::import('application.modules.foods.models.*');
-    }
+    // Sem import dos models aqui de propósito: os repositórios importam os que usam (`FoodsModels`), porque fora do
+    // `FoodsModule` (API, console, testes) ninguém mais o faz. Se um repositório deixar de fazer isso, estes testes
+    // falham com "classe não encontrada".
 
     protected function setUp(): void
     {
@@ -101,6 +96,17 @@ final class FoodsRepositoriesTest extends IntegrationTestCase
     public function testAnUnknownCpfIsNull(): void
     {
         self::assertNull((new FarmerRegisterRepository())->findIdByCpf('00000000000'));
+    }
+
+    // --- FoodCatalogRepository --------------------------------------------------------------------------
+
+    public function testTheCatalogKnowsOnlyTheFoodsThatExist(): void
+    {
+        $repository = new FoodCatalogRepository();
+
+        self::assertTrue($repository->exists(self::FOOD_A));
+        self::assertTrue($repository->exists(self::FOOD_B));
+        self::assertFalse($repository->exists(999999999));
     }
 
     // --- FoodRequestItemRepository ----------------------------------------------------------------------

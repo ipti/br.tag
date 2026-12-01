@@ -21,6 +21,7 @@ use Tag\Tests\Support\Builders\FoodsGoldenMasterDatasetBuilder;
 use Tag\Tests\Unit\Foods\Support\FoodsStore;
 use Tag\Tests\Unit\Foods\Support\FoodsStoreTransactionManager;
 use Tag\Tests\Unit\Foods\Support\InMemoryFarmerRegisterRepository;
+use Tag\Tests\Unit\Foods\Support\InMemoryFoodCatalogRepository;
 use Tag\Tests\Unit\Foods\Support\InMemoryFoodRequestItemRepository;
 use Tag\Tests\Unit\Foods\Support\InMemoryFoodRequestRepository;
 
@@ -139,12 +140,19 @@ final class FoodsKnownBugsTest extends TestCase
         $wrongToken = $server->post('updateReceivedFoods', $this->foodA(), 'Bearer ' . FoodsHttpServer::generateToken());
         $unknownRequest = $this->post('updateAcceptedFoods', ['requestId' => $this->dataset->unknownReferenceId] + $this->foodA());
         $invalid = $this->post('updateReceivedFoods', ['amount' => 'dez'] + $this->foodA());
+        // Antes o banco lançava uma exceção (ENUM da unidade e FK do alimento) e a resposta era 500.
+        $invalidUnit = $this->post('updateAcceptedFoods', ['measurementUnit' => 'litro'] + $this->foodA());
+        $unknownFood = $this->post('updateReceivedFoods', ['foodId' => '999999'] + $this->foodA());
+        $zeroAmount = $this->post('updateAcceptedFoods', ['amount' => '0'] + $this->foodA());
 
         $expected = [
             'sem token' => [$noHeader, 401, 'token nao informado'],
             'token errado' => [$wrongToken, 401, 'token nao autorizado'],
             'solicitação inexistente' => [$unknownRequest, 404, 'Nao foi possivel encontrar uma solicitacao com esse id'],
             'dados inválidos' => [$invalid, 422, 'Os dados enviados são inválidos.'],
+            'unidade fora do ENUM' => [$invalidUnit, 422, 'Os dados enviados são inválidos.'],
+            'quantidade zero' => [$zeroAmount, 422, 'Os dados enviados são inválidos.'],
+            'alimento inexistente' => [$unknownFood, 422, 'Nao foi possivel encontrar um alimento com esse id'],
         ];
 
         foreach ($expected as $case => [$response, $status, $message]) {
@@ -167,6 +175,7 @@ final class FoodsKnownBugsTest extends TestCase
         $service = new RegisterAcceptedItemService(
             new InMemoryFoodRequestRepository($store),
             new InMemoryFarmerRegisterRepository($store),
+            new InMemoryFoodCatalogRepository($store),
             new InMemoryFoodRequestItemRepository($store),
             $transactions,
         );
@@ -198,6 +207,7 @@ final class FoodsKnownBugsTest extends TestCase
         $service = new RegisterReceivedItemService(
             new InMemoryFoodRequestRepository($store),
             new InMemoryFarmerRegisterRepository($store),
+            new InMemoryFoodCatalogRepository($store),
             new InMemoryFoodRequestItemRepository($store),
             new ReceivedItemsCompletionPolicy(),
             new FoodsStoreTransactionManager($store),

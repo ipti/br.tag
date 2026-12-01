@@ -8,6 +8,7 @@ use Tag\Foods\Domain\FoodRequestData;
 use Tag\Foods\Domain\FoodRequestStatus;
 use Tag\Foods\Domain\ReceivedItemsCompletionPolicy;
 use Tag\Foods\Infrastructure\Yii\FarmerRegisterRepository;
+use Tag\Foods\Infrastructure\Yii\FoodCatalogRepository;
 use Tag\Foods\Infrastructure\Yii\FoodRequestItemRepository;
 use Tag\Foods\Infrastructure\Yii\FoodRequestRepository;
 use Tag\Shared\Auth\UserContext;
@@ -36,6 +37,7 @@ final class RegisterReceivedItemService
     public function __construct(
         private readonly FoodRequestRepository $requests,
         private readonly FarmerRegisterRepository $farmers,
+        private readonly FoodCatalogRepository $foods,
         private readonly FoodRequestItemRepository $items,
         private readonly ReceivedItemsCompletionPolicy $completion,
         private readonly TransactionManager $transactions,
@@ -44,7 +46,7 @@ final class RegisterReceivedItemService
 
     /**
      * @throws NotFoundException         a solicitação não existe
-     * @throws ValidationFailedException o CPF não existe ou o status não pôde ser gravado
+     * @throws ValidationFailedException o CPF ou o alimento não existe, ou o status não pôde ser gravado
      * @throws BusinessRuleException     o item não pôde ser gravado
      */
     public function handle(RegisterReceivedItemInput $input, UserContext $user): RegisterReceivedItemResult
@@ -59,6 +61,13 @@ final class RegisterReceivedItemService
             throw new ValidationFailedException(
                 ['farmerCpf' => ['Nenhum agricultor cadastrado com esse CPF.']],
                 'Nao foi possivel encontrar um agricultor com esse CPF',
+            );
+        }
+
+        if (!$this->foods->exists($input->foodId)) {
+            throw new ValidationFailedException(
+                ['foodId' => ['Nenhum alimento cadastrado com esse identificador.']],
+                'Nao foi possivel encontrar um alimento com esse id',
             );
         }
 

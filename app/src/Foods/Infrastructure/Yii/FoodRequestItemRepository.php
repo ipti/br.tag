@@ -22,6 +22,7 @@ class FoodRequestItemRepository
      */
     public function findRequested(int $requestId): array
     {
+        FoodsModels::load();
         $quantities = [];
         foreach (FoodRequestItem::model()->findAllByAttributes(['food_request_fk' => $requestId], ['order' => 'id ASC']) as $item) {
             $quantities[] = new FoodQuantity(ModelValue::int($item->getAttribute('food_fk')), ModelValue::string($item->getAttribute('measurementUnit')), ModelValue::float($item->getAttribute('amount')));
@@ -35,6 +36,7 @@ class FoodRequestItemRepository
      */
     public function findReceived(int $requestId): array
     {
+        FoodsModels::load();
         $quantities = [];
         foreach (FoodRequestItemReceived::model()->findAllByAttributes(['food_request_fk' => $requestId], ['order' => 'id ASC']) as $item) {
             $quantities[] = new FoodQuantity(ModelValue::int($item->getAttribute('food_fk')), ModelValue::string($item->getAttribute('measurementUnit')), ModelValue::float($item->getAttribute('amount')));
@@ -48,6 +50,8 @@ class FoodRequestItemRepository
      */
     public function acceptedExists(int $requestId, int $foodId, int $farmerId): bool
     {
+        FoodsModels::load();
+
         return FoodRequestItemAccepted::model()->exists(
             'food_request_fk = :request AND food_fk = :food AND farmer_fk = :farmer',
             [':request' => $requestId, ':food' => $foodId, ':farmer' => $farmerId],
@@ -59,6 +63,7 @@ class FoodRequestItemRepository
      */
     public function saveAccepted(int $requestId, int $foodId, int $farmerId, float $amount, string $measurementUnit): bool
     {
+        FoodsModels::load();
         $item = new FoodRequestItemAccepted();
         $item->food_fk = $foodId;
         $item->farmer_fk = $farmerId;
@@ -74,6 +79,7 @@ class FoodRequestItemRepository
      */
     public function saveReceived(int $requestId, int $foodId, int $farmerId, float $amount, string $measurementUnit): bool
     {
+        FoodsModels::load();
         $item = new FoodRequestItemReceived();
         $item->food_fk = $foodId;
         $item->farmer_fk = $farmerId;

@@ -16,6 +16,7 @@ use Tag\Shared\Exception\ValidationFailedException;
 use Tag\Tests\Unit\Foods\Support\FoodsStore;
 use Tag\Tests\Unit\Foods\Support\FoodsStoreTransactionManager;
 use Tag\Tests\Unit\Foods\Support\InMemoryFarmerRegisterRepository;
+use Tag\Tests\Unit\Foods\Support\InMemoryFoodCatalogRepository;
 use Tag\Tests\Unit\Foods\Support\InMemoryFoodRequestItemRepository;
 use Tag\Tests\Unit\Foods\Support\InMemoryFoodRequestRepository;
 
@@ -34,6 +35,7 @@ final class RegisterAcceptedItemServiceTest extends TestCase
         $this->service = new RegisterAcceptedItemService(
             new InMemoryFoodRequestRepository($this->store),
             new InMemoryFarmerRegisterRepository($this->store),
+            new InMemoryFoodCatalogRepository($this->store),
             new InMemoryFoodRequestItemRepository($this->store),
             $this->transactions,
         );
@@ -82,6 +84,22 @@ final class RegisterAcceptedItemServiceTest extends TestCase
         } catch (ValidationFailedException $exception) {
             self::assertSame('Nao foi possivel encontrar um agricultor com esse CPF', $exception->getMessage());
             self::assertSame(['farmerCpf'], array_keys($exception->errors()));
+        }
+
+        self::assertSame([], $this->store->accepted);
+        self::assertSame(FoodRequestStatus::Sent->value, $this->store->status());
+        self::assertSame(0, $this->transactions->calls);
+    }
+
+    public function testAnUnknownFoodIsRejectedWithoutWritingOrChangingTheStatus(): void
+    {
+        // Antes o banco lançava uma exceção (FK de `food_fk`) e a resposta era 500.
+        try {
+            $this->service->handle($this->input(food: 999999), $this->machine);
+            self::fail('Era esperado ValidationFailedException.');
+        } catch (ValidationFailedException $exception) {
+            self::assertSame('Nao foi possivel encontrar um alimento com esse id', $exception->getMessage());
+            self::assertSame(['foodId'], array_keys($exception->errors()));
         }
 
         self::assertSame([], $this->store->accepted);

@@ -31,6 +31,9 @@ final class FoodsStore
     /** @var array<string, int> id do agricultor pelo CPF */
     public array $farmers = [];
 
+    /** @var list<int> ids dos alimentos cadastrados */
+    public array $foods = [];
+
     /** @var array<int, list<FoodQuantity>> itens pedidos, por id da solicitação */
     public array $requested = [];
 
@@ -58,6 +61,7 @@ final class FoodsStore
         $store = new self();
         $store->requests[self::REFERENCE_ID] = new FoodRequestData(self::REQUEST_ID, self::REFERENCE_ID, FoodRequestStatus::Sent->value);
         $store->farmers = [self::CPF_1 => self::FARMER_1, self::CPF_2 => self::FARMER_2];
+        $store->foods = [self::FOOD_A, self::FOOD_B];
         $store->requested[self::REQUEST_ID] = [
             new FoodQuantity(self::FOOD_A, 'Kg', 10.0),
             new FoodQuantity(self::FOOD_B, 'unidade', 5.0),

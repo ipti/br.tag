@@ -16,6 +16,7 @@ use Tag\Shared\Exception\ValidationFailedException;
 use Tag\Tests\Unit\Foods\Support\FoodsStore;
 use Tag\Tests\Unit\Foods\Support\FoodsStoreTransactionManager;
 use Tag\Tests\Unit\Foods\Support\InMemoryFarmerRegisterRepository;
+use Tag\Tests\Unit\Foods\Support\InMemoryFoodCatalogRepository;
 use Tag\Tests\Unit\Foods\Support\InMemoryFoodRequestItemRepository;
 use Tag\Tests\Unit\Foods\Support\InMemoryFoodRequestRepository;
 
@@ -36,6 +37,7 @@ final class RegisterReceivedItemServiceTest extends TestCase
         $this->service = new RegisterReceivedItemService(
             new InMemoryFoodRequestRepository($this->store),
             new InMemoryFarmerRegisterRepository($this->store),
+            new InMemoryFoodCatalogRepository($this->store),
             new InMemoryFoodRequestItemRepository($this->store),
             new ReceivedItemsCompletionPolicy(),
             $this->transactions,
@@ -137,6 +139,21 @@ final class RegisterReceivedItemServiceTest extends TestCase
         } catch (ValidationFailedException $exception) {
             self::assertSame('Nao foi possivel encontrar um agricultor com esse CPF', $exception->getMessage());
             self::assertSame(['farmerCpf'], array_keys($exception->errors()));
+        }
+
+        self::assertSame([], $this->store->received);
+        self::assertSame(FoodRequestStatus::Sent->value, $this->store->status());
+        self::assertSame(0, $this->transactions->calls);
+    }
+
+    public function testAnUnknownFoodIsRejectedWithoutWritingOrChangingTheStatus(): void
+    {
+        try {
+            $this->service->handle($this->input(999999, 10.0, 'Kg'), $this->machine);
+            self::fail('Era esperado ValidationFailedException.');
+        } catch (ValidationFailedException $exception) {
+            self::assertSame('Nao foi possivel encontrar um alimento com esse id', $exception->getMessage());
+            self::assertSame(['foodId'], array_keys($exception->errors()));
         }
 
         self::assertSame([], $this->store->received);

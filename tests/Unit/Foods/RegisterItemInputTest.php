@@ -69,7 +69,17 @@ final class RegisterItemInputTest extends TestCase
         self::assertSame(2.5, $input->amount);
 
         self::assertSame(0.75, $class::fromArray(['amount' => '0.75'] + self::validPost())->amount);
-        self::assertSame(0.0, $class::fromArray(['amount' => '0'] + self::validPost())->amount);
+    }
+
+    /**
+     * @param class-string<RegisterAcceptedItemInput|RegisterReceivedItemInput> $class
+     */
+    #[DataProvider('inputClasses')]
+    public function testTheUnitIsAcceptedInAnyCaseAndNormalizedToTheDatabaseSpelling(string $class): void
+    {
+        foreach (['kg' => 'Kg', 'KG' => 'Kg', ' Kg ' => 'Kg', 'G' => 'g', 'L' => 'l', 'PACOTE' => 'pacote', 'Unidade' => 'unidade'] as $sent => $stored) {
+            self::assertSame($stored, $class::fromArray(['measurementUnit' => $sent] + self::validPost())->measurementUnit, $sent);
+        }
     }
 
     /**
@@ -107,12 +117,16 @@ final class RegisterItemInputTest extends TestCase
             'farmerCpf vazio' => ['farmerCpf', ''],
             'farmerCpf nulo' => ['farmerCpf', null],
             'amount texto' => ['amount', 'dez'],
+            'amount zero' => ['amount', '0'],
+            'amount zero decimal' => ['amount', '0.0'],
             'amount negativo' => ['amount', '-1'],
             'amount infinito' => ['amount', '1e999'],
             'amount lista' => ['amount', [1]],
             'amount booleano' => ['amount', true],
             'unidade vazia' => ['measurementUnit', ''],
             'unidade longa' => ['measurementUnit', str_repeat('x', 8)],
+            'unidade fora do ENUM' => ['measurementUnit', 'litro'],
+            'unidade com prefixo válido' => ['measurementUnit', 'Kgs'],
             'unidade lista' => ['measurementUnit', ['Kg']],
         ];
     }

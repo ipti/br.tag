@@ -18,6 +18,7 @@ class FarmerRegisterRepository
      */
     public function findIdByCpf(string $cpf): ?int
     {
+        FoodsModels::load();
         $record = FarmerRegister::model()->findByAttributes(['cpf' => $cpf]);
         if (!$record instanceof FarmerRegister) {
             return null;

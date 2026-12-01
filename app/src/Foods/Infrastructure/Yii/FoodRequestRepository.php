@@ -24,6 +24,7 @@ class FoodRequestRepository
      */
     public function findByReferenceId(string $referenceId): ?FoodRequestData
     {
+        FoodsModels::load();
         $record = FoodRequest::model()->findByAttributes(['reference_id' => $referenceId]);
         if (!$record instanceof FoodRequest) {
             return null;
@@ -39,6 +40,7 @@ class FoodRequestRepository
      */
     public function updateStatus(int $requestId, FoodRequestStatus $status): array
     {
+        FoodsModels::load();
         $record = FoodRequest::model()->findByPk($requestId);
         if (!$record instanceof FoodRequest) {
             return ['id' => ['A solicitação não existe mais.']];

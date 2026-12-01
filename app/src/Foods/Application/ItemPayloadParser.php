@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Tag\Foods\Application;
 
+use Tag\Foods\Domain\MeasurementUnit;
 use Tag\Shared\Exception\ValidationFailedException;
 
+use function implode;
 use function is_finite;
 use function is_float;
 use function is_int;
 use function is_numeric;
 use function is_string;
-use function mb_strlen;
 use function preg_match;
 use function trim;
 
@@ -20,16 +21,15 @@ use function trim;
  * campos, com as mesmas regras. Os dois `…Input` delegam para cá.
  *
  * O legado não validava nada (lia `getPost` e gravava). Agora um campo ausente ou malformado vira 422 com o campo
- * na resposta, em vez de gravar lixo. O que o legado aceitava continua aceito: o `requestId` e o CPF são comparados
- * como vierem (sem normalizar), e o CPF não é conferido aqui (CPF desconhecido é regra do service).
+ * na resposta, em vez de gravar lixo (ou de o banco lançar uma exceção, que virava 500). O `requestId` e o CPF são
+ * comparados como vierem (sem normalizar), e o CPF e o alimento não são conferidos aqui (CPF e alimento
+ * desconhecidos são regra do service). A quantidade precisa ser maior que zero e a unidade, uma das do ENUM do
+ * banco (em qualquer caixa; o valor devolvido é a grafia do banco).
  *
  * @phpstan-type Payload array{requestReferenceId: string, foodId: int, farmerCpf: string, amount: float, measurementUnit: string}
  */
 final class ItemPayloadParser
 {
-    /** Tamanho máximo da unidade (regra `length max 7` dos models `FoodRequestItem*`). */
-    private const int UNIT_MAX_LENGTH = 7;
-
     /**
      * @param array<array-key, mixed> $data
      *
@@ -58,12 +58,13 @@ final class ItemPayloadParser
 
         $amount = self::amount($data['amount'] ?? null);
         if ($amount === null) {
-            $errors['amount'] = ['A quantidade deve ser um número maior ou igual a zero.'];
+            $errors['amount'] = ['A quantidade deve ser um número maior que zero.'];
         }
 
-        $unit = self::text($data['measurementUnit'] ?? null);
-        if ($unit === null || mb_strlen($unit) > self::UNIT_MAX_LENGTH) {
-            $errors['measurementUnit'] = ['A unidade de medida é obrigatória e tem no máximo 7 caracteres.'];
+        $unitText = self::text($data['measurementUnit'] ?? null);
+        $unit = $unitText === null ? null : MeasurementUnit::fromInput($unitText);
+        if ($unit === null) {
+            $errors['measurementUnit'] = ['A unidade de medida deve ser uma de: ' . implode(', ', MeasurementUnit::values()) . '.'];
         }
 
         if ($errors !== []) {
@@ -76,7 +77,7 @@ final class ItemPayloadParser
             'foodId' => $foodId ?? 0,
             'farmerCpf' => $farmerCpf ?? '',
             'amount' => $amount ?? 0.0,
-            'measurementUnit' => $unit ?? '',
+            'measurementUnit' => $unit->value ?? '',
         ];
     }
 
@@ -105,6 +106,6 @@ final class ItemPayloadParser
 
         $amount = (float) $value;
 
-        return is_finite($amount) && $amount >= 0.0 ? $amount : null;
+        return is_finite($amount) && $amount > 0.0 ? $amount : null;
     }
 }
