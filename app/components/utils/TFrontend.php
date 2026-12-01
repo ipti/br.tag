@@ -1,5 +1,6 @@
 <?php
 
+use Tag\Shared\Frontend\BodyClass;
 use Tag\Shared\Frontend\ViteManifest;
 use Tag\Shared\Frontend\ViteManifestException;
 
@@ -151,6 +152,31 @@ class TFrontend
             'baseUrl' => rtrim((string) Yii::app()->getBaseUrl(), '/'),
             'buildUrl' => self::baseUrl(),
         ]);
+    }
+
+    /**
+     * Classes CSS do `<body>` para a rota atual (`tag-m-<módulo> tag-p-<módulo>-<controller>-<ação>`),
+     * delegando o cálculo puro para `BodyClass::forRoute()` e escapando a saída com `CHtml::encode()`.
+     *
+     * Aceita `$controller` opcional para facilitar testes sem depender de `Yii::app()->controller`.
+     */
+    public static function bodyClass(string $extraClasses = '', ?CController $controller = null): string
+    {
+        if ($controller === null) {
+            $app = Yii::app();
+            $controller = $app instanceof CWebApplication ? $app->getController() : null;
+        }
+
+        $routeClasses = BodyClass::forRoute(
+            $controller?->getModule()?->getId(),
+            (string) $controller?->getId(),
+            $controller?->getAction()?->getId(),
+        );
+
+        $trimmedExtra = trim($extraClasses);
+        $combined = $trimmedExtra !== '' ? $trimmedExtra . ' ' . $routeClasses : $routeClasses;
+
+        return CHtml::encode($combined);
     }
 
     /**

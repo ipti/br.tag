@@ -206,7 +206,7 @@ $r = $imob = 0;
         </script>
 
     </head>
-    <body class="<?= CHtml::encode(\Tag\Shared\Frontend\BodyClass::forRoute(Yii::app()->controller?->module?->id, (string) Yii::app()->controller?->id, Yii::app()->controller?->action?->id)) ?>">
+    <body class="<?= TFrontend::bodyClass() ?>">
         <!-- Main Container Fluid -->
         <div>
             <!-- Sidebar menu & content wrapper -->

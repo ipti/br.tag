@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Tag\Tests\Integration\Shared\Frontend;
 
+use CController;
+use CInlineAction;
+use CWebModule;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tag\Shared\Frontend\ViteManifestException;
 use Tag\Tests\Support\YiiTestBootstrapper;
 use TFrontend;
+use Yii;
 
 use function json_decode;
 use function preg_match;
@@ -172,6 +176,28 @@ final class TFrontendTest extends TestCase
     {
         // build/hot só existe enquanto o `npm run dev` roda; sem ele (ou sem TAG_DEBUG) o modo desenvolvimento é null.
         self::assertNull(TFrontend::devServerUrl());
+    }
+
+    public function testBodyClassFormatsModuleControllerActionAndExtraClasses(): void
+    {
+        $module = new class ('macete', Yii::app()) extends CWebModule {};
+        $controller = new CController('lessonsplan', $module);
+        $controller->setAction(new CInlineAction($controller, 'create'));
+
+        self::assertSame('tag-m-macete tag-p-macete-lessonsplan-create', TFrontend::bodyClass('', $controller));
+        self::assertSame('portal tag-m-macete tag-p-macete-lessonsplan-create', TFrontend::bodyClass('portal', $controller));
+    }
+
+    public function testBodyClassHandlesRootControllerMissingActionFallbackAndEscaping(): void
+    {
+        $rootController = new CController('site');
+        self::assertSame('login tag-m-app', TFrontend::bodyClass(' login ', $rootController));
+
+        // Sem controller (console app / erro antes do roteamento): cai no módulo app.
+        self::assertSame('tag-m-app', TFrontend::bodyClass());
+
+        // Escapa caracteres perigosos em classes extras.
+        self::assertSame('portal&quot;&gt; tag-m-app', TFrontend::bodyClass('portal">', $rootController));
     }
 
     /** O conteúdo do <script>, como o navegador o leria: JSON.parse(el.textContent). */

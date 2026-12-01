@@ -70,7 +70,7 @@ TFrontend::registerStyle('styles/main.scss');
 
 </head>
 
-<body class="<?= CHtml::encode(\Tag\Shared\Frontend\BodyClass::forRoute(Yii::app()->controller?->module?->id, (string) Yii::app()->controller?->id, Yii::app()->controller?->action?->id)) ?>">
+<body class="<?= TFrontend::bodyClass() ?>">
     <div class="colorful-bar">
         <span id="span-color-blue"></span>
         <span id="span-color-red"></span>

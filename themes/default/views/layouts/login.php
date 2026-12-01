@@ -39,7 +39,7 @@
     <?php // As views site/login e site/_maintenance_mode trazem outro <body class="login">, que o navegador mescla neste: se o
           // <body> do layout já tem class, a do view é ignorada e o body.login do template.css (estilo da tela) deixa de valer.
           // Por isso a classe "login" mora aqui, antes das classes de módulo e página (R3-CSS-01). ?>
-    <body class="login <?= CHtml::encode(\Tag\Shared\Frontend\BodyClass::forRoute(Yii::app()->controller?->module?->id, (string) Yii::app()->controller?->id, Yii::app()->controller?->action?->id)) ?>">
+    <body class="<?= TFrontend::bodyClass('login') ?>">
         <?php echo $content; ?>
 
     </body>
