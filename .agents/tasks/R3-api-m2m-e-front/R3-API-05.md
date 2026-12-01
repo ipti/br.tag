@@ -4,7 +4,7 @@ title: "API: endpoints M2M de itens aceitos e recebidos (foods), homologação c
 release: R3
 module: foods
 type: api
-skill: tag-add-api-endpoint
+skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
 depends_on: [R3-API-04, R3-FOODS-02]

@@ -4,7 +4,7 @@ title: "Tirar os exports de Administrator, Censo e Sagres do disco do app e rest
 release: R0
 module: plataforma
 type: seguranca
-skill: .agents/playbooks/bugfix.md
+skill: tag-bugfix
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
 depends_on: [R0-INFRA-02, R0-ADMIN-02]

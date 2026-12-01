@@ -4,7 +4,7 @@ title: "Piloto MACETE: migrar o JS do módulo para frontend/pages/macete e tirar
 release: R3
 module: macete
 type: frontend
-skill: tag-js-page-migration
+skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
 depends_on: [R3-FRONT-04]

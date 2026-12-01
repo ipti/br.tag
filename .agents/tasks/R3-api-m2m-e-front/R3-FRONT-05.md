@@ -4,7 +4,7 @@ title: "entries/app.js absorve js/layout/functions.js e js/notifications/notific
 release: R3
 module: plataforma
 type: frontend
-skill: tag-js-page-migration
+skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
 depends_on: [R3-FRONT-04]

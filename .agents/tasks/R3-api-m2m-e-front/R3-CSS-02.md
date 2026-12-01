@@ -4,7 +4,7 @@ title: "SCSS: migrar @import para @use/@forward com sass-migrator e remover o si
 release: R3
 module: plataforma
 type: css
-skill: .agents/playbooks/ui-refactor.md
+skill: tag-ui-refactor
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
 depends_on: [R3-CSS-01]
