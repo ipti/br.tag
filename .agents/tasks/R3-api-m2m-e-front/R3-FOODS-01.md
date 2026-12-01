@@ -17,6 +17,7 @@ write_scope:
   - tests/Integration/Foods/GoldenMaster/**
   - tests/_data/foods/**
   - tests/Support/Builders/Foods*.php
+  - .agents/tasks/R3-api-m2m-e-front/R3-FOODS-03.md
 read_only:
   - app/modules/foods/**
   - app/models/**
@@ -117,7 +118,7 @@ composer test:integration -- --filter FoodsKnownBugs      # 5 incompletos (os de
 O `composer analyse` só cobre `app/src` e `app/`: os arquivos de teste novos não passam por ele (um phpstan manual neles aponta ruído do Faker mágico). O `git diff --stat main...HEAD -- app/` do card não vale como está: a branch parte de `docs/plano-modernizacao`, não de `main`.
 
 ### Pendências e issues sugeridas
-Os 5 testes de `FoodsKnownBugsTest` apontam para estas issues (nenhuma foi corrigida):
+Os 5 testes de `FoodsKnownBugsTest` apontam para estas issues (nenhuma foi corrigida). Elas estão detalhadas, com a decisão de produto pendente, no card rascunho **R3-FOODS-03**, que também registra o pedido de regenerar o `schema.sql`:
 1. **Foods: rejeitar CPF de agricultor inexistente.** Em `updateAcceptedFoods` e `updateReceivedFoods`, o código lê `$farmer->id` de `null`, grava o item com `farmer_fk` NULL e responde sucesso. Esperado: erro explícito e nada gravado. Evidência: `accepted_06` e `received_04`.
 2. **Foods: `checkItemsReceived` deve usar `||` na comparação de quantidade e unidade.** Item B recebido com 2 de 5 na mesma unidade finaliza a solicitação (`amount != total && unit != unit`). Evidência: `received_03`.
 3. **Foods: status HTTP certo nas actions do br-nham.** Tudo responde 200, inclusive `token nao informado`, `token nao autorizado` e solicitação inexistente. Esperado: 401, 404 e 422 (decisão de produto e alinhamento com o br-nham).
