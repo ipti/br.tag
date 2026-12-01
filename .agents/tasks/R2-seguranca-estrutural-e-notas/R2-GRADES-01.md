@@ -6,7 +6,7 @@ module: grades
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R1-TEST-01]
 size: M
 risk: medio
@@ -80,12 +80,12 @@ Um teste de integração que recalcula, com o código atual, uma turma por regra
 - Os endpoints HTTP: o golden master roda os usecases, não o controller.
 
 ## Critérios de aceite
-- [ ] Cada regra do passo 1 e cada caso-limite do passo 2 tem cenário e linha no snapshot.
-- [ ] O teste passa no código atual e duas execuções seguidas dão o mesmo snapshot.
-- [ ] O snapshot registra a exceção (por exemplo `DivisionByZeroError`) onde o código atual a lança.
-- [ ] Nenhum arquivo de `app/**` foi alterado.
-- [ ] O README descreve como rodar e como regravar.
-- [ ] As pendências para o `tag-refactorer` (TLog, se for o caso) estão no Handoff.
+- [x] Cada regra do passo 1 e cada caso-limite do passo 2 tem cenário e linha no snapshot.
+- [x] O teste passa no código atual e duas execuções seguidas dão o mesmo snapshot.
+- [x] O snapshot registra a exceção (por exemplo `DivisionByZeroError`) onde o código atual a lança.
+- [x] Nenhum arquivo de `app/**` foi alterado.
+- [x] O README descreve como rodar e como regravar.
+- [x] As pendências para o `tag-refactorer` (TLog, se for o caso) estão no Handoff.
 
 ## Como verificar
 ```bash
@@ -98,4 +98,33 @@ composer lint
 - Confirmar: se `grade_rules.edcenso_stage_vs_modality_fk` é a coluna que o `actionSaveGradesRelease` usa (≈L316) para achar a regra, enquanto os outros fluxos usam o join.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Branch:** `task/R2-GRADES-01` (baseada em `docs/plano-modernizacao`).
+- **Arquivos criados (100% dentro do `write_scope`; `app/**` intacto):**
+  - `tests/Support/Builders/GradesGoldenMasterDatasetBuilder.php` — builder determinístico (Faker `pt_BR` com semente fixa `20260401`, `StudentDataBuilder`, `ClassroomDataBuilder`, zero dados reais) montando **24 cenários** dentro da transação isolada do `IntegrationTestCase`.
+  - `tests/Integration/Grades/GoldenMaster/LegacyGradesRunner.php` — cópia literal e comentada da orquestração de `DefaultController::actionCalculateFinalMedia` (L764–825) + `saveGradeResults` (L827–845), `actionClassClosure` (L684–746) e `actionSaveGradesRelease` (L307–415), mais invocação direta de `ChageStudentStatusByGradeUsecase` para variantes de tipo de `$frequency` e matrículas inativas/incompletas.
+  - `tests/Integration/Grades/GoldenMaster/GradesGoldenMasterTest.php` — teste principal com harness web mínimo para `TLog` e comparação estrita (`assertSame`) com o snapshot (suporta `GM_UPDATE=1` apenas mediante aprovação humana registrada no card).
+  - `tests/Integration/Grades/GoldenMaster/GradesKnownBugsTest.php` — 5 testes do comportamento esperado marcados com `markTestIncomplete('Bug: R2-GRADES-08 — ...')`.
+  - `tests/Integration/Grades/GoldenMaster/README.md` — instruções de execução, regravação, harness e lista completa dos 24 cenários.
+  - `tests/_data/grades-golden-master/snapshot.json` — snapshot JSON versionado (921 linhas, ordenado por cenário, aluno e disciplina, sem IDs auto-incremento nem timestamps, registrando `DivisionByZeroError` em `14b_edge_zero_weights_rf_division_by_zero`).
+- **Confirmações pedidas na seção "Como verificar":**
+  1. **Retorno de frequência em `StudentEnrollment.php`:** `totalStudentEnrolmentFrequency()` (L345, via `frequencyMiddleSchool()` L391 e `frequencyMinorEducation()` L431) e `studentEnrolmentFrequencyPerDiscipline()` (L434, L453) retornam **`float`** (`round(...)`), inclusive **`0.0`** quando 100% de faltas ou 0 aulas em `schedule`. Em PHP 8.3, `0.0 == null` e `0 == null` avaliam como `true`, então `ChageStudentStatusByGradeUsecase` (L103, L105) trata frequência 0% numérica como "sem frequência" e **aprova** o aluno; apenas string `'0'` (`'0' == null` é `false`) reprova. Tudo caracterizado em `16_edge_frequency_database`, `17_edge_frequency_no_schedules` e `18_edge_frequency_explicit_types`.
+  2. **Lookup de `grade_rules` em `actionSaveGradesRelease`:** confirmado em `DefaultController.php:322-324` que o método usa `GradeRules::model()->findByAttributes(['edcenso_stage_vs_modality_fk' => $classroom->edcenso_stage_vs_modality_fk])` (coluna direta), enquanto `CalculateGradeResultsUsecase`, `actionCalculateFinalMedia` e `actionClassClosure` usam o join via `grade_rules_vs_edcenso_stage_vs_modality` + `classroom_vs_grade_rules`. Caracterizado em `23_flow_save_grades_release`.
+- **Harness e contornos de ambiente (sem alterar `app/**`):**
+  - **`TLog` e `TagModel::save()`:** na `CConsoleApplication` padrão da suite `Integration`, `Yii::app()->controller` é `null` (gerando warnings em `TLog.php:8-10`). `GradesGoldenMasterTest::mountMinimalWebHarness()` monta uma `CWebApplication` mínima compartilhando a mesma `CDbConnection` (com a transação aberta), um `controller` falso (`grades/default/goldenMaster`), um `user` com `isGuest = true` (evitando bloqueio em `TagModel::save()`) e precarregamento de `CAfterSaveBehavior`; o `tearDown()` restaura a `CConsoleApplication` antes do rollback.
+  - **MySQL 8.0 `GROUP BY gu.id` sem `ORDER BY`:** `GetGradeUnitiesByDisciplineUsecase` (L38) define `group = 'gu.id'` sem `order`, fazendo o motor `TempTable`/`MEMORY` do MySQL 8.0 devolver unidades em ordem não determinística (chegando a desalinhar `grade_1..N` vs pesos em `05_rule_peso_null_weight`). No harness, `setUp()` aplica `SET SESSION big_tables = ON` (InnoDB B-Tree em `gu.id ASC`) e restaura `OFF` no `tearDown()`.
+  - **Warnings/deprecations legados:** `LegacyGradesRunner` suprime de forma escopada `E_DEPRECATED`/`E_WARNING` durante a chamada dos usecases legados (preservando exceções/erros `Throwable`), por causa dos bugs pré-existentes listados abaixo.
+- **Pendências registradas para o `tag-refactorer` e para o `R2-GRADES-08`:**
+  1. **`TLog` em modo console/CLI:** `app/components/utils/TLog.php:8-10` assume `Yii::app()->controller` não nulo; em `R2-GRADES-05`+, mover logging para logger injetado nos services de `app/src` ou proteger `TLog` contra `controller === null`.
+  2. **Bug `GetGradeUnitiesByDisciplineUsecase:38` (novo achado):** ausência de `ORDER BY gu.id ASC` torna a ordem das unidades não determinística no MySQL 8.0 (diferente de `CalculateConceptGradeUsecase:158`, que faz `usort` por `id`). Tratar na extração do repositório (`R2-GRADES-05`) / issue em `R2-GRADES-08`.
+  3. **Bugs conhecidos de notas (`GradesKnownBugsTest.php` / `R2-GRADES-08`):**
+     - `DefaultController::actionSaveGradesRelease:386-391` passa `$frequency` na posição de `$stage` (ignora frequência).
+     - `ChageStudentStatusByGradeUsecase:103,105` usa `$frequency == null` (trata `0` e `0.0` como `null`), L28 cria propriedade dinâmica `$this->$stage = $stage` (`E_DEPRECATED` no PHP 8.3), e `ChangeEnrollmentStatusUsecase:39` acessa `$this->gradeResult->status` inexistente (`E_WARNING`).
+     - `ApplyFormulaOnGradesUsecase:69` lança `DivisionByZeroError` quando pesos somam `0` (ex.: RF por peso `0/0`), enquanto `CalculateNumericGradeUsecase:349` retorna `0` e `CalculateFinalMediaUsecase:55` converte `weight = 0` das unidades em `1` via `!= null`.
+     - `ApplyFormulaOnGradesUsecase:73` trunca (`floor(x*10)/10`) enquanto `CalculateNumericGradeUsecase:59,146` arredonda (`round(x, 1)`); `CalculateFinalMediaUsecase:131-135` inverte `[weight_final_recovery, weight_final_media]` aplicados a `[finalMedia, rfGrade]`; e `has_final_recovery = 1` sem unidade `RF` (L75, L125) gera warnings e cai no `default: OP_SUM`.
+- **Verificações executadas:**
+  - `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run --diff` (exit 0) + `php -l` nos 4 novos arquivos PHP (0 erros).
+  - `./vendor/bin/phpunit` completo (`Tests: 127, Assertions: 358, Incomplete: 5`, exit 0).
+  - `./vendor/bin/phpunit --testsuite Integration --filter GradesGoldenMaster` executado duas vezes seguidas: mesmo resultado determinístico, `snapshot.json` inalterado.
+  - `git status --short app` (vazio).
+  - `scripts/check-task-scope --validate-cards` (123 cards OK) e `ScopeChecker` nos 6 arquivos criados (0 violações).
+  - *(Nota local: `composer ci:lint` em paralelo teve I/O error transitório no virtiofs do Docker Desktop no Windows; todos os 4 arquivos novos passaram `php -l` e `.php-cs-fixer.src.php` com exit 0, e o CI em Linux revalida `ci:lint` completo no PR.)*
