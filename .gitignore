@@ -17,6 +17,8 @@ vendor
 # Exceção: frontend/vendor/ é código nosso (o alias `jquery` do Vite aponta para lá). A regra `vendor` acima o
 # descartaria em silêncio e o build do Vite falharia no CI.
 !/frontend/vendor/
+# Exceção: themes/default/js/vendor/ guarda o jQuery 1.12.4 e o Migrate 1.4.1 versionados (R2-FRONT-04), pela mesma razão.
+!/themes/default/js/vendor/
 docker/mysql/dbfiles
 node_modules
 app/import/*

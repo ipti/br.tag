@@ -1,0 +1,921 @@
+{
+    "01_rule_media_4_unities": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_aprovado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 7,
+                        "grade_3": 9,
+                        "grade_4": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_reprovado_frequencia": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "grade_3": 8,
+                        "grade_4": 8,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            },
+            "aluno_reprovado_nota": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4.7,
+                        "grade_1": 4,
+                        "grade_2": 5,
+                        "grade_3": 4.5,
+                        "grade_4": 5.5,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "02_rule_soma": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_aprovado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 15,
+                        "grade_1": 7.5,
+                        "grade_2": 7.5,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_reprovado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 9,
+                        "grade_1": 4,
+                        "grade_2": 5,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "03_rule_maior": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_aprovado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8.5,
+                        "grade_1": 4,
+                        "grade_2": 8.5,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_reprovado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 5,
+                        "grade_1": 3,
+                        "grade_2": 5,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "04_rule_menor": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_aprovado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 7,
+                        "grade_1": 7,
+                        "grade_2": 8.5,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_reprovado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4,
+                        "grade_1": 4,
+                        "grade_2": 9.5,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "05_rule_peso_null_weight": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_aprovado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 7,
+                        "grade_1": 6,
+                        "grade_2": 9,
+                        "grade_3": 7,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_reprovado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 5.1,
+                        "grade_1": 4,
+                        "grade_2": 8,
+                        "grade_3": 5,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "06_rule_media_semestral_partial_recovery": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_rec_parcial_maior": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 6,
+                        "grade_1": 4,
+                        "grade_2": 4,
+                        "grade_3": 5,
+                        "grade_4": 5,
+                        "rec_final": null,
+                        "sem_avarage_1": 4,
+                        "sem_avarage_2": 5,
+                        "sem_rec_partial_1": 6,
+                        "sem_rec_partial_2": 6,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_rec_parcial_menor": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 6,
+                        "grade_1": 7,
+                        "grade_2": 7,
+                        "grade_3": 5,
+                        "grade_4": 5,
+                        "rec_final": null,
+                        "sem_avarage_1": 7,
+                        "sem_avarage_2": 5,
+                        "sem_rec_partial_1": 7,
+                        "sem_rec_partial_2": 5,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_sem_rec_aprovado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 7.2,
+                        "grade_1": 7,
+                        "grade_2": 8,
+                        "grade_3": 6,
+                        "grade_4": 8,
+                        "rec_final": null,
+                        "sem_avarage_1": 7.5,
+                        "sem_avarage_2": 7,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            }
+        }
+    },
+    "07_rule_peso_subistituir_menor_nota": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_empate_peso_maior": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 6.7,
+                        "grade_1": 5,
+                        "grade_2": 5,
+                        "grade_3": 6,
+                        "grade_4": 6,
+                        "rec_final": null,
+                        "rec_partial_1": 9,
+                        "sem_avarage_1": 5,
+                        "sem_avarage_2": 6,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_rec_menor_que_notas": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 6.9,
+                        "grade_1": 6,
+                        "grade_2": 7,
+                        "grade_3": 6.5,
+                        "grade_4": 7.5,
+                        "rec_final": null,
+                        "rec_partial_1": 2,
+                        "rec_partial_2": 3,
+                        "sem_avarage_1": 6.5,
+                        "sem_avarage_2": 7,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_substitui_menor": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 7.6,
+                        "grade_1": 3,
+                        "grade_2": 7,
+                        "grade_3": 4,
+                        "grade_4": 8,
+                        "rec_final": null,
+                        "rec_partial_1": 8,
+                        "rec_partial_2": 7,
+                        "sem_avarage_1": 5,
+                        "sem_avarage_2": 6,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            }
+        }
+    },
+    "08_rule_rec_final_media": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_aprovado_direto": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 7.5,
+                        "grade_1": 7,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_aprovado_rf": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4.5,
+                        "grade_1": 4,
+                        "grade_2": 5,
+                        "rec_final": 5.7,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_reprovado_rf": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4.5,
+                        "grade_1": 4,
+                        "grade_2": 5,
+                        "rec_final": 3.7,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "09_rule_rec_final_peso": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_aprovado_rf_peso": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4.5,
+                        "grade_1": 4,
+                        "grade_2": 5,
+                        "rec_final": 5.4,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_reprovado_rf_peso": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4.5,
+                        "grade_1": 4,
+                        "grade_2": 5,
+                        "rec_final": 4.2,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "10_rule_rec_final_medias_semestres": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_aprovado_rf_semestres": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 5,
+                        "grade_1": 4,
+                        "grade_2": 5,
+                        "grade_3": 5,
+                        "grade_4": 6,
+                        "rec_final": 5.6,
+                        "sem_avarage_1": 4.5,
+                        "sem_avarage_2": 5.5,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_reprovado_rf_semestres": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4,
+                        "grade_1": 3,
+                        "grade_2": 4,
+                        "grade_3": 4,
+                        "grade_4": 5,
+                        "rec_final": 4,
+                        "sem_avarage_1": 3.5,
+                        "sem_avarage_2": 4.5,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "11_rule_conceito": {
+        "flow": "saveGradeResults(rule_type=C)",
+        "students": {
+            "aluno_conceitos_completos": {
+                "disciplines": {
+                    "portugues": {
+                        "final_concept": "O",
+                        "final_media": null,
+                        "grade_concept_1": "O",
+                        "grade_concept_2": "B",
+                        "grade_concept_3": "O",
+                        "grade_concept_4": "O",
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 1,
+                "enrollment_status_label": "MATRICULADO"
+            },
+            "aluno_conceitos_incompletos": {
+                "disciplines": {
+                    "portugues": {
+                        "final_media": null,
+                        "grade_concept_1": "B",
+                        "grade_concept_2": "R",
+                        "grade_concept_4": "B",
+                        "rec_final": null,
+                        "situation": "MATRICULADO"
+                    }
+                },
+                "enrollment_status": 1,
+                "enrollment_status_label": "MATRICULADO"
+            },
+            "aluno_sem_conceito_final": {
+                "disciplines": {
+                    "portugues": {
+                        "final_media": null,
+                        "grade_concept_1": "R",
+                        "grade_concept_2": "B",
+                        "grade_concept_3": "B",
+                        "grade_concept_4": "R",
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 1,
+                "enrollment_status_label": "MATRICULADO"
+            }
+        }
+    },
+    "12_edge_null_zero_max_grades": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_nota_maxima": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 10,
+                        "grade_1": 10,
+                        "grade_2": 10,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_nota_nula": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 0,
+                        "grade_1": 0,
+                        "grade_2": 0,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            },
+            "aluno_nota_zero": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 0,
+                        "grade_1": 0,
+                        "grade_2": 0,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "13_edge_zero_weights_unity": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_pesos_zero_unidade": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4,
+                        "grade_1": 0,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "14a_edge_zero_weights_unities_coerced": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_pesos_zero_media_final": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            }
+        }
+    },
+    "14b_edge_zero_weights_rf_division_by_zero": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_pesos_zero_rf_div0": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4.5,
+                        "grade_1": 4,
+                        "grade_2": 5,
+                        "rec_final": null,
+                        "situation": null
+                    }
+                },
+                "enrollment_status": 1,
+                "enrollment_status_label": "MATRICULADO"
+            }
+        },
+        "exception": {
+            "exception": "DivisionByZeroError",
+            "message": "Division by zero"
+        }
+    },
+    "15_edge_rounding_truncation": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_595_truncado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 5.9,
+                        "grade_1": 6,
+                        "grade_2": 5.9,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            },
+            "aluno_695_truncado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 6.9,
+                        "grade_1": 7,
+                        "grade_2": 6.9,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "16_edge_frequency_database": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_freq_db_0pct": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_freq_db_100pct": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_freq_db_50pct": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "17_edge_frequency_no_schedules": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_freq_sem_aulas": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            }
+        }
+    },
+    "18_edge_frequency_explicit_types": {
+        "flow": "ChageStudentStatusByGradeUsecase(explicit_frequencies)",
+        "students": {
+            "aluno_freq_float_0": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_freq_int_0": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_freq_int_100": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_freq_null": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_freq_string_0": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "19_edge_recovery_higher_and_lower": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_rec_maior_que_media": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 6,
+                        "grade_1": 8,
+                        "grade_2": 4,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_rec_menor_que_media": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4.5,
+                        "grade_1": 5,
+                        "grade_2": 4,
+                        "rec_final": 3.2,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "20_edge_enrollment_statuses_and_incomplete": {
+        "flow": "ChageStudentStatusByGradeUsecase(statuses_and_incomplete)",
+        "students": {
+            "aluno_inativo_cancelado": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "CANCELADO"
+                    }
+                },
+                "enrollment_status": 3,
+                "enrollment_status_label": "CANCELADO"
+            },
+            "aluno_transferido": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "TRANSFERIDO"
+                    }
+                },
+                "enrollment_status": 2,
+                "enrollment_status_label": "TRANSFERIDO"
+            },
+            "aluno_unidades_incompletas": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "grade_1": 8,
+                        "rec_final": null,
+                        "situation": "MATRICULADO"
+                    }
+                },
+                "enrollment_status": 1,
+                "enrollment_status_label": "MATRICULADO"
+            }
+        }
+    },
+    "21_edge_final_recovery_without_rf_unity": {
+        "flow": "actionCalculateFinalMedia",
+        "students": {
+            "aluno_sem_unidade_rf": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4.5,
+                        "grade_1": 4,
+                        "grade_2": 5,
+                        "rec_final": 4.5,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "22_flow_class_closure": {
+        "classroom_is_closed": 1,
+        "flow": "actionClassClosure",
+        "students": {
+            "aluno_aprovado_todas": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 7.5,
+                        "grade_1": 8,
+                        "grade_2": 7,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    },
+                    "portugues": {
+                        "final_media": 8.5,
+                        "grade_1": 9,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_reprovado_uma_disciplina": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 3.5,
+                        "grade_1": 3,
+                        "grade_2": 4,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    },
+                    "portugues": {
+                        "final_media": 8.5,
+                        "grade_1": 9,
+                        "grade_2": 8,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    },
+    "23_flow_save_grades_release": {
+        "flow": "actionSaveGradesRelease",
+        "students": {
+            "aluno_freq_baixa_ignorada": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 8,
+                        "given_classes_1": 5,
+                        "given_classes_2": 5,
+                        "grade_1": 8,
+                        "grade_2": 8,
+                        "grade_faults_1": 4,
+                        "grade_faults_2": 4,
+                        "rec_final": null,
+                        "situation": "APROVADO"
+                    }
+                },
+                "enrollment_status": 6,
+                "enrollment_status_label": "APROVADO"
+            },
+            "aluno_notas_incompletas": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": null,
+                        "given_classes_1": 5,
+                        "given_classes_2": 5,
+                        "grade_1": 8,
+                        "grade_faults_1": 0,
+                        "grade_faults_2": 0,
+                        "rec_final": null,
+                        "situation": "MATRICULADO"
+                    }
+                },
+                "enrollment_status": 1,
+                "enrollment_status_label": "MATRICULADO"
+            },
+            "aluno_reprovado_nota": {
+                "disciplines": {
+                    "matematica": {
+                        "final_media": 4.5,
+                        "given_classes_1": 5,
+                        "given_classes_2": 5,
+                        "grade_1": 4,
+                        "grade_2": 5,
+                        "grade_faults_1": 0,
+                        "grade_faults_2": 0,
+                        "rec_final": null,
+                        "situation": "REPROVADO"
+                    }
+                },
+                "enrollment_status": 8,
+                "enrollment_status_label": "REPROVADO"
+            }
+        }
+    }
+}
