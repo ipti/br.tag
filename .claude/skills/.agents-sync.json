@@ -5,23 +5,29 @@
         "tag-code-quality",
         "tag-database-migration",
         "tag-e2e-testing",
+        "tag-extract-service",
         "tag-golden-master",
         "tag-module-migration",
         "tag-release",
+        "tag-review",
         "tag-secure-controller",
         "tag-task-runner",
-        "tag-ui-refactor"
+        "tag-ui-refactor",
+        "tag-write-tests"
     ],
     "files": [
         "tag-bugfix/SKILL.md",
         "tag-code-quality/SKILL.md",
         "tag-database-migration/SKILL.md",
         "tag-e2e-testing/SKILL.md",
+        "tag-extract-service/SKILL.md",
         "tag-golden-master/SKILL.md",
         "tag-module-migration/SKILL.md",
         "tag-release/SKILL.md",
+        "tag-review/SKILL.md",
         "tag-secure-controller/SKILL.md",
         "tag-task-runner/SKILL.md",
-        "tag-ui-refactor/SKILL.md"
+        "tag-ui-refactor/SKILL.md",
+        "tag-write-tests/SKILL.md"
     ]
 }
