@@ -6,7 +6,7 @@ module: grades
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R1-TEST-01]
 size: M
 risk: medio
