@@ -20,13 +20,14 @@ write_scope:
   - tests/Unit/Inventory/**
   - tests/Integration/Inventory/**
   - docs/modules/inventory/**
+  - themes/default/views/layouts/menus/_admin_menu.php
   - CHANGELOG.md
 read_only:
   - app/models/**
+  - themes/default/views/layouts/fullmenu.php
 forbidden:
   - composer.json
   - app/config/main.php
-  - "themes/default/views/layouts/**"
   - .github/workflows/**
   - app/models/**
 acceptance:
@@ -60,9 +61,10 @@ Saiu do R2-SEC-05 (que só prendeu o **gerente** à escola da sessão na saída 
 - **Quem opera o central:** o **administrador** gerencia o Almoxarifado Central (entrada, saída, transferência para escola e aprovação de requisição). O gerente nunca movimenta o central.
 - **Gerente:** fica **amarrado à escola dele**, em todas as actions. Consequência registrada aqui (o responsável não falou do caso, então confirme no Handoff): gerente **sem escola** na sessão não opera nada e responde 403, em vez de cair no central.
 - **Administrador e a escola:** para **ver o estoque de uma escola** o administrador precisa **selecionar a escola**; a listagem não mistura mais todas as escolas e o central numa lista só (hoje, `MovementController::actionIndex` só filtra para o gerente e o administrador vê tudo junto). **A seleção é a escola da sessão**, a do seletor do menu (`fullmenu.php`, que grava o estado `school` pelo `SiteController::actionChangeSchool`): o estoque do administrador passa a seguir `user->school`, como o do gerente já segue. No login o administrador já recebe a primeira escola ativa, então nunca fica "sem seleção" por esse caminho.
+- **Como o administrador chega ao "Almoxarifado Central":** por um **atalho no menu** (o `fullmenu`, na prática o submenu "Almoxarifado" do `layouts/menus/_admin_menu.php`, ≈L266–L295, visível só para o administrador), e não pelo seletor de escola: o seletor lista só escolas ativas (`SchoolRefFactory::fromSchools`) e pôr o central ali mudaria a escola da sessão para o sistema inteiro (notas, turmas etc.). O atalho abre as telas de estoque, histórico e transferência no modo central, sem alterar o estado `school`. Detalhe de implementação a definir no card: o atalho é um item novo do submenu ou um alternador dentro das telas do módulo; o parâmetro que marca o modo central precisa ser validado no servidor (só administrador).
+- O arquivo `fullmenu.php` e os menus têm dono (coordenador): este card **só edita o `_admin_menu.php`** (acrescentado ao `write_scope`); o `fullmenu.php` ficou como leitura. Se o atalho exigir mudar o `fullmenu.php`, abra um card de contrato.
 
 **Ainda em aberto (a análise do passo 1 alimenta):**
-- **Como o administrador escolhe o "Almoxarifado Central"**: o seletor do menu lista só escolas ativas (`SchoolRefFactory::fromSchools`), então não há como selecionar o central por ele, e pôr o central ali mudaria a escola da sessão para o sistema inteiro (notas, turmas etc.). Opções a avaliar: uma opção própria do módulo inventory (aba ou alternador "Central / Escola selecionada" nas telas de estoque, histórico e transferência) ou o central como unidade de estoque na modelagem abaixo. Depende do modelo de dados.
 - **Modelo de dados**: o central vira uma linha de verdade (por exemplo uma "escola" ou unidade de estoque própria, com chave e nome), ou continua `NULL` com regras explícitas e um índice que o proteja? A escolha muda migration, consultas, views e o histórico já gravado. É a decisão central do card.
 - **Dados existentes**: o que fazer com linhas duplicadas de estoque central e com movimentações antigas com `NULL`.
 
@@ -85,6 +87,7 @@ O estoque central tem representação e dono definidos, e nenhum papel movimenta
 - [ ] Decisão sobre o modelo do central registrada neste card antes do código.
 - [ ] Só o administrador movimenta o central (entrada, saída, transferência, aprovação de requisição); o gerente movimenta só a escola dele; gerente sem escola recebe 403. Com teste de integração por action.
 - [ ] O administrador só vê o estoque (e o alerta de estoque baixo) da escola selecionada no menu (`user->school`); o gerente, o da escola dele.
+- [ ] O administrador chega ao Almoxarifado Central por um atalho no submenu "Almoxarifado" do menu, sem alterar a escola da sessão; o modo central é validado no servidor (só administrador).
 - [ ] `type`, `user_id` e `quantity` não vêm sem validação do POST.
 - [ ] A migration passa no `composer migrate:dry` e é idempotente.
 
