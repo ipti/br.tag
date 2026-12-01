@@ -6,6 +6,7 @@ namespace Tag\Tests\Integration\Foods\GoldenMaster;
 
 use PDO;
 use RuntimeException;
+use Throwable;
 
 use function array_merge;
 use function array_pad;
@@ -122,7 +123,14 @@ final class FoodsHttpServer
         $tenant = substr($config['name'], 0, -strlen($suffix));
 
         $server = new self($rootDir, $tenant . '.localhost', $validToken);
-        $server->boot($config);
+        try {
+            $server->boot($config);
+        } catch (Throwable $e) {
+            // Se a subida falhar (timeout, porta), nao deixa o php -S nem o arquivo de log orfaos.
+            $server->stop();
+
+            throw $e;
+        }
 
         return $server;
     }
