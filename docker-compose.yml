@@ -36,6 +36,7 @@ services:
       FOODS_API_TOKEN_OUT: '' # token que o TAG envia ao br-nham
       SEDSP_USER: ''
       SEDSP_PASSWORD: ''
+      ACCESS_POLICY_MODE: 'log' # negar por padrão (R2-SEC-02): log só registra security.access; enforce barra visitante em rota fora de app/config/public-routes. Só ligue o enforce depois de revisar o log (R3-SEC-01)
     volumes:
       - .:/app
       # - ./docker/php/conf.d/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
