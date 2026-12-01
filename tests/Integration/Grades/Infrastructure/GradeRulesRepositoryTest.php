@@ -160,6 +160,38 @@ final class GradeRulesRepositoryTest extends IntegrationTestCase
         self::assertNull($this->repository->forClassroomStage($classroomId, self::STAGE_MINOR));
     }
 
+    public function testForStageDirectLegacyReadsRuleByDirectStageColumnIndependentlyOfClassroomJoin(): void
+    {
+        $mediaCalcId = $this->calcIdByName('Média');
+        $stageDirectOnly = 21; // 8o ano — sem vinculo na tabela de join classroom_vs_grade_rules
+        $classroomId = $this->insertClassroom('Turma Sem Join Regra Direta', $stageDirectOnly);
+
+        $this->db()->createCommand()->insert('grade_rules', [
+            'name' => 'Regra Direta Legada SaveGradesRelease',
+            'edcenso_stage_vs_modality_fk' => $stageDirectOnly,
+            'approvation_media' => 6.0,
+            'final_recover_media' => 5.0,
+            'grade_calculation_fk' => $mediaCalcId,
+            'has_final_recovery' => 0,
+            'has_partial_recovery' => 0,
+            'rule_type' => 'N',
+            'school_year' => self::SCHOOL_YEAR,
+        ]);
+        $ruleId = (int) $this->db()->getLastInsertID();
+
+        $dto = $this->repository->forStageDirectLegacy($stageDirectOnly);
+        self::assertInstanceOf(GradeRulesData::class, $dto);
+        self::assertSame($ruleId, $dto->id);
+        self::assertSame('N', $dto->ruleType);
+        self::assertSame(6.0, $dto->approvationMedia);
+
+        // Prova o contraste: forClassroomStage exige o join classroom_vs_grade_rules e devolve null.
+        self::assertNull($this->repository->forClassroomStage($classroomId, $stageDirectOnly));
+
+        // Etapa sem registro na coluna direta devolve null.
+        self::assertNull($this->repository->forStageDirectLegacy(999999));
+    }
+
     private function seedSchool(): void
     {
         $exists = (int) $this->db()->createCommand('SELECT COUNT(*) FROM classroom_status WHERE id = 2')->queryScalar();

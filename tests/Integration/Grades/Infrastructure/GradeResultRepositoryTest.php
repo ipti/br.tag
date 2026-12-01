@@ -9,12 +9,18 @@ use GradeUnity;
 use RuntimeException;
 use Tag\Grades\Application\RecalculateFinalMediaInput;
 use Tag\Grades\Application\RecalculateFinalMediaService;
+use Tag\Grades\Application\SaveGradesReleaseInput;
+use Tag\Grades\Application\SaveGradesReleaseService;
 use Tag\Grades\Domain\EnrollmentGradeContext;
+use Tag\Grades\Domain\EnrollmentStatusInfo;
 use Tag\Grades\Domain\GradeResultData;
+use Tag\Grades\Domain\ReleaseGradeEntry;
+use Tag\Grades\Domain\ReleaseStudentGrades;
 use Tag\Grades\Domain\Situation;
 use Tag\Grades\Infrastructure\Yii\GradeResultRepository;
 use Tag\Grades\Infrastructure\Yii\GradeRulesRepository;
 use Tag\Shared\Auth\UserContext;
+use Tag\Shared\Exception\ValidationFailedException;
 use Tag\Shared\Infrastructure\Yii\YiiTransactionManager;
 use Tag\Tests\Support\Builders\StudentDataBuilder;
 use Tag\Tests\Support\IntegrationTestCase;
@@ -22,7 +28,7 @@ use Yii;
 
 /**
  * Testes de integração de `GradeResultRepository` e da orquestração completa de
- * `RecalculateFinalMediaService` contra o MySQL de teste (`IntegrationTestCase`).
+ * `RecalculateFinalMediaService` e `SaveGradesReleaseService` contra o MySQL de teste (`IntegrationTestCase`).
  */
 final class GradeResultRepositoryTest extends IntegrationTestCase
 {
@@ -255,6 +261,144 @@ final class GradeResultRepositoryTest extends IntegrationTestCase
         $row = $this->db()->createCommand('SELECT final_media, situation FROM grade_results WHERE id = :id')
             ->queryRow(true, [':id' => $gradeResultId]);
         self::assertSame(7.5, (float) $row['final_media']);
+        self::assertSame(Situation::Approved->value, $row['situation']);
+        self::assertSame(6, $this->enrollmentStatus($enrollmentId));
+    }
+
+    public function testSaveReleaseGradesValidatesPersistsAndClearsFinalMedia(): void
+    {
+        $classroomId = $this->insertClassroom('Turma SaveRelease Repo', self::STAGE_MAJOR);
+        $enrollmentId = $this->insertEnrollment($classroomId, self::STAGE_MAJOR, 1);
+        $canceledEnrollment = $this->insertEnrollment($classroomId, self::STAGE_MAJOR, 3);
+
+        // 1. Numerico valido
+        $saved = $this->repository->saveReleaseGrades(
+            $enrollmentId,
+            self::DISCIPLINE_MATEMATICA,
+            'N',
+            new ReleaseStudentGrades(
+                enrollmentId: $enrollmentId,
+                grades: [
+                    new ReleaseGradeEntry('8.5', '2', '20'),
+                    new ReleaseGradeEntry('7.5', '1', '20'),
+                ],
+                recFinal: '',
+                finalConcept: '',
+            ),
+        );
+        self::assertInstanceOf(GradeResultData::class, $saved);
+        self::assertSame(8.5, (float) $saved->unitGrades[0]);
+        self::assertSame(7.5, (float) $saved->unitGrades[1]);
+
+        // 2. clearFinalMediaAndSaveSituation grava final_media = NULL e situation
+        $this->repository->saveFinalMedia($saved->id, 8.0);
+        $this->repository->clearFinalMediaAndSaveSituation($saved->id, RecalculateFinalMediaService::STATUS_ACTIVE);
+        /** @var array{final_media: ?string, situation: string} $clearedRow */
+        $clearedRow = $this->db()->createCommand('SELECT final_media, situation FROM grade_results WHERE id = :id')
+            ->queryRow(true, [':id' => $saved->id]);
+        self::assertNull($clearedRow['final_media']);
+        self::assertSame(RecalculateFinalMediaService::STATUS_ACTIVE, $clearedRow['situation']);
+
+        // 3. Conceito valido
+        $this->repository->saveReleaseGrades(
+            $enrollmentId,
+            self::DISCIPLINE_PORTUGUES,
+            'C',
+            new ReleaseStudentGrades(
+                enrollmentId: $enrollmentId,
+                grades: [new ReleaseGradeEntry('O', '0', '10')],
+                recFinal: '',
+                finalConcept: '1',
+            ),
+        );
+        $conceptVal = $this->db()->createCommand(
+            'SELECT grade_concept_1 FROM grade_results WHERE enrollment_fk = :e AND discipline_fk = :d'
+        )->queryScalar([':e' => $enrollmentId, ':d' => self::DISCIPLINE_PORTUGUES]);
+        self::assertSame('O', $conceptVal);
+
+        // 4. findEnrollmentStatusInfo devolve DTO puro para ativa, cancelada e ausente
+        $activeInfo = $this->repository->findEnrollmentStatusInfo($enrollmentId);
+        self::assertInstanceOf(EnrollmentStatusInfo::class, $activeInfo);
+        self::assertTrue($activeInfo->isActive);
+        self::assertSame('MATRICULADO', $activeInfo->currentStatus);
+
+        $canceledInfo = $this->repository->findEnrollmentStatusInfo($canceledEnrollment);
+        self::assertInstanceOf(EnrollmentStatusInfo::class, $canceledInfo);
+        self::assertFalse($canceledInfo->isActive);
+        self::assertSame('CANCELADO', $canceledInfo->currentStatus);
+
+        self::assertNull($this->repository->findEnrollmentStatusInfo(999999999));
+
+        // 5. Falha de validacao do model GradeResults -> ValidationFailedException
+        try {
+            $this->repository->saveReleaseGrades(
+                $enrollmentId,
+                self::DISCIPLINE_MATEMATICA,
+                'N',
+                new ReleaseStudentGrades($enrollmentId, [new ReleaseGradeEntry('nota_invalida', '0', '10')]),
+            );
+            self::fail('Era esperado ValidationFailedException para nota nao numerica.');
+        } catch (ValidationFailedException $e) {
+            self::assertStringContainsString('Não foi possível validar as notas adicionadas:', $e->getMessage());
+            self::assertArrayHasKey('grade_1', $e->errors());
+        }
+    }
+
+    public function testSaveGradesReleaseServiceEndToEndPreservesFrequencyBug(): void
+    {
+        $stageDirect = 21;
+        $classroomId = $this->insertClassroom('Turma SaveRelease E2E', $stageDirect);
+        $enrollmentId = $this->insertEnrollment($classroomId, $stageDirect, 1);
+        $mediaCalcId = $this->calcIdByName('Média');
+
+        $this->db()->createCommand()->insert('grade_rules', [
+            'name' => 'Regra Direta SaveRelease E2E',
+            'edcenso_stage_vs_modality_fk' => $stageDirect,
+            'approvation_media' => 6.0,
+            'final_recover_media' => 5.0,
+            'grade_calculation_fk' => $mediaCalcId,
+            'has_final_recovery' => 0,
+            'has_partial_recovery' => 0,
+            'rule_type' => 'N',
+            'school_year' => self::SCHOOL_YEAR,
+        ]);
+
+        $service = new SaveGradesReleaseService(
+            new GradeRulesRepository(),
+            $this->repository,
+        );
+
+        $result = $service->handle(
+            SaveGradesReleaseInput::fromArray([
+                'classroom' => (string) $classroomId,
+                'discipline' => (string) self::DISCIPLINE_MATEMATICA,
+                'rule' => 'N',
+                'students' => [
+                    [
+                        'enrollmentId' => (string) $enrollmentId,
+                        'recFinal' => '',
+                        'finalConcept' => '',
+                        'grades' => [
+                            ['value' => '8.0', 'faults' => '18', 'givenClasses' => '20'],
+                            ['value' => '7.0', 'faults' => '18', 'givenClasses' => '20'],
+                        ],
+                    ],
+                ],
+            ]),
+            new UserContext(1, false, self::SCHOOL_INEP, self::SCHOOL_YEAR, ['admin'], []),
+        );
+
+        self::assertTrue($result->valid);
+        self::assertSame(1, $result->processedStudents);
+
+        /** @var array{final_media: string, situation: string, grade_faults_1: string} $row */
+        $row = $this->db()->createCommand(
+            'SELECT final_media, situation, grade_faults_1 FROM grade_results WHERE enrollment_fk = :e AND discipline_fk = :d'
+        )->queryRow(true, [':e' => $enrollmentId, ':d' => self::DISCIPLINE_MATEMATICA]);
+
+        self::assertSame(7.5, (float) $row['final_media']);
+        self::assertSame(18, (int) $row['grade_faults_1']);
+        // Bug preservado (R2-GRADES-08): frequencia 10% e ignorada e aluno sai APROVADO.
         self::assertSame(Situation::Approved->value, $row['situation']);
         self::assertSame(6, $this->enrollmentStatus($enrollmentId));
     }

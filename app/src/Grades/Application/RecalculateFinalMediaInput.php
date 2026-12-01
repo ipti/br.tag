@@ -27,7 +27,7 @@ final readonly class RecalculateFinalMediaInput
     }
 
     /**
-     * Valida e converte o payload da requisição (`$_POST`) em DTO tipado.
+     * Valida e converte o payload HTTP da requisição em DTO tipado.
      *
      * @param array<array-key, mixed> $data
      *
