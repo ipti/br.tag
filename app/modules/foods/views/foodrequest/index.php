@@ -75,6 +75,7 @@ $this->menu = [
                 </button>
             </div>
             <form method="post">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <div class="t-modal__body">
                     <div class="row">
                         <h3>Dados da solicitação</h3>

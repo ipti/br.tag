@@ -552,6 +552,7 @@ $this->endWidget();
                 id="myModalLabel"><?= yii::t('calendarModule.index', 'Remove Calendar') ?></h4>
         </div>
         <form method="post">
+            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="centered-loading-gif">
                 <i class="fa fa-spin fa-spinner"></i>
             </div>

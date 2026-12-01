@@ -13,6 +13,7 @@ $schools = Yii::app()->user->schoolOptions();
             </h1>
 
             <form method="POST" id="notification-form">
+                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
                 <!-- Título -->
                 <div class="t-field-text">
                     <label class="t-field-text__label t-field-text__label--required" for="notification-title">Título</label>

@@ -1,14 +1,14 @@
 ---
 id: R3-SEC-02
-title: "CSRF: corrigir os formulários escritos à mão e ligar o modo enforce"
+title: "CSRF: auditar a janela em modo log, validar ilhas/uploads e ligar o modo enforce"
 release: R3
 module: plataforma
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
-depends_on: [R2-SEC-03]
-size: M
+depends_on: [R2-SEC-03, R2-SEC-04, R2-SEC-06]
+size: P
 risk: alto
 human_review: obrigatoria
 jira: ""
@@ -39,44 +39,45 @@ acceptance:
   - "Playwright: login, troca de escola/ano, criar aluno, upload de arquivo e exclusão em tabela passam com enforce ligado"
 ---
 
-# R3-SEC-02: CSRF: corrigir os formulários escritos à mão e ligar o modo enforce
+# R3-SEC-02: CSRF: auditar a janela em modo log, validar ilhas/uploads e ligar o modo enforce
 
 ## Contexto
-**Card do coordenador:** edita os layouts de `themes/default/views/layouts/` (arquivos com dono) quando um formulário vive neles. Agentes de módulo não o executam.
+**Card do coordenador:** pode editar layouts de `themes/default/views/layouts/` (arquivos com dono) caso a janela de log revele algum ponto pendente. Agentes de módulo não o executam.
 
-O R2-SEC-03 entregou o `TagHttpRequest` (`app/src/Shared/Infrastructure/Yii/TagHttpRequest.php`), com `enableCsrfValidation=true`, token aceito no corpo ou no header `X-CSRF-Token`, rotas isentas em `app/config/csrf-exempt.php` e `CSRF_MODE=log|enforce` (padrão `log`). Em `log`, cada POST sem token gera `security.csrf` no log/Sentry. Ele também deixou o `<meta name="csrf-token">` nos layouts, um `$.ajaxPrefilter` provisório em `themes/default/js/common.js` e o inventário em `docs/arquitetura/csrf-inventario.md`, que é a **entrada deste card** (confirmar que existem).
+O que já foi entregue antes deste card (verificar em `docs/arquitetura/csrf-inventario.md`):
+- **R2-SEC-03:** `TagHttpRequest` (`enableCsrfValidation=true`, corpo `YII_CSRF_TOKEN` ou header `X-CSRF-Token`, `app/config/csrf-exempt.php`, `CSRF_MODE=log|enforce` com padrão `log`), `<meta name="csrf-token">` nos layouts, `$.ajaxPrefilter` em `themes/default/js/common.js`, os 2 `<form>` do `fullmenu.php` (escola e ano) e `CsrfValidationTest`.
+- **R2-SEC-04:** `fetch` POST de `grades/views/default/batchclose.php` e `XMLHttpRequest` POST de `courseplan/resources/_initialization.js` passaram a enviar `X-CSRF-Token`.
+- **R2-SEC-06:** todos os 42 `<form method="post">` isolados restantes (em 16 views de módulos) receberam o campo oculto do token e foram protegidos pelo teste de regressão `CsrfFormsTest` (`tests/_data/csrf-forms-baseline.json` zerada).
 
-Fatos verificados e pontos de atenção:
+Pontos de atenção que permanecem para a virada para `enforce`:
 - A validação roda em `onBeginRequest`, antes do roteamento, e em modo `enforce` lança `CHttpException(400)`. O status esperado é 400.
-- `CHtml::beginForm`, `CActiveForm` e `CHtml::ajax` já levam o token. Os que escapam são `<form>` em HTML puro, `fetch`, `XMLHttpRequest` e `sendBeacon` com POST (o prefilter do jQuery não os cobre).
-- **Ilhas fora do prefilter:** `resultsmanagement` e `schoolreport/default` não carregam o `common.js` (R2-SEC-03 as deixou fora). Os POSTs delas precisam de token manual ou de isenção justificada em `csrf-exempt.php`.
-- **Chamadas externas sem token:** `foods/foodrequest/updateAcceptedFoods` e `updateReceivedFoods` (br-nham, Bearer; `FoodrequestController.php` ≈L168 e ≈L218) estão em `csrf-exempt.php` até o R3-API-05 as remover. Confirme com o time se existe outro cliente externo que faça POST no web (sagres, SED, webhooks).
-- `themes/default/js/common.js` ≈L247–L251 envia o formulário `.school` por JS (`$(".school").submit()`). Confirmar em `fullmenu.php` se esse formulário e o de escola/ano são escritos à mão.
+- **Ilhas e layouts sem `common.js`:** o portal `schoolreport/default/*` (layouts próprios) não carrega `common.js`; `reportsclean` e `login` têm o `<meta>` mas não carregam `common.js`. Conferir nos logs se há algum `$.ajax` de escrita ali.
+- **Chamadas externas sem token:** `foods/foodrequest/updateAcceptedFoods` e `updateReceivedFoods` (br-nham, Bearer; `FoodrequestController.php` ≈L168 e ≈L218) estão em `csrf-exempt.php` até o R3-API-05 as remover. Confirme com o time e com os logs se existe outro cliente externo que faça POST no web (sagres, SED, webhooks).
+- **Uploads (`FormData`) e `CGridView`:** validar em homologação que continuam passando com `CSRF_MODE=enforce`.
 - Formulários públicos (login, pré-matrícula online, cadastro de agricultor) precisam do token mesmo sem sessão, porque o Yii o guarda em cookie próprio.
-- O número de `$.ajax` (≈193 no plano) e de `<form` (61 em 30 arquivos no R2-SEC-03) são de datas anteriores: reconfirme com grep.
 
 ## Objetivo
 Ligar `CSRF_MODE=enforce` em produção sem quebrar nenhum POST legítimo, com rollback por variável de ambiente.
 
 ## Passos
-1. Leia `docs/arquitetura/csrf-inventario.md` e repita a descoberta (`<form` sem `beginForm`/`CActiveForm`; `fetch(`, `XMLHttpRequest`, `sendBeacon`, `$.ajax`/`$.post` fora de GET), atualizando o inventário.
-2. Exporte os eventos `security.csrf` do modo log (Sentry e `app/runtime/<INSTANCE>/<data>/`, ≥ 2 semanas) por rota e por tenant. Cada rota com falha recebe a causa: formulário sem token, AJAX sem header, cliente externo ou ataque.
-3. Corrija os formulários escritos à mão com `CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken)`. Nos layouts, só o coordenador edita.
-4. Cubra o que o prefilter não alcança: `fetch`/`XMLHttpRequest` com POST (enviar `X-CSRF-Token` lido do `<meta>`), uploads com `FormData`, o CGridView e os POSTs das ilhas.
-5. Mantenha em `csrf-exempt.php` só o que tem justificativa (rotas Bearer do foods, com data de remoção ligada ao R3-API-05).
-6. `tag-qa`: testes de integração do `TagHttpRequest` (POST sem token → 400; token no corpo ou no header → passa; rota isenta → passa) e smoke Playwright dos POSTs principais.
-7. Ensaio em homologação com `CSRF_MODE=enforce`; depois produção em etapas (tenant piloto por 48 h, depois todos).
-8. Documente o rollback no Handoff: `CSRF_MODE=log` mais recarga do contêiner `tag-app`; confirme se vale a cada request ou só no boot.
+1. Releia `docs/arquitetura/csrf-inventario.md` e confirme que `CsrfFormsTest` segue verde e sem novos `fetch`/`XMLHttpRequest`/`sendBeacon` de escrita fora do inventário.
+2. Exporte os eventos `security.csrf` do modo log (Sentry e `app/runtime/<INSTANCE>/<data>/`, ≥ 2 semanas) por rota e por tenant. Cada rota com falha recebe a causa: formulário/JS dinâmico sem token, AJAX em layout sem `common.js`, cliente externo ou ataque.
+3. Corrija qualquer caso novo encontrado nos logs (formulário, JS, upload com `FormData`, `CGridView` ou POST das ilhas). Nos layouts, só o coordenador edita.
+4. Mantenha em `csrf-exempt.php` só o que tem justificativa (rotas Bearer do foods, com data de remoção ligada ao R3-API-05).
+5. `tag-qa`: confirme `CsrfValidationTest` + `CsrfFormsTest` verdes e rode o smoke Playwright dos POSTs principais com `CSRF_MODE=enforce` (login, troca de escola/ano, criar aluno, upload de arquivo e exclusão em tabela).
+6. Ensaio em homologação com `CSRF_MODE=enforce`; depois produção em etapas (tenant piloto por 48 h, depois todos).
+7. Documente o rollback no Handoff: `CSRF_MODE=log` mais recarga do contêiner `tag-app`; confirme se vale a cada request ou só no boot.
 
 ## Fora de escopo
+- Os 44 `<form method="post">` isolados já corrigidos (`R2-SEC-03` e `R2-SEC-06`) e `fetch`/`XHR` já corrigidos (`R2-SEC-04`).
 - O `core/http.js` e a ponte legada com o prefilter definitivo (R3-FRONT-01 e R3-FRONT-04).
 - Mudar o AJAX da web para JWT (seção 15 do plano).
 - Cookie `SameSite`/`secure` da sessão (R2-SEC-01).
 
 ## Critérios de aceite
-- [ ] Todo `<form>` do inventário envia o token (teste ou grep prova).
-- [ ] Todo `fetch`/`XMLHttpRequest`/`sendBeacon` com POST do inventário envia o header; uploads e CGridView confirmados.
-- [ ] As ilhas têm token manual ou isenção justificada.
+- [ ] `CsrfFormsTest` e `CsrfValidationTest` estão verdes com baseline zerada.
+- [ ] Eventos `security.csrf` de ≥ 2 semanas em produção foram auditados e classificados no Handoff.
+- [ ] Uploads com `FormData`, `CGridView` e ilhas verificados com `CSRF_MODE=enforce` (token ou isenção justificada).
 - [ ] `csrf-exempt.php` só contém rotas com justificativa e data de remoção.
 - [ ] Produção em `CSRF_MODE=enforce` por 48 h sem evento `security.csrf` legítimo.
 - [ ] Rollback para `log` testado em homologação.
