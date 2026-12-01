@@ -6,7 +6,7 @@ module: plataforma
 type: frontend
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R3-FRONT-01, R2-FRONT-05]
 size: M
 risk: medio
@@ -66,12 +66,12 @@ Módulos `frontend/components/*` testados que configuram select2, máscara, date
 - Migrar a lógica por rota do `init.js`, o `DataTableGridView` e o SCSS dos plugins.
 
 ## Critérios de aceite
-- [ ] O dicionário pt-BR do DataTable é idêntico ao do arquivo legado (teste).
-- [ ] Os presets de máscara e de select2 reproduzem os valores do código legado listados no Contexto.
-- [ ] Importar `frontend/components` não inicializa nenhum plugin; `registerDefaultComponents()` registra e `initWithin(el)` aplica só dentro de `el`.
-- [ ] Chamar um inicializador duas vezes no mesmo elemento não duplica o plugin.
-- [ ] Nenhum global novo, nenhum `?r=` e nenhum `$.getScript` em `frontend/components`.
-- [ ] `npm run lint`, `typecheck`, `test` e `build` passam.
+- [x] O dicionário pt-BR do DataTable é idêntico ao do arquivo legado (teste).
+- [x] Os presets de máscara e de select2 reproduzem os valores do código legado listados no Contexto.
+- [x] Importar `frontend/components` não inicializa nenhum plugin; `registerDefaultComponents()` registra e `initWithin(el)` aplica só dentro de `el`.
+- [x] Chamar um inicializador duas vezes no mesmo elemento não duplica o plugin.
+- [x] Nenhum global novo, nenhum `?r=` e nenhum `$.getScript` em `frontend/components`.
+- [x] `npm run lint`, `typecheck`, `test` e `build` passam.
 
 ## Como verificar
 ```bash
@@ -82,4 +82,59 @@ git grep -nE '\?r=|getScript|window\.[A-Za-z]+ *=' -- frontend/components   # se
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- `frontend/components/` (módulos ES com JSDoc, `checkJs` estrito, sem jQuery global, sem `window.*`, sem rota à mão e sem `$.getScript`):
+  - `select2.js`: `SELECT2_PRESETS` (`searchOff`, `searchOn`, `schools`, `disciplines`, `school`, cada um com o seletor e as opções do `common.js`), `buildSelect2Options` (mapa do nome da opção de seleção máxima por versão: `maximumSelectionSize` na 3, `maximumSelectionLength` na 4) e `initSelect2`.
+  - `mask.js`: presets `cpf`, `cep`, `date`, `dateOptional`, `phone` (com `phoneMaskBehavior`, o `SPMaskBehavior` do legado, e `onKeyPress`), `civilRegister` (com a `translation` do X e a remoção do `maxlength`), `applyMask` e `initMask` (atributo `data-mask`).
+  - `datepicker.js`: `DATEPICKER_DEFAULTS` e `initDatepicker(el, overrides)` sobre `$.fn.bsDatepicker` (R2-FRONT-05), com `container` e demais opções por `overrides`.
+  - `datatable-language.js`: o dicionário pt-BR (gerado do `getLanguagePtbr()` real); `getDatatableLanguage()` devolve uma cópia nova a cada chamada.
+  - `datatable.js`: `initDataTable`, `datatableDefaults`, `pipeline` (porte do `$.fn.dataTable.pipeline`) e `registerClearPipeline` (o `clearPipeline()` da API).
+  - `index.js`: `registerDefaultComponents()` registra os inicializadores no `registerInitializer` do `core/page.js` (`.select-*`, `[data-mask]`, `.js-date`, `.js-tag-table`) e devolve a função que desregistra. **Importar o módulo não registra nem inicializa nada.**
+- `frontend/types/plugins.d.ts`: tipos de select2 (opções de seleção máxima, `minimumResultsForSearch`, `dropdownCssClass`), mask (função de máscara e `onKeyPress`), bootstrap-datepicker (`bsDatepicker`) e DataTables (`ajax`, `serverSide`, `responsive`, `select`, `Api.register`...).
+- Nenhum arquivo legado mudou (`themes/`, `js/`, layouts, `common.js`, `datatablesptbr.js`).
+
+### Como foi provado (os plugins são os reais)
+O jsdom **roda os quatro plugins reais** (select2 3.4.5, jquery.mask, bootstrap-datepicker e DataTables 1.13.2), conferido numa sonda antes de escrever o código; por isso **não houve dublê**, e a limitação prevista no passo 7 do card não existe.
+- **Dicionário:** idêntico ao que `getLanguagePtbr()` do arquivo legado devolve (`toEqual` e a serialização, na mesma ordem de chaves).
+- **select2:** o teste **executa o `common.js` de verdade** (com stubs dos plugins do Bootstrap 2, que o jsdom não carrega aqui) e confere que os seletores e as opções dos 5 presets são os das 5 chamadas do legado.
+- **Máscaras:** os valores são conferidos no **texto do `validations.js` do aluno** (máscara, placeholder, `translation`, `removeAttr("maxlength")`), e o `phoneMaskBehavior` é comparado com o `SPMaskBehavior` extraído do arquivo legado. O plugin real formata CPF, CEP, data, telefone de 10 e de 11 dígitos e a certidão.
+- **pipeline:** teste **diferencial contra o `js/datatables/init.js` real** (avaliado no jsdom): 4 sequências de pedidos (paginação, volta para trás, mudança de ordenação e busca, tamanhos de página) e `pages: 2` dão as mesmas idas ao servidor e as mesmas respostas do legado.
+- **Idempotência e `initWithin`:** chamar duas vezes não duplica nenhum plugin; `initWithin(raiz)` só toca dentro da raiz; um trecho carregado depois entra sem repetir o resto.
+
+### Decisões e achados (confirmar na revisão)
+- **Defeito meu, achado pelo teste:** o guarda de "já inicializado" usava `$(el).data('mask')`, que também lê o atributo HTML `data-mask="cpf"` e tomaria o campo por já mascarado. Os três módulos usam `$.data(el, ...)` (só lê o armazenamento do jQuery); há teste.
+- **O DataTables altera o objeto de opções que recebe** (acrescenta textos ao `language`); por isso `getDatatableLanguage()` e `datatableDefaults()` devolvem cópia nova a cada chamada, e o teste captura uma cópia no momento da chamada.
+- **O `datatables.min.js` é a 1.13.2**, e não a 1.10 que o plano e o `plugins.d.ts` citavam; o comentário do `plugins.d.ts` foi corrigido.
+- **Tabela vazia do CGridView (`.empty`):** o legado pulava a página **inteira** se qualquer tabela tivesse a linha `.empty` (`init.js` ≈L127); aqui o pulo é **por tabela**. É uma diferença deliberada, a confirmar.
+- **`app/modules/foods/resources/components.js` (≈L205) escreve `locate`** em vez de `language`: o plugin ignora e o calendário abre em inglês. `initDatepicker` usa sempre `pt-BR`, então **a tela de alimentos passa a abrir em português ao migrar**.
+- **Datas:** `date` é `00/00/0000` (exige os dígitos) e `dateOptional` é `99/99/9999`, os dois com placeholder `dd/mm/aaaa`. As telas de alimentos, auditoria e diário usam `99/99/9999` **sem** placeholder; ao migrar, ou aceitam o placeholder ou chamam `$(el).mask('99/99/9999')` direto. O inicializador `.js-date` aplica só o calendário; a máscara vai por `data-mask` no mesmo campo.
+- **`data-mask` desconhecido** vai para o `console.error` e não lança (um erro de digitação no template não derruba os outros componentes da página).
+- **`pipeline`:** a variável `json` que o legado deixava global (atribuição sem declarar) virou local; a URL vem sempre do chamador.
+- O seletor do `common.js` `.select-schools, .select-ComplementaryAT, .select-schools` repete `.select-schools`; o preset usa a lista sem a repetição (o teste normaliza).
+- Um elemento com classes de dois presets recebe o primeiro registrado (a ordem do `common.js`: `searchOff`, `searchOn`, `schools`, `disciplines`, `school`).
+
+### O que NÃO foi portado (fica para a migração de cada página, R4 em diante)
+Além do que o card já lista (colunas pela URL, a URL de alunos escrita à mão, placeholders por rota e o carregamento do dicionário por script), o `init.js` faz, depois de criar as tabelas, **ajustes de aparência do filtro** que nenhum módulo novo reproduz: remove o texto da label original, põe o ícone de busca, cria o `img.loading-datatable-search` (que o `pipeline` mostra e esconde) e ajusta o `#student-identification-table_filter`. Quem migrar uma tabela com `serverSide` precisa cuidar disso (ou abrir um card "casca do filtro do DataTable").
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `prettier --check frontend` | sem erro |
+| `npm test` (todo o front) | 24 arquivos, 404 testes ok, 8 pendentes (os `it.todo` do R3-FRONT-02); `npm test -- components`: 6 arquivos, 91 ok |
+| `npm run build` e `npm run entries:check` | ok |
+| grep do card (`?r=`, `getScript`, `window.x =`) em `frontend/components` | sem resultado (nem nos testes) |
+| Cobertura de `frontend/components` (v8) | 100% das linhas e das funções, 97,4% dos ramos |
+| Mutações (18) nos módulos | **todas reprovam os testes** (limite e seletor dos presets, filtro do container `s2id_`, nome da opção da 4, telefone, placeholder, guarda por `.data('mask')`, `maxlength`, língua do datepicker, guarda de duplicidade, recuo e limite do cache, `clearCache`, `.empty`, classe `initialized`, texto do dicionário e seletor do `index`) |
+| `git diff --stat -- themes js` | vazio |
+
+### Limites da verificação
+- Os testes rodam no **jsdom**: o layout e o comportamento visual (dropdown do select2, calendário aberto, responsividade do DataTable) não são exercitados; a cobertura em navegador real fica para o smoke Playwright do R3-MACETE-01, como o card prevê.
+- O `common.js` foi executado com **stubs** de `modal`, `tooltip`, `popover`, `collapse`, `dropdown` e `tab`, só para o script chegar ao bloco do select2.
+- O `check-task-scope` não rodou localmente (sem `vendor` do PHP); o CI roda.
+
+### Para o R3-FRONT-04 e as páginas
+- **Não chame `registerDefaultComponents()` enquanto o `common.js` e o `js/datatables/init.js` continuarem carregados na página:** o select2 3 quebra ao ser iniciado duas vezes. Quem chamar remove o código legado equivalente no mesmo PR.
+
+### Riscos
+Baixo: código novo sem nenhum chamador. O risco real é da página que passar a chamá-lo (inicialização dupla com o legado).
