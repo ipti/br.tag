@@ -1,0 +1,190 @@
+{
+    "_comment": "Gerado por tests/Integration/Frontend/generate-url-fixtures.php a partir do CUrlManager real do Yii 1.1 (urlFormat=get, showScriptName=false).",
+    "cases": [
+        {
+            "name": "rota simples sem parâmetros",
+            "baseUrl": "",
+            "route": "student/student/index",
+            "params": [],
+            "expected": "/?r=student/student/index"
+        },
+        {
+            "name": "rota raiz com parâmetro numérico",
+            "baseUrl": "",
+            "route": "site/login",
+            "params": {
+                "id": 42
+            },
+            "expected": "/?r=site/login&id=42"
+        },
+        {
+            "name": "rota com barras iniciais e finais",
+            "baseUrl": "",
+            "route": "/grades/default/index/",
+            "params": {
+                "classroom": 7
+            },
+            "expected": "/?r=grades/default/index&classroom=7"
+        },
+        {
+            "name": "rota em maiúsculas preservada sem encode",
+            "baseUrl": "",
+            "route": "Student/Student/Update",
+            "params": {
+                "id": 10
+            },
+            "expected": "/?r=Student/Student/Update&id=10"
+        },
+        {
+            "name": "parâmetro com espaços vira + (urlencode do PHP)",
+            "baseUrl": "",
+            "route": "student/student/index",
+            "params": {
+                "q": "João da Silva"
+            },
+            "expected": "/?r=student/student/index&q=Jo%C3%A3o+da+Silva"
+        },
+        {
+            "name": "parâmetro com acentos e pontuação UTF-8",
+            "baseUrl": "",
+            "route": "courseplan/courseplan/index",
+            "params": {
+                "title": "Educação Infantil — 1º Ano"
+            },
+            "expected": "/?r=courseplan/courseplan/index&title=Educa%C3%A7%C3%A3o+Infantil+%E2%80%94+1%C2%BA+Ano"
+        },
+        {
+            "name": "caracteres especiais ! ~ * ' ( ) encodados em hex maiúsculo",
+            "baseUrl": "",
+            "route": "site/contact",
+            "params": {
+                "chars": "!~*'()&=+/?%"
+            },
+            "expected": "/?r=site/contact&chars=%21%7E%2A%27%28%29%26%3D%2B%2F%3F%25"
+        },
+        {
+            "name": "parâmetro null vira string vazia",
+            "baseUrl": "",
+            "route": "classroom/default/index",
+            "params": {
+                "stage": null,
+                "year": 2026
+            },
+            "expected": "/?r=classroom/default/index&stage=&year=2026"
+        },
+        {
+            "name": "booleanos true e false e número zero",
+            "baseUrl": "",
+            "route": "foods/foodmenu/index",
+            "params": {
+                "active": true,
+                "archived": false,
+                "page": 0
+            },
+            "expected": "/?r=foods/foodmenu/index&active=1&archived=&page=0"
+        },
+        {
+            "name": "âncora # isolada",
+            "baseUrl": "",
+            "route": "student/student/update",
+            "params": {
+                "#": "documents"
+            },
+            "expected": "/?r=student/student/update#documents"
+        },
+        {
+            "name": "âncora # combinada com parâmetros",
+            "baseUrl": "",
+            "route": "student/student/update",
+            "params": {
+                "id": 15,
+                "#": "tab-enrollment",
+                "year": 2026
+            },
+            "expected": "/?r=student/student/update&id=15&year=2026#tab-enrollment"
+        },
+        {
+            "name": "âncora # com valor null gera # vazio",
+            "baseUrl": "",
+            "route": "site/index",
+            "params": {
+                "#": null
+            },
+            "expected": "/?r=site/index#"
+        },
+        {
+            "name": "parâmetro r (routeVar) é descartado",
+            "baseUrl": "",
+            "route": "grades/default/index",
+            "params": {
+                "r": "site/hack",
+                "classroom": 3
+            },
+            "expected": "/?r=grades/default/index&classroom=3"
+        },
+        {
+            "name": "array simples aninhado",
+            "baseUrl": "",
+            "route": "courseplan/courseplan/save",
+            "params": {
+                "abilities": [
+                    10,
+                    20,
+                    30
+                ]
+            },
+            "expected": "/?r=courseplan/courseplan/save&abilities%5B0%5D=10&abilities%5B1%5D=20&abilities%5B2%5D=30"
+        },
+        {
+            "name": "objeto aninhado estilo ActiveRecord (Model[attr])",
+            "baseUrl": "",
+            "route": "student/student/index",
+            "params": {
+                "StudentIdentification": {
+                    "name": "Maria Clara",
+                    "stage": 14
+                }
+            },
+            "expected": "/?r=student/student/index&StudentIdentification%5Bname%5D=Maria+Clara&StudentIdentification%5Bstage%5D=14"
+        },
+        {
+            "name": "aninhamento profundo (3 níveis) com acento e null",
+            "baseUrl": "",
+            "route": "classdiary/classes/frequency",
+            "params": {
+                "Filter": {
+                    "meta": {
+                        "discipline": "Língua Portuguesa",
+                        "empty": null
+                    }
+                }
+            },
+            "expected": "/?r=classdiary/classes/frequency&Filter%5Bmeta%5D%5Bdiscipline%5D=L%C3%ADngua+Portuguesa&Filter%5Bmeta%5D%5Bempty%5D="
+        },
+        {
+            "name": "baseUrl com subdiretório",
+            "baseUrl": "/tag",
+            "route": "notifications/inbox/markRead",
+            "params": {
+                "id": 99
+            },
+            "expected": "/tag/?r=notifications/inbox/markRead&id=99"
+        },
+        {
+            "name": "rota vazia com parâmetros",
+            "baseUrl": "",
+            "route": "",
+            "params": {
+                "foo": "bar baz"
+            },
+            "expected": "/?foo=bar+baz"
+        },
+        {
+            "name": "rota vazia sem parâmetros com baseUrl",
+            "baseUrl": "/tag",
+            "route": "",
+            "params": [],
+            "expected": "/tag/"
+        }
+    ]
+}

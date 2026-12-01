@@ -1,0 +1,47 @@
+.t-field {
+    &--error {
+        input,
+        select,
+        textarea,
+        .select2-choice,
+        .select2-choices {
+            border-color: $colorsAlertCrucialIcon;
+        }
+
+        label {
+            color: $colorsTextError;
+        }
+    }
+
+    &--warning {
+        input,
+        select,
+        textarea,
+        .select2-choice,
+        .select2-choices {
+            border-color: $colorsAlertWarningIcon;
+        }
+
+        label {
+            color: $colorsAlertWarningText;
+        }
+    }
+
+    &__error {
+        display: block;
+        margin-top: $SizeXXXSmall;
+        font-family: $FontFamilyTextNormal;
+        font-size: $FontSizeTextSmall;
+        line-height: $lineHeightTextSmall;
+        color: $colorsTextError;
+    }
+
+    &__warning {
+        display: block;
+        margin-top: $SizeXXXSmall;
+        font-family: $FontFamilyTextNormal;
+        font-size: $FontSizeTextSmall;
+        line-height: $lineHeightTextSmall;
+        color: $colorsAlertWarningText;
+    }
+}

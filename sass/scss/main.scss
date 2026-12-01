@@ -38,6 +38,9 @@
 @import '_lists';
 @import 'components/macete';
 @import 'components/inventory-quotation';
+@import 'components/_toast.scss';
+@import 'components/_dialog.scss';
+@import 'components/_form-errors.scss';
 // CSS por módulo e página, escopado por .tag-m-<módulo> (R3-CSS-01). Cada módulo edita só o próprio pages/_<módulo>.scss.
 @import 'pages/index';
 
