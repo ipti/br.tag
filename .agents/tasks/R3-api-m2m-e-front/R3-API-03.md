@@ -6,7 +6,7 @@ module: plataforma
 type: api
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: em-revisao
 depends_on: [R3-API-02]
 size: M
 risk: alto
@@ -139,6 +139,7 @@ composer test:unit -- --filter Auth && composer test:integration -- --filter Aut
 - `composer test:unit -- --filter Auth` → `OK (18 tests, 101 assertions)` (e com `SmokeTest`: `21 tests, 119 assertions`).
 - `composer test:integration -- --filter Auth` → `OK (17 tests, 149 assertions)`.
 - `git grep` por segredos/chaves/JWTs literais em `app/src/Shared/Auth`, `app/commands/ApiClientCommand.php`, `app/migrations/3.15.6` → 0 ocorrências.
+- Revisão `tag-plan-guardian` (Rodada 2 após ajustes do commit `1ad82e047`) → **APROVADO** (0 bloqueantes, 0 importantes, 0 sugestões).
 
 ### Pendências / próximos passos
 - `R3-API-04` conectará `KeyRing`, `JwtIssuer`, `JwtVerifier`, `RefreshTokenService`, `ApiClientManager` e `api_auth_attempt` aos endpoints HTTP (`oauth/token`, `auth/login`, `auth/refresh`, `auth/logout`) e ao `Authenticator` do módulo `api`.
