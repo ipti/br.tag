@@ -154,6 +154,8 @@ Critérios de aceite do card:
    - `lunch/stock` pede `/img/chevron-left.svg` e `/img/chevron-right.svg` na raiz do site e recebe 404 (nenhum smoke cobria a tela; o spec novo ignora os erros de console só nesse teste);
    - chamar `initDatatable()` de novo numa página com várias tabelas **duplica o ícone de busca** (medido no estoque: 2 → 4). Já era assim no legado e o componente novo não tem o defeito (decora só a tabela que inicializou);
    - `inventory/movement/index`, `courseplan/courseplan/index` e `professional/default/index` não ganham DataTables quando a lista está vazia por causa da regra "uma tabela vazia pula a página inteira" (o componente novo pula só a tabela vazia).
+   - **Mapa duplicado até o `init.js` sair:** o mapa por rota existe no PHP (`DataTableGridView::ACTION_COLUMN_RULES` e `SEARCH_PLACEHOLDERS`) e em JS (`init.js`, fallback). Ajustar um lado sem o outro diverge sem aviso; o card de contrato apaga o do JS. A paridade (27 rotas) foi conferida por um script descartável, que não está no repositório (não há teste PHP do widget, e `tests/Unit/**` está fora do `write_scope`).
+   - **Decisão humana pendente:** o critério `git grep "action.includes"` segue não atendido com o card em `concluido`. Ficou assim por escolha de escopo aprovada ("Transição segura"); quem revisa decide se aceita `concluido` ou reabre o card até o card de contrato do layout.
 4. **Escopo do card:** o `write_scope` ganhou `tests/e2e/specs/datatable.spec.ts` (o caminho original `tests/e2e/datatable/**` não é lido pelo Playwright); o coordenador deve confirmar essa mudança no PR.
 
 ### Riscos

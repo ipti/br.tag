@@ -112,7 +112,8 @@ class DataTableGridView extends CGridView
 
             // The table contract goes on the wrapper (CGridView only lets the table carry a class)
             if (!isset($this->htmlOptions[self::TABLE_ATTRIBUTE])) {
-                $this->htmlOptions[self::TABLE_ATTRIBUTE] = CJSON::encode($this->buildTableSpec());
+                // (object): sem opções o JSON sai `{}` (um objeto), e não `[]`, que o componente recusa
+                $this->htmlOptions[self::TABLE_ATTRIBUTE] = CJSON::encode((object) $this->buildTableSpec());
             }
 
             // Set afterAjaxUpdate to re-initialize DataTables after AJAX updates
