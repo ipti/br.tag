@@ -118,4 +118,12 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 - O teste da entry ficou em `frontend/test/entry-app.test.js` (incluído no `write_scope` deste card): o Vite trata **todo** `frontend/entries/*.js` como entrada, e um `app.test.js` ali foi parar no build de produção (266 kB, com o Vitest dentro). Quem criar teste de entry deve pôr o teste fora de `entries/`.
 - O usuário de teste do seed não enxerga nenhum grupo de menu, então o Playwright cria o gatilho e o submenu na página para os submenus (os eventos são delegados). Para cobrir o menu real, o seed precisa de um perfil com o diário eletrônico.
 
+**Issues abertas para o que ficou fora do escopo**
+- [#1327](https://github.com/ipti/br.tag/issues/1327): podar `eslint-suppressions.json` e baixar o baseline de métricas.
+- [#1328](https://github.com/ipti/br.tag/issues/1328): `vite.config.js` trata `*.test.js` em `frontend/entries/` como entrada de produção.
+- [#1329](https://github.com/ipti/br.tag/issues/1329): o usuário de teste do seed não enxerga os menus (submenus sem cobertura real no E2E).
+- [#1330](https://github.com/ipti/br.tag/issues/1330): estilos inline e cores por tipo do sino para o SCSS (F5).
+- [#1331](https://github.com/ipti/br.tag/issues/1331): separar o DOMPurify do `escapeHtml` em `core/html.js` (bundle do `entries/app.js`).
+- [#1332](https://github.com/ipti/br.tag/issues/1332): auditar `stopPropagation`/`return false` que impeçam os eventos delegados do layout.
+
 **Rollback:** reverter o commit de remoção devolve os dois scripts; reverter também o commit principal volta as duas tags `<script>` do `fullmenu` (o `entries/app.js` volta a ser vazio).
