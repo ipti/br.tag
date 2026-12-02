@@ -243,12 +243,12 @@ final class CsrfValidationTest extends TestCase
         $this->validate($request);
     }
 
-    public function testTheRealExemptFileListsTheBrNhamEndpoints(): void
+    public function testTheRealExemptFileHasNoRetiredBrNhamEndpoints(): void
     {
         $routes = new PublicRoutes(require dirname(__DIR__, 3) . '/app/config/csrf-exempt.php');
 
-        self::assertTrue($routes->matches('foods/foodrequest/updateAcceptedFoods'));
-        self::assertTrue($routes->matches('foods/foodrequest/updateReceivedFoods'));
+        self::assertFalse($routes->matches('foods/foodrequest/updateAcceptedFoods'));
+        self::assertFalse($routes->matches('foods/foodrequest/updateReceivedFoods'));
         self::assertFalse($routes->matches('site/login'));
         self::assertFalse($routes->matches('foods/foodrequest/create'));
     }

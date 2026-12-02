@@ -6,7 +6,7 @@ module: foods
 type: api
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R3-API-05]
 size: P
 risk: medio
@@ -68,11 +68,11 @@ Eliminar a superfície pública legada autenticada por Bearer fixo (`FOODS_API_T
 - Alterar regras de negócio em `app/src/Foods/` ou o contrato da API v1 em `FoodrequestsController`.
 
 ## Critérios de aceite
-- [ ] `FoodrequestController` não expõe mais `updateAcceptedFoods`/`updateReceivedFoods` nem lê `FOODS_API_TOKEN_IN`.
-- [ ] `app/config/public-routes/foods.php` e `app/config/csrf-exempt.php` retornam `[]` e `CsrfValidationTest` + `AccessPolicyCoverageTest` passam.
-- [ ] `FOODS_API_TOKEN_IN` removido de `docker-compose.yml` (`FOODS_API_TOKEN_OUT` preservado).
-- [ ] `FoodRequestsContractTest` valida contrato OpenAPI + estado no banco (`FoodsStateReader`) sem depender de `FoodsHttpServer`.
-- [ ] Gates (`api:lint`, `php-cs-fixer`, `phpstan`, `Unit`, `Api`, `Integration`) verdes.
+- [x] `FoodrequestController` não expõe mais `updateAcceptedFoods`/`updateReceivedFoods` nem lê `FOODS_API_TOKEN_IN`.
+- [x] `app/config/public-routes/foods.php` e `app/config/csrf-exempt.php` retornam `[]` e `CsrfValidationTest` + `AccessPolicyCoverageTest` passam.
+- [x] `FOODS_API_TOKEN_IN` removido de `docker-compose.yml` (`FOODS_API_TOKEN_OUT` preservado).
+- [x] `FoodRequestsContractTest` valida contrato OpenAPI + estado no banco (`FoodsStateReader`) sem depender de `FoodsHttpServer`.
+- [x] Gates (`api:lint`, `php-cs-fixer`, `phpstan`, `Unit`, `Api`, `Integration`) verdes.
 
 ## Como verificar
 ```bash
@@ -81,4 +81,26 @@ docker exec tag-app ./vendor/bin/phpunit --testsuite Integration --filter "CsrfV
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- **`app/modules/foods/controllers/FoodrequestController.php`:** removidas `actionUpdateAcceptedFoods`, `actionUpdateReceivedFoods`, as entradas correspondentes em `accessRules()`, os 6 métodos privados exclusivos do fluxo legado (`requireNhamToken`, `respondNham`, `discardStrayOutput`, `respondNhamSuccess`, `nhamContext`, `renderNhamError`) e os `use` não utilizados.
+- **`app/modules/foods/FoodsRoutes.php`:** removidas as constantes `FOODREQUEST_UPDATEACCEPTEDFOODS` e `FOODREQUEST_UPDATERECEIVEDFOODS`.
+- **`app/config/public-routes/foods.php` e `app/config/csrf-exempt.php`:** listas esvaziadas (`return [];`) com comentário registrando a migração para a API v1 (`R3-API-05`) e remoção no `R3-API-06`.
+- **`docker-compose.yml`:** removida a variável `FOODS_API_TOKEN_IN` (mantida `FOODS_API_TOKEN_OUT`, ainda usada em `FoodnoticeController`).
+- **Testes:**
+  - Removidos os testes acoplados exclusivamente às actions legadas (`FoodRequestsParityTest.php`, `FoodsGoldenMasterTest.php`, `FoodsKnownBugsTest.php`, `FoodsHttpServer.php`, `README.md` e os 13 snapshots em `tests/_data/foods/golden/*.json`).
+  - `tests/Api/Foods/FoodRequestsContractTest.php` desacoplado de `FoodsHttpServer::connectPdo()` e ampliado com validação do estado persistido no banco via `FoodsStateReader` (`food_request`, `food_request_item_accepted`, `food_request_item_received`).
+  - `tests/Integration/Shared/CsrfValidationTest.php` atualizado (`testTheRealExemptFileHasNoRetiredBrNhamEndpoints`) para garantir que `csrf-exempt.php` não isenta mais as rotas desligadas.
+
+### Gates executados
+- `npm run api:lint` → 0 erros, 0 avisos.
+- `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` nos arquivos legados alterados) → 0 diffs.
+- `phpstan/run-src.sh` (`max`, baseline zero) → `[OK] No errors`.
+- `phpstan.legacy.neon` (`FoodrequestController.php`, `FoodsRoutes.php`, `public-routes/foods.php`, `csrf-exempt.php`) → `[OK] No errors`.
+- `phpunit --testsuite Unit --filter Foods` → **102 tests, 224 assertions OK**.
+- `phpunit -c tests/Api/phpunit.xml` → **8 tests, 335 assertions OK**.
+- `phpunit --testsuite Integration --filter "CsrfValidationTest|AccessPolicyCoverageTest|ApiConfigTest"` → **32 tests, 134 assertions OK**.
+- `git grep` em `app/` e `docker-compose.yml` → zero referências executáveis a `updateAcceptedFoods`, `updateReceivedFoods` ou `FOODS_API_TOKEN_IN`.
+
+### Rollback
+- Reverter o PR de `task/R3-API-06` restaura as duas actions legadas, suas exceções em `public-routes/foods.php` e `csrf-exempt.php`, a env `FOODS_API_TOKEN_IN` e os testes de Golden Master/paridade.
