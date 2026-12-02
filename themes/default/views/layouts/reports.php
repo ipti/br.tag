@@ -65,9 +65,8 @@ $r = $imob = 0;
         <!-- Bootstrap -->
         <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/bootstrap.min.js"></script>
 
-        <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/common.js"></script>
-
-        <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/util.js?v=<?= TAG_VERSION ?>" ></script>
+        <!-- Ponte legada (R3-FRONT-04): no lugar de common.js e util.js, na mesma posição -->
+        <?= TFrontend::legacyBridgeTag() ?>
 
 
         <!-- Select2 Plugin -->
@@ -87,13 +86,8 @@ $r = $imob = 0;
 
         <script>
 //            var dirty = false;
-            $(document).ready(function(){
-                $(".select-search-off").select2({width: 'resolve',minimumResultsForSearch: -1});
-                $(".select-search-on").select2({width: 'resolve'});
-                $(".select-schools, .select-ComplementaryAT, .select-schools").select2({width: 'resolve', maximumSelectionSize: 6});
-                $(".select-disciplines").select2({width: 'resolve', maximumSelectionSize: 13});
-                $(".select-school").select2({dropdownCssClass: 'school-dropdown'});
-            });
+            // O select2 padrão (.select-search-off, .select-search-on, .select-schools, .select-disciplines e
+            // .select-school) é iniciado pela ponte legada (R3-FRONT-04); o bloco que repetia aqui foi removido.
 //
 //                $('a').click(function(event){
 //                    if(dirty){

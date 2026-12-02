@@ -1,0 +1,93 @@
+// Uma janela jsdom SEPARADA onde rodam, de verdade, o `themes/default/js/common.js` e o `util.js` (os arquivos que a
+// ponte substitui), para os testes compararem o legado com a ponte lado a lado. É outra janela de propósito: os dois
+// definem os mesmos nomes globais.
+//
+// O que a página faz e o jsdom não: o jQuery 1.12.4 vem como script clássico; os plugins do Bootstrap 2 e do select2 (que
+// o `common.js` chama) entram como funções que só devolvem o conjunto; e o `event.srcElement`, que o `common.js` usa e o
+// jQuery 1.12 só copia com o jQuery Migrate (carregado pelo layout, mas não aqui), é posto de volta à mão.
+import vm from 'node:vm';
+import { JSDOM } from 'jsdom';
+import jquerySource from 'jquery/dist/jquery.js?raw';
+import commonSource from '../../../themes/default/js/common.js?raw';
+import utilSource from '../../../themes/default/js/util.js?raw';
+
+/**
+ * @typedef {Window & typeof globalThis & { jQuery: JQueryStatic, $: JQueryStatic } & Record<string, any>} LegacyWindow
+ */
+
+/**
+ * @typedef {object} LegacyPage
+ * @property {LegacyWindow} window a janela
+ * @property {(code: string) => any} run avalia o código como um script clássico (as `const` e `let` do nível raiz
+ *   viram globais léxicas, como na página; o `eval` indireto da janela as prenderia ao próprio eval)
+ * @property {() => void} close fecha a janela
+ */
+
+/** Os plugins que o common.js e a ponte chamam e que o jsdom não carrega aqui. */
+const STUBBED_PLUGINS = ['modal', 'tooltip', 'popover', 'collapse', 'dropdown', 'tab', 'select2', 'sortable', 'mask'];
+
+/**
+ * Põe em `jq.fn` os plugins do Bootstrap 2, do select2 e do jQuery UI como funções que só devolvem o conjunto (ou a
+ * função dada em `overrides`), para o código rodar até o fim sem o plugin real.
+ *
+ * @param {JQueryStatic} jq
+ * @param {Record<string, (this: JQuery, ...args: any[]) => unknown>} [overrides]
+ * @returns {void}
+ */
+export function stubPlugins(jq, overrides = {}) {
+    const passthrough = /** @type {(this: JQuery) => JQuery} */ (
+        function () {
+            return this;
+        }
+    );
+    for (const name of STUBBED_PLUGINS) {
+        /** @type {any} */ (jq.fn)[name] = overrides[name] ?? passthrough;
+    }
+}
+
+/**
+ * Cria a janela, avalia o jQuery, os stubs, `util.js` e `common.js` (nessa ordem, como o layout) e espera o `ready`.
+ *
+ * @param {{ html?: string, withCommon?: boolean, plugins?: Record<string, (this: JQuery, ...args: any[]) => unknown> }} [options]
+ * @returns {Promise<LegacyPage>}
+ */
+export async function createLegacyWindow(options = {}) {
+    const { html = '', withCommon = true, plugins = {} } = options;
+    const dom = new JSDOM(`<!doctype html><html><body>${html}</body></html>`, {
+        runScripts: 'outside-only',
+        url: 'http://localhost/',
+        pretendToBeVisual: true,
+    });
+    const win = /** @type {LegacyWindow} */ (/** @type {unknown} */ (dom.window));
+
+    const context = dom.getInternalVMContext();
+    /**
+     * @param {string} code
+     * @returns {any}
+     */
+    const run = (code) => new vm.Script(code).runInContext(context);
+
+    run(jquerySource);
+    const jq = win.jQuery;
+    // O Migrate (1.4.1) devolve esta propriedade antiga do evento; o `common.js` lê `e.srcElement`.
+    /** @type {any} */ (jq.event).props.push('srcElement');
+
+    stubPlugins(jq, plugins);
+    /** @type {any} */ (jq).ui = { keyCode: { ENTER: 13 } };
+
+    run(utilSource);
+    if (withCommon) {
+        run(commonSource);
+    }
+    await new Promise((resolve) => {
+        if (win.document.readyState === 'complete') {
+            resolve(undefined);
+        } else {
+            win.addEventListener('load', () => resolve(undefined));
+        }
+    });
+    // Os `$(function)` do jQuery rodam no `ready`; um tique garante que terminaram.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    return { window: win, run, close: () => win.close() };
+}
