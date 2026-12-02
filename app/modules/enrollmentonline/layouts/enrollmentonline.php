@@ -3,7 +3,7 @@ $baseUrl = Yii::app()->theme->baseUrl;
 $themeUrl = Yii::app()->theme;
 $cs = Yii::app()->getClientScript();
 // Um único jQuery por página (R2-FRONT-04). Este layout não carregava jQuery: só chegava se um widget o registrasse, e os
-// scripts abaixo (jQuery UI, mask, Bootstrap, common.js) dependem dele. O Yii o coloca no <head> antes do <title>, ou
+// scripts abaixo (jQuery UI, mask, Bootstrap, a ponte legada) dependem dele. O Yii o coloca no <head> antes do <title>, ou
 // seja, antes deles. É o pacote `jquery` 1.12.4 (ver app/config/main.php), com o Migrate 1.4.1 no mesmo pacote.
 $cs->registerCoreScript('jquery');
 $cs->registerCssFile($baseUrl . '/css/bootstrap.min.css');
@@ -58,8 +58,8 @@ TFrontend::registerStyle('styles/main.scss');
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/bootstrap-datepicker.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/bootstrap-datepicker.pt-BR.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/vendor/bootstrap-datepicker-noconflict.js"></script>
-    <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/common.js?v=<?= TAG_VERSION ?>"></script>
-    <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/util.js?v=<?= TAG_VERSION ?>"></script>
+    <!-- Ponte legada (R3-FRONT-04): no lugar de common.js e util.js, na mesma posição -->
+    <?= TFrontend::legacyBridgeTag() ?>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/select2.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/select2-locale-pt-BR.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/jquery/jquery.qrcode.min.js"

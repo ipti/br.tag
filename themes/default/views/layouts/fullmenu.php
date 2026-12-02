@@ -305,8 +305,8 @@ for ($i = 0; $i < count($years); $i++) {
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/bootstrap-datepicker.pt-BR.min.js"></script>
     <!-- O noConflict devolve o $.fn.datepicker do jQuery UI e entrega o do bootstrap-datepicker como bsDatepicker -->
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/vendor/bootstrap-datepicker-noconflict.js"></script>
-    <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/common.js?v=<?= TAG_VERSION?>"></script>
-    <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/util.js?v=<?= TAG_VERSION?>"></script>
+    <!-- Ponte legada (R3-FRONT-04): no lugar de common.js e util.js, na mesma posição -->
+    <?= TFrontend::legacyBridgeTag() ?>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/select2.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/select2-locale-pt-BR.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/jquery/jquery.qrcode.min.js"

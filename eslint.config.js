@@ -1,7 +1,7 @@
 // ESLint (flat config) do TAG, com duas políticas (plano, seção 7, F1 "Qualidade"):
 //
 //  1. frontend/ (código novo): regras estritas. Qualquer violação falha o CI.
-//  2. JS legado (js/, themes/default/js/{common,util}.js, app/modules/*/resources): as violações que existem hoje
+//  2. JS legado (js/, app/modules/*/resources): as violações que existem hoje
 //     ficam CONGELADAS em eslint-suppressions.json (bulk suppressions do ESLint). Uma violação NOVA falha o CI.
 //     O legado não é reformatado nem corrigido aqui.
 //
@@ -16,7 +16,7 @@ import noUnsanitized from 'eslint-plugin-no-unsanitized';
 import globals from 'globals';
 
 const FRONTEND = ['frontend/**/*.js'];
-const LEGACY = ['js/**/*.js', 'themes/default/js/common.js', 'themes/default/js/util.js', 'app/modules/*/resources/**/*.js'];
+const LEGACY = ['js/**/*.js', 'app/modules/*/resources/**/*.js'];
 const NODE_FILES = ['vite.config.js', 'vite.bridge.config.js', 'vitest.config.js', 'eslint.config.js', 'scripts/**/*.mjs'];
 const TEST_FILES = ['frontend/test/**/*.js', 'frontend/**/*.test.js'];
 

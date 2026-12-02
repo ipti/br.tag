@@ -1,7 +1,7 @@
 // Carrega o `themes/default/js/util.js` REAL no jsdom para os testes de caracterização rodarem o código antigo e o novo
 // lado a lado. O arquivo é lido como texto (`?raw`) e avaliado no escopo global, como o navegador faz com um
 // `<script>` clássico: as `function` e as `var` do arquivo viram propriedades de `window`.
-import utilSource from '../../../themes/default/js/util.js?raw';
+import utilSource from '../../legacy-bridge/testing/legacy/util.legacy.txt?raw';
 
 /**
  * Qualquer função do `util.js`: o legado não tem tipos.

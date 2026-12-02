@@ -8,7 +8,7 @@ ser ligado (R3-SEC-02). Gerado a partir do código em 2026-12-01; releia com os 
 | Origem | Como envia o token | Cobre |
 |---|---|---|
 | `CHtml::beginForm`, `CActiveForm` | O Yii acrescenta o campo `YII_CSRF_TOKEN` sozinho (a validação está ligada em `main.php`) | Todos os formulários feitos com os helpers do Yii |
-| `$.ajax`, `$.post`, `$.getJSON` do jQuery | `$.ajaxPrefilter` do `themes/default/js/common.js` lê o `<meta name="csrf-token">` e manda o header `X-CSRF-Token`, em métodos fora de GET, HEAD e OPTIONS e só no mesmo domínio | Todas as páginas que carregam o `common.js` (`fullmenu`, `reports`, enrollmentonline). Os layouts `reportsclean` e `login` têm o `<meta>` mas **não** carregam o `common.js`: um `$.ajax` ali não leva o token |
+| `$.ajax`, `$.post`, `$.getJSON` do jQuery | `$.ajaxPrefilter` da ponte legada (`frontend/legacy-bridge/ajax.js`, que desde o R3-FRONT-04 ocupa o lugar do `common.js` nos layouts) lê o `<meta name="csrf-token">` (via `core/config.js`) e manda o header `X-CSRF-Token`, em métodos fora de GET, HEAD e OPTIONS e só no mesmo domínio | Todas as páginas que carregam a ponte (`fullmenu`, `reports`, enrollmentonline). Os layouts `reportsclean` e `login` têm o `<meta>` mas **não** carregam a ponte: um `$.ajax` ali não leva o token |
 | `<form>` escrito à mão, `fetch`, `XMLHttpRequest`, `sendBeacon` | **Todos os 44 `<form method="post">` isolados (`R2-SEC-03` e `R2-SEC-06`) e as 2 chamadas `fetch`/`XMLHttpRequest` POST (`R2-SEC-04`) já enviam o token.** `CsrfFormsTest` impede regressão de novos `<form method="post">` sem token | — |
 
 O `TagHttpRequest` aceita o token no corpo (`YII_CSRF_TOKEN`) ou no header `X-CSRF-Token`. Em modo `log` (padrão) a requisição sem token
