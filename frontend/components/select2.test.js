@@ -1,6 +1,6 @@
 import $ from 'jquery';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import commonSource from '../../themes/default/js/common.js?raw';
+import commonSource from '../legacy-bridge/testing/legacy/common.legacy.txt?raw';
 import { DEFAULT_SELECT2_MAJOR, SELECT2_PRESETS, buildSelect2Options, initSelect2 } from './select2.js';
 import { loadPlugins } from './testing/plugins.js';
 

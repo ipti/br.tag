@@ -8,9 +8,6 @@
     }
   },
   "app/modules/calendar/resources/common/js/calendar.js": {
-    "no-jquery/no-parse-json": {
-      "count": 1
-    },
     "no-restricted-syntax": {
       "count": 22
     }
@@ -913,40 +910,6 @@
       "count": 1
     },
     "no-jquery/no-ready-shorthand": {
-      "count": 1
-    }
-  },
-  "themes/default/js/common.js": {
-    "no-jquery/no-bind": {
-      "count": 2
-    },
-    "no-jquery/no-event-shorthand": {
-      "count": 7
-    },
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
-    },
-    "no-jquery/no-size": {
-      "count": 6
-    },
-    "no-jquery/no-sizzle": {
-      "count": 4
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "themes/default/js/util.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 1
-    },
-    "no-jquery/no-parse-json": {
-      "count": 4
-    },
-    "no-restricted-syntax": {
-      "count": 7
-    },
-    "no-unsanitized/property": {
       "count": 1
     }
   }

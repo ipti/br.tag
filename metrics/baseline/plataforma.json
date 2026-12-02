@@ -4,15 +4,6 @@
             "js_toplevel": 2,
             "route_literal": 1
         },
-        "themes/default/js/common.js": {
-            "jquery_legacy": 6,
-            "js_toplevel": 2
-        },
-        "themes/default/js/util.js": {
-            "jquery_legacy": 8,
-            "js_toplevel": 61,
-            "route_literal": 5
-        },
         "themes/default/views/layouts/_session_timer.php": {
             "inline_script": 1,
             "js_toplevel": 3
@@ -24,7 +15,8 @@
             "inline_handler": 2,
             "inline_script": 2,
             "inline_style": 9,
-            "js_toplevel": 1
+            "js_toplevel": 1,
+            "register_script_file": 1
         },
         "themes/default/views/layouts/login.php": {
             "inline_script": 2,
@@ -34,7 +26,7 @@
             "dialogs": 1,
             "inline_script": 1,
             "js_toplevel": 1,
-            "register_script_file": 2
+            "register_script_file": 1
         },
         "themes/default/views/layouts/resultsmanagement.php": {
             "bs2_innerLR": 1,
@@ -53,9 +45,9 @@
         "inline_handler": 2,
         "inline_script": 7,
         "inline_style": 9,
-        "jquery_legacy": 14,
-        "js_toplevel": 72,
+        "jquery_legacy": 0,
+        "js_toplevel": 9,
         "register_script_file": 2,
-        "route_literal": 6
+        "route_literal": 1
     }
 }

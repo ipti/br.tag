@@ -9,8 +9,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && vite build -c vite.bridge.config.js",
-    "lint": "eslint --pass-on-unpruned-suppressions frontend vite.config.js vite.bridge.config.js vitest.config.js eslint.config.js scripts js themes/default/js/common.js themes/default/js/util.js \"app/modules/*/resources/**/*.js\"",
-    "lint:prune": "eslint --prune-suppressions frontend vite.config.js vite.bridge.config.js vitest.config.js eslint.config.js scripts js themes/default/js/common.js themes/default/js/util.js \"app/modules/*/resources/**/*.js\"",
+    "lint": "eslint --pass-on-unpruned-suppressions frontend vite.config.js vite.bridge.config.js vitest.config.js eslint.config.js scripts js \"app/modules/*/resources/**/*.js\"",
+    "lint:prune": "eslint --prune-suppressions frontend vite.config.js vite.bridge.config.js vitest.config.js eslint.config.js scripts js \"app/modules/*/resources/**/*.js\"",
     "format": "prettier --write frontend",
     "format:check": "prettier --check frontend",
     "typecheck": "tsc -p tsconfig.json",

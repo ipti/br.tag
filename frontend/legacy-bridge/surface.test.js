@@ -1,7 +1,7 @@
 import { parse } from 'acorn';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import commonSource from '../../themes/default/js/common.js?raw';
-import utilSource from '../../themes/default/js/util.js?raw';
+import commonSource from './testing/legacy/common.legacy.txt?raw';
+import utilSource from './testing/legacy/util.legacy.txt?raw';
 import { LEGACY_GLOBALS, createTagApi, installLegacyBridge } from './install.js';
 import $ from 'jquery';
 import { createLegacyWindow, stubPlugins } from './testing/legacy-window.js';

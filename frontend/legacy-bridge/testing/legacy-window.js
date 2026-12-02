@@ -1,5 +1,5 @@
-// Uma janela jsdom SEPARADA onde rodam, de verdade, o `themes/default/js/common.js` e o `util.js` (os arquivos que a
-// ponte substitui), para os testes compararem o legado com a ponte lado a lado. É outra janela de propósito: os dois
+// Uma janela jsdom SEPARADA onde rodam, de verdade, o `common.js` e o `util.js` antigos (as cópias congeladas em
+// `./legacy/`, que a ponte substituiu nos layouts), para os testes compararem o legado com a ponte lado a lado. É outra janela de propósito: os dois
 // definem os mesmos nomes globais.
 //
 // O que a página faz e o jsdom não: o jQuery 1.12.4 vem como script clássico; os plugins do Bootstrap 2 e do select2 (que
@@ -7,8 +7,8 @@
 // jQuery 1.12 só copia com o jQuery Migrate (carregado pelo layout, mas não aqui), é posto de volta à mão.
 import { JSDOM } from 'jsdom';
 import jquerySource from 'jquery/dist/jquery.js?raw';
-import commonSource from '../../../themes/default/js/common.js?raw';
-import utilSource from '../../../themes/default/js/util.js?raw';
+import commonSource from './legacy/common.legacy.txt?raw';
+import utilSource from './legacy/util.legacy.txt?raw';
 
 /**
  * @typedef {Window & typeof globalThis & { jQuery: JQueryStatic, $: JQueryStatic } & Record<string, any>} LegacyWindow

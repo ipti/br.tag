@@ -23,9 +23,15 @@ write_scope:
   - package-lock.json
   - docs/arquitetura/csrf-inventario.md
   - tests/e2e/**
-read_only:
+  # Passo 7 (apagar common.js e util.js, aprovado pelo usuário em 2026-12-01) e o que ele arrasta:
   - themes/default/js/common.js
   - themes/default/js/util.js
+  - frontend/validators/testing/legacy-util.js
+  - frontend/components/select2.test.js
+  - eslint.config.js
+  - eslint-suppressions.json
+  - metrics/baseline/plataforma.json
+read_only:
   - frontend/core/**
   - frontend/ui/**
   - frontend/validators/**
@@ -103,7 +109,7 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 - Layouts: `fullmenu.php`, `reports.php` e `enrollmentonline.php` trocam as duas tags (`common.js` e `util.js`) por `TFrontend::legacyBridgeTag()`, na mesma posição. `reports.php` também perde o bloco de select2 que repetia o do `common.js` (pedido registrado: remover os dois juntos) e a cópia do `$('*').keypress` do ENTER (sem isso a regra nova não valia nas páginas desse layout: o e2e pegou).
 - `tests/e2e/specs/legacy-bridge.spec.ts`: nos três layouts confere a ponte carregada (e `common.js`/`util.js` fora), os `typeof` dos globais, o `window.TAG`, o `X-CSRF-Token` num `$.post` (e a ausência num `$.getJSON`) e o ENTER (input de formulário não envia; textarea aceita quebra de linha).
 - `package.json`/`package-lock.json`: `acorn` como devDependency (já vinha de transitiva; o teste de superfície lê os nomes do `util.js`/`common.js` com ele). `docs/arquitetura/csrf-inventario.md`: o prefilter agora é da ponte. Os dois arquivos entraram no `write_scope` deste card.
-- **Não feito (passo 7):** `common.js` e `util.js` **não foram apagados**; ver "Para a aprovação humana".
+- **Passo 7 (aprovado pelo usuário em 2026-12-01): `themes/default/js/common.js` e `util.js` foram APAGADOS.** Cópias congeladas, byte a byte, em `frontend/legacy-bridge/testing/legacy/` (`common.legacy.txt`, `util.legacy.txt` e um README): são o oráculo dos testes da ponte, dos validators (`frontend/validators/testing/legacy-util.js`) e dos presets de select2 (`select2.test.js`), que passaram a lê-las. A extensão `.txt` mantém ESLint, Prettier, `tsc` e a catraca longe delas. Arrastou: `package.json` (scripts `lint`/`lint:prune` sem os dois caminhos), `eslint.config.js` (glob do legado), `eslint-suppressions.json` (as 37 linhas dos dois arquivos, por `npm run lint:prune`) e `metrics/baseline/plataforma.json` (regerado com `scripts/frontend-metrics --out`: `jquery_legacy` 14→0, `js_toplevel` 72→9, `route_literal` 6→1, exatamente o que os dois arquivos somavam). Esses arquivos entraram no `write_scope`.
 
 ### Como foi provado
 - **Superfície:** o acorn lê os nomes do nível raiz de `util.js` e `common.js` (65: 63 expostos e `origin`/`pathname` de fora); para cada um, o `typeof` da ponte é igual ao do legado avaliado como script clássico numa janela jsdom separada. Outro teste garante que a ponte **não cria nenhum outro global** (só os 62, o `TAG` e o `isOpen`).
@@ -131,8 +137,8 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 - **`build.target`:** `chrome87`, `edge88`, `firefox78`, `safari13` (o mesmo piso do CSS); não há dado de navegador (GA4) no repositório. A ponte pesa 67,6 kB (25,9 kB gzip), com DOMPurify, validators e componentes.
 - Em `reports.php` o select2 era iniciado DUAS vezes (pelo `common.js` e pelo bloco inline); a segunda chamada caía no container `div#s2id_*` e lançava "query function not defined". Tirar o bloco inline é um ganho sem efeito visível.
 
-### Para a aprovação humana (passo 7: apagar `common.js` e `util.js`)
-Não apaguei. Os testes de superfície, de diferença e o harness usam os dois arquivos como **oráculo** (`?raw`), e o `select2.test.js` do R3-FRONT-03 executa o `common.js`; além disso, `eslint-suppressions.json` e `tests/_data/frontend-metrics/expected.json` os citam. Se for apagar, o caminho é mover cópias congeladas para `frontend/legacy-bridge/testing/legacy/` (para os testes continuarem comparando) e ajustar essas referências.
+### Referências que ficaram (fora do `write_scope` ou proibidas)
+Comentários que ainda dizem "o prefilter do `common.js`": `app/config/main.php:180` (em `forbidden`), `app/src/Shared/Infrastructure/Yii/TagHttpRequest.php:34`, `app/modules/courseplan/resources/_initialization.js:531` e `app/modules/grades/views/default/batchclose.php:35`. Só comentário, sem efeito; trocar por "a ponte legada" quando alguém tocar nesses arquivos.
 
 ### Pendências e issues sugeridas
 - `reports.php` ainda repete na `<script>` inline o `[id2='school']` (envia o formulário duas vezes) e o botão do menu (`bagaca`, que alterna a margem em paralelo com o `isOpen`): já era assim; ficaram porque o card só pediu o select2.
@@ -157,4 +163,4 @@ Não apaguei. Os testes de superfície, de diferença e o harness usam os dois a
 - O `common.js` foi avaliado com o `event.srcElement` posto de volta à mão (o Migrate 1.4.1 faz isso na página).
 
 ### Riscos
-Alto, por ser um script que roda em todas as páginas dos três layouts. Mitigação: o mesmo nome, o mesmo `typeof` e o mesmo DOM do legado (provados contra o legado real, em jsdom e em Chromium), os dois arquivos legados mantidos e o rollback em um commit (voltar as três tags nos layouts).
+Alto, por ser um script que roda em todas as páginas dos três layouts. Mitigação: o mesmo nome, o mesmo `typeof` e o mesmo DOM do legado (provados contra o legado real, em jsdom e em Chromium, antes de apagar os arquivos) e o rollback em um `git revert` (volta as três tags dos layouts e os dois arquivos).

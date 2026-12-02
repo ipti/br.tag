@@ -1,5 +1,5 @@
-// Build da ponte legada (R3-FRONT-04): um script CLÁSSICO (IIFE, sem import/export) que ocupa nos layouts o lugar de
-// themes/default/js/common.js e util.js. Roda numa página que carrega jQuery, jQuery UI, jquery.mask e bootstrap.js como
+// Build da ponte legada (R3-FRONT-04): um script CLÁSSICO (IIFE, sem import/export) que ocupa nos layouts o lugar dos
+// antigos themes/default/js/common.js e util.js (cópias congeladas em frontend/legacy-bridge/testing/legacy/). Roda numa página que carrega jQuery, jQuery UI, jquery.mask e bootstrap.js como
 // scripts normais, e expõe os mesmos nomes globais dos dois arquivos mais o window.TAG (frontend/legacy-bridge/).
 //
 // O jQuery NÃO entra no pacote: o alias `jquery` aponta para frontend/vendor/jquery-global.js, que devolve
