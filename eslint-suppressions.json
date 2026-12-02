@@ -640,11 +640,6 @@
       "count": 1
     }
   },
-  "js/datatables/init.js": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "js/enrollment/form/_initialization.js": {
     "no-alert": {
       "count": 3
