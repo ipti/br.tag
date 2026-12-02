@@ -87,7 +87,6 @@ TFrontend::registerStyle('styles/main.scss');
 // Menu lateral, submenus, imprimir e sino de notificações (R3-FRONT-05), que antes vinham de dois scripts soltos em
 // js/. Módulo ES, executa deferido.
 TFrontend::registerEntry('entries/app.js');
-$cs->registerCssFile(Yii::app()->baseUrl . '/sass/css/notifications.css?v=' . TAG_VERSION);
 
 ?>
 <!DOCTYPE html>

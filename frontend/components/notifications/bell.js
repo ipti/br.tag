@@ -5,8 +5,9 @@ import { INBOX_INDEX, INBOX_MARKREAD, INBOX_RECENT, INBOX_UNREADCOUNT, url } fro
 
 // Sino de notificações do `fullmenu`: contador, lista dos recentes e "marcar como lida". Porte de
 // `js/notifications/notifications.js` sobre `core/http` e as rotas geradas, com o HTML montado pela tag `html`
-// (que escapa tudo, inclusive o `id` do `data-id`, que o legado não escapava). Classes, estrutura e as cores por tipo
-// (ainda inline, mover para o SCSS é da F5) são as do legado.
+// (que escapa tudo, inclusive o `id` do `data-id`, que o legado não escapava). Classes e estrutura são as do legado; a
+// cor da borda por tipo e os espaçamentos do "Carregando..." e do "Nenhuma notificação" saíram dos estilos inline e
+// vivem em `sass/scss/components/_notifications.scss` (issue #1330).
 
 /** Intervalo do polling do contador, em milissegundos. */
 export const POLL_INTERVAL = 60000;
@@ -14,13 +15,8 @@ export const POLL_INTERVAL = 60000;
 /** Acima disso o contador mostra "99+". */
 const BADGE_LIMIT = 99;
 
-/** Cor da borda esquerda de cada tipo de notificação (`info` é o padrão). */
-const TYPE_COLORS = Object.freeze({
-    info: '#3498db',
-    warning: '#f39c12',
-    error: '#e74c3c',
-    success: '#2ecc71',
-});
+/** Tipos de notificação com classe própria (`notif-dropdown-item--<tipo>`); `info` é o padrão. */
+const ITEM_TYPES = Object.freeze(['info', 'warning', 'error', 'success']);
 
 /**
  * @typedef {object} NotificationItem
@@ -40,12 +36,10 @@ const TYPE_COLORS = Object.freeze({
 
 /**
  * @param {string | undefined} type
- * @returns {string}
+ * @returns {string} a classe do tipo (tipo desconhecido, ou nome herdado como `constructor`, cai em `info`)
  */
-function typeColor(type) {
-    return type !== undefined && Object.hasOwn(TYPE_COLORS, type)
-        ? TYPE_COLORS[/** @type {keyof typeof TYPE_COLORS} */ (type)]
-        : TYPE_COLORS.info;
+function typeClass(type) {
+    return `notif-dropdown-item--${type !== undefined && ITEM_TYPES.includes(type) ? type : 'info'}`;
 }
 
 /**
@@ -99,13 +93,13 @@ function asPayload(data) {
  * @returns {string}
  */
 function renderItem(item) {
-    const color = typeColor(item.type);
+    const typeModifier = typeClass(item.type);
     const unreadClass = item.is_read ? '' : 'notif-dropdown-item--unread';
     // prettier-ignore
     const markRead = item.is_read ? '' : html`<a href="#" class="js-notif-mark-read" data-id="${item.id}">Marcar como lida</a>`;
 
     // prettier-ignore
-    return html`<div class="notif-dropdown-item ${unreadClass}" style="border-left-color: ${color};"><div class="notif-dropdown-item__title">${item.title ?? ''}</div><div class="notif-dropdown-item__body">${item.body ?? ''}</div><div class="notif-dropdown-item__meta"><span>${formatDate(item.created_at)}</span>${raw(markRead)}</div></div>`;
+    return html`<div class="notif-dropdown-item ${unreadClass} ${typeModifier}"><div class="notif-dropdown-item__title">${item.title ?? ''}</div><div class="notif-dropdown-item__body">${item.body ?? ''}</div><div class="notif-dropdown-item__meta"><span>${formatDate(item.created_at)}</span>${raw(markRead)}</div></div>`;
 }
 
 /**
@@ -124,7 +118,7 @@ export function renderDropdown(data) {
     // prettier-ignore
     const header = html`<div class="notif-dropdown-header"><strong>Notificações</strong>${raw(badge)}</div>`;
     // prettier-ignore
-    const empty = html`<div style="padding: 32px; text-align: center; color: #888;"><i class="fa fa-bell-slash" style="font-size: 24px; display: block; margin-bottom: 8px;"></i>Nenhuma notificação</div>`;
+    const empty = html`<div class="notif-dropdown-state"><i class="fa fa-bell-slash notif-dropdown-state__icon"></i>Nenhuma notificação</div>`;
     const list = items.length === 0 ? empty : items.map(renderItem).join('');
     // prettier-ignore
     const footer = html`<div class="notif-dropdown-footer"><a href="${url(INBOX_INDEX)}">Ver todas as notificações</a></div>`;
@@ -175,7 +169,7 @@ export function initNotificationBell() {
 
     const openDropdown = () => {
         // prettier-ignore
-        $dropdown.html(html`<div style="padding: 24px; text-align: center; color: #888;"><i class="fa fa-spinner fa-spin"></i> Carregando...</div>`);
+        $dropdown.html(html`<div class="notif-dropdown-state notif-dropdown-state--loading"><i class="fa fa-spinner fa-spin"></i> Carregando...</div>`);
         $dropdown.show();
         isOpen = true;
 
