@@ -47,6 +47,6 @@
   },
   "dependencies": {
     "dompurify": "3.5.0",
-    "quill": "2.0.3"
+    "quill": "2.0.2"
   }
 }
