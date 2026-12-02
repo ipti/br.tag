@@ -260,7 +260,7 @@ EOD;
                 ->createCommand('SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = :db')
                 ->queryScalar([':db' => $database]);
             if (!is_string($found) || strcasecmp($found, $database) !== 0) {
-                throw new RuntimeException("Banco de dados do tenant não encontrado: {$database}");
+                throw new CDbException("Banco de dados do tenant não encontrado: {$database}");
             }
         } finally {
             $serverConnection->setActive(false);

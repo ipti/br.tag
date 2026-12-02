@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tag\Shared\Auth\ApiClient\ApiClientManager;
 use Tag\Shared\Auth\ApiClient\Infrastructure\Yii\YiiApiClientRepository;
+use Tag\Shared\Auth\AuthStorageException;
 use Tag\Shared\Auth\Jwt\KeyRing;
 use Tag\Shared\Auth\RefreshToken\Infrastructure\Yii\YiiRefreshTokenRepository;
 use Tag\Shared\Auth\RefreshToken\RefreshTokenService;
@@ -130,6 +131,36 @@ final class ApiAuthMigrationAndRepositoriesTest extends TestCase
         $this->expectException(AccessDeniedException::class);
         $this->expectExceptionCode(401);
         $service->rotate($second->rawToken, 'TEST');
+    }
+
+    public function testYiiRefreshTokenRotateRefusesRunningInsideOuterTransaction(): void
+    {
+        $this->ensureMigrationApplied();
+        $db = $this->db();
+
+        $passwordHash = password_hash('senha-outer-tx', PASSWORD_BCRYPT, ['cost' => 10]);
+        $userId = $this->insertUser('Usuario Outer Tx', 'refresh_outer_tx', $passwordHash, 1);
+
+        $clock = new FixedClock('2026-12-01T10:30:00+00:00');
+        $ring = new KeyRing(['k1' => str_repeat('b', 32)], 'k1');
+        $service = new RefreshTokenService(
+            new YiiRefreshTokenRepository(),
+            new YiiTransactionManager(),
+            $ring,
+            $clock,
+        );
+
+        $issued = $service->issue($userId, $passwordHash, 'TEST');
+        $outer = $db->beginTransaction();
+
+        try {
+            $this->expectException(AuthStorageException::class);
+            $service->rotate($issued->rawToken, 'TEST');
+        } finally {
+            if ($outer->getActive()) {
+                $outer->rollback();
+            }
+        }
     }
 
     public function testApiClientManagerCreatesListsAndRevokesClientAndServiceUser(): void

@@ -9,6 +9,7 @@ use DateTimeZone;
 use InvalidArgumentException;
 use Psr\Clock\ClockInterface;
 use Ramsey\Uuid\Uuid;
+use Tag\Shared\Auth\AuthStorageException;
 use Tag\Shared\Auth\Jwt\KeyRing;
 use Tag\Shared\Db\TransactionManager;
 use Tag\Shared\Exception\AccessDeniedException;
@@ -62,25 +63,21 @@ final class RefreshTokenService
 
         $now = $this->nowUtc();
         $rawToken = bin2hex(random_bytes(32));
-        $tokenHash = hash('sha256', $rawToken);
-        $familyId = Uuid::uuid4()->toString();
-        $idleExpiresAt = $now->modify('+' . $this->idleTtlDays . ' days');
-        $absoluteExpiresAt = $now->modify('+' . $this->absoluteTtlDays . ' days');
-        $fingerprint = $this->keyRing->credentialFingerprint($passwordHash, $tenant);
+        $newToken = new NewRefreshToken(
+            tokenHash: hash('sha256', $rawToken),
+            familyId: Uuid::uuid4()->toString(),
+            userId: $userId,
+            sessionId: $sid,
+            school: $cleanSchool,
+            year: $cleanYear,
+            createdAt: $now,
+            idleExpiresAt: $now->modify('+' . $this->idleTtlDays . ' days'),
+            absoluteExpiresAt: $now->modify('+' . $this->absoluteTtlDays . ' days'),
+            credentialFingerprint: $this->keyRing->credentialFingerprint($passwordHash, $tenant),
+        );
 
         $record = $this->transactions->transactional(
-            fn (): RefreshTokenRecord => $this->repository->insert(
-                tokenHash: $tokenHash,
-                familyId: $familyId,
-                userId: $userId,
-                sessionId: $sid,
-                school: $cleanSchool,
-                year: $cleanYear,
-                createdAt: $now,
-                idleExpiresAt: $idleExpiresAt,
-                absoluteExpiresAt: $absoluteExpiresAt,
-                credentialFingerprint: $fingerprint,
-            ),
+            fn (): RefreshTokenRecord => $this->repository->insert($newToken),
         );
 
         return new IssuedRefreshToken($rawToken, $record);
@@ -108,68 +105,18 @@ final class RefreshTokenService
         $cleanOverrideSchool = $this->validateOptionalSchool($overrideSchool);
         $cleanOverrideYear = $this->validateOptionalYear($overrideYear);
 
+        if ($this->repository->hasActiveTransaction()) {
+            throw new AuthStorageException(
+                'RefreshTokenService::rotate() não pode ser executado dentro de uma transação externa ativa, pois um rollback do chamador desfaria a revogação de segurança da família.',
+            );
+        }
+
         $tokenHash = hash('sha256', $trimmed);
         $now = $this->nowUtc();
 
-        $outcome = $this->transactions->transactional(function () use ($tokenHash, $tenant, $now, $cleanOverrideSchool, $cleanOverrideYear): array {
-            $record = $this->repository->findByTokenHashForUpdate($tokenHash);
-            if ($record === null) {
-                return ['issued' => null, 'error' => 'Refresh token inválido.'];
-            }
-
-            if ($record->usedAt !== null || $record->replacedById !== null) {
-                $this->repository->revokeFamily($record->familyId, $now);
-
-                return ['issued' => null, 'error' => 'Refresh token reutilizado; família revogada.'];
-            }
-
-            if ($record->revokedAt !== null) {
-                return ['issued' => null, 'error' => 'Refresh token revogado.'];
-            }
-
-            if ($now >= $record->idleExpiresAt || $now >= $record->absoluteExpiresAt) {
-                $this->repository->revokeFamily($record->familyId, $now);
-
-                return ['issued' => null, 'error' => 'Refresh token expirado.'];
-            }
-
-            $userState = $this->repository->findUserCredentialState($record->userId);
-            if (
-                $userState === null
-                || !$userState->active
-                || !$this->keyRing->verifyCredentialFingerprint($record->credentialFingerprint, $userState->passwordHash, $tenant)
-            ) {
-                $this->repository->revokeFamily($record->familyId, $now);
-
-                return ['issued' => null, 'error' => 'Credenciais revogadas ou usuário inativo.'];
-            }
-
-            $nextRawToken = bin2hex(random_bytes(32));
-            $nextHash = hash('sha256', $nextRawToken);
-            $candidateIdle = $now->modify('+' . $this->idleTtlDays . ' days');
-            $nextIdleExpiresAt = $candidateIdle < $record->absoluteExpiresAt ? $candidateIdle : $record->absoluteExpiresAt;
-            $nextFingerprint = $this->keyRing->credentialFingerprint($userState->passwordHash, $tenant);
-
-            $nextRecord = $this->repository->insert(
-                tokenHash: $nextHash,
-                familyId: $record->familyId,
-                userId: $record->userId,
-                sessionId: $record->sessionId,
-                school: $cleanOverrideSchool ?? $record->school,
-                year: $cleanOverrideYear ?? $record->year,
-                createdAt: $now,
-                idleExpiresAt: $nextIdleExpiresAt,
-                absoluteExpiresAt: $record->absoluteExpiresAt,
-                credentialFingerprint: $nextFingerprint,
-            );
-
-            $this->repository->markUsedAndReplaced($record->id, $now, $nextRecord->id);
-
-            return [
-                'issued' => new IssuedRefreshToken($nextRawToken, $nextRecord),
-                'error' => null,
-            ];
-        });
+        $outcome = $this->transactions->transactional(
+            fn (): array => $this->rotateInsideTransaction($tokenHash, $tenant, $now, $cleanOverrideSchool, $cleanOverrideYear),
+        );
 
         if ($outcome['issued'] === null) {
             throw new AccessDeniedException($outcome['error'], 401);
@@ -189,6 +136,94 @@ final class RefreshTokenService
         $this->transactions->transactional(function () use ($trimmed, $now): void {
             $this->repository->revokeFamily($trimmed, $now);
         });
+    }
+
+    /**
+     * @return array{issued: IssuedRefreshToken, error: null}|array{issued: null, error: string}
+     */
+    private function rotateInsideTransaction(
+        string $tokenHash,
+        string $tenant,
+        DateTimeImmutable $now,
+        ?string $overrideSchool,
+        ?int $overrideYear,
+    ): array {
+        $record = $this->repository->findByTokenHashForUpdate($tokenHash);
+        if ($record === null) {
+            return ['issued' => null, 'error' => 'Refresh token inválido.'];
+        }
+
+        $rejection = $this->checkRecordEligibility($record, $now);
+        $userState = $rejection === null ? $this->repository->findUserCredentialState($record->userId) : null;
+        if ($rejection === null && !$this->isUserCredentialValid($userState, $record->credentialFingerprint, $tenant)) {
+            $this->repository->revokeFamily($record->familyId, $now);
+            $rejection = 'Credenciais revogadas ou usuário inativo.';
+        }
+
+        if ($rejection !== null) {
+            return ['issued' => null, 'error' => $rejection];
+        }
+
+        return [
+            'issued' => $this->issueReplacement($record, $userState->passwordHash, $tenant, $now, $overrideSchool, $overrideYear),
+            'error' => null,
+        ];
+    }
+
+    private function checkRecordEligibility(RefreshTokenRecord $record, DateTimeImmutable $now): ?string
+    {
+        $error = null;
+        if ($record->usedAt !== null || $record->replacedById !== null) {
+            $this->repository->revokeFamily($record->familyId, $now);
+            $error = 'Refresh token reutilizado; família revogada.';
+        } elseif ($record->revokedAt !== null) {
+            $error = 'Refresh token revogado.';
+        } elseif ($now >= $record->idleExpiresAt || $now >= $record->absoluteExpiresAt) {
+            $this->repository->revokeFamily($record->familyId, $now);
+            $error = 'Refresh token expirado.';
+        }
+
+        return $error;
+    }
+
+    /**
+     * @phpstan-assert-if-true UserCredentialState $userState
+     */
+    private function isUserCredentialValid(?UserCredentialState $userState, string $fingerprint, string $tenant): bool
+    {
+        return $userState !== null
+            && $userState->active
+            && $this->keyRing->verifyCredentialFingerprint($fingerprint, $userState->passwordHash, $tenant);
+    }
+
+    private function issueReplacement(
+        RefreshTokenRecord $record,
+        string $passwordHash,
+        string $tenant,
+        DateTimeImmutable $now,
+        ?string $overrideSchool,
+        ?int $overrideYear,
+    ): IssuedRefreshToken {
+        $nextRawToken = bin2hex(random_bytes(32));
+        $candidateIdle = $now->modify('+' . $this->idleTtlDays . ' days');
+        $nextIdleExpiresAt = $candidateIdle < $record->absoluteExpiresAt ? $candidateIdle : $record->absoluteExpiresAt;
+
+        $nextRecord = $this->repository->insert(new NewRefreshToken(
+            tokenHash: hash('sha256', $nextRawToken),
+            familyId: $record->familyId,
+            userId: $record->userId,
+            sessionId: $record->sessionId,
+            school: $overrideSchool ?? $record->school,
+            year: $overrideYear ?? $record->year,
+            createdAt: $now,
+            idleExpiresAt: $nextIdleExpiresAt,
+            absoluteExpiresAt: $record->absoluteExpiresAt,
+            credentialFingerprint: $this->keyRing->credentialFingerprint($passwordHash, $tenant),
+        ));
+
+        $this->repository->markUsedAndReplaced($record->id, $now, $nextRecord->id);
+
+        return new IssuedRefreshToken($nextRawToken, $nextRecord);
     }
 
     private function nowUtc(): DateTimeImmutable

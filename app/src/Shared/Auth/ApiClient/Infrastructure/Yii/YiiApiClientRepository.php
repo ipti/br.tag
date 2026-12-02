@@ -6,14 +6,12 @@ namespace Tag\Shared\Auth\ApiClient\Infrastructure\Yii;
 
 use CDbConnection;
 use DateTimeImmutable;
-use DateTimeZone;
-use RuntimeException;
 use Tag\Shared\Auth\ApiClient\ApiClientRepository;
 use Tag\Shared\Auth\ApiClient\ApiClientSummary;
+use Tag\Shared\Auth\SqlRowMapper;
 use Yii;
 
 use function is_array;
-use function is_int;
 use function is_string;
 use function json_decode;
 use function json_encode;
@@ -30,7 +28,7 @@ use const JSON_UNESCAPED_UNICODE;
  */
 final class YiiApiClientRepository implements ApiClientRepository
 {
-    private const string SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';
+    private const string TABLE = 'api_client';
 
     public function __construct(private readonly ?CDbConnection $connection = null)
     {
@@ -39,7 +37,7 @@ final class YiiApiClientRepository implements ApiClientRepository
     public function createServiceUser(string $name, string $username, string $unusablePassword, DateTimeImmutable $now): int
     {
         $db = $this->db();
-        $formatted = self::formatUtc($now);
+        $formatted = SqlRowMapper::formatUtc($now);
 
         $db->createCommand()->insert('users', [
             'name' => $name,
@@ -63,7 +61,7 @@ final class YiiApiClientRepository implements ApiClientRepository
         DateTimeImmutable $now,
     ): int {
         $db = $this->db();
-        $db->createCommand()->insert('api_client', [
+        $db->createCommand()->insert(self::TABLE, [
             'client_id' => $clientId,
             'name' => $name,
             'secret_hash' => $secretHash,
@@ -73,7 +71,7 @@ final class YiiApiClientRepository implements ApiClientRepository
                 : null,
             'service_user_fk' => $serviceUserId,
             'active' => 1,
-            'created_at' => self::formatUtc($now),
+            'created_at' => SqlRowMapper::formatUtc($now),
         ]);
 
         return (int) $db->getLastInsertID();
@@ -119,7 +117,7 @@ final class YiiApiClientRepository implements ApiClientRepository
     public function deactivateClientAndServiceUser(string $clientId, int $serviceUserId): void
     {
         $db = $this->db();
-        $db->createCommand()->update('api_client', ['active' => 0], 'client_id = :client_id', [':client_id' => $clientId]);
+        $db->createCommand()->update(self::TABLE, ['active' => 0], 'client_id = :client_id', [':client_id' => $clientId]);
         $db->createCommand()->update('users', ['active' => 0], 'id = :id', [':id' => $serviceUserId]);
     }
 
@@ -134,16 +132,16 @@ final class YiiApiClientRepository implements ApiClientRepository
     private function hydrate(array $row): ApiClientSummary
     {
         return new ApiClientSummary(
-            id: self::asInt($row['id'] ?? null),
-            clientId: self::asString($row['client_id'] ?? null),
-            name: self::asString($row['name'] ?? null),
-            scopes: self::decodeStringList(self::asString($row['scopes'] ?? '[]')),
+            id: SqlRowMapper::asInt($row['id'] ?? null),
+            clientId: SqlRowMapper::asString($row['client_id'] ?? null),
+            name: SqlRowMapper::asString($row['name'] ?? null),
+            scopes: self::decodeStringList(SqlRowMapper::asString($row['scopes'] ?? '[]')),
             allowedSchools: self::decodeNullableStringList($row['allowed_schools'] ?? null),
-            serviceUserId: self::asInt($row['service_user_fk'] ?? null),
-            serviceUsername: self::asString($row['service_username'] ?? null),
-            active: self::asInt($row['active'] ?? 0) === 1,
-            createdAt: self::parseUtc(self::asString($row['created_at'] ?? null)),
-            lastUsedAt: self::parseNullableUtc($row['last_used_at'] ?? null),
+            serviceUserId: SqlRowMapper::asInt($row['service_user_fk'] ?? null),
+            serviceUsername: SqlRowMapper::asString($row['service_username'] ?? null),
+            active: SqlRowMapper::asInt($row['active'] ?? 0) === 1,
+            createdAt: SqlRowMapper::parseUtc(SqlRowMapper::asString($row['created_at'] ?? null), self::TABLE),
+            lastUsedAt: SqlRowMapper::parseNullableUtc($row['last_used_at'] ?? null, self::TABLE),
         );
     }
 
@@ -177,53 +175,5 @@ final class YiiApiClientRepository implements ApiClientRepository
         }
 
         return self::decodeStringList($raw);
-    }
-
-    private static function formatUtc(DateTimeImmutable $dateTime): string
-    {
-        return $dateTime->setTimezone(new DateTimeZone('UTC'))->format(self::SQL_DATETIME_FORMAT);
-    }
-
-    private static function parseUtc(string $raw): DateTimeImmutable
-    {
-        $parsed = DateTimeImmutable::createFromFormat('!' . self::SQL_DATETIME_FORMAT, $raw, new DateTimeZone('UTC'));
-        if ($parsed === false) {
-            throw new RuntimeException('Data/hora inválida em api_client: ' . $raw);
-        }
-
-        return $parsed;
-    }
-
-    private static function parseNullableUtc(mixed $raw): ?DateTimeImmutable
-    {
-        if (!is_string($raw) || $raw === '') {
-            return null;
-        }
-
-        return self::parseUtc($raw);
-    }
-
-    private static function asInt(mixed $value): int
-    {
-        if (is_int($value)) {
-            return $value;
-        }
-        if (is_string($value)) {
-            return (int) $value;
-        }
-
-        throw new RuntimeException('Valor inteiro inválido retornado do banco.');
-    }
-
-    private static function asString(mixed $value): string
-    {
-        if (is_string($value)) {
-            return $value;
-        }
-        if (is_int($value)) {
-            return (string) $value;
-        }
-
-        throw new RuntimeException('Valor texto inválido retornado do banco.');
     }
 }

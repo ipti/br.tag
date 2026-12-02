@@ -16,22 +16,16 @@ interface RefreshTokenRepository
      */
     public function findByTokenHashForUpdate(string $tokenHash): ?RefreshTokenRecord;
 
-    public function insert(
-        string $tokenHash,
-        string $familyId,
-        int $userId,
-        string $sessionId,
-        ?string $school,
-        ?int $year,
-        DateTimeImmutable $createdAt,
-        DateTimeImmutable $idleExpiresAt,
-        DateTimeImmutable $absoluteExpiresAt,
-        string $credentialFingerprint,
-    ): RefreshTokenRecord;
+    public function insert(NewRefreshToken $token): RefreshTokenRecord;
 
     public function markUsedAndReplaced(int $id, DateTimeImmutable $usedAt, int $replacedById): void;
 
     public function revokeFamily(string $familyId, DateTimeImmutable $revokedAt): void;
 
     public function findUserCredentialState(int $userId): ?UserCredentialState;
+
+    /**
+     * Indica se a conexão subjacente já está dentro de uma transação externa ativa.
+     */
+    public function hasActiveTransaction(): bool;
 }

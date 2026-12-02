@@ -7,7 +7,9 @@ namespace Tag\Tests\Unit\Shared\Auth;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Tag\Shared\Auth\AuthStorageException;
 use Tag\Shared\Auth\Jwt\KeyRing;
+use Tag\Shared\Auth\RefreshToken\NewRefreshToken;
 use Tag\Shared\Auth\RefreshToken\RefreshTokenRecord;
 use Tag\Shared\Auth\RefreshToken\RefreshTokenRepository;
 use Tag\Shared\Auth\RefreshToken\RefreshTokenService;
@@ -166,12 +168,30 @@ final class RefreshTokenServiceTest extends TestCase
         }
     }
 
+    public function testRejectsRotationWhenOuterTransactionIsAlreadyActive(): void
+    {
+        $clock = new FixedClock('2026-12-01T00:00:00+00:00');
+        $ring = new KeyRing(['k1' => str_repeat('t', 32)], 'k1');
+        $users = [
+            11 => new UserCredentialState(11, true, '$2y$10$senha-11'),
+        ];
+        $outerActive = false;
+        $repo = $this->createInMemoryRepository($users, $outerActive);
+        $service = new RefreshTokenService($repo, new FakeTransactionManager(), $ring, $clock);
+
+        $issued = $service->issue(11, '$2y$10$senha-11', 'DEMO');
+        $outerActive = true;
+
+        $this->expectException(AuthStorageException::class);
+        $service->rotate($issued->rawToken, 'DEMO');
+    }
+
     /**
      * @param array<int, UserCredentialState> $users
      */
-    private function createInMemoryRepository(array &$users): RefreshTokenRepository
+    private function createInMemoryRepository(array &$users, bool &$activeTransaction = false): RefreshTokenRepository
     {
-        return new class ($users) implements RefreshTokenRepository {
+        return new class ($users, $activeTransaction) implements RefreshTokenRepository {
             /** @var array<int, RefreshTokenRecord> */
             private array $records = [];
 
@@ -180,7 +200,7 @@ final class RefreshTokenServiceTest extends TestCase
             /**
              * @param array<int, UserCredentialState> $users
              */
-            public function __construct(private array &$users)
+            public function __construct(private array &$users, private bool &$activeTransaction)
             {
             }
 
@@ -195,35 +215,25 @@ final class RefreshTokenServiceTest extends TestCase
                 return null;
             }
 
-            public function insert(
-                string $tokenHash,
-                string $familyId,
-                int $userId,
-                string $sessionId,
-                ?string $school,
-                ?int $year,
-                DateTimeImmutable $createdAt,
-                DateTimeImmutable $idleExpiresAt,
-                DateTimeImmutable $absoluteExpiresAt,
-                string $credentialFingerprint,
-            ): RefreshTokenRecord {
+            public function insert(NewRefreshToken $token): RefreshTokenRecord
+            {
                 $id = $this->nextId++;
                 $record = new RefreshTokenRecord(
                     id: $id,
-                    tokenHash: $tokenHash,
-                    familyId: $familyId,
-                    userId: $userId,
-                    sessionId: $sessionId,
-                    school: $school,
-                    year: $year,
-                    createdAt: $createdAt,
+                    tokenHash: $token->tokenHash,
+                    familyId: $token->familyId,
+                    userId: $token->userId,
+                    sessionId: $token->sessionId,
+                    school: $token->school,
+                    year: $token->year,
+                    createdAt: $token->createdAt,
                     lastUsedAt: null,
-                    idleExpiresAt: $idleExpiresAt,
-                    absoluteExpiresAt: $absoluteExpiresAt,
+                    idleExpiresAt: $token->idleExpiresAt,
+                    absoluteExpiresAt: $token->absoluteExpiresAt,
                     usedAt: null,
                     revokedAt: null,
                     replacedById: null,
-                    credentialFingerprint: $credentialFingerprint,
+                    credentialFingerprint: $token->credentialFingerprint,
                 );
                 $this->records[$id] = $record;
 
@@ -280,6 +290,11 @@ final class RefreshTokenServiceTest extends TestCase
             public function findUserCredentialState(int $userId): ?UserCredentialState
             {
                 return $this->users[$userId] ?? null;
+            }
+
+            public function hasActiveTransaction(): bool
+            {
+                return $this->activeTransaction;
             }
         };
     }

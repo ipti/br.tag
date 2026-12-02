@@ -7,15 +7,14 @@ namespace Tag\Shared\Auth\RefreshToken\Infrastructure\Yii;
 use CDbConnection;
 use DateTimeImmutable;
 use DateTimeZone;
-use RuntimeException;
+use Tag\Shared\Auth\RefreshToken\NewRefreshToken;
 use Tag\Shared\Auth\RefreshToken\RefreshTokenRecord;
 use Tag\Shared\Auth\RefreshToken\RefreshTokenRepository;
 use Tag\Shared\Auth\RefreshToken\UserCredentialState;
+use Tag\Shared\Auth\SqlRowMapper;
 use Yii;
 
 use function is_array;
-use function is_int;
-use function is_string;
 
 /**
  * Repositório Yii (`CDbConnection`) de `api_refresh_token` e do estado de credenciais em `users`.
@@ -25,7 +24,7 @@ use function is_string;
  */
 final class YiiRefreshTokenRepository implements RefreshTokenRepository
 {
-    private const string SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';
+    private const string TABLE = 'api_refresh_token';
 
     public function __construct(private readonly ?CDbConnection $connection = null)
     {
@@ -48,58 +47,49 @@ final class YiiRefreshTokenRepository implements RefreshTokenRepository
         return $this->hydrate($row);
     }
 
-    public function insert(
-        string $tokenHash,
-        string $familyId,
-        int $userId,
-        string $sessionId,
-        ?string $school,
-        ?int $year,
-        DateTimeImmutable $createdAt,
-        DateTimeImmutable $idleExpiresAt,
-        DateTimeImmutable $absoluteExpiresAt,
-        string $credentialFingerprint,
-    ): RefreshTokenRecord {
+    public function insert(NewRefreshToken $token): RefreshTokenRecord
+    {
         $db = $this->db();
-        $db->createCommand()->insert('api_refresh_token', [
-            'token_hash' => $tokenHash,
-            'family_id' => $familyId,
-            'user_fk' => $userId,
-            'sid' => $sessionId,
-            'school_fk' => $school,
-            'year' => $year,
-            'created_at' => self::formatUtc($createdAt),
-            'idle_expires_at' => self::formatUtc($idleExpiresAt),
-            'absolute_expires_at' => self::formatUtc($absoluteExpiresAt),
-            'credential_fingerprint' => $credentialFingerprint,
+        $db->createCommand()->insert(self::TABLE, [
+            'token_hash' => $token->tokenHash,
+            'family_id' => $token->familyId,
+            'user_fk' => $token->userId,
+            'sid' => $token->sessionId,
+            'school_fk' => $token->school,
+            'year' => $token->year,
+            'created_at' => SqlRowMapper::formatUtc($token->createdAt),
+            'idle_expires_at' => SqlRowMapper::formatUtc($token->idleExpiresAt),
+            'absolute_expires_at' => SqlRowMapper::formatUtc($token->absoluteExpiresAt),
+            'credential_fingerprint' => $token->credentialFingerprint,
         ]);
 
         $id = (int) $db->getLastInsertID();
+        $utc = new DateTimeZone('UTC');
 
         return new RefreshTokenRecord(
             id: $id,
-            tokenHash: $tokenHash,
-            familyId: $familyId,
-            userId: $userId,
-            sessionId: $sessionId,
-            school: $school,
-            year: $year,
-            createdAt: $createdAt->setTimezone(new DateTimeZone('UTC')),
+            tokenHash: $token->tokenHash,
+            familyId: $token->familyId,
+            userId: $token->userId,
+            sessionId: $token->sessionId,
+            school: $token->school,
+            year: $token->year,
+            createdAt: $token->createdAt->setTimezone($utc),
             lastUsedAt: null,
-            idleExpiresAt: $idleExpiresAt->setTimezone(new DateTimeZone('UTC')),
-            absoluteExpiresAt: $absoluteExpiresAt->setTimezone(new DateTimeZone('UTC')),
+            idleExpiresAt: $token->idleExpiresAt->setTimezone($utc),
+            absoluteExpiresAt: $token->absoluteExpiresAt->setTimezone($utc),
             usedAt: null,
             revokedAt: null,
             replacedById: null,
-            credentialFingerprint: $credentialFingerprint,
+            credentialFingerprint: $token->credentialFingerprint,
         );
     }
 
     public function markUsedAndReplaced(int $id, DateTimeImmutable $usedAt, int $replacedById): void
     {
-        $formatted = self::formatUtc($usedAt);
+        $formatted = SqlRowMapper::formatUtc($usedAt);
         $this->db()->createCommand()->update(
-            'api_refresh_token',
+            self::TABLE,
             [
                 'used_at' => $formatted,
                 'last_used_at' => $formatted,
@@ -113,8 +103,8 @@ final class YiiRefreshTokenRepository implements RefreshTokenRepository
     public function revokeFamily(string $familyId, DateTimeImmutable $revokedAt): void
     {
         $this->db()->createCommand()->update(
-            'api_refresh_token',
-            ['revoked_at' => self::formatUtc($revokedAt)],
+            self::TABLE,
+            ['revoked_at' => SqlRowMapper::formatUtc($revokedAt)],
             'family_id = :family_id AND revoked_at IS NULL',
             [':family_id' => $familyId],
         );
@@ -131,10 +121,20 @@ final class YiiRefreshTokenRepository implements RefreshTokenRepository
         }
 
         return new UserCredentialState(
-            userId: self::asInt($row['id'] ?? null),
-            active: self::asInt($row['active'] ?? 0) === 1,
-            passwordHash: self::asString($row['password'] ?? ''),
+            userId: SqlRowMapper::asInt($row['id'] ?? null),
+            active: SqlRowMapper::asInt($row['active'] ?? 0) === 1,
+            passwordHash: SqlRowMapper::asString($row['password'] ?? ''),
         );
+    }
+
+    public function hasActiveTransaction(): bool
+    {
+        return $this->isNotNull($this->db()->getCurrentTransaction());
+    }
+
+    private function isNotNull(mixed $value): bool
+    {
+        return $value !== null;
     }
 
     private function db(): CDbConnection
@@ -148,87 +148,21 @@ final class YiiRefreshTokenRepository implements RefreshTokenRepository
     private function hydrate(array $row): RefreshTokenRecord
     {
         return new RefreshTokenRecord(
-            id: self::asInt($row['id'] ?? null),
-            tokenHash: self::asString($row['token_hash'] ?? null),
-            familyId: self::asString($row['family_id'] ?? null),
-            userId: self::asInt($row['user_fk'] ?? null),
-            sessionId: self::asString($row['sid'] ?? null),
-            school: self::asNullableString($row['school_fk'] ?? null),
-            year: self::asNullableInt($row['year'] ?? null),
-            createdAt: self::parseUtc(self::asString($row['created_at'] ?? null)),
-            lastUsedAt: self::parseNullableUtc($row['last_used_at'] ?? null),
-            idleExpiresAt: self::parseUtc(self::asString($row['idle_expires_at'] ?? null)),
-            absoluteExpiresAt: self::parseUtc(self::asString($row['absolute_expires_at'] ?? null)),
-            usedAt: self::parseNullableUtc($row['used_at'] ?? null),
-            revokedAt: self::parseNullableUtc($row['revoked_at'] ?? null),
-            replacedById: self::asNullableInt($row['replaced_by_fk'] ?? null),
-            credentialFingerprint: self::asString($row['credential_fingerprint'] ?? null),
+            id: SqlRowMapper::asInt($row['id'] ?? null),
+            tokenHash: SqlRowMapper::asString($row['token_hash'] ?? null),
+            familyId: SqlRowMapper::asString($row['family_id'] ?? null),
+            userId: SqlRowMapper::asInt($row['user_fk'] ?? null),
+            sessionId: SqlRowMapper::asString($row['sid'] ?? null),
+            school: SqlRowMapper::asNullableString($row['school_fk'] ?? null),
+            year: SqlRowMapper::asNullableInt($row['year'] ?? null),
+            createdAt: SqlRowMapper::parseUtc(SqlRowMapper::asString($row['created_at'] ?? null), self::TABLE),
+            lastUsedAt: SqlRowMapper::parseNullableUtc($row['last_used_at'] ?? null, self::TABLE),
+            idleExpiresAt: SqlRowMapper::parseUtc(SqlRowMapper::asString($row['idle_expires_at'] ?? null), self::TABLE),
+            absoluteExpiresAt: SqlRowMapper::parseUtc(SqlRowMapper::asString($row['absolute_expires_at'] ?? null), self::TABLE),
+            usedAt: SqlRowMapper::parseNullableUtc($row['used_at'] ?? null, self::TABLE),
+            revokedAt: SqlRowMapper::parseNullableUtc($row['revoked_at'] ?? null, self::TABLE),
+            replacedById: SqlRowMapper::asNullableInt($row['replaced_by_fk'] ?? null),
+            credentialFingerprint: SqlRowMapper::asString($row['credential_fingerprint'] ?? null),
         );
-    }
-
-    private static function formatUtc(DateTimeImmutable $dateTime): string
-    {
-        return $dateTime->setTimezone(new DateTimeZone('UTC'))->format(self::SQL_DATETIME_FORMAT);
-    }
-
-    private static function parseUtc(string $raw): DateTimeImmutable
-    {
-        $parsed = DateTimeImmutable::createFromFormat('!' . self::SQL_DATETIME_FORMAT, $raw, new DateTimeZone('UTC'));
-        if ($parsed === false) {
-            throw new RuntimeException('Data/hora inválida gravada em api_refresh_token: ' . $raw);
-        }
-
-        return $parsed;
-    }
-
-    private static function parseNullableUtc(mixed $raw): ?DateTimeImmutable
-    {
-        if (!is_string($raw) || $raw === '') {
-            return null;
-        }
-
-        return self::parseUtc($raw);
-    }
-
-    private static function asInt(mixed $value): int
-    {
-        if (is_int($value)) {
-            return $value;
-        }
-        if (is_string($value)) {
-            return (int) $value;
-        }
-
-        throw new RuntimeException('Valor inteiro inválido retornado do banco.');
-    }
-
-    private static function asNullableInt(mixed $value): ?int
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        return self::asInt($value);
-    }
-
-    private static function asString(mixed $value): string
-    {
-        if (is_string($value)) {
-            return $value;
-        }
-        if (is_int($value)) {
-            return (string) $value;
-        }
-
-        throw new RuntimeException('Valor texto inválido retornado do banco.');
-    }
-
-    private static function asNullableString(mixed $value): ?string
-    {
-        if ($value === null) {
-            return null;
-        }
-
-        return self::asString($value);
     }
 }
