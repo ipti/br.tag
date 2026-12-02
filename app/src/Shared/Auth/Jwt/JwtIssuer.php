@@ -15,6 +15,10 @@ use Tag\Shared\Auth\Claims;
 use Tag\Shared\Auth\SubjectKind;
 
 use function implode;
+use function preg_match;
+use function str_starts_with;
+use function strlen;
+use function substr;
 use function trim;
 
 /**
@@ -51,8 +55,18 @@ final class JwtIssuer
         }
 
         $subject = trim($claims->subject);
-        if ($subject === '') {
-            throw new InvalidArgumentException('O subject (sub) do JWT não pode ser vazio.');
+        $expectedPrefix = $claims->kind->value . ':';
+        if (!str_starts_with($subject, $expectedPrefix) || trim(substr($subject, strlen($expectedPrefix))) === '') {
+            throw new InvalidArgumentException("O subject (sub) do JWT deve começar com '{$expectedPrefix}' seguido de identificador não vazio.");
+        }
+
+        $cleanScopes = [];
+        foreach ($claims->scopes as $scope) {
+            $trimmedScope = trim($scope);
+            if ($trimmedScope === '' || preg_match('/\s/', $trimmedScope) === 1) {
+                throw new InvalidArgumentException('Escopo de JWT inválido: não pode ser vazio nem conter espaços.');
+            }
+            $cleanScopes[] = $trimmedScope;
         }
 
         $kid = $this->keyRing->activeKid();
@@ -72,7 +86,7 @@ final class JwtIssuer
             ->issuedAt($now)
             ->canOnlyBeUsedAfter($now)
             ->expiresAt($expiresAt)
-            ->withClaim('scope', implode(' ', $claims->scopes));
+            ->withClaim('scope', implode(' ', $cleanScopes));
 
         if ($claims->sessionId !== null) {
             $builder = $builder->withClaim('sid', $claims->sessionId);

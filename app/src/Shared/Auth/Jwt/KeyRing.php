@@ -7,6 +7,7 @@ namespace Tag\Shared\Auth\Jwt;
 use JsonException;
 
 use function base64_decode;
+use function count;
 use function explode;
 use function hash_equals;
 use function hash_hkdf;

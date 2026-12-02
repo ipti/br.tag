@@ -16,6 +16,7 @@ use Tag\Shared\Exception\AccessDeniedException;
 use function bin2hex;
 use function hash;
 use function random_bytes;
+use function strlen;
 use function trim;
 
 /**
@@ -55,11 +56,14 @@ final class RefreshTokenService
         ?int $year = null,
         ?string $sessionId = null,
     ): IssuedRefreshToken {
+        $cleanSchool = $this->validateOptionalSchool($school);
+        $cleanYear = $this->validateOptionalYear($year);
+        $sid = $this->resolveSessionId($sessionId);
+
         $now = $this->nowUtc();
         $rawToken = bin2hex(random_bytes(32));
         $tokenHash = hash('sha256', $rawToken);
         $familyId = Uuid::uuid4()->toString();
-        $sid = $sessionId !== null && trim($sessionId) !== '' ? trim($sessionId) : Uuid::uuid4()->toString();
         $idleExpiresAt = $now->modify('+' . $this->idleTtlDays . ' days');
         $absoluteExpiresAt = $now->modify('+' . $this->absoluteTtlDays . ' days');
         $fingerprint = $this->keyRing->credentialFingerprint($passwordHash, $tenant);
@@ -70,8 +74,8 @@ final class RefreshTokenService
                 familyId: $familyId,
                 userId: $userId,
                 sessionId: $sid,
-                school: $school,
-                year: $year,
+                school: $cleanSchool,
+                year: $cleanYear,
                 createdAt: $now,
                 idleExpiresAt: $idleExpiresAt,
                 absoluteExpiresAt: $absoluteExpiresAt,
@@ -101,10 +105,13 @@ final class RefreshTokenService
             throw new AccessDeniedException('Refresh token ausente ou inválido.', 401);
         }
 
+        $cleanOverrideSchool = $this->validateOptionalSchool($overrideSchool);
+        $cleanOverrideYear = $this->validateOptionalYear($overrideYear);
+
         $tokenHash = hash('sha256', $trimmed);
         $now = $this->nowUtc();
 
-        $outcome = $this->transactions->transactional(function () use ($tokenHash, $tenant, $now, $overrideSchool, $overrideYear): array {
+        $outcome = $this->transactions->transactional(function () use ($tokenHash, $tenant, $now, $cleanOverrideSchool, $cleanOverrideYear): array {
             $record = $this->repository->findByTokenHashForUpdate($tokenHash);
             if ($record === null) {
                 return ['issued' => null, 'error' => 'Refresh token inválido.'];
@@ -148,8 +155,8 @@ final class RefreshTokenService
                 familyId: $record->familyId,
                 userId: $record->userId,
                 sessionId: $record->sessionId,
-                school: $overrideSchool ?? $record->school,
-                year: $overrideYear ?? $record->year,
+                school: $cleanOverrideSchool ?? $record->school,
+                year: $cleanOverrideYear ?? $record->year,
                 createdAt: $now,
                 idleExpiresAt: $nextIdleExpiresAt,
                 absoluteExpiresAt: $record->absoluteExpiresAt,
@@ -187,5 +194,42 @@ final class RefreshTokenService
     private function nowUtc(): DateTimeImmutable
     {
         return $this->clock->now()->setTimezone(new DateTimeZone('UTC'));
+    }
+
+    private function validateOptionalSchool(?string $school): ?string
+    {
+        if ($school === null) {
+            return null;
+        }
+
+        $trimmed = trim($school);
+        if ($trimmed === '' || strlen($trimmed) > 8) {
+            throw new InvalidArgumentException('Código de escola inválido para refresh token (esperado entre 1 e 8 caracteres).');
+        }
+
+        return $trimmed;
+    }
+
+    private function validateOptionalYear(?int $year): ?int
+    {
+        if ($year !== null && $year <= 0) {
+            throw new InvalidArgumentException('Ano letivo inválido para refresh token.');
+        }
+
+        return $year;
+    }
+
+    private function resolveSessionId(?string $sessionId): string
+    {
+        if ($sessionId === null) {
+            return Uuid::uuid4()->toString();
+        }
+
+        $trimmed = trim($sessionId);
+        if ($trimmed === '' || strlen($trimmed) > 36) {
+            throw new InvalidArgumentException('Identificador de sessão (sid) inválido (esperado entre 1 e 36 caracteres).');
+        }
+
+        return $trimmed;
     }
 }

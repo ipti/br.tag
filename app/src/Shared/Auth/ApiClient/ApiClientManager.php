@@ -13,8 +13,10 @@ use Tag\Shared\Exception\NotFoundException;
 
 use function bin2hex;
 use function in_array;
+use function mb_strlen;
 use function mb_substr;
 use function password_hash;
+use function preg_match;
 use function random_bytes;
 use function str_replace;
 use function substr;
@@ -46,8 +48,11 @@ final class ApiClientManager
         if ($cleanName === '') {
             throw new InvalidArgumentException('O nome do cliente M2M (--name) é obrigatório.');
         }
+        if (mb_strlen($cleanName) > 150) {
+            throw new InvalidArgumentException('O nome do cliente M2M (--name) não pode ultrapassar 150 caracteres.');
+        }
 
-        $cleanScopes = $this->normalizeNonEmptyList($scopes, 'Informe ao menos um escopo válido (--scopes).');
+        $cleanScopes = $this->normalizeNonEmptyList($scopes, 'Informe ao menos um escopo válido (--scopes).', rejectWhitespace: true);
         $cleanSchools = $allowedSchools !== null
             ? $this->normalizeNonEmptyList($allowedSchools, 'Lista de escolas (--allowed-schools) contém valor vazio.')
             : null;
@@ -150,12 +155,18 @@ final class ApiClientManager
      *
      * @return list<string>
      */
-    private function normalizeNonEmptyList(array $items, string $emptyError): array
+    private function normalizeNonEmptyList(array $items, string $emptyError, bool $rejectWhitespace = false): array
     {
         $normalized = [];
         foreach ($items as $item) {
             $trimmed = trim($item);
-            if ($trimmed !== '' && !in_array($trimmed, $normalized, true)) {
+            if ($trimmed === '') {
+                continue;
+            }
+            if ($rejectWhitespace && preg_match('/\s/', $trimmed) === 1) {
+                throw new InvalidArgumentException("Valor inválido '{$trimmed}': não pode conter espaços em branco.");
+            }
+            if (!in_array($trimmed, $normalized, true)) {
                 $normalized[] = $trimmed;
             }
         }

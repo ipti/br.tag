@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tag\Tests\Unit\Shared\Auth;
 
+use InvalidArgumentException;
 use Lcobucci\JWT\Configuration;
+use Lcobucci\JWT\Signer\Hmac\Sha256;
 use Lcobucci\JWT\Signer\Hmac\Sha512;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use PHPUnit\Framework\TestCase;
@@ -180,6 +182,80 @@ final class JwtIssuerAndVerifierTest extends TestCase
         $this->expectException(AccessDeniedException::class);
         $this->expectExceptionCode(401);
         $verifier->verify($hs512Token, 'demo.tag.ong.br', 'DEMO');
+    }
+
+    public function testRejectsWrongIssuerMissingKidAndInvalidSubjectPrefix(): void
+    {
+        $clock = new FixedClock('2026-12-01T12:00:00+00:00');
+        $ring = new KeyRing(['k1' => str_repeat('v', 32)], 'k1');
+        $issuer = new JwtIssuer($ring, $clock);
+        $verifier = new JwtVerifier($ring, $clock);
+
+        // 1) iss divergente
+        $issued = $issuer->issue(new Claims('user:7', SubjectKind::User), 'demo.tag.ong.br', 'DEMO');
+        try {
+            $verifier->verify($issued->token, 'outro-host.tag.ong.br', 'DEMO');
+            self::fail('iss divergente deveria ser rejeitado.');
+        } catch (AccessDeniedException $e) {
+            self::assertSame(401, $e->getCode());
+        }
+
+        // 2) Header sem kid
+        $derivedKey = $ring->deriveKeyForTenant('k1', 'DEMO');
+        $hs256Config = Configuration::forSymmetricSigner(new Sha256(), InMemory::plainText($derivedKey));
+        $tokenWithoutKid = $hs256Config->builder()
+            ->issuedBy('demo.tag.ong.br')
+            ->permittedFor('DEMO')
+            ->relatedTo('user:7')
+            ->issuedAt($clock->now())
+            ->canOnlyBeUsedAfter($clock->now())
+            ->expiresAt($clock->now()->modify('+15 minutes'))
+            ->getToken($hs256Config->signer(), $hs256Config->signingKey())
+            ->toString();
+
+        try {
+            $verifier->verify($tokenWithoutKid, 'demo.tag.ong.br', 'DEMO');
+            self::fail('Token sem kid deveria ser rejeitado.');
+        } catch (AccessDeniedException $e) {
+            self::assertSame(401, $e->getCode());
+        }
+
+        // 3) sub sem prefixo user:/client:
+        $tokenWithInvalidSub = $hs256Config->builder()
+            ->withHeader('kid', 'k1')
+            ->issuedBy('demo.tag.ong.br')
+            ->permittedFor('DEMO')
+            ->relatedTo('admin:7')
+            ->issuedAt($clock->now())
+            ->canOnlyBeUsedAfter($clock->now())
+            ->expiresAt($clock->now()->modify('+15 minutes'))
+            ->getToken($hs256Config->signer(), $hs256Config->signingKey())
+            ->toString();
+
+        $this->expectException(AccessDeniedException::class);
+        $this->expectExceptionCode(401);
+        $verifier->verify($tokenWithInvalidSub, 'demo.tag.ong.br', 'DEMO');
+    }
+
+    public function testIssuerRejectsMismatchedSubjectPrefixAndWhitespaceInScopes(): void
+    {
+        $clock = new FixedClock('2026-12-01T12:00:00+00:00');
+        $ring = new KeyRing(['k1' => str_repeat('w', 32)], 'k1');
+        $issuer = new JwtIssuer($ring, $clock);
+
+        foreach ([
+            new Claims('client:1', SubjectKind::User),
+            new Claims('user:', SubjectKind::User),
+            new Claims('user:1', SubjectKind::User, ['grades read']),
+            new Claims('user:1', SubjectKind::User, ["grades\tread"]),
+        ] as $invalidClaims) {
+            try {
+                $issuer->issue($invalidClaims, 'demo.tag.ong.br', 'DEMO');
+                self::fail('Claims inválidas deveriam lançar InvalidArgumentException.');
+            } catch (InvalidArgumentException) {
+                self::assertTrue(true);
+            }
+        }
     }
 
     private static function base64UrlEncode(string $raw): string

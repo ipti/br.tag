@@ -117,8 +117,8 @@ composer test:unit -- --filter Auth && composer test:integration -- --filter Aut
   - `yiic apiclient create|list|revoke --tenant=<subdominio>`: usa actions nativas do `CConsoleCommand` (`actionIndex`, `actionCreate`, `actionList`, `actionRevoke`) com normalização das opções kebab-case em `resolveRequest()`, conexão por tenant via `CDbConnection`, cria usuário de serviço (`api-client-<16 hex>`, senha `'!' . bin2hex(random_bytes(32))` incompatível com bcrypt e MD5, `active = 1`, sem `auth_assignment` nem `users_school`), gera `client_id` (UUID v4) e segredo de 256 bits armazenado apenas como `password_hash(..., PASSWORD_BCRYPT, ['cost' => 10])`, imprime o segredo uma única vez no `create` e desativa cliente + usuário de serviço no `revoke`.
   - `ApiClientCommand::init()` lê `HOST_DB_TAG`, `USER_DB_TAG` e `PWD_DB_TAG` diretamente do ambiente (sem abrir `Yii::app()->db` de `demo.tag.ong.br`), funcionando em qualquer servidor/ambiente de tenants.
 - **Testes (`tests/Unit/Shared/Auth/` e `tests/Integration/Shared/Auth/`):**
-  - Unitários (sem Yii): `FixedClock`, `KeyRingTest`, `JwtIssuerAndVerifierTest`, `RefreshTokenServiceTest`.
-  - Integração (MySQL de teste `test.tag.ong.br` via `YiiTestBootstrapper` + `Yii::app()->getDb()` + `YiiTransactionManager`): `ApiAuthMigrationAndRepositoriesTest` (idempotência da migration executada duas vezes, rotação/reuso/revogação de refresh no banco, `create`/`list`/`revoke` de `api_client` e isolamento do usuário de serviço).
+  - Unitários (sem Yii): `FixedClock`, `KeyRingTest`, `JwtIssuerAndVerifierTest`, `RefreshTokenServiceTest`, `ApiClientManagerTest`.
+  - Integração (MySQL de teste `test.tag.ong.br` via `YiiTestBootstrapper` + `Yii::app()->getDb()` + `YiiTransactionManager`): `ApiAuthMigrationAndRepositoriesTest` (idempotência da migration executada duas vezes, rotação/reuso/revogação de refresh no banco, `create`/`list`/`revoke` de `api_client` e isolamento do usuário de serviço) e `ApiClientCommandTest` (`resolveRequest` kebab-case e validação fail-closed das opções).
 
 ### Decisões técnicas e pontos para revisão humana (`human_review: obrigatoria`)
 1. **Mecanismo de invalidação por troca de senha (`credential_fingerprint`):** implementado exatamente conforme o Passo 4 (`HMAC-SHA256(users.password)` com a chave derivada do tenant, verificada contra todos os `kid` ativos/anteriores do `KeyRing` para não derrubar sessões durante rotação de chave). Caso a pessoa responsável prefira coluna dedicada (`password_changed_at` / versão de credencial em `users`), isso exigiria alterar `app/models/**` (fora de escopo aqui) e pode ser trocado em card futuro sem mudar o contrato do `RefreshTokenService`.
@@ -136,8 +136,8 @@ composer test:unit -- --filter Auth && composer test:integration -- --filter Aut
 - Smoke CLI real (`yiic apiclient create`, `list`, `revoke` contra `mysql-test` com `--tenant=test`) → OK (segredo exibido apenas no `create`, hash bcrypt salvo no banco, `revoke` desativa cliente e usuário de serviço; registro de smoke removido ao final).
 - `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run --diff` e `.php-cs-fixer.dist.php --dry-run --diff app/commands/ApiClientCommand.php` → OK (0 diffs; `.php-cs-fixer.dist.php` global sofre erro de I/O do mount Windows em `app/gii/.../semantic/dist/themes/basic/assets`, não relacionado).
 - `composer run analyse` (`phpstan.src.neon` nível `max` sem baseline + `phpstan.legacy.neon`) → `[OK] No errors`.
-- `composer test:unit -- --filter Auth` → `OK (12 tests, 57 assertions)`.
-- `composer test:integration -- --filter Auth` → `OK (14 tests, 123 assertions)`.
+- `composer test:unit -- --filter Auth` → `OK (18 tests, 101 assertions)` (e com `SmokeTest`: `21 tests, 119 assertions`).
+- `composer test:integration -- --filter Auth` → `OK (17 tests, 149 assertions)`.
 - `git grep` por segredos/chaves/JWTs literais em `app/src/Shared/Auth`, `app/commands/ApiClientCommand.php`, `app/migrations/3.15.6` → 0 ocorrências.
 
 ### Pendências / próximos passos

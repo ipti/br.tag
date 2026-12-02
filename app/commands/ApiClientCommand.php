@@ -41,20 +41,34 @@ class ApiClientCommand extends CConsoleCommand
     /**
      * Cria um cliente M2M e seu usuário de serviço no tenant informado.
      *
-     * @param string      $name           Nome descritivo do cliente
-     * @param string      $scopes         Lista CSV de scopes permitidos
-     * @param string      $tenant         Subdomínio do tenant (<tenant>.tag.ong.br)
-     * @param string|null $allowedSchools Lista CSV opcional de códigos INEP de escolas (nulo = todas)
+     * @param mixed $name           Nome descritivo do cliente
+     * @param mixed $scopes         Lista CSV de scopes permitidos
+     * @param mixed $tenant         Subdomínio do tenant (<tenant>.tag.ong.br)
+     * @param mixed $allowedSchools Lista CSV opcional de códigos INEP de escolas (nulo = todas)
      */
     public function actionCreate($name, $scopes, $tenant, $allowedSchools = null): int
     {
-        return $this->withTenantManager((string) $tenant, function (ApiClientManager $manager, string $cleanTenant) use ($name, $scopes, $allowedSchools): int {
-            $scopeList = $this->splitCsv(is_string($scopes) ? $scopes : '');
-            $schoolList = is_string($allowedSchools) && trim($allowedSchools) !== ''
-                ? $this->splitCsv($allowedSchools)
-                : null;
+        try {
+            $cleanName = $this->requireStringOption($name, '--name');
+            $rawScopes = $this->requireStringOption($scopes, '--scopes');
+            $scopeList = $this->splitCsv($rawScopes);
 
-            $created = $manager->create(is_string($name) ? $name : '', $scopeList, $schoolList);
+            $schoolList = null;
+            if ($allowedSchools !== null) {
+                if (!is_string($allowedSchools) || trim($allowedSchools) === '') {
+                    throw new InvalidArgumentException(
+                        'A opção --allowed-schools exige ao menos um código de escola (ex.: --allowed-schools=28000001). Omita a opção para permitir todas as escolas.'
+                    );
+                }
+                $schoolList = $this->splitCsv($allowedSchools);
+            }
+        } catch (InvalidArgumentException $exception) {
+            echo 'Erro: ' . $exception->getMessage() . "\n";
+            return 1;
+        }
+
+        return $this->withTenantManager($tenant, function (ApiClientManager $manager, string $cleanTenant) use ($cleanName, $scopeList, $schoolList): int {
+            $created = $manager->create($cleanName, $scopeList, $schoolList);
             $client = $created->client;
 
             echo "Cliente M2M criado no tenant '{$cleanTenant}' ({$cleanTenant}.tag.ong.br):\n";
@@ -73,11 +87,11 @@ class ApiClientCommand extends CConsoleCommand
     /**
      * Lista todos os clientes M2M cadastrados no tenant informado (nunca exibe segredos).
      *
-     * @param string $tenant Subdomínio do tenant (<tenant>.tag.ong.br)
+     * @param mixed $tenant Subdomínio do tenant (<tenant>.tag.ong.br)
      */
     public function actionList($tenant): int
     {
-        return $this->withTenantManager((string) $tenant, function (ApiClientManager $manager, string $cleanTenant): int {
+        return $this->withTenantManager($tenant, function (ApiClientManager $manager, string $cleanTenant): int {
             $clients = $manager->list();
             if ($clients === []) {
                 echo "Nenhum cliente M2M cadastrado no tenant '{$cleanTenant}'.\n";
@@ -107,13 +121,20 @@ class ApiClientCommand extends CConsoleCommand
     /**
      * Revoga um cliente M2M e desativa seu usuário de serviço.
      *
-     * @param string $clientId UUID do cliente M2M
-     * @param string $tenant   Subdomínio do tenant (<tenant>.tag.ong.br)
+     * @param mixed $clientId UUID do cliente M2M
+     * @param mixed $tenant   Subdomínio do tenant (<tenant>.tag.ong.br)
      */
     public function actionRevoke($clientId, $tenant): int
     {
-        return $this->withTenantManager((string) $tenant, function (ApiClientManager $manager, string $cleanTenant) use ($clientId): int {
-            $revoked = $manager->revoke(is_string($clientId) ? $clientId : '');
+        try {
+            $cleanClientId = $this->requireStringOption($clientId, '--client-id');
+        } catch (InvalidArgumentException $exception) {
+            echo 'Erro: ' . $exception->getMessage() . "\n";
+            return 1;
+        }
+
+        return $this->withTenantManager($tenant, function (ApiClientManager $manager, string $cleanTenant) use ($cleanClientId): int {
+            $revoked = $manager->revoke($cleanClientId);
 
             echo sprintf(
                 "Cliente M2M revogado no tenant '%s': %s (%s) — usuario de servico %s (id=%d) desativado.\n",
@@ -177,13 +198,14 @@ EOD;
     }
 
     /**
+     * @param mixed                                  $tenant
      * @param callable(ApiClientManager, string): int $callback
      */
-    private function withTenantManager(string $tenant, callable $callback): int
+    private function withTenantManager($tenant, callable $callback): int
     {
         $connection = null;
         try {
-            $cleanTenant = $this->validateTenant($tenant);
+            $cleanTenant = $this->validateTenant($this->requireStringOption($tenant, '--tenant'));
             $connection = $this->openTenantConnection($cleanTenant);
             $manager = new ApiClientManager(
                 new YiiApiClientRepository($connection),
@@ -200,6 +222,18 @@ EOD;
                 $connection->setActive(false);
             }
         }
+    }
+
+    /**
+     * @param mixed $value
+     */
+    private function requireStringOption($value, string $flagName): string
+    {
+        if (!is_string($value) || trim($value) === '') {
+            throw new InvalidArgumentException("A opção {$flagName} exige um valor (ex.: {$flagName}=valor).");
+        }
+
+        return trim($value);
     }
 
     private function validateTenant(string $tenant): string
@@ -223,9 +257,9 @@ EOD;
 
         try {
             $found = $serverConnection
-                ->createCommand('SHOW DATABASES LIKE :db')
+                ->createCommand('SELECT SCHEMA_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = :db')
                 ->queryScalar([':db' => $database]);
-            if ($found === false) {
+            if (!is_string($found) || strcasecmp($found, $database) !== 0) {
                 throw new RuntimeException("Banco de dados do tenant não encontrado: {$database}");
             }
         } finally {

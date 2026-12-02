@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tag\Tests\Unit\Shared\Auth;
 
 use DateTimeImmutable;
+use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Tag\Shared\Auth\Jwt\KeyRing;
 use Tag\Shared\Auth\RefreshToken\RefreshTokenRecord;
@@ -28,7 +29,8 @@ final class RefreshTokenServiceTest extends TestCase
             42 => new UserCredentialState(42, true, '$2y$10$hash-v1'),
         ];
         $repo = $this->createInMemoryRepository($users);
-        $service = new RefreshTokenService($repo, new FakeTransactionManager(), $ring, $clock);
+        $tx = new FakeTransactionManager();
+        $service = new RefreshTokenService($repo, $tx, $ring, $clock);
 
         $first = $service->issue(42, '$2y$10$hash-v1', 'DEMO', '28000001', 2026);
         self::assertSame(64, strlen($first->rawToken));
@@ -41,7 +43,7 @@ final class RefreshTokenServiceTest extends TestCase
         self::assertSame($first->record->sessionId, $second->record->sessionId);
         self::assertNotSame($first->rawToken, $second->rawToken);
 
-        // Reuso do primeiro token já rotacionado → falha 401 E revoga toda a família (inclusive o segundo token!).
+        // Reuso do primeiro token já rotacionado → falha 401 E revoga toda a família com commit (sem rollback!).
         $clock->advance('+1 minute');
         try {
             $service->rotate($first->rawToken, 'DEMO');
@@ -49,6 +51,8 @@ final class RefreshTokenServiceTest extends TestCase
         } catch (AccessDeniedException $e) {
             self::assertSame(401, $e->getCode());
         }
+        self::assertSame(3, $tx->completed, 'A revogação da família precisa commitar dentro da transação.');
+        self::assertSame(0, $tx->failed, 'A exceção 401 não pode causar rollback da revogação.');
 
         // O segundo token (que era o mais recente da família) também foi revogado!
         $this->expectException(AccessDeniedException::class);
@@ -121,6 +125,45 @@ final class RefreshTokenServiceTest extends TestCase
         $this->expectException(AccessDeniedException::class);
         $this->expectExceptionCode(401);
         $service->rotate($token8->rawToken, 'DEMO');
+    }
+
+    public function testExplicitRevokeFamilyInvalidatesActiveTokenAndValidatesContextBounds(): void
+    {
+        $clock = new FixedClock('2026-12-01T00:00:00+00:00');
+        $ring = new KeyRing(['k1' => str_repeat('f', 32)], 'k1');
+        $users = [
+            9 => new UserCredentialState(9, true, '$2y$10$senha-9'),
+        ];
+        $repo = $this->createInMemoryRepository($users);
+        $tx = new FakeTransactionManager();
+        $service = new RefreshTokenService($repo, $tx, $ring, $clock);
+
+        $issued = $service->issue(9, '$2y$10$senha-9', 'DEMO', '28000001', 2026, 'sid-custom-1');
+        $service->revokeFamily($issued->record->familyId);
+        self::assertSame(2, $tx->completed);
+
+        try {
+            $service->rotate($issued->rawToken, 'DEMO');
+            self::fail('Token de família explicitamente revogada deveria lançar 401.');
+        } catch (AccessDeniedException $e) {
+            self::assertSame(401, $e->getCode());
+        }
+
+        // Valida limites de persistência de school, year e sessionId
+        foreach ([
+            ['', 2026, null],
+            ['123456789', 2026, null],
+            ['28000001', 0, null],
+            ['28000001', 2026, ''],
+            ['28000001', 2026, str_repeat('s', 37)],
+        ] as [$school, $year, $sid]) {
+            try {
+                $service->issue(9, '$2y$10$senha-9', 'DEMO', $school, $year, $sid);
+                self::fail('Contexto inválido deveria lançar InvalidArgumentException.');
+            } catch (InvalidArgumentException) {
+                self::assertTrue(true);
+            }
+        }
     }
 
     /**
