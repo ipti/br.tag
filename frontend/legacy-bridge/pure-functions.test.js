@@ -86,7 +86,6 @@ const TRUTHY_ONE_ARGUMENT = [
     'validatePassword',
     'validateCount',
     'validateRG',
-    'validateDate',
     'validateTime',
     'validateSchoolName',
     'validateClassroomName',
@@ -104,7 +103,6 @@ const TRUTHY_ONE_ARGUMENT = [
     'validateEmail',
     'validateNis',
     'validateCns',
-    'validateBirthdayPerson',
     'numbersNotEqual',
 ];
 
@@ -118,6 +116,27 @@ describe('legacy-bridge: funções puras iguais às do util.js', () => {
             }
         });
     }
+
+    // validateDate mudou de propósito (issues #1308 e #1309): confere o calendário e exige ano de 4 dígitos. Nas demais
+    // entradas continua igual ao legado.
+    it('validateDate: igual ao legado, menos datas que não existem e ano de 2 dígitos (recusadas)', () => {
+        const REFUSED_NOW = new Set(['31/02/2020', '15/03/26']);
+        for (const text of TEXTS) {
+            const { legacy: expected, bridge: actual } = both('validateDate', [text]);
+
+            expect(Boolean(actual), `validateDate(${JSON.stringify(text)})`).toBe(
+                REFUSED_NOW.has(text) ? false : Boolean(expected),
+            );
+        }
+        expect(both('validateDate', ['31/02/2020']).legacy).toBeTruthy();
+        expect(both('validateDate', ['15/03/26']).legacy).toBeTruthy();
+    });
+
+    it('validateBirthdayPerson deixou de existir na ponte (nenhum chamador; issue #1310)', () => {
+        expect(
+            /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (window)).validateBirthdayPerson,
+        ).toBeUndefined();
+    });
 
     it('validateCpf devolve o mesmo objeto {valid, message}', () => {
         for (const text of TEXTS) {
@@ -263,7 +282,13 @@ describe('legacy-bridge: funções puras iguais às do util.js', () => {
             // texto sem essas barras dos dois lados (o comportamento já é conferido nos testes de validators).
             /** @param {RegExp} pattern */
             const plain = (pattern) => pattern.source.replaceAll(String.raw`\/`, '/').replaceAll(String.raw`\.`, '.');
+            // Mudaram de propósito: dateRules.date (ano de 4 dígitos, #1309) e stringRules.personName (#1311).
+            const changed = new Set(['dateRules.date', 'stringRules.personName']);
             for (const key of Object.keys(expected)) {
+                if (changed.has(`${name}.${key}`)) {
+                    expect(plain(actual[key]), `${name}.${key}`).not.toBe(plain(expected[key]));
+                    continue;
+                }
                 expect(plain(actual[key]), `${name}.${key}`).toBe(plain(expected[key]));
             }
         }
