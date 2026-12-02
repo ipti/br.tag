@@ -134,4 +134,11 @@ O diff das regras compiladas (antes e depois) confirma que só saíram essas reg
 - Playwright rodou uma vez ao fim (as nove remoções juntas), não a cada commit; a suíte só cobre as páginas já mapeadas (smoke e visual).
 - O relatório não é gate do CI nem parte do `npm test`, como pede o card.
 
+**Issues abertas para o que ficou fora do escopo**
+- [#1319](https://github.com/ipti/br.tag/issues/1319): `studentIndex.php:31` com `justify-content--` (classe inexistente).
+- [#1320](https://github.com/ipti/br.tag/issues/1320): destino dos utilitários sem uso (`_helpers`, `clearleft--on-tablet`, `.border-none`).
+- [#1321](https://github.com/ipti/br.tag/issues/1321): avisos menores do Sonar (`css:S9441`, `css:S9449`), herdados do R3-CSS-02.
+- [#1322](https://github.com/ipti/br.tag/issues/1322): rodar `npm run css:report:test` no CI.
+- [#1323](https://github.com/ipti/br.tag/issues/1323): conferir HTML guardado no banco que cite as classes removidas.
+
 **Rollback:** reverter os commits `refactor(css): remove …` da branch (cada um restaura um parcial); a ferramenta e o documento podem ficar.
