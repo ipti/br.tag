@@ -54,6 +54,9 @@ jobs:
       - name: Entries check (as entradas pedidas pelas views existem no manifest)
         run: npm run entries:check
 
+      - name: OpenAPI v1 lint (Redocly)
+        run: npm run api:lint
+
       - name: CSS sem uso (sanidade do relatório do PurgeCSS; o relatório em si não é gate)
         run: npm run css:report:test
 

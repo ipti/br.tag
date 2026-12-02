@@ -7,6 +7,7 @@ namespace Tag\Tests\Unit\Shared\Auth;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
+use Tag\Shared\Auth\ApiClient\ApiClientCredentials;
 use Tag\Shared\Auth\ApiClient\ApiClientManager;
 use Tag\Shared\Auth\ApiClient\ApiClientRepository;
 use Tag\Shared\Auth\ApiClient\ApiClientSummary;
@@ -186,6 +187,33 @@ final class ApiClientManagerTest extends TestCase
             public function findByClientId(string $clientId): ?ApiClientSummary
             {
                 return $this->state['clients'][$clientId]['summary'] ?? null;
+            }
+
+            public function findCredentialsByClientId(string $clientId): ?ApiClientCredentials
+            {
+                $entry = $this->state['clients'][$clientId] ?? null;
+                if ($entry === null) {
+                    return null;
+                }
+                $summary = $entry['summary'];
+                $user = $this->state['users'][$summary->serviceUserId];
+
+                return new ApiClientCredentials(
+                    id: $summary->id,
+                    clientId: $summary->clientId,
+                    name: $summary->name,
+                    secretHash: $entry['secretHash'],
+                    scopes: $summary->scopes,
+                    allowedSchools: $summary->allowedSchools,
+                    serviceUserId: $summary->serviceUserId,
+                    serviceUsername: $summary->serviceUsername,
+                    active: $entry['active'],
+                    serviceUserActive: $user['active'],
+                );
+            }
+
+            public function touchLastUsedAt(int $id, DateTimeImmutable $usedAt): void
+            {
             }
 
             public function deactivateClientAndServiceUser(string $clientId, int $serviceUserId): void

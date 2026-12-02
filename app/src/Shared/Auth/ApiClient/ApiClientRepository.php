@@ -34,5 +34,9 @@ interface ApiClientRepository
 
     public function findByClientId(string $clientId): ?ApiClientSummary;
 
+    public function findCredentialsByClientId(string $clientId): ?ApiClientCredentials;
+
+    public function touchLastUsedAt(int $id, DateTimeImmutable $usedAt): void;
+
     public function deactivateClientAndServiceUser(string $clientId, int $serviceUserId): void;
 }
