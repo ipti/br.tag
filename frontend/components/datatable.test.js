@@ -2,7 +2,17 @@ import $ from 'jquery';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import legacyInitSource from '../../js/datatables/init.js?raw';
 import { getDatatableLanguage } from './datatable-language.js';
-import { datatableDefaults, initDataTable, pipeline, registerClearPipeline } from './datatable.js';
+import {
+    buildTableOptions,
+    datatableDefaults,
+    initAllTagTables,
+    initDataTable,
+    initTagTable,
+    pipeline,
+    readTableSpec,
+    registerClearPipeline,
+    themeImageUrl,
+} from './datatable.js';
 import datatableSource from './datatable.js?raw';
 import { loadPlugins } from './testing/plugins.js';
 
@@ -524,5 +534,400 @@ describe('components/datatable.js: pipeline contra o js/datatables/init.js real'
     it('as opções do ajax (url, método) chegam iguais ao $.ajax: GET por padrão e POST quando pedido', () => {
         expectSameAsLegacy({ url: '/servidor' }, [{}, { start: 10 }]);
         expectSameAsLegacy({ url: '/servidor', method: 'POST', pages: 3 }, [{}, { start: 40 }]);
+    });
+});
+
+/**
+ * Uma listagem como o CGridView a monta: `div.grid-view` (onde o `DataTableGridView` põe o `data-tag-table`) com a
+ * tabela `.js-tag-table` dentro.
+ *
+ * @param {{ spec?: unknown, columns?: number, rows?: number, filterRow?: boolean, onTable?: boolean }} [config]
+ * @returns {{ holder: HTMLDivElement, element: HTMLTableElement }}
+ */
+function gridView({ spec, columns = 5, rows = 2, filterRow = false, onTable = false } = {}) {
+    const holder = document.createElement('div');
+    holder.className = 'grid-view';
+    const element = document.createElement('table');
+    element.className = 'js-tag-table';
+    if (spec !== undefined) {
+        (onTable ? element : holder).setAttribute('data-tag-table', JSON.stringify(spec));
+    }
+
+    const head = element.createTHead();
+    const titles = head.insertRow();
+    for (let i = 0; i < columns; i++) {
+        titles.appendChild(document.createElement('th')).textContent = `Coluna ${i}`;
+    }
+    if (filterRow) {
+        // Linha de filtros do CGridView: células `td`, não `th`
+        const filters = head.insertRow();
+        for (let i = 0; i < columns; i++) {
+            filters.insertCell();
+        }
+    }
+    const body = element.createTBody();
+    for (let r = 0; r < rows; r++) {
+        const row = body.insertRow();
+        for (let i = 0; i < columns; i++) {
+            row.insertCell().textContent = `${r}.${i}`;
+        }
+    }
+
+    holder.appendChild(element);
+    document.body.appendChild(holder);
+
+    return { holder, element };
+}
+
+/**
+ * Troca o corpo da tabela pela linha `.empty` do CGridView (a que o DataTables não lê).
+ *
+ * @param {HTMLTableElement} element
+ * @returns {void}
+ */
+function makeEmpty(element) {
+    element.tBodies[0].replaceChildren();
+    const cell = element.tBodies[0].insertRow().insertCell();
+    cell.className = 'empty';
+    cell.colSpan = 5;
+}
+
+describe('components/datatable.js: readTableSpec (contrato data-tag-table)', () => {
+    it('sem atributo, devolve {} (o comportamento padrão)', () => {
+        expect(readTableSpec(gridView().element)).toEqual({});
+    });
+
+    it('lê o atributo do contêiner mais próximo (a div.grid-view do CGridView)', () => {
+        const { element } = gridView({ spec: { actionColumns: [2], searchPlaceholder: 'Buscar' } });
+
+        expect(readTableSpec(element)).toEqual({ actionColumns: [2], searchPlaceholder: 'Buscar' });
+    });
+
+    it('lê o atributo escrito na própria tabela', () => {
+        const { element } = gridView({ spec: { actionColumns: [1] }, onTable: true });
+
+        expect(readTableSpec(element)).toEqual({ actionColumns: [1] });
+    });
+
+    it('JSON inválido ou que não é objeto falha com mensagem clara', () => {
+        const { holder, element } = gridView();
+        holder.setAttribute('data-tag-table', '{quebrado');
+        expect(() => readTableSpec(element)).toThrow(/não é um JSON válido/);
+
+        holder.setAttribute('data-tag-table', '[1,2]');
+        expect(() => readTableSpec(element)).toThrow(/deve ser um objeto JSON/);
+    });
+});
+
+describe('components/datatable.js: buildTableOptions', () => {
+    const DESKTOP = { isMobile: false };
+    const MOBILE = { isMobile: true };
+
+    it('padrão (sem contrato): a última coluna é a de ações e não ordena (o ramo padrão do init.js)', () => {
+        const { element } = gridView({ columns: 5 });
+
+        expect(buildTableOptions(element, undefined, DESKTOP)).toEqual({
+            columnDefs: [{ orderable: false, targets: [4] }],
+        });
+    });
+
+    it('celular: as colunas 1..n-1 viram linha filha (className none)', () => {
+        const { element } = gridView({ columns: 5 });
+
+        expect(buildTableOptions(element, undefined, MOBILE)).toEqual({
+            columnDefs: [{ className: 'none', targets: [1, 2, 3, 4] }],
+        });
+    });
+
+    it('sem passar o ambiente, o celular é a janela de até 768 px', () => {
+        const { element } = gridView({ columns: 3 });
+        const width = window.innerWidth;
+        try {
+            window.innerWidth = 768;
+            expect(buildTableOptions(element).columnDefs).toEqual([{ className: 'none', targets: [1, 2] }]);
+            window.innerWidth = 769;
+            expect(buildTableOptions(element).columnDefs).toEqual([{ orderable: false, targets: [2] }]);
+        } finally {
+            window.innerWidth = width;
+        }
+    });
+
+    it('actionColumns escolhe a coluna de ações (escola [2], professor [3], turma [4])', () => {
+        const { element } = gridView({ columns: 6 });
+
+        for (const index of [2, 3, 4]) {
+            expect(buildTableOptions(element, { actionColumns: [index] }, DESKTOP).columnDefs).toEqual([
+                { orderable: false, targets: [index] },
+            ]);
+        }
+    });
+
+    it('actionColumns apontando para uma coluna que não existe cai na última', () => {
+        const { element } = gridView({ columns: 3 });
+
+        expect(buildTableOptions(element, { actionColumns: [7] }, DESKTOP).columnDefs).toEqual([
+            { orderable: false, targets: [2] },
+        ]);
+    });
+
+    it('índices que não são inteiros >= 0 são ignorados (vale a última coluna)', () => {
+        const { element } = gridView({ columns: 3 });
+
+        for (const actionColumns of [[-1], ['2'], [1.5], 'x']) {
+            expect(buildTableOptions(element, /** @type {any} */ ({ actionColumns }), DESKTOP).columnDefs).toEqual([
+                { orderable: false, targets: [2] },
+            ]);
+        }
+    });
+
+    it('nonOrderableColumns separa as colunas sem ordenação das de ação (a tabela de alunos usa a [6])', () => {
+        const { element } = gridView({ columns: 8 });
+
+        expect(
+            buildTableOptions(element, { actionColumns: [4], nonOrderableColumns: [6] }, DESKTOP).columnDefs,
+        ).toEqual([{ orderable: false, targets: [6] }]);
+    });
+
+    it('ordering: false desliga a ordenação (a tabela de estoque)', () => {
+        const { element } = gridView();
+
+        expect(buildTableOptions(element, { ordering: false }, DESKTOP)).toMatchObject({ ordering: false });
+        expect(buildTableOptions(element, {}, DESKTOP)).not.toHaveProperty('ordering');
+    });
+
+    it('filterRow com mais de uma linha no thead: ordena pela primeira, busca e pagina (o ramo inventory)', () => {
+        const { element } = gridView({ filterRow: true });
+
+        expect(buildTableOptions(element, { filterRow: true }, DESKTOP)).toMatchObject({
+            orderCellsTop: true,
+            searching: true,
+            paging: true,
+        });
+    });
+
+    it('filterRow sem linha de filtros, ou sem pedir filterRow, não muda nada', () => {
+        const semFiltros = gridView().element;
+        const comFiltros = gridView({ filterRow: true }).element;
+
+        expect(buildTableOptions(semFiltros, { filterRow: true }, DESKTOP)).not.toHaveProperty('orderCellsTop');
+        expect(buildTableOptions(comFiltros, {}, DESKTOP)).not.toHaveProperty('orderCellsTop');
+    });
+
+    it('serverSide sem ajax.url falha com mensagem clara', () => {
+        const { element } = gridView();
+
+        expect(() => buildTableOptions(element, { serverSide: true }, DESKTOP)).toThrow(/serverSide exige ajax.url/);
+    });
+
+    describe('serverSide: o caso de aluno', () => {
+        const STUDENT = {
+            actionColumns: [4],
+            nonOrderableColumns: [6],
+            serverSide: true,
+            ajax: { url: '/student/student/getstudentajax', method: 'POST', pages: 5 },
+        };
+
+        it('liga serverSide e busca, e deixa a coluna 6 sem ordenação', () => {
+            const { element } = gridView({ columns: 7 });
+
+            const options = buildTableOptions(element, STUDENT, DESKTOP);
+
+            expect(options).toMatchObject({
+                serverSide: true,
+                searching: true,
+                columnDefs: [{ orderable: false, targets: [6] }],
+            });
+            expect(typeof options.ajax).toBe('function');
+        });
+
+        it('pede ao servidor 5 páginas de uma vez por POST, com page, perPage e a busca (como o init.js)', () => {
+            const { element } = gridView({ columns: 7 });
+            const input = document.createElement('input');
+            input.type = 'search';
+            input.value = 'maria';
+            document.body.appendChild(input);
+            const { requests, options: sent } = fakeServer();
+            const ajax = /** @type {DataTablesAjaxFunction} */ (buildTableOptions(element, STUDENT, DESKTOP).ajax);
+
+            ajax(request({ start: 0, length: 10 }), vi.fn(), {});
+
+            expect(sent[0]).toMatchObject({ type: 'POST', url: '/student/student/getstudentajax' });
+            // O pipeline pede 50 linhas; o `page` sai do pedido já ampliado: parseInt(0 / 50) + 1
+            expect(requests[0]).toMatchObject({
+                start: 0,
+                length: 50,
+                page: 1,
+                perPage: 50,
+                search: { value: 'maria' },
+            });
+        });
+
+        it('a página sai do pedido já ampliado pelo pipeline, igual ao legado: parseInt(start / length) + 1', () => {
+            const { element } = gridView({ columns: 7 });
+            const { requests } = fakeServer();
+            const ajax = /** @type {DataTablesAjaxFunction} */ (buildTableOptions(element, STUDENT, DESKTOP).ajax);
+
+            // Salto para a linha 120: o pipeline pede start 120 com 50 linhas
+            ajax(request({ start: 120, length: 10 }), vi.fn(), {});
+
+            expect(requests[0]).toMatchObject({ start: 120, length: 50, page: 3, perPage: 50 });
+            expect(requests[0].page).toBe(parseInt(String(120 / 50), 10) + 1);
+        });
+
+        it('o método padrão é GET e o número de páginas em cache é 5', () => {
+            const { element } = gridView();
+            const { requests, options: sent } = fakeServer();
+            const ajax = /** @type {DataTablesAjaxFunction} */ (
+                buildTableOptions(element, { serverSide: true, ajax: { url: '/lista' } }, DESKTOP).ajax
+            );
+
+            ajax(request(), vi.fn(), {});
+
+            expect(sent[0]).toMatchObject({ type: 'GET', url: '/lista' });
+            expect(requests[0]).toMatchObject({ length: 50 });
+        });
+    });
+});
+
+describe('components/datatable.js: themeImageUrl', () => {
+    afterEach(() => {
+        for (const script of document.querySelectorAll('script[data-teste]')) {
+            script.remove();
+        }
+    });
+
+    it('deduz a pasta de imagens do tema de onde o datatablesptbr.js é carregado', () => {
+        const script = document.createElement('script');
+        script.setAttribute('data-teste', '');
+        script.setAttribute('src', '/themes/default/js/datatablesptbr.js?v=1');
+        document.head.appendChild(script);
+
+        expect(themeImageUrl('search-icon.svg')).toBe('/themes/default/img/search-icon.svg');
+    });
+
+    it('sem o script na página, devolve null', () => {
+        expect(themeImageUrl('search-icon.svg')).toBeNull();
+    });
+});
+
+describe('components/datatable.js: initTagTable (DataTables real)', () => {
+    it('sem contrato: as opções são as do ramo padrão do legado e a tabela fica initialized', () => {
+        const received = captureDataTableOptions();
+        const { element } = gridView({ columns: 4 });
+
+        const api = initTagTable(element, { isMobile: false });
+
+        expect(api).not.toBeNull();
+        expect(received).toHaveLength(1);
+        expect(received[0]).toEqual({
+            ...datatableDefaults(),
+            columnDefs: [{ orderable: false, targets: [3] }],
+        });
+        expect(element.classList.contains('initialized')).toBe(true);
+    });
+
+    it('com contrato: a coluna de ações não ordena e o campo de busca recebe o placeholder', () => {
+        const { element } = gridView({
+            columns: 4,
+            spec: { actionColumns: [2], searchPlaceholder: '  Pesquisar escola' },
+        });
+
+        initTagTable(element, { isMobile: false });
+
+        const headers = Array.from(element.querySelectorAll('thead th'));
+        expect(headers.map((th) => th.classList.contains('sorting_disabled'))).toEqual([false, false, true, false]);
+        const input = document.querySelector('.dataTables_filter input[type="search"]');
+        expect(input?.getAttribute('placeholder')).toBe('  Pesquisar escola');
+    });
+
+    it('a casca do filtro: tira o texto da label e põe o ícone de busca do contrato', () => {
+        const { element } = gridView({
+            spec: { assets: { searchIcon: '/themes/default/img/search-icon.svg' } },
+        });
+
+        initTagTable(element, { isMobile: false });
+
+        const label = /** @type {HTMLLabelElement} */ (document.querySelector('.dataTables_filter label'));
+        expect(label.textContent?.trim()).toBe('');
+        const icon = label.firstElementChild;
+        expect(icon?.tagName).toBe('IMG');
+        expect(icon?.getAttribute('src')).toBe('/themes/default/img/search-icon.svg');
+        expect(label.querySelector('input[type="search"]')).not.toBeNull();
+    });
+
+    it('sem ícone no contrato nem script do tema, não inventa uma imagem', () => {
+        const { element } = gridView();
+
+        initTagTable(element, { isMobile: false });
+
+        expect(document.querySelector('.dataTables_filter label img')).toBeNull();
+    });
+
+    it('em modo servidor, o filtro ganha o indicador de carregamento que o pipeline mostra e esconde', () => {
+        fakeServer();
+        const { element } = gridView({
+            spec: {
+                serverSide: true,
+                ajax: { url: '/lista', method: 'POST' },
+                assets: { searchIcon: '/i/busca.svg', loadingIcon: '/i/carregando.gif' },
+            },
+        });
+
+        initTagTable(element, { isMobile: false });
+
+        const filter = /** @type {HTMLElement} */ (document.querySelector('.dataTables_filter'));
+        const loading = /** @type {HTMLImageElement} */ (filter.querySelector('img.loading-datatable-search'));
+        expect(loading.getAttribute('src')).toBe('/i/carregando.gif');
+        expect(loading.getAttribute('alt')).toBe('TAG Loading');
+        expect(filter.style.display).toBe('flex');
+        expect(filter.firstElementChild).toBe(loading);
+    });
+
+    it('tabela com a linha .empty: devolve null e não decora o filtro', () => {
+        const vazia = gridView({ spec: { searchPlaceholder: 'x' } });
+        makeEmpty(vazia.element);
+
+        expect(initTagTable(vazia.element)).toBeNull();
+        expect(document.querySelector('.dataTables_filter')).toBeNull();
+    });
+});
+
+describe('components/datatable.js: initAllTagTables', () => {
+    it('inicializa cada .js-tag-table da raiz uma vez só, e pula a que tem a linha .empty', () => {
+        const spy = vi.spyOn($.fn, 'DataTable');
+        const first = gridView({ spec: { actionColumns: [1] } });
+        const second = gridView();
+        const empty = gridView();
+        makeEmpty(empty.element);
+
+        initAllTagTables();
+        initAllTagTables(); // reinicializar (o afterAjaxUpdate) não duplica
+
+        expect(spy).toHaveBeenCalledTimes(2);
+        expect(first.element.classList.contains('initialized')).toBe(true);
+        expect(second.element.classList.contains('initialized')).toBe(true);
+        expect(empty.element.classList.contains('initialized')).toBe(false);
+    });
+
+    it('com uma raiz, só mexe nas tabelas de dentro dela', () => {
+        const inside = gridView();
+        const outside = gridView();
+
+        initAllTagTables(inside.holder);
+
+        expect(inside.element.classList.contains('initialized')).toBe(true);
+        expect(outside.element.classList.contains('initialized')).toBe(false);
+    });
+});
+
+describe('components/datatable.js: sem leitura da URL da página', () => {
+    it('o componente não lê window.location nem escolhe o comportamento por trechos da URL', () => {
+        expect(datatableSource).not.toMatch(/window\.location/);
+        expect(datatableSource).not.toMatch(/action\.includes/);
+        expect(datatableSource).not.toMatch(/location\.search/);
+    });
+
+    it('o dicionário pt-BR vem do módulo, sem pedir o datatablesptbr.js por script', () => {
+        expect(datatableSource).not.toMatch(/getScript/);
     });
 });
