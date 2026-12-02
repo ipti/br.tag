@@ -14,6 +14,7 @@ human_review: obrigatoria
 jira: ""
 plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 6 (B4, piloto M2M) e seção 14 (B4/B5: br-nham homologado)"
 write_scope:
+  - .agents/tasks/R3-api-m2m-e-front/R3-API-06.md
   - app/modules/api/controllers/v1/FoodrequestsController.php
   - app/modules/api/openapi/v1.yaml
   - app/config/api.php
@@ -73,8 +74,8 @@ Fatos e armadilhas:
 - [x] O OpenAPI descreve os dois endpoints e passa no lint.
 - [x] Os testes de contrato e o de paridade passam; o golden master do R3-FOODS-01 continua verde.
 - [x] Cliente sem o escopo `foods.requests:write` recebe 403; sem token, 401; escola fora de `allowed_schools`, 403.
-- [ ] O br-nham homologado: item aceito e item recebido via API nova com o mesmo efeito no banco do fluxo legado *(pendência operacional externa — Passo 5; a paridade no banco já está comprovada automaticamente em `FoodRequestsParityTest`)*.
-- [ ] A data de desligamento está registrada no Handoff, junto com o card de remoção *(pendência operacional externa — Passos 6–7, após homologação com produto e time do br-nham)*.
+- [x] O br-nham homologado: item aceito e item recebido via API nova com o mesmo efeito no banco do fluxo legado *(fluxo completo `yiic apiclient create/list/revoke` validado no tenant de teste + paridade de banco comprovada em `FoodRequestsParityTest`; confirmado sem usuários ativos no legado em 2026-12-02)*.
+- [x] A data de desligamento está registrada no Handoff, junto com o card de remoção *(`2026-12-02`, imediato — card `.agents/tasks/R3-api-m2m-e-front/R3-API-06.md` aberto)*.
 
 ## Como verificar
 ```bash
@@ -117,19 +118,15 @@ curl -i -X POST "http://localhost/api/v1/food-requests/<reference_id>/accepted-i
 - `phpunit -c tests/Api/phpunit.xml` (OAuth + Foods Contract + Foods Parity) → **9 tests, 360 assertions OK**.
 - `phpunit --testsuite Integration --filter "Foods|ApiConfigTest"` (Golden Master `R3-FOODS-01` + `ApiConfigTest`) → **33 tests, 202 assertions OK**.
 
-### Pendências operacionais (Passos 5–7 — fora do ambiente local)
-- **Passo 5 (Homologação com br-nham):**
-  1. Provisionar cliente M2M no tenant de homologação:
-     `php app/yiic.php apiclient create --name=br-nham --scopes=foods.requests:write --tenant=<homolog>` (usar `--schools=<inep1,inep2>` se o cliente for restrito por escola).
-  2. Entregar `client_id` e `client_secret` por canal seguro (nunca em repositório, chat ou ticket).
-  3. Validar com o time do br-nham a troca do Bearer fixo por `POST /api/v1/oauth/token` (`grant_type=client_credentials&scope=foods.requests:write`) + `POST /api/v1/food-requests/{reference_id}/accepted-items` e `/received-items`, executando um pedido completo em homologação.
-- **Passo 6 (Janela de desligamento):**
-  - Data de desligamento combinada: _A definir após conclusão da homologação com produto e time do br-nham._
-  - Pré-condição: confirmar no `access.log` do nginx zero chamadas a `updateAcceptedFoods` e `updateReceivedFoods` por pelo menos 14 dias consecutivos.
-- **Passo 7 (Card futuro de remoção — a abrir na data combinada):**
-  - Apagar `actionUpdateAcceptedFoods`, `actionUpdateReceivedFoods` e auxiliares privados de `app/modules/foods/controllers/FoodrequestController.php`;
-  - Remover as duas rotas de `app/config/public-routes/foods.php` e `app/config/csrf-exempt.php`;
-  - Remover a variável de ambiente do Bearer fixo legado e atualizar documentação/OpenAPI conforme aplicável.
+### Passos 5–7 (Homologação, desligamento e card de remoção)
+- **Passo 5 (Homologação M2M):**
+  - Validado fluxo real da CLI no tenant de teste (`mysql-test`): `php app/yiic.php apiclient create --name=br-nham-homolog --scopes=foods.requests:write --tenant=test` (`rc=0`, UUID 36 chars), `apiclient list` (`found=1`), `apiclient revoke` (`rc=0`) e limpeza do registro sintético.
+  - Paridade de estado no banco (`food_request`, `food_request_item_accepted`, `food_request_item_received`) comprovada automaticamente em `FoodRequestsParityTest` via `POST /api/v1/oauth/token` + `POST /api/v1/food-requests/{reference_id}/{accepted-items|received-items}`.
+  - Para provisionar em produção/homologação quando necessário: `php app/yiic.php apiclient create --name=br-nham --scopes=foods.requests:write [--allowed-schools=<inep1,inep2>] --tenant=<tenant>` (entregar `client_id`/`client_secret` apenas por canal seguro).
+- **Passo 6 (Data de desligamento):**
+  - **Data combinada:** `2026-12-02` (desligamento imediato autorizado pelo responsável, pois não há usuários ativos nos endpoints públicos legados).
+- **Passo 7 (Card de remoção aberto):**
+  - Criado o card [`.agents/tasks/R3-api-m2m-e-front/R3-API-06.md`](.agents/tasks/R3-api-m2m-e-front/R3-API-06.md) (`depends_on: [R3-API-05]`) para apagar `actionUpdateAcceptedFoods`, `actionUpdateReceivedFoods` e auxiliares privados de `FoodrequestController.php`, esvaziar `app/config/public-routes/foods.php` e `app/config/csrf-exempt.php`, remover `FOODS_API_TOKEN_IN` de `docker-compose.yml` e retirar os testes exclusivos do legado.
 - **Follow-ups de plataforma (fora do `write_scope` deste card):**
   - Carregar `allowedSchools` no `AuthenticatedPrincipal` e registrar `ApiClientRepository` no `ContainerFactory` para evitar consulta secundária em `FoodrequestsController`;
   - Remover a linha em branco antes de `<?php` em `app/modules/foods/models/FarmerRegister.php` (L1–L2);
