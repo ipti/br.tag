@@ -84,6 +84,9 @@ $cs->registerCssFile($assetUrl . '/css/admin.css?v=' . TAG_VERSION);
 $cs->registerCssFile($assetUrl . '/css/home.css?v=' . TAG_VERSION);
 $cs->registerCssFile(Yii::app()->baseUrl . '/css/form.css?v=' . TAG_VERSION);
 TFrontend::registerStyle('styles/main.scss');
+// Menu lateral, submenus, imprimir e sino de notificações (R3-FRONT-05): no lugar de js/layout/functions.js e
+// js/notifications/notifications.js. Módulo ES, executa deferido.
+TFrontend::registerEntry('entries/app.js');
 $cs->registerCssFile(Yii::app()->baseUrl . '/sass/css/notifications.css?v=' . TAG_VERSION);
 
 ?>
@@ -314,11 +317,9 @@ for ($i = 0; $i < count($years); $i++) {
     <script
         src='<?php echo Yii::app()->theme->baseUrl; ?>/js/jquery/fullcalendar/fullcalendar.min.js?v=<?= TAG_VERSION?>'></script>
     <script src='<?php echo Yii::app()->theme->baseUrl; ?>/js/purify.min.js'></script>
-    <script src='<?php echo Yii::app()->baseUrl; ?>/js/layout/functions.js?v=<?= TAG_VERSION?>'></script>
     <script src='<?php echo Yii::app()->baseUrl; ?>/js/datatables/init.js?v=<?= TAG_VERSION?>'></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/datatables.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/datatablesptbr.js"></script>
-    <script src="<?php echo Yii::app()->baseUrl; ?>/js/notifications/notifications.js?v=<?= TAG_VERSION?>"></script>
 </body>
 
 </html>
