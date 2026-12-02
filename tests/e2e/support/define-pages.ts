@@ -60,8 +60,13 @@ export function definePages(group: string, pages: PageDef[], options: { unauthen
           test.fail(true, `Defeito conhecido (${def.knownIssue.removedBy}): ${def.knownIssue.reason}`);
         }
         if (def.prepare) await def.prepare(page);
+        // Espera NÃO falhante: se a requisição deixar de existir, o timeout não pode virar a "falha esperada" de um
+        // `knownIssue` (test.fail) e manter o CI verde. Sem a resposta o teste segue, não vê o erro de JS e passa, e o
+        // `test.fail` acusa que o defeito sumiu.
         const awaited = def.awaitsResponse
-          ? page.waitForResponse((r) => r.url().includes(def.awaitsResponse as string))
+          ? page
+              .waitForResponse((r) => r.url().includes(def.awaitsResponse as string), { timeout: 15_000 })
+              .catch(() => undefined)
           : undefined;
         const response = await page.goto(urlOf(def));
         expect(response?.status(), `status HTTP de ${urlOf(def)}`).toBeLessThan(400);
