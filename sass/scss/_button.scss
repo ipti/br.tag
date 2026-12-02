@@ -218,8 +218,7 @@
         font-size: $FontSizeIcons2 !important;
 
 
-        &:hover,
-        &--active {
+        &:hover {
             color: $colorsBaseWhiteNormal;
             background-color: $colorsBaseProductNormalActive;
         }
@@ -227,7 +226,6 @@
         &:link,
         &:focus,
         &:hover,
-        &--active,
         &:active {
             color: $colorsBaseWhiteNormal;
         }

@@ -6,7 +6,7 @@ module: plataforma
 type: css
 skill: tag-ui-refactor
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R3-CSS-01]
 size: M
 risk: medio
@@ -76,12 +76,12 @@ Um relatório reproduzível de seletores do design system sem uso aparente, clas
 - Mover CSS solto para `sass/scss/pages/` (cards de módulo).
 
 ## Critérios de aceite
-- [ ] `npm run css:report` roda duas vezes com o mesmo resultado e não altera nenhum CSS.
-- [ ] O teste de sanidade passa: nenhuma classe sabidamente usada aparece como rejeitada.
-- [ ] `docs/frontend/purgecss-design-system.md` existe com método, safelist justificada e tabela por parcial.
-- [ ] Toda classe removida tem `git grep` sem resultado (nome e fragmentos) fora do SCSS, registrado no Handoff.
-- [ ] A suíte visual e o smoke não mostram diferença não aprovada depois das remoções.
-- [ ] As classes `dúvida` permanecem no CSS.
+- [x] `npm run css:report` roda duas vezes com o mesmo resultado e não altera nenhum CSS.
+- [x] O teste de sanidade passa: nenhuma classe sabidamente usada aparece como rejeitada.
+- [x] `docs/frontend/purgecss-design-system.md` existe com método, safelist justificada e tabela por parcial.
+- [x] Toda classe removida tem `git grep` sem resultado (nome e fragmentos) fora do SCSS, registrado no Handoff.
+- [x] A suíte visual e o smoke não mostram diferença não aprovada depois das remoções.
+- [x] As classes `dúvida` permanecem no CSS.
 
 ## Como verificar
 ```bash
@@ -92,4 +92,53 @@ git grep -nE "t-badge-info|tag-table-primary" -- sass/scss | head -3   # as clas
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação do plano.
 
 ## Handoff
-_Preenchido por quem executar._
+**Resultado:** relatório reproduzível de CSS sem uso do design system (`npm run css:report`, só leitura), documento com método, safelist e decisão por seletor, e a remoção de 26 dos 37 seletores rejeitados, confirmados sem uso (o CSS compilado passou de 695 para 678 regras), em nove commits (um por parcial). Os dois relatórios seguidos têm o mesmo hash. O CSS do Vite caiu de 61 946 para **59 975 bytes** (−3,2%; gzip 11 278 para 11 070).
+
+**O que entrou**
+- `scripts/css-report/`: `purgecss.config.cjs` (conteúdo lido, extrator amplo, safelist comentada), `run.mjs` (compila o `main.scss` em memória, roda o PurgeCSS, mapeia cada seletor ao parcial pelo source map e classifica com evidência) e `sanity.test.mjs`. Saída em `build/css-report/` (fora do git). `npm run css:report` e `npm run css:report:test`.
+- `purgecss` 9.1.0, `fast-glob` 3.3.3, `source-map-js` 1.3.0 e `postcss` 8.5.34 fixados em `devDependencies` (os três últimos já vinham como dependência transitiva; fixei porque o script os importa).
+- `docs/frontend/purgecss-design-system.md`: método, safelist com motivos, tabela por parcial dos 37 seletores, dúvidas e limites.
+- Teste de sanidade: `t-button-primary`, `tag-table-primary`, `t-cards`, `t-badge-info`, `t-menu-group__link` e `active` (as do card) mais `t-field-select`, `tag-table-secondary` e `t-accordeon-quaternary` não saem rejeitadas (parte delas passa pela safelist; `t-cards`, `tag-table-*`, `t-field-select` e `t-accordeon-quaternary` só passam porque o extrator as acha no código), uma classe inventada sai, e duas execuções do relatório dão o mesmo resultado. Fica fora do `npm test` (o Vitest só lê `frontend/**` e o `vitest.config.js` não está no `write_scope`): rode `npm run css:report:test`.
+
+**Removido (nome inteiro e fragmentos com 0 resultado no `git grep` fora de `sass/scss`, `docs` e `*.md`)**
+
+| Classe | Parcial | Termos buscados (todos 0) |
+|---|---|---|
+| `.t-accordeon-tertiary` (variante inteira) | `_accordeon` | `t-accordeon-tertiary`, `-accordeon-tertiary`; o prefixo `t-accordeon-` só traz `primary`, `secondary` e `quaternary` literais |
+| `.t-accordeon-container-table` | `_accordeon` | nome, `-container-table`, `t-accordeon-container(-)` |
+| `.t-button-icon.secondary--active` | `_button` | `secondary--active`, `secondary--`, `--active` |
+| `.t-drawer-toggle` | `_drawer` | nome, `-drawer-toggle` (o prefixo `t-drawer-` só traz `-header` e `--mobile-hidden`) |
+| `.t-tag-success` | `_tag` | nome, `-tag-success` (os `t-tag-*` do código são literais) |
+| `.t-class-diary` | `_icons` | nome, `-class-diary`, `class-diary`; os menus usam `t-icon-*` |
+| `height--is-four-fifths`, `height--is-three-fifths` | `_modal` | nomes, `height--`, `height--is`, `--is-*-fifths` |
+| `.t-field-radio-group` | `components/_field-radio` | nome, `-field-radio-group`, `-radio-group` (`.t-field-radio` e `__label`/`__input` têm uso e ficam) |
+| `.t-field-selection` | `components/_field-section` | nome, `-field-selection` |
+| `.js-macete-material-row` | `components/_macete` | nome, `material-row`, `-macete-material-row` |
+
+O diff das regras compiladas (antes e depois) confirma que só saíram essas regras e que as listas de seletores perderam apenas o item removido; nenhuma regra nova.
+
+**Ficou como `dúvida` (para o card seguinte)**
+- Utilitários gerados por `@each` em `_helpers.scss` (`align-items--start|stretch`, `align-self--baseline|center|start`, `flex-direction--column-reverse|row-reverse`, `justify-content--space-around`) e `clearleft--on-tablet` em `_grid.scss`: sem uso hoje, mas são o vocabulário de utilitários; remover um valor de uma lista estreita a API sem ganho real.
+- `.border-none`: o nome só aparece em outros CSS (`template.css`, CSS de `resultsmanagement`), nunca em marcação.
+- O relatório marca `.justify-content--space-around` como "dinâmico" por causa de um erro de digitação em `app/modules/student/views/studentimc/studentIndex.php:31` (`justify-content--`). Falso positivo, anotado no documento; vale corrigir a view num card do módulo.
+- `.grid-view .paginate_button` (gerada pelo DataTables) entrou na safelist (`^paginate_`).
+
+**Verificação**
+- `npm run css:report` duas vezes: mesmo hash. `npm run css:report:test`: 2 testes OK.
+- `vite build` sem aviso do Sass: `main-LIZXjLGt.css`, 59 975 bytes. Playwright v1.65.1 (imagem oficial) contra stack descartável: **75 passaram, 2 puladas, nenhum snapshot mudou**; a imagem Docker gerou o mesmo CSS (mesmo hash).
+- `npm run lint`, `check-task-scope` (15 arquivos no escopo).
+- Classes em uso continuam no SCSS (`t-badge-info`, `tag-table-primary`).
+
+**Limites**
+- HTML guardado no banco não foi conferido (ver o documento). As remoções são de classes de componente, mas se um tenant guardar HTML com uma delas, a regra some para ele.
+- Playwright rodou uma vez ao fim (as nove remoções juntas), não a cada commit; a suíte só cobre as páginas já mapeadas (smoke e visual).
+- O relatório não é gate do CI nem parte do `npm test`, como pede o card.
+
+**Issues abertas para o que ficou fora do escopo**
+- [#1319](https://github.com/ipti/br.tag/issues/1319): `studentIndex.php:31` com `justify-content--` (classe inexistente).
+- [#1320](https://github.com/ipti/br.tag/issues/1320): destino dos utilitários sem uso (`_helpers`, `clearleft--on-tablet`, `.border-none`).
+- [#1321](https://github.com/ipti/br.tag/issues/1321): avisos menores do Sonar (`css:S9441`, `css:S9449`), herdados do R3-CSS-02.
+- [#1322](https://github.com/ipti/br.tag/issues/1322): rodar `npm run css:report:test` no CI.
+- [#1323](https://github.com/ipti/br.tag/issues/1323): conferir HTML guardado no banco que cite as classes removidas.
+
+**Rollback:** reverter os commits `refactor(css): remove …` da branch (cada um restaura um parcial); a ferramenta e o documento podem ficar.

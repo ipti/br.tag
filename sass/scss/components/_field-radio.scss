@@ -47,26 +47,3 @@
         }
     }
 }
-
-.t-field-radio-group {
-    margin-bottom: $SizeXXSmall;
-    margin-top: $SizeLarge;
-
-    &__label {
-        padding-top: 0 !important;
-
-        &--required {
-            &::after {
-                content: "*";
-                font-weight: $fontWeightRegular;
-                font-size: $FontSizeTextNormal;
-                color: $colorsAlertCrucialIcon;
-            }
-        }
-    }
-
-    .t-field-radio {
-        margin-top: $SizeXXXSmall;
-        margin-bottom: $SizeXSmall;
-    }
-}
