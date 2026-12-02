@@ -1,10 +1,11 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../support/guard';
 
-// R4-FRONT-01: as listagens (`.js-tag-table`) são inicializadas pelo DataTables a partir do contrato `data-tag-table`
-// (frontend/components/datatable.js) ou, nas views que ainda não o emitem, pelo mapa por URL do js/datatables/init.js.
-// Os dois caminhos têm de dar o MESMO resultado visível: este arquivo fixa o comportamento medido antes da mudança
-// (colunas de ação, busca, ícones, modo servidor, celular) e vale para os dois.
+// R4-FRONT-01: as listagens (`.js-tag-table`) são inicializadas pelo componente frontend/components/datatable.js, pelo
+// contrato `data-tag-table` (no atributo da tabela ou no padrão da página que o layout emite por rota, calculado em
+// PHP por TableDefaults). Antes vinha do js/datatables/init.js, que decidia pela URL. O resultado visível tem de ser o
+// MESMO: este arquivo fixa o comportamento medido com o init.js, antes da mudança (colunas de ação, busca, ícones,
+// modo servidor, celular).
 //
 // Fica em tests/e2e/specs (e não em tests/e2e/datatable, como o card escreveu): o Playwright só lê `specs/`.
 
@@ -120,27 +121,27 @@ test.describe('datatable: listagens no desktop', () => {
     expect(issues).toEqual([]);
   });
 
-  test('inventory: o DataTableGridView emite o contrato data-tag-table e é ele que configura a tabela @smoke', async ({
+  test('inventory: o DataTableGridView emite o contrato data-tag-table, igual ao padrão da página @smoke', async ({
     page,
   }) => {
     await page.goto('/?r=inventory/item/index');
     await page.waitForLoadState('networkidle');
 
     const contract = JSON.parse((await page.locator('#inventory-item-grid').getAttribute('data-tag-table')) ?? 'null');
+    const pageDefaults = JSON.parse(
+      (await page.locator('script#tag-table-defaults').textContent()) ?? 'null',
+    );
 
-    // O que o mapa por URL do init.js decidia para esta rota agora sai do PHP, com as imagens do tema
+    // O que o mapa por URL do init.js decidia para esta rota sai do PHP (TableDefaults), com as imagens do tema
     expect(contract).toEqual({
       searchPlaceholder: '  Pesquisar registros',
       filterRow: true,
       assets: { searchIcon: SEARCH_ICON, loadingIcon: '/themes/default/img/loadingTag.gif' },
     });
-    // `data-tag-placeholder` só é posto pelo caminho do contrato (o fallback por URL não o usa)
-    await expect(page.locator('.dataTables_filter input[data-tag-placeholder]')).toHaveCount(1);
+    expect(pageDefaults).toEqual(contract);
   });
 
-  test('estoque: duas tabelas sem ordenação, cada uma com o seu placeholder @smoke', async ({ page }) => {
-    // Sem `issues`: a página lunch/stock já pede /img/chevron-left.svg e /img/chevron-right.svg na raiz do site e recebe
-    // 404 (defeito anterior a este card, registrado no Handoff do R4-FRONT-01). Este teste só fixa o DataTables.
+  test('estoque: duas tabelas sem ordenação, cada uma com o seu placeholder @smoke', async ({ page, issues }) => {
     await page.goto('/?r=lunch/stock/index');
     await page.waitForLoadState('networkidle');
 
@@ -151,6 +152,25 @@ test.describe('datatable: listagens no desktop', () => {
     for (const table of tables) {
       expect(table).toMatchObject({ initialized: true, columns: 4, ordering: false, sortingDisabled: [0, 1, 2, 3] });
     }
+    // Sem os 404 de /img/chevron-left.svg e /img/chevron-right.svg (o lunch.css apontava para a pasta errada)
+    expect(issues).toEqual([]);
+  });
+
+  test('estoque: a seta de paginação carrega a imagem do tema, sem 404 @smoke', async ({ page }) => {
+    const failed: string[] = [];
+    page.on('response', (response) => {
+      if (response.status() >= 400 && response.url().includes('chevron')) failed.push(response.url());
+    });
+
+    await page.goto('/?r=lunch/stock/index');
+    await page.waitForLoadState('networkidle');
+
+    const background = await page
+      .locator('.dataTables_paginate .previous')
+      .first()
+      .evaluate((element) => getComputedStyle(element).backgroundImage);
+    expect(background).toContain('/themes/default/img/chevron-left.svg');
+    expect(failed).toEqual([]);
   });
 
   test('aluno: modo servidor, uma única chamada a getstudentajax por carga e a coluna 6 sem ordenação @smoke', async ({
@@ -209,11 +229,34 @@ test.describe('datatable: listagens no desktop', () => {
     expect(dictionaryRequests).toHaveLength(1);
     await expect(page.locator('.dataTables_info').first()).toContainText('Mostrando de 1 até');
   });
+
+  test('o js/datatables/init.js legado não é mais carregado: o padrão da página vem do layout @smoke', async ({
+    page,
+  }) => {
+    const legacyRequests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/js/datatables/')) legacyRequests.push(request.url());
+    });
+
+    await page.goto('/?r=student/student/index');
+    await page.waitForLoadState('networkidle');
+
+    expect(legacyRequests).toEqual([]);
+    const defaults = JSON.parse((await page.locator('script#tag-table-defaults').textContent()) ?? 'null');
+    // A tela de alunos sai do padrão da página: a URL do modo servidor é a do createUrl, não escrita no JS
+    expect(defaults).toMatchObject({
+      actionColumns: [4],
+      nonOrderableColumns: [6],
+      serverSide: true,
+      ajax: { url: '/?r=student/student/getstudentajax', method: 'POST', pages: 5 },
+    });
+  });
 });
 
 test.describe('datatable: listagem vazia', () => {
-  // O init.js pula a página INTEIRA quando alguma tabela tem a linha `.empty` do CGridView: sem DataTables (comportamento
-  // do legado, mantido). Quando o seed ganhar dados nestas listagens, mova-as para INITIALIZED.
+  // O DataTables não lê a linha `.empty` do CGridView: a tabela vazia fica sem ele. (O init.js pulava a página INTEIRA
+  // se qualquer tabela tivesse a linha; o componente pula só a tabela vazia.) Estas listagens têm uma tabela só. Quando
+  // o seed ganhar dados nelas, mova-as para INITIALIZED.
   for (const [id, route] of [
     ['courseplan', 'courseplan/courseplan/index'],
     ['inventory-movement', 'inventory/movement/index'],
@@ -294,7 +337,20 @@ test.describe('datatable: window.initDatatable e o afterAjaxUpdate do DataTableG
     expect(tables[0].searchIcons).toEqual([SEARCH_ICON]);
     // O CGridView trocou o HTML: o contrato veio de novo na resposta e foi ele que configurou a tabela
     await expect(page.locator('#inventory-item-grid')).toHaveAttribute('data-tag-table', /filterRow/);
-    await expect(page.locator('.dataTables_filter input[data-tag-placeholder]')).toHaveCount(1);
     expect(issues).toEqual([]);
+  });
+
+  test('chamar initDatatable() de novo não duplica o ícone de busca das tabelas já inicializadas @smoke', async ({
+    page,
+  }) => {
+    // O estoque tem duas tabelas: no legado, cada chamada repetia o ícone nas duas (2 viravam 4)
+    await page.goto('/?r=lunch/stock/index');
+    await page.waitForLoadState('networkidle');
+    const icons = () => page.evaluate(() => document.querySelectorAll('.dataTables_filter label img').length);
+
+    expect(await icons()).toBe(2);
+    await page.evaluate(() => (window as unknown as { initDatatable: () => void }).initDatatable());
+
+    expect(await icons()).toBe(2);
   });
 });

@@ -1,6 +1,6 @@
 import $ from 'jquery';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import legacyInitSource from '../../js/datatables/init.js?raw';
+import legacyInitSource from './testing/legacy/datatables-init.legacy.txt?raw';
 import { getDatatableLanguage } from './datatable-language.js';
 import {
     buildTableOptions,
@@ -8,7 +8,9 @@ import {
     initAllTagTables,
     initDataTable,
     initTagTable,
+    PAGE_DEFAULTS_ID,
     pipeline,
+    readPageDefaults,
     readTableSpec,
     registerClearPipeline,
     themeImageUrl,
@@ -616,6 +618,105 @@ describe('components/datatable.js: readTableSpec (contrato data-tag-table)', () 
 
         holder.setAttribute('data-tag-table', '[1,2]');
         expect(() => readTableSpec(element)).toThrow(/deve ser um objeto JSON/);
+    });
+});
+
+/**
+ * Põe no `head` o `<script type="application/json" id="tag-table-defaults">` que o layout emite com o padrão da página.
+ *
+ * @param {string} json
+ * @returns {void}
+ */
+function addPageDefaults(json) {
+    const script = document.createElement('script');
+    script.type = 'application/json';
+    script.id = PAGE_DEFAULTS_ID;
+    script.textContent = json;
+    document.head.appendChild(script);
+}
+
+describe('components/datatable.js: padrão da página (#tag-table-defaults)', () => {
+    afterEach(() => {
+        document.getElementById(PAGE_DEFAULTS_ID)?.remove();
+    });
+
+    it('sem o script, o padrão da página é {}', () => {
+        expect(readPageDefaults()).toEqual({});
+    });
+
+    it('lê o JSON do script que o layout emite', () => {
+        addPageDefaults('{"actionColumns":[3],"searchPlaceholder":"  Pesquisar professor"}');
+
+        expect(readPageDefaults()).toEqual({ actionColumns: [3], searchPlaceholder: '  Pesquisar professor' });
+    });
+
+    it('JSON inválido ou que não é objeto falha com mensagem clara', () => {
+        addPageDefaults('{quebrado');
+        expect(() => readPageDefaults()).toThrow(/#tag-table-defaults não é um JSON válido/);
+
+        document.getElementById(PAGE_DEFAULTS_ID)?.remove();
+        addPageDefaults('[]');
+        expect(() => readPageDefaults()).toThrow(/#tag-table-defaults deve ser um objeto JSON/);
+    });
+
+    it('a tabela sem atributo recebe o padrão da página', () => {
+        addPageDefaults('{"actionColumns":[2],"searchPlaceholder":"  Pesquisar escola"}');
+
+        expect(readTableSpec(gridView().element)).toEqual({
+            actionColumns: [2],
+            searchPlaceholder: '  Pesquisar escola',
+        });
+    });
+
+    it('o atributo da tabela sobrepõe o padrão da página chave a chave, e as imagens (assets) se somam', () => {
+        addPageDefaults(
+            '{"actionColumns":[2],"searchPlaceholder":"  Pesquisar escola","assets":{"searchIcon":"/i/busca.svg","loadingIcon":"/i/carga.gif"}}',
+        );
+        const { element } = gridView({
+            spec: { searchPlaceholder: '  Pesquisar Itens', ordering: false, assets: { loadingIcon: '/i/outra.gif' } },
+        });
+
+        expect(readTableSpec(element)).toEqual({
+            actionColumns: [2],
+            searchPlaceholder: '  Pesquisar Itens',
+            ordering: false,
+            assets: { searchIcon: '/i/busca.svg', loadingIcon: '/i/outra.gif' },
+        });
+    });
+
+    it('uma tabela crua (sem atributo) é configurada só pelo padrão da página: coluna de ações e placeholder', () => {
+        addPageDefaults('{"actionColumns":[1],"searchPlaceholder":"  Pesquisar turma"}');
+        const { element } = gridView({ columns: 3 });
+
+        initTagTable(element, { isMobile: false });
+
+        const headers = Array.from(element.querySelectorAll('thead th'));
+        expect(headers.map((th) => th.classList.contains('sorting_disabled'))).toEqual([false, true, false]);
+        expect(document.querySelector('.dataTables_filter input')?.getAttribute('placeholder')).toBe(
+            '  Pesquisar turma',
+        );
+    });
+
+    it('a tabela de alunos vem do padrão da página: modo servidor, coluna 6 sem ordenação e indicador de carga', () => {
+        fakeServer();
+        addPageDefaults(
+            '{"actionColumns":[4],"nonOrderableColumns":[6],"serverSide":true,"ajax":{"url":"/student/lista","method":"POST","pages":5},"searchPlaceholder":"  Pesquisar aluno","assets":{"searchIcon":"/i/busca.svg","loadingIcon":"/i/carga.gif"}}',
+        );
+        const { element } = gridView({ columns: 7, rows: 0 });
+
+        initTagTable(element, { isMobile: false });
+
+        const headers = Array.from(element.querySelectorAll('thead th'));
+        expect(headers.map((th) => th.classList.contains('sorting_disabled'))).toEqual([
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+        ]);
+        expect(document.querySelector('.dataTables_filter img.loading-datatable-search')).not.toBeNull();
     });
 });
 

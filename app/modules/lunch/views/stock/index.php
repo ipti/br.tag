@@ -45,7 +45,8 @@ $cs->registerCssFile($baseUrl . '/css/lunch.css');
                 <div class="row-fluid">
                     <div class="container-box" style="display: flex;">
                         <div class="stock-container">
-                            <table class="stock-items-table js-tag-table js-disabled-table" aria-labelledby="Stock Table">
+                            <table class="stock-items-table js-tag-table js-disabled-table" aria-labelledby="Stock Table"
+                                data-tag-table='{"searchPlaceholder":"  Pesquisar Itens"}'>
                                 <thead>
                                     <tr>
                                         <th scope="col">Item</th>
@@ -79,7 +80,8 @@ $cs->registerCssFile($baseUrl . '/css/lunch.css');
                                 <h3>Movimentações</h3>
                                 <h4>Entrada e saída de itens</h4>
                             </div>
-                            <table class="transactions-table js-tag-table" aria-labelledby="Transactions Table">
+                            <table class="transactions-table js-tag-table" aria-labelledby="Transactions Table"
+                                data-tag-table='{"searchPlaceholder":"  Pesquisar Movimentações"}'>
                                 <thead>
                                     <tr>
                                         <th scope="col">Tipo</th>

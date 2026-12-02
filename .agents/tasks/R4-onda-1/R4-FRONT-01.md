@@ -16,19 +16,33 @@ plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 7 (F3, components; F4
 write_scope:
   - frontend/components/datatable.js
   - frontend/components/datatable.test.js
+  - frontend/components/index.js
+  - frontend/components/testing/legacy/**
+  - frontend/entries/app.js
+  - frontend/legacy-bridge/install.js
+  - frontend/legacy-bridge/datatable-global.test.js
   - app/components/widgets/DataTableGridView.php
+  - app/components/utils/TFrontend.php
+  - app/src/Shared/Frontend/DataTable/**
+  - tests/Unit/Shared/Frontend/DataTable/**
+  - themes/default/views/layouts/fullmenu.php
+  - app/modules/lunch/views/stock/index.php
+  - css/lunch.css
   - js/datatables/**
   - tests/e2e/datatable/**
   - tests/e2e/specs/datatable.spec.ts
+  - eslint-suppressions.json
+  - metrics/baseline/plataforma.json
+  - .agents/skills/tag-js-page-migration/SKILL.md
+  - .claude/skills/tag-js-page-migration/SKILL.md
+  - .agents/tasks/R4-onda-1/R4-GRADES-01.md
+  - .agents/tasks/R6-onda-3/R6-PEQUENOS.md
 read_only:
   - themes/default/js/datatablesptbr.js
-  - themes/default/views/layouts/fullmenu.php
   - app/modules/student/controllers/StudentController.php
-  - app/modules/*/views/**
 forbidden:
   - composer.json
   - app/config/main.php
-  - themes/default/views/layouts/**
   - app/models/**
   - .github/workflows/**
 acceptance:
@@ -36,6 +50,7 @@ acceptance:
   - "Smoke Playwright das listagens de escola, turma, aluno, professor, plano de curso e estoque, sem diferença visual"
   - "window.initDatatable continua existindo e reinicializa as tabelas depois do afterAjaxUpdate"
   - "git grep -n \"action.includes\" -- js/datatables frontend/components   (sem resultados)"
+  - "git grep -n \"datatables/init\" -- themes app   (sem resultados: o layout não carrega mais o init.js)"
 ---
 
 # R4-FRONT-01: Criar o componente datatable em frontend/components e emitir as opções por data-tag-table no DataTableGridView
@@ -103,65 +118,72 @@ Abra `?r=student/student/index` e confira, no painel de rede, uma única chamada
 
 ## Handoff
 
-### Decisão de escopo (2026-12-02, aprovada pelo usuário: "Transição segura")
-O card pedia apagar o `js/datatables/init.js`, mas o `fullmenu.php` (arquivo com dono) ainda o carrega, as views são só leitura e só 11 arquivos usam o `DataTableGridView` (`inventory`: 7 views; `professional`: 3 views + o próprio widget). As demais ~39 listagens são `CGridView` com a classe escrita à mão ou `<table class="js-tag-table">` e dependiam do mapa por URL. Por isso:
-- o **componente** `frontend/components/datatable.js` ganhou o contrato `data-tag-table`, mas **ainda não é carregado por nenhuma página** (falta o card de contrato do layout);
-- o **`init.js` ficou**, como ponte de transição: lê o `data-tag-table` primeiro e usa o mapa por URL só para as tabelas sem o atributo;
-- o **`DataTableGridView`** emite o atributo, com o mapa por rota levado para o PHP.
+### Escopo (ampliado em 2026-12-02, a pedido do usuário)
+O card começou como "transição segura" (o `init.js` ficava, porque o `fullmenu.php` é arquivo com dono e as views eram só leitura). O usuário pediu depois para **ampliar o escopo e resolver as pendências e as issues**, então este PR também troca o layout, apaga o `init.js`, leva o mapa por rota para o PHP e corrige os três defeitos que o Handoff anterior só registrava. O `write_scope` do card foi ajustado e o `fullmenu.php` saiu de `forbidden` e de `read_only`: **o coordenador deve confirmar essa mudança de escopo no PR.**
 
 ### Feito
-- **Contrato `data-tag-table`** (cabeçalho de `datatable.js`): JSON na `<table>` ou no contêiner mais próximo, com `actionColumns`, `nonOrderableColumns`, `searchPlaceholder`, `serverSide` + `ajax {url, method, pages}`, `ordering`, `filterRow` e `assets {searchIcon, loadingIcon}`. Sem atributo vale o padrão (última coluna, responsiva, pt-BR).
-- **`frontend/components/datatable.js`:** `readTableSpec`, `buildTableOptions` (desktop `orderable:false`, celular `className:'none'`, coluna fora do alcance cai na última, caso de aluno com `pipeline` de 5 páginas e os parâmetros `page`, `perPage` e `search.value`, `filterRow` do inventário), `decorateSearchBox` (placeholder, ícone de busca, indicador de carregamento do modo servidor), `themeImageUrl`, `initTagTable` e `initAllTagTables`. Sem `window.location`, sem `action.includes` e sem `$.getScript` (o dicionário vem do módulo). 61 testes no arquivo, incluindo o caso de aluno.
-- **`DataTableGridView.php`:** propriedade pública `tableOptions` e o atributo `data-tag-table` na `div.grid-view` (o `CGridView` só aceita `class` na `<table>`, então o componente lê do contêiner mais próximo). Os padrões saem da rota (`ACTION_COLUMN_RULES` e `SEARCH_PLACEHOLDERS`, mesma ordem e mesmos trechos do `init.js`) e das imagens do tema (URLs absolutas, não `../../../`).
-- **`js/datatables/init.js`:** lê o contrato antes do mapa por URL; deixou de baixar o `datatablesptbr.js` de novo (o layout já o carrega; o `$.getScript` só roda se a função faltar); ícones por URL absoluta do tema, deduzida de onde o layout carrega o `datatablesptbr.js`; imagens inseridas por DOM, não por HTML em texto. Os helpers ficam **dentro** de `initDatatable()` para a catraca (`js_toplevel`) não subir.
-- **`tests/e2e/specs/datatable.spec.ts`** (19 testes): fixa o comportamento medido antes da mudança, no desktop e no celular, e vale para os dois caminhos.
-- `js/datatables/config.js` **já não existia** (o card pedia para confirmar): nada a apagar.
+- **Contrato `data-tag-table`** (cabeçalho de `frontend/components/datatable.js`): JSON na `<table>` ou no contêiner mais próximo, com `actionColumns`, `nonOrderableColumns`, `searchPlaceholder`, `serverSide` + `ajax {url, method, pages}`, `ordering`, `filterRow` e `assets {searchIcon, loadingIcon}`.
+- **Padrão da página** (`<script type="application/json" id="tag-table-defaults">`): o layout emite o contrato da rota atual e o componente o usa nas tabelas sem atributo; o atributo da tabela sobrepõe chave a chave (e o `assets` se soma). Assim as ~39 views `CGridView` e `<table>` cruas não precisaram ser editadas, e o componente continua sem ler a URL.
+- **`Tag\Shared\Frontend\DataTable\TableDefaults`** (`app/src`, PHP puro): é a **única** fonte do que o `init.js` decidia por `action.includes` (colunas de ação, placeholder, modo servidor de alunos, estoque, filtros do inventário). 36 testes PHPUnit, com a tabela de paridade medida no legado, e PHPStan nível máximo limpo.
+- **`TFrontend::tableDefaults()` e `tableDefaultsScript()`:** juntam a rota, a URL de alunos (`createUrl`, não `?r=` escrito no JS) e as imagens do tema. O `DataTableGridView` usa a mesma fonte (o mapa duplicado que a revisão apontou deixou de existir) e continua emitindo o atributo na `div.grid-view`.
+- **`frontend/components/datatable.js`:** `readPageDefaults`, `readTableSpec`, `buildTableOptions`, `decorateSearchBox`, `themeImageUrl`, `initTagTable`, `initAllTagTables`. Sem `window.location`, `action.includes` nem `$.getScript`.
+- **`frontend/entries/app.js`** (já carregado pelo `fullmenu`): inicializa as `.js-tag-table` no `ready`. **`frontend/legacy-bridge/install.js`:** expõe `initDatatable` (o global que o `afterAjaxUpdate` e os módulos legados chamam; sem DataTables na página não faz nada). **`frontend/components/index.js`:** `registerDefaultComponents` usa `initTagTable`.
+- **`themes/default/views/layouts/fullmenu.php`:** a tag do `init.js` saiu e entrou `TFrontend::tableDefaultsScript()`. O `datatablesptbr.js` fica, porque `foods/resources/notice/*.js` ainda chama `getLanguagePtbr()`.
+- **`js/datatables/init.js` apagado** (o `config.js` já não existia). Uma cópia congelada, tirada do commit da base, ficou em `frontend/components/testing/legacy/datatables-init.legacy.txt` como oráculo dos testes de paridade do `pipeline` (com README, no mesmo molde do da ponte).
+- **`app/modules/lunch/views/stock/index.php`:** as duas tabelas ganharam o `searchPlaceholder` no próprio `data-tag-table` (o legado o escolhia pelo contêiner).
+- **`css/lunch.css`:** as setas de paginação apontavam para `../img/chevron-*.svg` (404); agora `../themes/default/img/`.
+- **Catraca e lint:** `plataforma` `js_toplevel` 9 → 7 e `route_literal` 1 → 0 (baseline abaixada); a supressão do `init.js` saiu de `eslint-suppressions.json`.
+- **Skill e cards:** a `tag-js-page-migration` (e o espelho em `.claude/skills`), o `R4-GRADES-01` e o `R6-PEQUENOS` diziam que `registerDefaultComponents` não podia ser chamado "enquanto o `init.js` estivesse na página"; atualizados.
+- **`tests/e2e/specs/datatable.spec.ts`** (22 testes): fixa o comportamento medido **antes** da mudança (com o `init.js`), no desktop e no celular, e agora prova também o fim do `init.js`, o padrão da página, a URL de alunos vinda do `createUrl`, os 404 do estoque e o ícone não duplicado.
 
 ### Decisões
-- **Atributo no contêiner, não na tabela:** limite do `CGridView` (ver acima). O componente aceita nos dois lugares.
-- **Mapa por rota no PHP, só para o widget.** Foi conferido contra o legado em 27 rotas (script de paridade descartável: o legado calculado por `action.includes` em Node e o PHP por reflexão): 27 de 27 iguais.
-- **Spec em `tests/e2e/specs/`, não em `tests/e2e/datatable/`:** o Playwright só lê `testDir: ./specs`. O `write_scope` do card ganhou `tests/e2e/specs/datatable.spec.ts`.
-- **`frontend/components/index.js` não foi tocado** (fora do `write_scope`): `registerDefaultComponents` ainda chama `initDataTable`, que ignora o contrato (ver pendências).
+- **Atributo no contêiner, não na tabela:** o `CGridView` só aceita `class` na `<table>`. O componente aceita nos dois lugares.
+- **Padrão da página por rota, calculado em PHP:** é o que torna possível apagar o `init.js` sem editar ~39 views. Cada módulo pode, quando migrar, emitir o próprio `data-tag-table` (ele sobrepõe o padrão).
+- **O mapa por rota é insensível a maiúsculas:** o `getRoute()` do Yii devolve a ação em minúsculas (`activedisableuser`) e o legado testava a URL como digitada (`activeDisableUser`). Descoberto pela sonda ampla (telas de usuários do `systemadmin` perdiam o placeholder) e coberto por teste.
+- **Spec em `tests/e2e/specs/`**, não em `tests/e2e/datatable/` (o Playwright só lê `specs/`).
+- **A ponte expõe `initDatatable` com guarda** (`typeof $.fn.DataTable === 'function'`), porque os layouts `reports` e `enrollmentonline` carregam a ponte mas não o DataTables.
+
+### Diferenças de comportamento (deliberadas)
+1. **Modo servidor de alunos só em `student/student/index`.** O legado o aplicava a **qualquer** tabela numa URL com "student" (exceto `studentimc`, `enrollmentonline` e `studentAllergies`). Só a lista de alunos usa o `getstudentajax`; `student/enrollment/index` (linhas de matrícula) cairia nesse modo se tivesse dados. Não consegui medir essa tela com dados (o seed a deixa vazia), então a regra nova é a rota exata.
+2. **Tabela vazia pula só a si mesma.** O legado pulava a página inteira se qualquer tabela tivesse a linha `.empty`. As telas medidas têm uma tabela só (resultado idêntico); uma página com uma vazia e outra com dados passa a inicializar a com dados.
+3. **Ícone de busca não duplica** ao chamar `initDatatable()` de novo (no legado, 2 viravam 4 no estoque).
+4. **Sem 404 de `chevron-left.svg` e `chevron-right.svg`** na tela do estoque.
+5. **O `init.js` rodava no `ready`; agora o `entries/app.js` roda no `ready`** (módulo ES, deferido), com o DataTables já carregado (script clássico no fim do `<body>`). A sonda ampla deu o mesmo resultado em todas as telas.
+6. **`initDatatable` passa a existir nos layouts `reports` e `enrollmentonline`** (antes só o `fullmenu` o tinha, pelo `init.js`), como não-operação sem o DataTables.
 
 ### Gates
 | Comando | Resultado |
 |---|---|
-| `npm test` (Vitest) | 852 passaram, 0 falhas (`datatable.test.js`: 61) |
-| `npm run lint`, `npm run typecheck`, `prettier --check frontend` | limpos (o `?r=` já suprimido do `init.js` continua sendo 1) |
+| `npm test` (Vitest) | 863 passaram, 46 arquivos, 0 falhas (`datatable.test.js`: 68; `datatable-global.test.js`: 4) |
+| `npm run lint`, `npm run typecheck`, `prettier --check frontend` | limpos |
 | `npm run build`, `npm run entries:check` | verdes (15 chamadas conferidas) |
-| `php scripts/frontend-metrics` | sem violação; `plataforma js_toplevel` fica em 9 (os helpers dentro de `initDatatable()` evitam 9 → 15) |
-| `php-cs-fixer --dry-run` (`.php-cs-fixer.dist.php`) no widget | sem diferenças |
-| `check-task-scope --validate-cards` | 133 cards válidos |
-| `check-task-scope --branch=task/R4-FRONT-01 --base=origin/docs/plano-modernizacao` | 6 arquivos alterados, todos dentro do `write_scope` (rodado com o `vendor` do checkout principal, porque o worktree não instala o Composer) |
-| Playwright, stack local descartável, **antes** (código original) | `datatable.spec.ts` com 16 de 18 passando: o do dicionário falhava (2 pedidos de `datatablesptbr.js`) e o do estoque (404 já existente, abaixo) |
-| Playwright, **depois** | `datatable.spec.ts`: 19 de 19; **suíte inteira (smoke e visual): 125 passaram, 2 ignorados, 0 falhas** (sem diferença visual nos snapshots) |
+| `php scripts/frontend-metrics` | sem violação; `--update` abaixou `plataforma` (`js_toplevel` 9 → 7, `route_literal` 1 → 0) |
+| `phpunit --testsuite Unit` (PHPUnit 11, no contêiner da stack) | 535 testes, 0 falhas (4 incompletos que já existiam); `TableDefaultsTest`: 36 testes, 88 asserções |
+| `phpstan` nível máximo (`phpstan.src.neon`) em `TableDefaults` e legado (`phpstan.legacy.neon`) em `TFrontend` e `DataTableGridView` | sem erros |
+| `php-cs-fixer --dry-run` nos arquivos PHP novos e alterados | sem diferenças (na view do estoque só há trechos antigos que o config do repositório não cobre) |
+| `check-task-scope --validate-cards` e `--branch=task/R4-FRONT-01` | cards válidos; arquivos dentro do `write_scope` (rodado com o `vendor` do checkout principal, porque o worktree não instala o Composer) |
+| Sonda ampla do Playwright, **antes** (código com `init.js`) e **depois**, 42 rotas × 2 larguras (1280 e 375 px) | **84 de 84 idênticas** (colunas sem ordenação e ocultas, modo servidor, placeholder, ícones, indicador de carga e chamadas a `getstudentajax`) |
+| Playwright, `datatable.spec.ts` | 22 de 22 |
+| Playwright, suíte inteira (smoke e visual), stack local descartável | **128 passaram, 2 ignorados, 0 falhas** (sem diferença visual nos snapshots) |
 
 Critérios de aceite do card:
 - Vitest (leitura do atributo, celular, coluna de ações, caso serverSide de aluno): **atendido**.
-- Smoke das listagens: **atendido** para escola, turma, aluno, professor, matriz curricular, inventário e estoque. **Plano de curso, movimentação do inventário e profissional estão vazios no seed:** o legado pula a página inteira quando alguma tabela tem a linha `.empty`, e o spec fixa isso. Não deu para medir a tabela de profissional com dados (o PHP foi conferido pela paridade de rotas).
-- `window.initDatatable` existe e reinicializa depois do `afterAjaxUpdate`: **atendido** (E2E: filtro do `CGridView` do inventário atualiza por AJAX, a tabela volta inicializada, o contrato veio de novo na resposta e há um só ícone).
-- `git grep -n "action.includes" -- js/datatables frontend/components`: **NÃO atendido.** O componente tem 0; o `init.js` tem **10**, do mapa por URL que continua sendo o fallback das ~39 views sem atributo. Some quando o `init.js` for apagado (card de contrato abaixo).
-- Idioma pt-BR sem segunda requisição: **atendido** (1 pedido, o do layout; eram 2).
+- Smoke das listagens: **atendido** para escola, turma, aluno, professor, matriz curricular, inventário e estoque; a sonda ampla cobre mais 35 rotas. Plano de curso, movimentação do inventário e profissional estão **vazios no seed** (sem DataTables, igual ao legado); a tabela de profissional com dados não pôde ser medida (o mapa dela está no teste PHP).
+- `window.initDatatable` existe e reinicializa depois do `afterAjaxUpdate`: **atendido** (E2E).
+- `git grep -n "action.includes" -- js/datatables frontend/components`: **atendido, sem resultados** (o `init.js` foi apagado).
+- Idioma pt-BR sem segunda requisição de `datatablesptbr.js`: **atendido** (1 pedido, o do layout).
+- `git grep -n "datatables/init" -- themes app`: **atendido, sem resultados**.
 
-### Pendências e cards sugeridos
-1. **Card de contrato do coordenador (arquivos com dono):**
-   - `themes/default/views/layouts/fullmenu.php`: trocar `<script src=".../js/datatables/init.js">` pelo entry do Vite que chame `initAllTagTables()` (e remover o `datatablesptbr.js` se nada mais o usar: `foods/resources/notice/*.js` ainda chama `getLanguagePtbr()`);
-   - `frontend/legacy-bridge/install.js`: expor `initDatatable: initAllTagTables` (os chamadores legados e o `afterAjaxUpdate` usam o global; só a ponte pode atribuir a `window`). Hoje o global vem do `init.js`;
-   - `frontend/components/index.js`: `registerDefaultComponents` deve chamar `initTagTable` em vez de `initDataTable`;
-   - então apagar `js/datatables/init.js`. Antes de apagar, remover a restrição de `eslint-suppressions.json` do `init.js`.
-2. **Views sem atributo (~39):** cada card de módulo (R4 a R7) emite o `data-tag-table` na sua listagem. Contratos prontos no código atual: aluno `{"actionColumns":[4],"nonOrderableColumns":[6],"serverSide":true,"ajax":{"url":"<createUrl getstudentajax>","method":"POST","pages":5}}` (a `<table>` é crua em `student/views/student/index.php`); estoque `{"ordering":false}` por tabela com `searchPlaceholder` `  Pesquisar Itens` e `  Pesquisar Movimentações`; escola `[2]`, professor, plano e gerenciar usuários `[3]`, turma e matriz `[4]`. A URL do `ajax` deve vir do PHP (`createUrl`), não de `?r=` escrito à mão.
-3. **Issues sugeridas (não corrigidas aqui, por estarem fora do escopo):**
-   - `lunch/stock` pede `/img/chevron-left.svg` e `/img/chevron-right.svg` na raiz do site e recebe 404 (nenhum smoke cobria a tela; o spec novo ignora os erros de console só nesse teste);
-   - chamar `initDatatable()` de novo numa página com várias tabelas **duplica o ícone de busca** (medido no estoque: 2 → 4). Já era assim no legado e o componente novo não tem o defeito (decora só a tabela que inicializou);
-   - `inventory/movement/index`, `courseplan/courseplan/index` e `professional/default/index` não ganham DataTables quando a lista está vazia por causa da regra "uma tabela vazia pula a página inteira" (o componente novo pula só a tabela vazia).
-   - **Mapa duplicado até o `init.js` sair:** o mapa por rota existe no PHP (`DataTableGridView::ACTION_COLUMN_RULES` e `SEARCH_PLACEHOLDERS`) e em JS (`init.js`, fallback). Ajustar um lado sem o outro diverge sem aviso; o card de contrato apaga o do JS. A paridade (27 rotas) foi conferida por um script descartável, que não está no repositório (não há teste PHP do widget, e `tests/Unit/**` está fora do `write_scope`).
-   - **Decisão humana pendente:** o critério `git grep "action.includes"` segue não atendido com o card em `concluido`. Ficou assim por escolha de escopo aprovada ("Transição segura"); quem revisa decide se aceita `concluido` ou reabre o card até o card de contrato do layout.
-4. **Escopo do card:** o `write_scope` ganhou `tests/e2e/specs/datatable.spec.ts` (o caminho original `tests/e2e/datatable/**` não é lido pelo Playwright); o coordenador deve confirmar essa mudança no PR.
+### Pendências
+- **Cards de módulo (R4 a R7):** cada um pode emitir o `data-tag-table` da própria listagem; não é mais obrigatório (o padrão da rota cobre). Antes de mexer numa listagem, rode `tests/e2e/specs/datatable.spec.ts`.
+- **Sem seed para três listagens** (plano de curso, movimentação do inventário, profissional) e para `student/enrollment/index`: quando o seed ganhar dados, mova-as para `INITIALIZED` no spec.
+- **`getLanguagePtbr`:** `foods/resources/notice/*.js` ainda o chama (por isso o `datatablesptbr.js` segue no layout). Quando o módulo `foods` migrar, o script do layout pode sair.
+- **Estilo inline no JS** (`style.cssText` do indicador de carga do componente): o CSS-cleanup do módulo pode movê-lo para uma classe.
 
 ### Riscos
-- **Médio, e coberto pelo E2E:** o `init.js` agora executa de forma síncrona no `ready` (antes esperava o `$.getScript`). Se alguma tela chamar `initDatatable()` antes de o `getLanguagePtbr` existir, cai no `$.getScript` como antes.
-- O atributo `data-tag-table` vai no HTML de toda tela com `DataTableGridView` (10 views). Se o JSON vier inválido, o `init.js` o ignora e usa o mapa por URL; o componente novo lança erro com mensagem clara.
-- Não mexi no layout nem em nenhum arquivo com dono.
+- **Médio, coberto pelo E2E:** todas as listagens agora passam pelo `entries/app.js`. Se esse bundle falhar ao carregar, nenhuma tabela é inicializada (antes o `init.js` era independente). O bundle é o mesmo do menu e do sino de notificações, então uma falha dele já derrubaria o menu.
+- O `<script id="tag-table-defaults">` vai em todo `fullmenu` (poucos bytes). JSON inválido lança erro claro no componente.
+- Mexe em arquivo com dono (`fullmenu.php`, `TFrontend.php`) e em `frontend/legacy-bridge/install.js` e `components/index.js`, que a skill trata como só leitura num card de página: por isso a ampliação precisa do aval do coordenador.
 
 ### Rollback
-Reverter o PR: o `init.js` volta ao mapa por URL, o widget deixa de emitir o atributo e o componente volta ao estado anterior. Nenhuma migration, rota ou arquivo de configuração foi alterado.
+Reverter o PR: o `init.js` volta, o layout volta a carregá-lo, e o widget, o componente, a ponte e o CSS do estoque voltam ao estado anterior. Nenhuma migration, rota ou configuração foi alterada.

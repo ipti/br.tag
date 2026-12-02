@@ -1,144 +1,7 @@
-// TRANSIÇÃO (R4-FRONT-01): este arquivo continua carregado pelo layout `fullmenu.php` (arquivo com dono) até o card de
-// contrato trocar a tag pelo componente `frontend/components/datatable.js`, que faz o mesmo pelo atributo
-// `data-tag-table`. Enquanto isso:
-//  - a tabela cujo contêiner (ou ela mesma) tem `data-tag-table` é configurada por ele (`readTagTableSpec` e
-//    `buildSpecOptions`, o mesmo contrato do componente);
-//  - as demais (as views que ainda não emitem o atributo) seguem o mapa por URL abaixo (`action.includes`), que sai com
-//    este arquivo.
 const action = window.location.search;
 $(initDatatable);
 
 function initDatatable() {
-
-    /**
-     * Contrato `data-tag-table` da tabela (na tabela ou no contêiner mais próximo), ou `null` se não houver ou for inválido
-     * (aí vale o mapa por URL).
-     *
-     * @param {JQuery} $table
-     * @returns {object|null}
-     */
-    function readTagTableSpec($table) {
-        const raw = $table.closest('[data-tag-table]').attr('data-tag-table');
-        if (!raw) {
-            return null;
-        }
-        try {
-            const spec = JSON.parse(raw);
-            return spec !== null && typeof spec === 'object' && !Array.isArray(spec) ? spec : null;
-        } catch (e) {
-            return null;
-        }
-    }
-
-    /**
-     * Lista de índices de coluna válida (inteiros >= 0) ou `undefined`.
-     *
-     * @param {*} value
-     * @returns {number[]|undefined}
-     */
-    function tagTableColumnList(value) {
-        return Array.isArray(value) && value.every(function (item) { return Number.isInteger(item) && item >= 0; })
-            ? value
-            : undefined;
-    }
-
-    /**
-     * Opções do DataTables a partir do contrato (as mesmas regras de `buildTableOptions` no componente).
-     *
-     * @param {JQuery} $table
-     * @param {object} spec
-     * @returns {object}
-     */
-    function buildSpecOptions($table, spec) {
-        const numColumns = $table.find("th").length;
-        const lastColumn = Math.max(numColumns - 1, 0);
-        const isMobile = window.innerWidth <= 768;
-        const columnsIndex = new Array(lastColumn).fill(1).map((_, i) => i + 1);
-
-        let actionColumns = tagTableColumnList(spec.actionColumns) || [lastColumn];
-        if (actionColumns.length > 0 && actionColumns[0] >= numColumns) {
-            actionColumns = [lastColumn];
-        }
-        const nonOrderable = tagTableColumnList(spec.nonOrderableColumns) || actionColumns;
-
-        const options = {
-            columnDefs: [isMobile ? { "className": "none", "targets": columnsIndex } : { orderable: false, targets: nonOrderable }],
-        };
-
-        if (spec.ordering === false) {
-            options.ordering = false;
-        }
-
-        if (spec.serverSide && spec.ajax && spec.ajax.url) {
-            options.serverSide = true;
-            options.searching = true;
-            options.ajax = $.fn.dataTable.pipeline({
-                url: spec.ajax.url,
-                pages: spec.ajax.pages || 5,
-                method: spec.ajax.method || "GET",
-                data: function (d) {
-                    d.page = parseInt(d.start / d.length) + 1;
-                    d.perPage = d.length;
-                    d.search = { value: $('input[type="search"]').val() };
-                    return d;
-                }
-            });
-        }
-
-        if (spec.filterRow && $table.find('thead tr').length > 1) {
-            options.orderCellsTop = true;
-            options.searching = true;
-            options.paging = true;
-        }
-
-        return options;
-    }
-
-    /**
-     * URL de uma imagem da pasta `img/` do tema, deduzida de onde o layout carrega o `datatablesptbr.js` (absoluta, não
-     * relativa à URL da página). Cai no caminho relativo antigo se o script não estiver na página.
-     *
-     * @param {string} fileName
-     * @returns {string}
-     */
-    function themeImg(fileName) {
-        const source = $('script[src*="/js/datatablesptbr.js"]').first().attr('src');
-        return source
-            ? source.replace(/\/js\/datatablesptbr\.js.*$/, '/img/' + fileName)
-            : '../../../themes/default/img/' + fileName;
-    }
-
-    /**
-     * Põe uma `<img>` como primeiro filho do elemento (DOM, sem montar HTML em texto).
-     *
-     * @param {Element} element
-     * @param {Object<string, string>} attributes atributos da imagem
-     * @returns {void}
-     */
-    function insertImageFirst(element, attributes) {
-        const image = document.createElement('img');
-        Object.keys(attributes).forEach(function (name) {
-            image.setAttribute(name, attributes[name]);
-        });
-        element.insertBefore(image, element.firstChild);
-    }
-
-    /**
-     * Atributos do indicador de carregamento da busca em modo servidor (o `pipeline` o mostra e esconde).
-     *
-     * @param {string} source URL da imagem
-     * @returns {Object<string, string>}
-     */
-    function loadingImageAttributes(source) {
-        return {
-            'class': 'loading-datatable-search',
-            'style': 'display:none; margin-top: 1.2%; height: 30px; width: 30px; padding: 4px',
-            'height': '30px',
-            'width': '30px',
-            'src': source,
-            'alt': 'TAG Loading'
-        };
-    }
 
     //
     // Pipelining function for DataTables. To be used to the `ajax` option of DataTables
@@ -265,35 +128,10 @@ function initDatatable() {
     }
 
     if ($(".js-tag-table").length) {
-        const initTables = function () {
+        $.getScript('themes/default/js/datatablesptbr.js', function () {
             $(".js-tag-table").each(function () {
                 const $table = $(this);
                 if ($table.hasClass('dataTable') || $table.hasClass('initialized')) {
-                    return;
-                }
-
-                // Contrato `data-tag-table` (R4-FRONT-01): manda no lugar da URL
-                const tagSpec = readTagTableSpec($table);
-                if (tagSpec) {
-                    $table.DataTable($.extend(
-                        { language: getLanguagePtbr(), responsive: true, select: { items: 'cell' } },
-                        buildSpecOptions($table, tagSpec)
-                    ));
-                    $table.addClass('initialized');
-
-                    const $wrapper = $table.closest('.dataTables_wrapper');
-                    if (tagSpec.searchPlaceholder) {
-                        // `data-tag-placeholder` protege o texto do contrato do mapa por URL, mais abaixo
-                        $wrapper.find('.dataTables_filter input[type="search"]')
-                            .attr('placeholder', tagSpec.searchPlaceholder)
-                            .attr('data-tag-placeholder', '1');
-                    }
-                    if (tagSpec.serverSide) {
-                        const loadingIcon = (tagSpec.assets && tagSpec.assets.loadingIcon) || themeImg('loadingTag.gif');
-                        $wrapper.find('.dataTables_filter').css("display", "flex").each(function () {
-                            insertImageFirst(this, loadingImageAttributes(loadingIcon));
-                        });
-                    }
                     return;
                 }
 
@@ -401,15 +239,14 @@ function initDatatable() {
             };
 
             // Special handling for stock (multiple containers)
-            // (as tabelas com `data-tag-table` já têm o placeholder do contrato: `data-tag-placeholder` as protege)
             if (action.includes("stock")) {
-                $('.stock-container .dataTables_filter input[type="search"]').not('[data-tag-placeholder]').attr('placeholder', '  Pesquisar Itens');
-                $('.transactions-container .dataTables_filter input[type="search"]').not('[data-tag-placeholder]').attr('placeholder', '  Pesquisar Movimentações');
+                $('.stock-container .dataTables_filter input[type="search"]').attr('placeholder', '  Pesquisar Itens');
+                $('.transactions-container .dataTables_filter input[type="search"]').attr('placeholder', '  Pesquisar Movimentações');
             } else {
                 // Find matching placeholder
                 const matchedKey = Object.keys(searchPlaceholders).find(key => action.includes(key));
                 if (matchedKey) {
-                    $('.dataTables_filter input[type="search"]').not('[data-tag-placeholder]').attr('placeholder', searchPlaceholders[matchedKey]);
+                    $('.dataTables_filter input[type="search"]').attr('placeholder', searchPlaceholders[matchedKey]);
                 }
             }
 
@@ -418,22 +255,16 @@ function initDatatable() {
                 return this.nodeType === 3;
             }).remove();
 
-            //adiciona o ícone de pesquisa e loading (URLs absolutas do tema, não relativas à URL da página)
-            $('.dataTables_filter label').each(function () {
-                insertImageFirst(this, { 'src': themeImg('search-icon.svg') });
-            });
+            //adiciona o ícone de pesquisa e loading
+            $('.dataTables_filter label').prepend(
+                '<img src="../../../themes/default/img/search-icon.svg">'
+                //'<i class="icon-search"></i>'
+            );
 
-            $('#student-identification-table_filter').css("display", "flex").each(function () {
-                insertImageFirst(this, loadingImageAttributes(themeImg('loadingTag.gif')));
-            });
+            $('#student-identification-table_filter').css("display", "flex").prepend(
+                '<img class="loading-datatable-search" style="display:none; margin-top: 1.2%; height: 30px; width: 30px; padding: 4px" height="30px" width="30px" src="../../../themes/default/img/loadingTag.gif" alt="TAG Loading">'
+            );
 
-        };
-
-        // O layout já carrega o themes/default/js/datatablesptbr.js (antes do DOM pronto): só o baixa de novo se faltar.
-        if (typeof getLanguagePtbr === 'function') {
-            initTables();
-        } else {
-            $.getScript('themes/default/js/datatablesptbr.js', initTables);
-        }
+        });
     }
 }

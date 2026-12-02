@@ -5,6 +5,10 @@
 // `data-tag-table` (contrato abaixo), emitido pelo `DataTableGridView` ou escrito na view. Nada é inicializado ao
 // importar.
 //
+// A página traz o padrão da rota num `<script type="application/json" id="tag-table-defaults">` (o layout o emite com
+// `TFrontend::tableDefaultsScript()`, calculado por `Tag\Shared\Frontend\DataTable\TableDefaults`); o `data-tag-table`
+// de uma tabela sobrepõe, chave a chave, esse padrão.
+//
 // Contrato `data-tag-table` (JSON na `<table>` ou no contêiner mais próximo, como a `div.grid-view` do CGridView):
 //   actionColumns        colunas de ação (índices). Desktop: não ordenáveis. Padrão: a última coluna.
 //   nonOrderableColumns  colunas não ordenáveis no desktop, quando diferem das de ação (a tabela de alunos).
@@ -15,7 +19,7 @@
 //   filterRow            `true`: se o `thead` tem mais de uma linha (filtros do CGridView), ordena pela primeira,
 //                        liga a busca e a paginação.
 //   assets               `searchIcon` e `loadingIcon` (URLs); sem eles, vêm da pasta de imagens do tema.
-// Sem o atributo vale o padrão: última coluna de ações, responsiva, dicionário pt-BR.
+// Sem contrato nem padrão da página vale o padrão do componente: última coluna de ações, responsiva, pt-BR.
 import $ from 'jquery';
 import { getDatatableLanguage } from './datatable-language.js';
 
@@ -269,33 +273,70 @@ const MOBILE_MAX_WIDTH = 768;
  * @property {boolean} [isMobile] força o modo celular (padrão: `window.innerWidth <= 768`)
  */
 
-/**
- * Lê o contrato `data-tag-table` da tabela, ou do contêiner mais próximo que o tenha. Sem atributo, devolve `{}` (o
- * comportamento padrão).
- *
- * @param {Element} table
- * @returns {TableSpec}
- * @throws {Error} quando o atributo não é um JSON de objeto
- */
-export function readTableSpec(table) {
-    const holder = $(table).closest(`[${TABLE_SPEC_ATTRIBUTE}]`)[0];
-    if (!holder) {
-        return {};
-    }
+/** Id do `<script type="application/json">` com o padrão da página (`TFrontend::tableDefaultsScript()`, no layout). */
+export const PAGE_DEFAULTS_ID = 'tag-table-defaults';
 
-    const raw = holder.getAttribute(TABLE_SPEC_ATTRIBUTE) ?? '';
+/**
+ * Lê um contrato JSON (de um atributo ou do script do layout).
+ *
+ * @param {string} raw o texto JSON
+ * @param {string} origin de onde veio, para a mensagem de erro
+ * @returns {TableSpec}
+ * @throws {Error} quando não é um JSON de objeto
+ */
+function parseSpec(raw, origin) {
     /** @type {unknown} */
     let parsed;
     try {
         parsed = JSON.parse(raw);
     } catch {
-        throw new Error(`O atributo ${TABLE_SPEC_ATTRIBUTE} não é um JSON válido: ${raw}`);
+        throw new Error(`${origin} não é um JSON válido: ${raw}`);
     }
     if (!isPlainObject(parsed)) {
-        throw new Error(`O atributo ${TABLE_SPEC_ATTRIBUTE} deve ser um objeto JSON: ${raw}`);
+        throw new Error(`${origin} deve ser um objeto JSON: ${raw}`);
     }
 
     return /** @type {TableSpec} */ (parsed);
+}
+
+/**
+ * O padrão da página: o contrato que o layout emite para a rota atual (colunas de ação, texto da busca, modo servidor
+ * de alunos, estoque...), válido para as tabelas sem contrato próprio. Sem o script no DOM, devolve `{}`.
+ *
+ * @returns {TableSpec}
+ */
+export function readPageDefaults() {
+    const script = document.getElementById(PAGE_DEFAULTS_ID);
+    if (!script) {
+        return {};
+    }
+
+    return parseSpec(script.textContent ?? '', `O script #${PAGE_DEFAULTS_ID}`);
+}
+
+/**
+ * Lê o contrato da tabela: o padrão da página com o `data-tag-table` da tabela (ou do contêiner mais próximo que o
+ * tenha) por cima, chave a chave (o `assets` também é somado). Sem nenhum dos dois, devolve `{}` (o comportamento
+ * padrão).
+ *
+ * @param {Element} table
+ * @returns {TableSpec}
+ * @throws {Error} quando o atributo ou o script da página não é um JSON de objeto
+ */
+export function readTableSpec(table) {
+    const defaults = readPageDefaults();
+    const holder = $(table).closest(`[${TABLE_SPEC_ATTRIBUTE}]`)[0];
+    if (!holder) {
+        return defaults;
+    }
+
+    const own = parseSpec(holder.getAttribute(TABLE_SPEC_ATTRIBUTE) ?? '', `O atributo ${TABLE_SPEC_ATTRIBUTE}`);
+    const merged = { ...defaults, ...own };
+    if (defaults.assets || own.assets) {
+        merged.assets = { ...defaults.assets, ...own.assets };
+    }
+
+    return merged;
 }
 
 /**

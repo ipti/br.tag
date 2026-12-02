@@ -135,13 +135,13 @@ table th, table td {
 }
 
 .dataTables_paginate .previous {
-    background-image: url('../img/chevron-left.svg') !important;
+    background-image: url('../themes/default/img/chevron-left.svg') !important;
     background-repeat: no-repeat !important;
     background-position-y: center !important;
 }
 
 .dataTables_paginate .next {
-    background-image: url('../img/chevron-right.svg') !important;
+    background-image: url('../themes/default/img/chevron-right.svg') !important;
     background-repeat: no-repeat !important;
     background-position-y: center !important;
 }

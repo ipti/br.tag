@@ -1,6 +1,7 @@
 <?php
 
 use Tag\Shared\Frontend\BodyClass;
+use Tag\Shared\Frontend\DataTable\TableDefaults;
 use Tag\Shared\Frontend\ViteManifest;
 use Tag\Shared\Frontend\ViteManifestException;
 
@@ -152,6 +153,43 @@ class TFrontend
             'baseUrl' => rtrim((string) Yii::app()->getBaseUrl(), '/'),
             'buildUrl' => self::baseUrl(),
         ]);
+    }
+
+    /**
+     * Padrão das tabelas `.js-tag-table` para a rota atual: o contrato `data-tag-table` da página (coluna de ações,
+     * texto da busca, modo servidor de alunos, estoque, filtros do inventário) mais as imagens do tema. O cálculo por
+     * rota é de `TableDefaults::forRoute()` (puro, testado); aqui só entram a rota, a URL de alunos e o tema.
+     *
+     * @return array<string, mixed>
+     */
+    public static function tableDefaults(): array
+    {
+        $app = Yii::app();
+        $controller = $app instanceof CWebApplication ? $app->getController() : null;
+        $route = $controller instanceof CController ? (string) $controller->getRoute() : '';
+
+        $spec = TableDefaults::forRoute($route, (string) $app->createUrl('student/student/getstudentajax'));
+
+        $theme = $app->getTheme();
+        if ($theme !== null) {
+            $spec['assets'] = [
+                'searchIcon' => $theme->getBaseUrl() . '/img/search-icon.svg',
+                'loadingIcon' => $theme->getBaseUrl() . '/img/loadingTag.gif',
+            ];
+        }
+
+        return $spec;
+    }
+
+    /**
+     * `<script type="application/json" id="tag-table-defaults">` com o padrão das tabelas da página (ver
+     * `tableDefaults()`). O componente `frontend/components/datatable.js` o lê para as tabelas sem `data-tag-table`.
+     * Vai no layout, uma vez por página.
+     */
+    public static function tableDefaultsScript(): string
+    {
+        // (object): sem regra para a rota, o JSON sai `{}` e não `[]`
+        return self::jsonScript('tag-table-defaults', (object) self::tableDefaults());
     }
 
     /**
