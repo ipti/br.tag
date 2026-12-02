@@ -45,6 +45,7 @@ describe('validators/index.js', () => {
                 'isValidTime',
                 'isValidYear',
                 'matchesRule',
+                'normalizePersonName',
                 'numberRules',
                 'stringRules',
                 'stringToDate',

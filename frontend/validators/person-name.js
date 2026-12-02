@@ -32,15 +32,26 @@ const WORD_START = /^[a-zA-ZÀ-ÖØ-öø-ÿ]/;
  */
 
 /**
+ * Tira os espaços das pontas e deixa um espaço só entre as palavras. Use-a também nos nomes que vêm do servidor antes
+ * de compará-los com o nome digitado (que já sai normalizado de `validatePersonName`).
+ *
+ * @param {string} name
+ * @returns {string}
+ */
+export function normalizePersonName(name) {
+    return name.trim().replace(/\s+/g, ' ');
+}
+
+/**
  * @param {string} normalized
  * @returns {boolean} há `REPEATED_LETTERS_LIMIT` ou mais caracteres iguais seguidos
  */
 function hasRepeatedRun(normalized) {
     let previous = null;
     let run = 0;
-    // Por posição (unidade UTF-16), como o legado: `for...of` leria pontos de código.
-    for (let i = 0; i < normalized.length; i++) {
-        const letter = normalized[i];
+    // Só é chamada depois da regra do nome, que deixa passar apenas letras latinas (um caractere cada): `for...of`
+    // (pontos de código) e posição (unidades UTF-16) dão o mesmo resultado.
+    for (const letter of normalized) {
         if (letter === previous) {
             run++;
         } else {
@@ -62,7 +73,7 @@ function hasRepeatedRun(normalized) {
  * @returns {PersonNameCheck}
  */
 export function validatePersonName(name) {
-    const normalized = name.trim().replace(/\s+/g, ' ');
+    const normalized = normalizePersonName(name);
     const words = normalized === '' ? [] : normalized.split(' ');
 
     /**

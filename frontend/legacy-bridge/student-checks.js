@@ -10,7 +10,12 @@
 import $ from 'jquery';
 import { html, raw } from '../core/html.js';
 import { url } from '../core/url.js';
-import { compareSimilarName, PERSON_NAME_MESSAGES, validatePersonName } from '../validators/index.js';
+import {
+    compareSimilarName,
+    normalizePersonName,
+    PERSON_NAME_MESSAGES,
+    validatePersonName,
+} from '../validators/index.js';
 
 /**
  * @typedef {Array<boolean | string>} CheckResult `[valido, mensagem, htmlExtra?]`, como o legado entrega ao `callback`
@@ -42,7 +47,10 @@ export function validateNamePerson(personName, callback) {
     $.ajax({ url: url('student/comparestudentname') }).done((response) => {
         /** @type {Record<string, string | number>} */
         const names = JSON.parse(String(response));
-        const similar = Object.keys(names).filter((name) => compareSimilarName(name, check.normalized));
+        // Os dois lados normalizados: um nome salvo com espaço duplo não pode perder o aviso de duplicado.
+        const similar = Object.keys(names).filter((name) =>
+            compareSimilarName(normalizePersonName(name), check.normalized),
+        );
         // O prettier reformata o conteúdo de html`...` como HTML e mudaria o markup; por isso o `prettier-ignore`.
         const links = similar.map(
             (name) =>

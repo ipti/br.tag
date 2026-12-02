@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { PERSON_NAME_MESSAGES, REPEATED_LETTERS_LIMIT, validatePersonName } from './person-name.js';
+import {
+    normalizePersonName,
+    PERSON_NAME_MESSAGES,
+    REPEATED_LETTERS_LIMIT,
+    validatePersonName,
+} from './person-name.js';
+
+describe('validators/person-name.js: normalizePersonName', () => {
+    it.each([
+        ['  MARIA   DA\tSILVA  ', 'MARIA DA SILVA'],
+        ['MARIA DA SILVA', 'MARIA DA SILVA'],
+        ['   ', ''],
+        ['', ''],
+    ])('%j vira %j', (input, expected) => {
+        expect(normalizePersonName(input)).toBe(expected);
+    });
+});
 
 describe('validators/person-name.js: validatePersonName', () => {
     it.each([

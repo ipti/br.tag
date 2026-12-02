@@ -203,6 +203,17 @@ describe('legacy-bridge/student-checks: validateNamePerson', () => {
             expect(actual.results[0]?.[0]).toBe(true);
             expect(actual.results[0]?.[1]).toContain('Cadastro(s) similar(es)');
         });
+
+        it('o nome salvo no servidor com espaço duplo também é normalizado (duplicado exato não perde o aviso)', () => {
+            const { bridge: actual } = runBoth('validateNamePerson', '{"MARIA   DA SILVA":7}', ['MARIA DA SILVA']);
+
+            expect(actual.results[0]?.[0]).toBe(true);
+            expect(actual.results[0]?.[1]).toContain('Cadastro(s) similar(es)');
+            // O link mostra o nome como está salvo.
+            expect(describeSimilar(/** @type {string} */ (actual.results[0][2]))).toMatchObject({
+                links: [['MARIA   DA SILVA', query('student/student/update&id=7')]],
+            });
+        });
     });
 
     it('o HTML dos parecidos junta os links com vírgula (a interpolação de array do legado) e aponta para o cadastro', () => {
