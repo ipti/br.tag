@@ -96,9 +96,9 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 
 **O que entrou**
 - `scripts/css-report/`: `purgecss.config.cjs` (conteúdo lido, extrator amplo, safelist comentada), `run.mjs` (compila o `main.scss` em memória, roda o PurgeCSS, mapeia cada seletor ao parcial pelo source map e classifica com evidência) e `sanity.test.mjs`. Saída em `build/css-report/` (fora do git). `npm run css:report` e `npm run css:report:test`.
-- `purgecss` 9.1.0, `fast-glob` 3.3.3 e `source-map-js` 1.3.0 fixados em `devDependencies` (os dois últimos já vinham como dependência transitiva; fixei porque o script os importa).
+- `purgecss` 9.1.0, `fast-glob` 3.3.3, `source-map-js` 1.3.0 e `postcss` 8.5.34 fixados em `devDependencies` (os três últimos já vinham como dependência transitiva; fixei porque o script os importa).
 - `docs/frontend/purgecss-design-system.md`: método, safelist com motivos, tabela por parcial dos 37 seletores, dúvidas e limites.
-- Teste de sanidade: `t-button-primary`, `tag-table-primary`, `t-cards`, `t-badge-info`, `t-menu-group__link` e `active` não saem rejeitadas, uma classe inventada sai, e duas execuções do relatório dão o mesmo resultado. Fica fora do `npm test` (o Vitest só lê `frontend/**` e o `vitest.config.js` não está no `write_scope`): rode `npm run css:report:test`.
+- Teste de sanidade: `t-button-primary`, `tag-table-primary`, `t-cards`, `t-badge-info`, `t-menu-group__link` e `active` (as do card) mais `t-field-select`, `tag-table-secondary` e `t-accordeon-quaternary` não saem rejeitadas (parte delas passa pela safelist; `t-cards`, `tag-table-*`, `t-field-select` e `t-accordeon-quaternary` só passam porque o extrator as acha no código), uma classe inventada sai, e duas execuções do relatório dão o mesmo resultado. Fica fora do `npm test` (o Vitest só lê `frontend/**` e o `vitest.config.js` não está no `write_scope`): rode `npm run css:report:test`.
 
 **Removido (nome inteiro e fragmentos com 0 resultado no `git grep` fora de `sass/scss`, `docs` e `*.md`)**
 

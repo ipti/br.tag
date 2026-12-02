@@ -49,7 +49,7 @@ Classes que só existem em tempo de execução. Cada item está comentado no arq
 
 ## Resultado
 
-Primeira passada: **37 seletores rejeitados** em 12 parciais (na tabela, linhas do CSS compilado). Removidos **26**, mantidos **11**. Depois das remoções e de o `paginate_` entrar na safelist, `npm run css:report` lista **10** seletores em 2 parciais (`_grid.scss` e `_helpers.scss`), todos mantidos pelas razões abaixo.
+Primeira passada: **37 seletores rejeitados** em 12 parciais (na tabela, a linha é a do parcial `.scss`). Removidos **26**, mantidos **11**. Depois das remoções e de o `paginate_` entrar na safelist, `npm run css:report` lista **10** seletores em 2 parciais (`_grid.scss` e `_helpers.scss`), todos mantidos pelas razões abaixo.
 
 CSS compilado do Vite, antes e depois das remoções: 61 946 para **59 975 bytes** (−1 971, −3,2%); com gzip, 11 278 para 11 070. O diff das regras compiladas confirma que só saíram as regras abaixo e que as demais perderam apenas o seletor removido das listas (por exemplo, `.t-accordeon .ui-accordion-header, …-tertiary, …` ficou sem o `tertiary`).
 
@@ -87,6 +87,7 @@ Ocorrências: resultado do `git grep` do nome inteiro fora do SCSS e da document
 ## Limites conhecidos
 
 - **HTML guardado no banco** (textos de editor, descrições) não está em nenhum arquivo: uma classe usada só ali parece sem uso. Os removidos são classes de componentes (acordeão, drawer, tag, campos de formulário, modal), mas **não foi possível conferir o conteúdo do banco**; se algum tenant guardar HTML com uma delas, a regra some para ele. Em cards futuros que removam classes de editor, confira antes.
+- **A safelist esconde candidatos.** `^t-.*(--|__)` e `^t-(badge|button|icon)-` mantêm qualquer modificador BEM e qualquer `t-badge-*`, `t-button-*` e `t-icon-*`, usados ou não (foi assim que `.t-tag-success`, de outra família, apareceu e `.t-button-success--active` não). Isso é de propósito, para não rejeitar classes montadas por concatenação, mas o relatório não serve para limpar essas famílias; elas exigem leitura do código.
 - **Editor Quill e plugins**: classes geradas em tempo de execução dependem da safelist, que precisa crescer quando um plugin novo entrar.
 - **Uso futuro**: um seletor sem uso hoje pode ser adotado por um card em andamento (por exemplo, módulos em migração). O card de cada módulo decide sobre o CSS dele.
 - O extrator é por texto: não entende lógica. Classe montada por regra mais esperta do que prefixo mais sufixo escapa (por isso a decisão final é humana e a suíte visual roda a cada lote).

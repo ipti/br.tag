@@ -10,8 +10,10 @@ import { test } from 'node:test';
 
 import { buildReport, rejectedSelectors } from './run.mjs';
 
-// Classes que o sistema usa de verdade: nenhuma pode aparecer entre as rejeitadas.
-const KNOWN_USED = ['t-button-primary', 'tag-table-primary', 't-cards', 't-badge-info', 't-menu-group__link', 'active'];
+// Classes que o sistema usa de verdade: nenhuma pode aparecer entre as rejeitadas. Algumas (t-button-primary, t-badge-info,
+// t-menu-group__link, active) passam pela safelist; as outras só passam porque o extrator as acha no código, então
+// são elas que exercitam o extrator de verdade.
+const KNOWN_USED = ['t-button-primary', 'tag-table-primary', 't-cards', 't-badge-info', 't-menu-group__link', 'active', 't-field-select', 'tag-table-secondary', 't-accordeon-quaternary'];
 const INVENTED = 'zzz-classe-inventada-r3css03';
 
 test('o extrator não rejeita as classes sabidamente usadas e rejeita a inventada', async () => {
