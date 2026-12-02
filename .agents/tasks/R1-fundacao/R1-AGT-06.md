@@ -111,7 +111,7 @@ Conferência humana: leia a seção 4 de `tag-extract-service` (passo a passo) e
 - Decidir o relógio testável: `Psr\Clock\ClockInterface` (previsto no R3-API-03) ou uma interface em `Tag\Shared`.
 - Revisar `tag-extract-service` depois do R2-GRADES-07 (exemplos de `Application` e de `Infrastructure/Yii`).
 - Revisar a `tag-golden-master` com o que o R2-GRADES-01 mostrou (pendência do R1-AGT-05).
-- As skills `tag-add-api-endpoint`, `tag-js-page-migration` e `tag-css-cleanup` seguem sem card, à espera das referências.
+- As skills `tag-add-api-endpoint`, `tag-js-page-migration` e `tag-css-cleanup` seguem sem card, à espera das referências. **Atualização (2026-12-01):** as três foram criadas como versão 1, a partir do que já existe no repositório (R3-API-01 e 02, R3-FRONT-01 a 04 e R3-CSS-01 a 03); o que depende de R3-API-03 a 05 e do piloto MACETE está marcado como PLANEJADO nelas e deve ser atualizado quando esses cards forem mergeados.
 - O `tag-qa.md` e o `tag-plan-guardian.md` falam em "`Clock` falso", que não existe: vale ajustar o texto ou criar a interface num card.
 
 ### Riscos

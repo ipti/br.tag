@@ -51,6 +51,17 @@ acceptance:
 
 `js/datatables/config.js` (125 linhas) é um rascunho da mesma lógica em forma de mapa de configurações (`pageConfigs`). **Confirmar:** nenhuma view ou layout o carrega (nenhuma referência em PHP ou JS).
 
+## Atualização depois do R3-FRONT-03 e do R3-FRONT-04 (ler antes de começar)
+O que mudou no repositório e vale para este card:
+- **`common.js` e `util.js` não existem mais.** Os layouts `fullmenu`, `reports` e `enrollmentonline` carregam a ponte legada (`TFrontend::legacyBridgeTag()`, fonte em `frontend/legacy-bridge/`), que mantém os mesmos nomes globais (`addError`, `validateCpf`, `template`...) e o `window.TAG`. Cópias congeladas dos dois arquivos ficam em `frontend/legacy-bridge/testing/legacy/*.txt` só como oráculo dos testes: não as use nem as edite.
+- **Máscara por atributo: `data-tag-mask`, nunca `data-mask`.** O jquery.mask 1.13 aplica sozinho, ao carregar, a máscara escrita em qualquer `[data-mask]` (com o texto do atributo como máscara). Os presets são `cpf`, `cep`, `date`, `dateOptional`, `phone` e `civilRegister` (`frontend/components/mask.js`).
+- **`registerDefaultComponents()` (`frontend/components/index.js`) não pode ser chamado enquanto `js/datatables/init.js` estiver na página:** os dois iniciariam as `.js-tag-table`. Quem chamar remove o código legado equivalente **no mesmo PR**. O select2 3.4.5 **não quebra** ao iniciar duas vezes (ele recria o campo, e a última chamada vence); o módulo faz o contrário (a primeira vence). O bloco de select2 do `common.js` agora é o `installSelect2Defaults` da ponte, e o que o `layouts/reports.php` repetia já foi removido (junto com a cópia do ENTER). O `reports.php` ainda tem inline o `[id2='school']` e o botão do menu (`bagaca`).
+- **Dois registros de `core/page.js`.** `TAG.initWithin` e `TAG.onPage` da ponte usam a cópia que vai dentro do pacote da ponte; uma página em módulo ES importa `core/page.js` direto, com o registro do build principal. Os dois não se enxergam.
+- **ENTER (decidido em 2026-12-01):** só `<input>` de formulário é cancelado; textarea, botões e links funcionam. Uma página migrada não precisa tratar ENTER.
+- **Mensagens de campo:** o legado `addError`/`removeError` continua com o markup antigo (`span.error`, HTML na mensagem). Página migrada usa `TAG.ui.showFieldError` / `ui/form-errors.js` (texto, com `role="alert"`).
+- **Para escrever a página:** a skill `tag-js-page-migration` (`.agents/skills/`) traz o roteiro completo; para CSS, `tag-css-cleanup`.
+- **O componente de DataTable já existe** (`frontend/components/datatable.js`: `initDataTable`, `pipeline`, `clearPipeline()`, dicionário pt-BR); este card o liga ao `DataTableGridView` e emite as opções. A "casca" do filtro (ícone de busca, label e o `img.loading-datatable-search`) e as colunas por rota **não** foram portadas e ficam aqui.
+
 ## Objetivo
 O comportamento de cada tabela passa a vir de um atributo `data-tag-table`, emitido pelo `DataTableGridView`, e o `init.js` vira o componente `frontend/components/datatable.js`, sem depender da URL.
 
