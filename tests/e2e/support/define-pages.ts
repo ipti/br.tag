@@ -13,6 +13,12 @@ export interface PageDef {
   mask?: string[];
   /** Seletor que indica que a página terminou de montar (opcional). */
   ready?: string;
+  /**
+   * Trecho da URL de uma requisição AJAX que a página dispara ao abrir. O smoke espera essa resposta antes de conferir os
+   * erros de JS: quando o erro nasce no callback dela (como no `knownIssue` do diário de classe), conferir antes faz o
+   * resultado depender da velocidade da máquina (#1334).
+   */
+  awaitsResponse?: string;
   /** Passo antes de abrir a página (por exemplo, entrar num portal com login próprio). */
   prepare?: (page: import('@playwright/test').Page) => Promise<void>;
   /**
@@ -54,9 +60,13 @@ export function definePages(group: string, pages: PageDef[], options: { unauthen
           test.fail(true, `Defeito conhecido (${def.knownIssue.removedBy}): ${def.knownIssue.reason}`);
         }
         if (def.prepare) await def.prepare(page);
+        const awaited = def.awaitsResponse
+          ? page.waitForResponse((r) => r.url().includes(def.awaitsResponse as string))
+          : undefined;
         const response = await page.goto(urlOf(def));
         expect(response?.status(), `status HTTP de ${urlOf(def)}`).toBeLessThan(400);
         if (def.ready) await page.locator(def.ready).first().waitFor();
+        await awaited;
         await page.waitForLoadState('networkidle');
 
         const real = issues.filter((issue) => !isKnownNoise(issue.message, def.id));
