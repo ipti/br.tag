@@ -69,20 +69,25 @@ Ocorrências: resultado do `git grep` do nome inteiro fora do SCSS e da document
 | `components/_field-radio.scss` | 51, 68 | `.t-field-radio-group`, `.t-field-radio-group .t-field-radio` | `t-field-radio-group` | sem uso confirmado (0) | **removida**. `.t-field-radio` e seus elementos, usados em `systemadmin` e em `frontend/ui/form-errors.js`, ficam. |
 | `components/_field-section.scss` | 5 | `.t-field-selection` | `t-field-selection` | sem uso confirmado (0) | **removida** |
 | `components/_macete.scss` | 50 | `.js-macete-material-row + .js-macete-material-row` | `js-macete-material-row` | sem uso confirmado (0; `material-row` 0) | **removida** (nenhuma view ou JS do macete traz o gancho) |
-| `_grid.scss` | 82 | `.column.clearleft--on-tablet` | `clearleft--on-tablet` | sem uso confirmado (0) | **mantida** (dúvida de política, abaixo) |
-| `_helpers.scss` | 5 | `.align-items--start`, `.align-items--stretch` | idem | sem uso confirmado (0) | **mantidas** (dúvida de política) |
+| `_grid.scss` | 82 | `.column.clearleft--on-tablet` | `clearleft--on-tablet` | sem uso confirmado (0) | **mantida** (mantida por política, abaixo) |
+| `_helpers.scss` | 5 | `.align-items--start`, `.align-items--stretch` | idem | sem uso confirmado (0) | **mantidas** (mantida por política) |
 | `_helpers.scss` | 22 | `.justify-content--space-around` | idem | uso dinâmico provável (falso positivo, abaixo) | **mantida** |
-| `_helpers.scss` | 32 | `.align-self--baseline`, `--center`, `--start` | idem | sem uso confirmado (0) | **mantidas** (dúvida de política) |
-| `_helpers.scss` | 69 | `.flex-direction--column-reverse`, `--row-reverse` | idem | sem uso confirmado (0) | **mantidas** (dúvida de política) |
+| `_helpers.scss` | 32 | `.align-self--baseline`, `--center`, `--start` | idem | sem uso confirmado (0) | **mantidas** (mantida por política) |
+| `_helpers.scss` | 69 | `.flex-direction--column-reverse`, `--row-reverse` | idem | sem uso confirmado (0) | **mantidas** (mantida por política) |
 | `_helpers.scss` | 159 | `.border-none` | `border-none` | dúvida | **mantida** |
 | `_table.scss` | 153 | `.grid-view .paginate_button` | `paginate_button` | dúvida: classe gerada pelo DataTables | **mantida**; agora na safelist |
 
-### O que ficou como dúvida (para o card seguinte)
+### Mantidos por política (decisão registrada na issue #1320)
 
-- **Utilitários gerados por lista** (`_helpers.scss`: `align-items`, `align-self`, `justify-content`, `flex-direction`) e o par `clearleft--on-tablet` / `clearleft--on-mobile` (`_grid.scss`). Hoje sem uso, mas são o vocabulário de utilitários do design system: tirar um valor de um `@each` estreita a API sem ganho real de tamanho, e os valores vizinhos estão em uso. Decisão deixada para quem tocar em `_helpers`/`_grid`.
-- **`.justify-content--space-around`**: o relatório marcou "dinâmico" porque existe o token `justify-content--` no código. É um erro de digitação em `app/modules/student/views/studentimc/studentIndex.php:31` (`justify-content-- is-one-third`), não uma concatenação. Fica de qualquer modo, pela razão acima.
-- **`.border-none`**: o nome só aparece em outros CSS (`.filter-bar.border-none` em `template.css` e `table-thead-border-none`), nenhum uso em marcação. Candidato a remoção quando o `template.css` for tratado.
-- **`.t-accordeon-quaternary`** e os demais com uso foram conferidos e não são candidatos.
+O relatório continua listando 10 seletores sem uso. **Decisão: ficam**, como vocabulário de utilitários do design system. Tirar um valor de um `@each` estreita a API sem ganho real de tamanho, e os valores vizinhos estão em uso.
+
+- **Utilitários gerados por lista** (`_helpers.scss`: `align-items`, `align-self`, `justify-content`, `flex-direction`) e o par `clearleft--on-tablet` / `clearleft--on-mobile` (`_grid.scss`).
+- **`.border-none`**: o nome só aparece em outros CSS (`.filter-bar.border-none` em `template.css` e `table-thead-border-none`), nenhum uso em marcação. Fica com os utilitários; só vale rever junto com o `template.css`.
+- **`.justify-content--space-around`**: o relatório marcou "dinâmico" porque existia o token `justify-content--` no código. Era um erro de digitação em `app/modules/student/views/studentimc/studentIndex.php` (issue #1319, corrigido para `justify-content--start`, que não muda o layout), não uma concatenação. Continua mantida pela política acima.
+
+Para reabrir a decisão (remover um valor), rode `npm run css:report`, confira o nome e os fragmentos com `git grep` e rode a suíte Playwright visual.
+
+Os demais com uso (por exemplo `.t-accordeon-quaternary`) foram conferidos e não são candidatos.
 
 ## Limites conhecidos
 

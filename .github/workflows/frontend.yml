@@ -54,6 +54,9 @@ jobs:
       - name: Entries check (as entradas pedidas pelas views existem no manifest)
         run: npm run entries:check
 
+      - name: CSS sem uso (sanidade do relatório do PurgeCSS; o relatório em si não é gate)
+        run: npm run css:report:test
+
       - name: Setup PHP (catraca de métricas)
         if: github.event_name == 'pull_request'
         uses: shivammathur/setup-php@v2
