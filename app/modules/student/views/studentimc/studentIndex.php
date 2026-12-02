@@ -28,7 +28,7 @@ $cs->registerScriptFile($baseScriptUrl . '/health/functions.js', CClientScript::
     </div>
     <hr class="row t-separator" />
     <div class="row justify-content--space-between">
-        <div class="column clearleft justify-content-- is-one-third  row wrap">
+        <div class="column clearleft justify-content--start is-one-third  row wrap">
             <div class="column clearleft">
                 <div class="t-field-select">
                     <?php echo CHtml::label(yii::t('default', 'Filtrar por Turma'), 'classroom', ['class' => 't-field-select__label no-wrap']); ?>
