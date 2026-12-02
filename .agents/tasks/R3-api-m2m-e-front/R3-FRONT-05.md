@@ -113,6 +113,11 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 - `item.type` desconhecido (ou nome herdado, como `constructor`) cai em `info`; o legado devolveria a função. `data-id` é lido como texto, não convertido em número.
 - Bundle `app`: 39,6 kB (15,9 kB gzip), contra cerca de 6 kB dos dois scripts antigos, porque a tag `html` do `core/html.js` traz o DOMPurify. Aceito aqui; se o tamanho incomodar, dá para separar o `escapeHtml` do DOMPurify em outro card.
 
+**Falha do CI no PR e como foi tratada**
+- O `e2e` do CI reprovou o snapshot `report-ata-school-performance` (4361 px), numa página que este card não toca. Causa, anterior ao card: a view `AtaSchoolPerformance.php` imprime a **data de hoje por extenso** ("dois do mês de Dezembro do ano de 2026") num parágrafo justificado, e só o rodapé estava mascarado; o snapshot, gravado em 01/12, só valia naquele dia. Corrigido em `tests/e2e/specs/reports.spec.ts` (a máscara ganhou `p:has-text("do mês de")`) e o PNG foi regerado na imagem oficial do Playwright; suíte completa de novo: 92 passaram, 2 puladas, 0 falhas.
+- No mesmo CI o smoke `classdiary-index` falhou uma vez e passou na repetição (flaky, sem relação com este card; não investigado).
+- O Sonar reprovou a confiabilidade por dois apontamentos em `bell.js` (`S9383`, promessa sem tratamento explícito, e `S3358`, ternário aninhado); corrigidos.
+
 **Fora do `write_scope` (para o coordenador)**
 - `eslint-suppressions.json` ainda tem entradas dos dois arquivos removidos e `metrics/baseline/notifications.json` ainda conta `js/notifications/notifications.js`. Nenhum dos dois falha (a catraca só reprova piora; o ESLint roda com `--pass-on-unpruned-suppressions`), mas vale rodar `npm run lint:prune` e baixar o baseline num PR de manutenção.
 - O teste da entry ficou em `frontend/test/entry-app.test.js` (incluído no `write_scope` deste card): o Vite trata **todo** `frontend/entries/*.js` como entrada, e um `app.test.js` ali foi parar no build de produção (266 kB, com o Vitest dentro). Quem criar teste de entry deve pôr o teste fora de `entries/`.

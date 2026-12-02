@@ -19,7 +19,9 @@ definePages('reports', [
     title: 'Ata de desempenho escolar (turma do seed)',
     route: 'schoolreport/forms/ataSchoolPerformance',
     query: { id: ids.classroomId },
-    mask: ['#rodape'],
+    // A view imprime a data de hoje por extenso ("dois do mês de Dezembro do ano de 2026") num parágrafo justificado:
+    // sem mascarar, o snapshot só vale no dia em que foi gravado (virou diferença de 4 mil pixels em 02/12/2026).
+    mask: ['#rodape', 'p:has-text("do mês de")'],
   },
   {
     id: 'report-food-menu',
