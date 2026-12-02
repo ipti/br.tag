@@ -87,15 +87,15 @@ curl -i -X POST "http://localhost/api/v1/food-requests/<reference_id>/accepted-i
 ## Handoff
 
 ### Feito (Passos 1–4)
-- **OpenAPI 3.1 (`app/modules/api/openapi/v1.yaml`):** especificados `POST /api/v1/food-requests/{id}/accepted-items` e `POST /api/v1/food-requests/{id}/received-items` com parâmetro de caminho `FoodRequestReferenceId` (UUID 36 chars), corpo `FoodRequestItemRequest` (`foodId`, `farmerCpf`, `amount`, `measurementUnit`), respostas `201` (`AcceptedItemResponse` com `requestId`, `status`, `itemId`; `ReceivedItemResponse` adicionando `completed`), além de `400`, `401`, `403`, `404`, `415`, `422`, `429` e `500` em `application/problem+json`.
+- **OpenAPI 3.0.3 (`app/modules/api/openapi/v1.yaml`):** especificados `POST /api/v1/food-requests/{id}/accepted-items` e `POST /api/v1/food-requests/{id}/received-items` com parâmetro de caminho `FoodRequestReferenceId` (UUID 36 chars), corpo `FoodRequestItemRequest` (`foodId`, `farmerCpf`, `amount`, `measurementUnit`), respostas `201` (`AcceptedItemResponse` com `requestId`, `status`, `itemId`; `ReceivedItemResponse` adicionando `completed`), além de `400`, `401`, `403`, `404`, `415`, `422`, `429` e `500` em `application/problem+json`.
 - **Rotas REST (`app/config/api.php`) e teste de configuração (`tests/Integration/Api/ApiConfigTest.php`):** adicionadas as regras `POST api/v1/food-requests/<id:[0-9a-fA-F-]{36}>/accepted-items` → `api/v1/foodrequests/acceptedItems` e `.../received-items` → `api/v1/foodrequests/receivedItems`; `ApiConfigTest` generalizado para exigir `verb` explícito + prefixo `api/` em todas as regras e a presença das rotas esperadas (sem travar cards futuros).
 - **Domínio, Aplicação e Infraestrutura (`app/src/Foods/`):**
-  - Criado `FoodRequestSchoolAccessPolicy` (puro, fail-closed quando `allowed_schools` é não-nulo: exige ao menos 1 escola vinculada e todas presentes em `allowed_schools`) e `AuthorizeFoodRequestAccessService` (404 se `reference_id` desconhecido, 403 se escola fora de `allowed_schools`).
+  - Criado `FoodRequestSchoolAccessPolicy` (puro, fail-closed quando `allowed_schools` é não-nulo: exige ao menos 1 escola vinculada e todas presentes em `allowed_schools`) e `AuthorizeFoodRequestAccessService::handle(AuthorizeFoodRequestAccessInput, UserContext): AuthorizeFoodRequestAccessResult` (403 se o ator não for M2M ou alguma escola estiver fora de `allowed_schools`, 404 se `reference_id` desconhecido).
   - Estendido `FoodsModels`, `FoodRequestRepository::findSchoolIneps()`, `FoodRequestItemRepository` (`findAcceptedId`, `saveAcceptedReturningId`, `saveReceivedReturningId`, preservando métodos legados) e os Results/Services `RegisterAcceptedItem*` e `RegisterReceivedItem*` para expor `itemId` e `requestStatus` com retrocompatibilidade total com a fachada legada e o Golden Master do `R3-FOODS-01`.
-- **Controller magro (`app/modules/api/controllers/v1/FoodrequestsController.php`):** estende `ApiController`, valida `requireScope('foods.requests:write')`, resolve `allowed_schools` (M2M via `YiiApiClientRepository` e fallback de usuário via `hardfoot`/`usersSchools`), executa `AuthorizeFoodRequestAccessService`, lê JSON com `readJson()` impondo `{id}` do caminho, delega aos services via `container` (PHP-DI) com buffering de saída (protegendo contra a linha em branco antes de `<?php` em `FarmerRegister.php`) e devolve `ApiResponse` 201 (sem `echo`/`exit`/`Yii::app()->end()`).
+- **Controller magro (`app/modules/api/controllers/v1/FoodrequestsController.php`):** estende `ApiController`, valida `requireScope('foods.requests:write')` e sujeito estritamente M2M (`fail-closed` com 403 para tokens não-M2M), resolve `allowed_schools` via `YiiApiClientRepository`, executa `AuthorizeFoodRequestAccessService::handle()`, lê JSON com `readJson()` impondo `{id}` do caminho, delega aos services via `container` (PHP-DI) com buffering de saída (protegendo contra a linha em branco antes de `<?php` em `FarmerRegister.php`) e devolve `ApiResponse` 201 (sem `echo`/`exit`/`Yii::app()->end()`).
 - **Testes automatizados (`tests/Unit/Foods/`, `tests/Api/Foods/`):**
-  - Unitários: `FoodRequestSchoolAccessPolicyTest` e `AuthorizeFoodRequestAccessServiceTest` + atualização dos fakes `InMemory*`.
-  - Contrato OpenAPI PSR-7: `FoodRequestsContractTest` (caminho feliz aceito + retry idempotente, recebido parcial e finalizador, 401 sem token, 403 escopo insuficiente, 403 cliente restrito sem escola vinculada e com interseção parcial multi-escola, 201 cliente restrito com todas as escolas autorizadas, 404 UUID inexistente, 415 Content-Type inválido, 400 JSON inválido, 422 `amount <= 0`, `measurementUnit` inválida e `farmerCpf` inexistente).
+  - Unitários: `FoodRequestSchoolAccessPolicyTest`, `AuthorizeFoodRequestAccessServiceTest` (incluindo negação de ator não-M2M), asserções de `itemId`/`requestStatus` em `RegisterAcceptedItemServiceTest` e `RegisterReceivedItemServiceTest` + atualização dos fakes `InMemory*`.
+  - Contrato OpenAPI PSR-7: `FoodRequestsContractTest` (caminho feliz aceito + retry idempotente, recebido parcial e finalizador, 401 sem token e token inválido, 403 escopo insuficiente em ambos os endpoints, 403 cliente restrito sem escola vinculada e com interseção parcial multi-escola, 201 cliente restrito com todas as escolas autorizadas, 404 UUID inexistente, 415 Content-Type inválido, 400 JSON inválido, 422 `amount <= 0`, `measurementUnit` inválida, `farmerCpf` inexistente/em branco e `foodId` inexistente).
   - Paridade com o legado: `FoodRequestsParityTest` executa o mesmo dataset do Golden Master no endpoint legado (`FoodsHttpServer`) e na API v1 (`oauth/token` + `FoodrequestsController`), validando OpenAPI e comprovando estado idêntico nas tabelas `food_request`, `food_request_item_accepted` e `food_request_item_received`.
 
 ### Decisões aprovadas durante a execução
@@ -113,8 +113,8 @@ curl -i -X POST "http://localhost/api/v1/food-requests/<reference_id>/accepted-i
 - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` nos arquivos alterados) → 0 diffs.
 - `phpstan/run-src.sh` (nível `max`, baseline zero) → `[OK] No errors`.
 - `phpstan.legacy.neon` (`FoodrequestsController.php`, `app/config/api.php`) → `[OK] No errors`.
-- `phpunit --testsuite Unit --filter Foods` → **102 tests, 218 assertions OK**.
-- `phpunit -c tests/Api/phpunit.xml` (OAuth + Foods Contract + Foods Parity) → **9 tests, 337 assertions OK**.
+- `phpunit --testsuite Unit --filter Foods` → **102 tests, 224 assertions OK**.
+- `phpunit -c tests/Api/phpunit.xml` (OAuth + Foods Contract + Foods Parity) → **9 tests, 360 assertions OK**.
 - `phpunit --testsuite Integration --filter "Foods|ApiConfigTest"` (Golden Master `R3-FOODS-01` + `ApiConfigTest`) → **33 tests, 202 assertions OK**.
 
 ### Pendências operacionais (Passos 5–7 — fora do ambiente local)
@@ -130,6 +130,10 @@ curl -i -X POST "http://localhost/api/v1/food-requests/<reference_id>/accepted-i
   - Apagar `actionUpdateAcceptedFoods`, `actionUpdateReceivedFoods` e auxiliares privados de `app/modules/foods/controllers/FoodrequestController.php`;
   - Remover as duas rotas de `app/config/public-routes/foods.php` e `app/config/csrf-exempt.php`;
   - Remover a variável de ambiente do Bearer fixo legado e atualizar documentação/OpenAPI conforme aplicável.
+- **Follow-ups de plataforma (fora do `write_scope` deste card):**
+  - Carregar `allowedSchools` no `AuthenticatedPrincipal` e registrar `ApiClientRepository` no `ContainerFactory` para evitar consulta secundária em `FoodrequestsController`;
+  - Remover a linha em branco antes de `<?php` em `app/modules/foods/models/FarmerRegister.php` (L1–L2);
+  - Atualizar a seção 3 da skill `.agents/skills/tag-add-api-endpoint/SKILL.md` com o exemplo real do piloto `FoodrequestsController`.
 
 ### Rollback
 - Reverter o merge do PR `task/R3-API-05` restaura `app/config/api.php`, `v1.yaml` e remove `FoodrequestsController` sem afetar as actions legadas do `FoodrequestController` (que permanecem intactas até o card de remoção).

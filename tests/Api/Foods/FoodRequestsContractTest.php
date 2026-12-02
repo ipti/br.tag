@@ -186,6 +186,7 @@ final class FoodRequestsContractTest extends TestCase
     public function testEnforcesAuthScopeAndAllowedSchoolsRestrictions(): void
     {
         $acceptedOp = new OperationAddress('/food-requests/{id}/accepted-items', 'post');
+        $receivedOp = new OperationAddress('/food-requests/{id}/received-items', 'post');
         $refId = $this->dataset->requestReferenceId;
         $validPayload = [
             'foodId' => FoodsGoldenMasterDataset::FOOD_A_ID,
@@ -201,7 +202,15 @@ final class FoodRequestsContractTest extends TestCase
         self::assertSame(401, $noToken->getStatusCode());
         self::assertStringContainsString('application/problem+json', $noToken->getHeaderLine('Content-Type'));
 
-        // 2) Escopo errado (`ping:read` em vez de `foods.requests:write`) → 403
+        // 1b) Token Bearer inválido/malformado → 401 application/problem+json
+        $invalidToken = $this->sendAndValidate('POST', "/api/v1/food-requests/{$refId}/received-items", $receivedOp, [
+            'headers' => ['Authorization' => 'Bearer token.invalido.assinatura'],
+            'json' => $validPayload,
+        ]);
+        self::assertSame(401, $invalidToken->getStatusCode());
+        self::assertStringContainsString('application/problem+json', $invalidToken->getHeaderLine('Content-Type'));
+
+        // 2) Escopo errado (`ping:read` em vez de `foods.requests:write`) → 403 em ambos os endpoints
         $wrongScopeToken = $this->issueToken(['ping:read'], null);
         $wrongScope = $this->sendAndValidate('POST', "/api/v1/food-requests/{$refId}/accepted-items", $acceptedOp, [
             'headers' => ['Authorization' => 'Bearer ' . $wrongScopeToken],
@@ -209,6 +218,12 @@ final class FoodRequestsContractTest extends TestCase
         ]);
         self::assertSame(403, $wrongScope->getStatusCode());
         self::assertStringContainsString('application/problem+json', $wrongScope->getHeaderLine('Content-Type'));
+
+        $wrongScopeReceived = $this->sendAndValidate('POST', "/api/v1/food-requests/{$refId}/received-items", $receivedOp, [
+            'headers' => ['Authorization' => 'Bearer ' . $wrongScopeToken],
+            'json' => $validPayload,
+        ]);
+        self::assertSame(403, $wrongScopeReceived->getStatusCode());
 
         // 3) Cliente restrito à SCHOOL_A tentando acessar solicitação sem escolas vinculadas → 403 (fail-closed)
         $restrictedToken = $this->issueToken(['foods.requests:write'], [self::SCHOOL_A]);
@@ -309,6 +324,35 @@ final class FoodRequestsContractTest extends TestCase
         $unknownFarmerBody = self::decodeJson($unknownFarmer);
         self::assertIsArray($unknownFarmerBody['errors'] ?? null);
         self::assertArrayHasKey('farmerCpf', $unknownFarmerBody['errors']);
+
+        // 422 alimento inexistente e CPF em branco
+        $unknownFood = $this->sendAndValidate('POST', "/api/v1/food-requests/{$refId}/accepted-items", $acceptedOp, [
+            'headers' => ['Authorization' => 'Bearer ' . $token],
+            'json' => [
+                'foodId' => 999999,
+                'farmerCpf' => $this->dataset->farmer1Cpf,
+                'amount' => 2,
+                'measurementUnit' => 'Kg',
+            ],
+        ]);
+        self::assertSame(422, $unknownFood->getStatusCode());
+        $unknownFoodBody = self::decodeJson($unknownFood);
+        self::assertIsArray($unknownFoodBody['errors'] ?? null);
+        self::assertArrayHasKey('foodId', $unknownFoodBody['errors']);
+
+        $blankCpf = $this->sendAndValidate('POST', "/api/v1/food-requests/{$refId}/received-items", $receivedOp, [
+            'headers' => ['Authorization' => 'Bearer ' . $token],
+            'json' => [
+                'foodId' => FoodsGoldenMasterDataset::FOOD_A_ID,
+                'farmerCpf' => '   ',
+                'amount' => 2,
+                'measurementUnit' => 'Kg',
+            ],
+        ]);
+        self::assertSame(422, $blankCpf->getStatusCode());
+        $blankCpfBody = self::decodeJson($blankCpf);
+        self::assertIsArray($blankCpfBody['errors'] ?? null);
+        self::assertArrayHasKey('farmerCpf', $blankCpfBody['errors']);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Tag\Api\Controllers\v1;
 
 use LogicException;
 use Tag\Api\Controllers\ApiController;
+use Tag\Foods\Application\AuthorizeFoodRequestAccessInput;
 use Tag\Foods\Application\AuthorizeFoodRequestAccessService;
 use Tag\Foods\Application\RegisterAcceptedItemInput;
 use Tag\Foods\Application\RegisterAcceptedItemService;
@@ -13,8 +14,6 @@ use Tag\Foods\Application\RegisterReceivedItemInput;
 use Tag\Foods\Application\RegisterReceivedItemService;
 use Tag\Shared\Auth\ApiClient\Infrastructure\Yii\YiiApiClientRepository;
 use Tag\Shared\Auth\Claims;
-use Tag\Shared\Auth\LoginInfo;
-use Tag\Shared\Auth\SchoolRef;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\AccessDeniedException;
 use Tag\Shared\Http\ApiResponse;
@@ -22,7 +21,6 @@ use Tag\Shared\Infrastructure\Yii\ContainerComponent;
 use Yii;
 
 use function array_merge;
-use function is_array;
 use function ob_end_clean;
 use function ob_get_level;
 use function ob_start;
@@ -33,7 +31,7 @@ use function substr;
  * Endpoints M2M de solicitações de alimentos (`POST /api/v1/food-requests/{id}/accepted-items` e `/received-items`).
  *
  * Delega integralmente aos services de `app/src/Foods/Application/` via container PHP-DI, validando:
- * - escopo `foods.requests:write`;
+ * - escopo `foods.requests:write` e sujeito estritamente M2M (`fail-closed` para tokens de usuário);
  * - autorização por `api_client.allowed_schools` contra `food_request_vs_school_identification`;
  * - corpo JSON via `readJson()` e `Input::fromArray()` com `{id}` (`FoodRequest.reference_id`) vindo do caminho.
  */
@@ -79,37 +77,31 @@ final class FoodrequestsController extends ApiController
     {
         $this->requireScope(self::REQUIRED_SCOPE);
 
-        $user = $this->apiUser();
-        $claims = $user->claims();
+        $claims = $this->apiUser()->claims();
         if (!$claims instanceof Claims) {
             throw new AccessDeniedException('Autenticação obrigatória.', 401);
         }
 
-        $allowedSchools = $this->resolveAllowedSchools($claims);
-        $this->resolveService(AuthorizeFoodRequestAccessService::class)->assertAllowed($referenceId, $allowedSchools);
+        if (!$claims->isMachine()) {
+            throw new AccessDeniedException('Endpoint exclusivo para clientes M2M.', 403);
+        }
 
-        $body = $this->readJson();
-        $login = $user->getState('loginInfos');
+        $allowedSchools = $this->resolveMachineAllowedSchools($claims);
         $actor = new UserContext(
-            userId: $login instanceof LoginInfo ? $login->id : 0,
-            isMachine: $claims->isMachine(),
+            userId: 0,
+            isMachine: true,
             school: $claims->school,
             year: $claims->year,
             roles: [],
             scopes: $claims->scopes,
         );
 
-        return [$body, $actor];
-    }
+        $this->resolveService(AuthorizeFoodRequestAccessService::class)->handle(
+            new AuthorizeFoodRequestAccessInput($referenceId, $allowedSchools),
+            $actor,
+        );
 
-    /**
-     * @return list<string>|null
-     */
-    private function resolveAllowedSchools(Claims $claims): ?array
-    {
-        return $claims->isMachine()
-            ? $this->resolveMachineAllowedSchools($claims)
-            : $this->resolveUserAllowedSchools();
+        return [$this->readJson(), $actor];
     }
 
     /**
@@ -124,27 +116,6 @@ final class FoodrequestsController extends ApiController
         }
 
         return $summary->allowedSchools;
-    }
-
-    /**
-     * @return list<string>|null
-     */
-    private function resolveUserAllowedSchools(): ?array
-    {
-        $user = $this->apiUser();
-        if ($user->getState('hardfoot') === false) {
-            return null;
-        }
-
-        $rawSchools = $user->getState('usersSchools');
-        $ineps = [];
-        foreach (is_array($rawSchools) ? $rawSchools : [] as $school) {
-            if ($school instanceof SchoolRef) {
-                $ineps[] = $school->inep;
-            }
-        }
-
-        return $ineps;
     }
 
     /**
