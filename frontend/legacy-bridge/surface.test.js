@@ -37,8 +37,11 @@ function topLevelNames(source) {
     return names;
 }
 
-/** Definidos pelo `util.js` e deixados de fora de propósito (só as 4 funções com AJAX os usavam; ver `install.js`). */
-const DROPPED = ['origin', 'pathname'];
+/**
+ * Definidos pelo `util.js` e deixados de fora de propósito: `origin` e `pathname` (só as 4 funções com AJAX os usavam;
+ * ver `install.js`) e `validateBirthdayPerson` (nenhum chamador no repositório; issue #1310).
+ */
+const DROPPED = ['origin', 'pathname', 'validateBirthdayPerson'];
 
 /** @type {Awaited<ReturnType<typeof createLegacyWindow>>} */
 let legacy;

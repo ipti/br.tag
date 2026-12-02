@@ -1,5 +1,6 @@
 import $ from 'jquery';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { PERSON_NAME_MESSAGES } from '../validators/index.js';
 import * as bridge from './student-checks.js';
 import { parseBody } from './testing/dom.js';
 import { createLegacyWindow } from './testing/legacy-window.js';
@@ -144,10 +145,6 @@ describe('legacy-bridge/student-checks: validateNamePerson', () => {
         ['nome válido e sem parecido (não chama o callback)', 'JOAO PEREIRA', SERVER],
         ['sem sobrenome', 'JOAO', SERVER],
         ['a mesma letra mais de 4 vezes', 'JOAOOOOO PEREIRA', '{}'],
-        ['a mesma letra exatamente 4 vezes (vale)', 'JOAOOOO PEREIRA', '{}'],
-        ['caracteres inválidos', 'jo@o 1', '{}'],
-        ['vazio', '', '{}'],
-        ['só espaços', '   ', '{}'],
         ['com espaços nas pontas', '  JOAO PEREIRA  ', '{}'],
         ['servidor sem ninguém', 'MARIA DA SILVA', '{}'],
     ])('%s', (_name, personName, response) => {
@@ -156,6 +153,56 @@ describe('legacy-bridge/student-checks: validateNamePerson', () => {
         expect(actual.urls).toEqual(expected.urls);
         expect(actual.urls).toEqual([query('student/comparestudentname')]);
         expect(structured(actual.results)).toEqual(structured(expected.results));
+    });
+
+    describe('o que mudou em relação ao legado (issues #1311, #1312 e #1313)', () => {
+        it('a mesma letra exatamente 4 vezes agora é recusada (o legado só recusava a partir de 5)', () => {
+            const { legacy: expected, bridge: actual } = runBoth('validateNamePerson', '{}', ['JOAOOOO PEREIRA']);
+
+            expect(expected.results).toEqual([]);
+            expect(actual.results).toEqual([[false, 'O nome não deve possuir a mesma letra 4 vezes seguidas.']]);
+        });
+
+        it.each([
+            ['caracteres inválidos', 'jo@o 1'],
+            ['vazio', ''],
+            ['só espaços', '   '],
+        ])(
+            '%s: a mensagem descreve o que a regra aceita (o legado falava em "maiúsculos de A a Z")',
+            (_name, personName) => {
+                const { legacy: expected, bridge: actual } = runBoth('validateNamePerson', '{}', [personName]);
+
+                expect(actual.results).toEqual([[false, PERSON_NAME_MESSAGES.invalid]]);
+                expect(expected.results[0]?.[1]).toContain('maiúsculos de A a Z');
+            },
+        );
+
+        it('número depois das letras agora é recusado (o legado aceitava)', () => {
+            const { legacy: expected, bridge: actual } = runBoth('validateNamePerson', '{}', ['JOAO123 SILVA']);
+
+            expect(expected.results).toEqual([]);
+            expect(actual.results).toEqual([[false, PERSON_NAME_MESSAGES.invalid]]);
+        });
+
+        it('minúsculas, acentos, hífen e apóstrofo valem', () => {
+            for (const personName of ['João da Silva', "Ana D'Ávila", 'Jean-Paul Sartre']) {
+                expect(runBoth('validateNamePerson', '{}', [personName]).bridge.results, personName).toEqual([]);
+            }
+        });
+
+        it('espaço duplo entre as palavras é normalizado (o legado dava a mensagem de "maiúsculos")', () => {
+            const { legacy: expected, bridge: actual } = runBoth('validateNamePerson', '{}', ['JOAO  PEREIRA']);
+
+            expect(expected.results[0]?.[1]).toContain('maiúsculos de A a Z');
+            expect(actual.results).toEqual([]);
+        });
+
+        it('o nome parecido é procurado pelo nome normalizado (espaço duplo não atrapalha a comparação)', () => {
+            const { bridge: actual } = runBoth('validateNamePerson', '{"MARIA DA SILVA":7}', ['MARIA   DA  SILVA']);
+
+            expect(actual.results[0]?.[0]).toBe(true);
+            expect(actual.results[0]?.[1]).toContain('Cadastro(s) similar(es)');
+        });
     });
 
     it('o HTML dos parecidos junta os links com vírgula (a interpolação de array do legado) e aponta para o cadastro', () => {

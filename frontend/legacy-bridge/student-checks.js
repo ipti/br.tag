@@ -5,12 +5,12 @@
 // - a URL vem de `url()` (`core/url.js`), e não de `origin + pathname + "?r="` escritos à mão: o mesmo endereço, sem os
 //   dois globais `origin` e `pathname` que o `util.js` deixava soltos;
 // - o nome e o id dos alunos parecidos vão ESCAPADOS no HTML dos links (o legado injetava o nome sem escapar);
-// - os `console.log` de depuração do legado não foram portados.
+// - os `console.log` de depuração do legado não foram portados;
+// - a validação do formato do nome (`validateNamePerson`) segue as regras novas de `validators/person-name.js`.
 import $ from 'jquery';
 import { html, raw } from '../core/html.js';
 import { url } from '../core/url.js';
-import { compareSimilarName, matchesRule, stringRules } from '../validators/index.js';
-import { isset } from './util-pure.js';
+import { compareSimilarName, PERSON_NAME_MESSAGES, validatePersonName } from '../validators/index.js';
 
 /**
  * @typedef {Array<boolean | string>} CheckResult `[valido, mensagem, htmlExtra?]`, como o legado entrega ao `callback`
@@ -21,30 +21,28 @@ import { isset } from './util-pure.js';
  */
 
 /**
- * Pergunta ao servidor quais alunos têm nome parecido e valida o formato do nome. Só chama o `callback` quando há algo a
- * dizer (cadastro parecido, nome sem sobrenome, mesma letra mais de 4 vezes seguidas ou caracteres inválidos); nome
- * válido e sem parecido não chama nada.
+ * Pergunta ao servidor quais alunos têm nome parecido e valida o formato do nome (`validatePersonName`, em
+ * `validators/`). Só chama o `callback` quando há algo a dizer (caracteres inválidos, cadastro parecido, nome sem
+ * sobrenome ou a mesma letra 4 vezes seguidas); nome válido e sem parecido não chama nada. A ordem é a do legado:
+ * caractere inválido, parecidos, sobrenome, letra repetida.
+ *
+ * Diferenças em relação ao `util.js` (issues #1311, #1312 e #1313): o nome é normalizado (espaços nas pontas e espaço
+ * duplo) antes de validar e de comparar; recusa número e símbolo depois das letras; aceita minúsculas, acentos, hífen e
+ * apóstrofo; recusa 4 letras iguais seguidas (e não 5); e a mensagem de caractere inválido descreve a regra.
  *
  * @param {string} personName
  * @param {CheckCallback} callback
  * @returns {void}
  */
 export function validateNamePerson(personName, callback) {
-    const completeName = personName.trim().split(' ');
-    let passExp = true;
+    const check = validatePersonName(personName);
     /** @type {CheckResult} */
     const ret = [];
-    for (const part of completeName) {
-        if (!matchesRule(part, stringRules.personName)) {
-            passExp = false;
-            break;
-        }
-    }
 
     $.ajax({ url: url('student/comparestudentname') }).done((response) => {
         /** @type {Record<string, string | number>} */
         const names = JSON.parse(String(response));
-        const similar = Object.keys(names).filter((name) => compareSimilarName(name, personName));
+        const similar = Object.keys(names).filter((name) => compareSimilarName(name, check.normalized));
         // O prettier reformata o conteúdo de html`...` como HTML e mudaria o markup; por isso o `prettier-ignore`.
         const links = similar.map(
             (name) =>
@@ -52,10 +50,9 @@ export function validateNamePerson(personName, callback) {
                 html`<a style="color: #2E33B7; font-size: 13px;" href="${url('student/student/update', { id: names[name] })}">${name}</a><br>`,
         );
 
-        if (!passExp) {
+        if (check.reason === 'invalid') {
             ret[0] = false;
-            ret[1] =
-                'O campo aceita somente caracteres maiúsculos de A a Z, sem cedilhas e/ou acentos. Tamanho mínimo: 1.';
+            ret[1] = PERSON_NAME_MESSAGES.invalid;
             callback(ret);
             return;
         }
@@ -69,29 +66,10 @@ export function validateNamePerson(personName, callback) {
             callback(ret);
             return;
         }
-        if (!isset(completeName[1])) {
+        if (check.message !== null) {
             ret[0] = false;
-            ret[1] = 'Nome sem sobrenome.';
+            ret[1] = check.message;
             callback(ret);
-            return;
-        }
-        let previous = null;
-        let run = 0;
-        // Por posição (unidade UTF-16), como o legado: `for...of` leria pontos de código e mudaria o resultado com emoji.
-        for (let i = 0; i < personName.length; i++) {
-            const letter = personName[i];
-            if (letter === previous) {
-                run++;
-            } else {
-                previous = letter;
-                run = 1;
-            }
-            if (run > 4) {
-                ret[0] = false;
-                ret[1] = 'O nome não deve possuir a mesma letra 4 vezes seguidas.';
-                callback(ret);
-                return;
-            }
         }
     });
 }

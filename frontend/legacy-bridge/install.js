@@ -70,7 +70,6 @@ export const LEGACY_GLOBALS = Object.freeze({
     validateDDD: validators.validateDDD,
     validatePhone: validators.validatePhone,
     validateEmail: validators.validateEmail,
-    validateBirthdayPerson: validators.isValidBirthday,
     compareSimilarName: validators.compareSimilarName,
     validateCpf: validators.validateCpf,
     validateNis: validators.validateNis,
