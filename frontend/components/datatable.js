@@ -15,6 +15,7 @@
 //   searchPlaceholder    texto do campo de busca.
 //   serverSide + ajax    paginação no servidor com cache de páginas: `ajax.url` (obrigatória), `ajax.method` (GET) e
 //                        `ajax.pages` (5). O servidor recebe `page`, `perPage` e `search.value` além do pedido padrão.
+//   loadingIndicator     põe o indicador de carregamento na caixa de busca (padrão: o valor de `serverSide`).
 //   ordering             `false` desliga a ordenação.
 //   filterRow            `true`: se o `thead` tem mais de uma linha (filtros do CGridView), ordena pela primeira,
 //                        liga a busca e a paginação.
@@ -263,6 +264,7 @@ const MOBILE_MAX_WIDTH = 768;
  * @property {string} [searchPlaceholder] texto do campo de busca
  * @property {boolean} [serverSide] paginação no servidor (exige `ajax`)
  * @property {TableAjaxSpec} [ajax] de onde o servidor devolve as páginas
+ * @property {boolean} [loadingIndicator] põe o indicador de carregamento na caixa de busca (padrão: o de `serverSide`)
  * @property {boolean} [ordering] `false` desliga a ordenação
  * @property {boolean} [filterRow] ativa o tratamento da linha de filtros do CGridView
  * @property {{ searchIcon?: string, loadingIcon?: string }} [assets] URLs das imagens da casca do filtro
@@ -444,20 +446,24 @@ export function themeImageUrl(fileName) {
     return source.replace(/\/js\/datatablesptbr\.js.*$/, `/img/${fileName}`);
 }
 
+/** Marca a caixa de busca já decorada: a mesma caixa nunca recebe o ícone (nem o indicador) duas vezes. */
+const DECORATED_ATTRIBUTE = 'data-tag-decorated';
+
 /**
- * Casca do campo de busca de uma tabela já inicializada: placeholder, sem o texto da label original, ícone de busca e,
- * nas tabelas em modo servidor, o indicador de carregamento (`img.loading-datatable-search`, que o `pipeline` mostra e
- * esconde).
+ * Casca de UMA caixa de busca (`.dataTables_filter`), uma vez só: placeholder, sem o texto da label original, ícone de
+ * busca e, se pedido, o indicador de carregamento (`img.loading-datatable-search`, que o `pipeline` mostra e esconde)
+ * com a caixa em `display:flex`.
  *
- * @param {Element} table
- * @param {TableSpec} [spec] contrato (padrão: o lido da tabela)
+ * @param {HTMLElement} filter
+ * @param {TableSpec} spec onde vêm o placeholder e as imagens
+ * @param {boolean} withLoading põe o indicador de carregamento
  * @returns {void}
  */
-export function decorateSearchBox(table, spec = readTableSpec(table)) {
-    const filter = $(table).closest('.dataTables_wrapper').find('.dataTables_filter')[0];
-    if (!filter) {
+function decorateFilter(filter, spec, withLoading) {
+    if (filter.hasAttribute(DECORATED_ATTRIBUTE)) {
         return;
     }
+    filter.setAttribute(DECORATED_ATTRIBUTE, '');
 
     if (spec.searchPlaceholder) {
         filter.querySelector('input[type="search"]')?.setAttribute('placeholder', spec.searchPlaceholder);
@@ -480,7 +486,7 @@ export function decorateSearchBox(table, spec = readTableSpec(table)) {
         }
     }
 
-    if (spec.serverSide) {
+    if (withLoading) {
         const loadingIcon = spec.assets?.loadingIcon ?? themeImageUrl('loadingTag.gif');
         if (loadingIcon) {
             const loading = document.createElement('img');
@@ -493,6 +499,40 @@ export function decorateSearchBox(table, spec = readTableSpec(table)) {
             filter.style.display = 'flex';
             filter.insertBefore(loading, filter.firstChild);
         }
+    }
+}
+
+/**
+ * Casca do campo de busca de uma tabela já inicializada: placeholder, sem o texto da label original, ícone de busca e,
+ * nas tabelas em modo servidor (ou com `loadingIndicator`), o indicador de carregamento. Chamar de novo na mesma tabela
+ * não repete nada.
+ *
+ * @param {Element} table
+ * @param {TableSpec} [spec] contrato (padrão: o lido da tabela)
+ * @returns {void}
+ */
+export function decorateSearchBox(table, spec = readTableSpec(table)) {
+    const filter = $(table).closest('.dataTables_wrapper').find('.dataTables_filter')[0];
+    if (!filter) {
+        return;
+    }
+
+    decorateFilter(filter, spec, spec.loadingIndicator ?? spec.serverSide ?? false);
+}
+
+/**
+ * As caixas de busca de tabelas que OUTRO script inicializou (`courseplan`, `admin/auditory`...) numa página que tem
+ * `.js-tag-table`: o legado as decorava junto com as suas (placeholder do padrão da página, sem o texto da label, com o
+ * ícone). Só as ainda não decoradas, e sem o indicador de carregamento.
+ *
+ * @param {ParentNode} root
+ * @returns {void}
+ */
+function decorateOtherSearchBoxes(root) {
+    const defaults = readPageDefaults();
+    const filters = /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('.dataTables_filter'));
+    for (const filter of filters) {
+        decorateFilter(filter, defaults, false);
     }
 }
 
@@ -515,14 +555,34 @@ export function initTagTable(table, environment = {}) {
 }
 
 /**
- * Inicializa todas as `.js-tag-table` dentro de `root` (a página inteira por padrão). É o que o `window.initDatatable`
- * dos módulos legados e o `afterAjaxUpdate` do `DataTableGridView` pedem; quem atribui o global é a ponte legada.
+ * Inicializa todas as `.js-tag-table` dentro de `root` (a página inteira por padrão) e decora as caixas de busca das
+ * outras tabelas da página. É o que o `window.initDatatable` dos módulos legados e o `afterAjaxUpdate` do
+ * `DataTableGridView` pedem; quem atribui o global é a ponte legada. Sem nenhuma `.js-tag-table` na raiz, não faz nada.
+ *
+ * Um contrato inválido numa tabela não impede as outras: todas são tentadas e o primeiro erro é lançado no fim.
  *
  * @param {ParentNode} [root]
  * @returns {void}
+ * @throws {Error} o primeiro erro de contrato (JSON inválido, `serverSide` sem `ajax.url`)
  */
 export function initAllTagTables(root = document) {
-    for (const table of root.querySelectorAll('.js-tag-table')) {
-        initTagTable(table);
+    const tables = root.querySelectorAll('.js-tag-table');
+    if (tables.length === 0) {
+        return;
+    }
+
+    /** @type {unknown[]} */
+    const errors = [];
+    for (const table of tables) {
+        try {
+            initTagTable(table);
+        } catch (error) {
+            errors.push(error);
+        }
+    }
+    decorateOtherSearchBoxes(root);
+
+    if (errors.length > 0) {
+        throw errors[0];
     }
 }

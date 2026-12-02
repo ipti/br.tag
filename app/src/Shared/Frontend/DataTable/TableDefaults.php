@@ -7,7 +7,7 @@ namespace Tag\Shared\Frontend\DataTable;
 use function str_contains;
 
 /**
- * Padrões das tabelas `.js-tag-table` por rota (R4-FRONT-01): o que o antigo `js/datatables/init.js` decidia olhando
+ * Padrões das tabelas `.js-tag-table` por rota (R4-FRONT-01): o que o antigo `init.js` dos DataTables decidia olhando
  * `window.location.search` (`action.includes(...)`) agora é decidido aqui, no servidor, e viaja no contrato
  * `data-tag-table` lido por `frontend/components/datatable.js`.
  *

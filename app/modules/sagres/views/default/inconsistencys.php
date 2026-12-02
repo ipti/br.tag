@@ -18,7 +18,8 @@ $cs = Yii::app()->getClientScript();
                 <table id="student-identification-table"
                     class="display js-tag-table student-table
                     tag-table-primary table table-condensed table-striped table-hover table-primary table-vertical-center checkboxs" style="width:100%"
-                    aria-label="students table">
+                    aria-label="students table"
+                    data-tag-table='{"loadingIndicator":true}'>
                     <thead>
                         <tr>
                             <th>Cadastro</th>

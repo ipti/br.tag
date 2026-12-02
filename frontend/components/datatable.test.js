@@ -5,6 +5,7 @@ import { getDatatableLanguage } from './datatable-language.js';
 import {
     buildTableOptions,
     datatableDefaults,
+    decorateSearchBox,
     initAllTagTables,
     initDataTable,
     initTagTable,
@@ -1018,6 +1019,107 @@ describe('components/datatable.js: initAllTagTables', () => {
 
         expect(inside.element.classList.contains('initialized')).toBe(true);
         expect(outside.element.classList.contains('initialized')).toBe(false);
+    });
+
+    it('sem nenhuma .js-tag-table na raiz, não faz nada (nem decora as caixas de outras tabelas)', () => {
+        otherDataTable();
+
+        initAllTagTables();
+
+        expect(document.querySelector('.dataTables_filter label img')).toBeNull();
+        expect(document.querySelector('.dataTables_filter')?.hasAttribute('data-tag-decorated')).toBe(false);
+    });
+
+    it('as caixas de busca de tabelas que outro script inicializou também são decoradas, uma vez só', () => {
+        addPageDefaults('{"searchPlaceholder":"  Pesquisar plano de aula","assets":{"searchIcon":"/i/busca.svg"}}');
+        const other = otherDataTable();
+        gridView();
+
+        initAllTagTables();
+        initAllTagTables(); // o afterAjaxUpdate chama de novo: nada se repete
+
+        const wrapper = /** @type {HTMLElement} */ ($(other).closest('.dataTables_wrapper')[0]);
+        const filter = /** @type {HTMLElement} */ (wrapper.querySelector('.dataTables_filter'));
+        expect(filter.querySelectorAll('label img')).toHaveLength(1);
+        expect(filter.querySelector('input')?.getAttribute('placeholder')).toBe('  Pesquisar plano de aula');
+        // Sem o indicador de carregamento: ele é só das tabelas que o pedem
+        expect(filter.querySelector('.loading-datatable-search')).toBeNull();
+        document.getElementById(PAGE_DEFAULTS_ID)?.remove();
+    });
+
+    it('um contrato inválido numa tabela não impede as outras: todas são tentadas e o primeiro erro é lançado', () => {
+        const broken = gridView();
+        broken.holder.setAttribute('data-tag-table', '{quebrado');
+        const fine = gridView();
+
+        expect(() => initAllTagTables()).toThrow(/não é um JSON válido/);
+
+        expect(fine.element.classList.contains('initialized')).toBe(true);
+        expect(broken.element.classList.contains('initialized')).toBe(false);
+    });
+});
+
+/**
+ * Uma tabela comum (sem a classe `.js-tag-table`) que um script de módulo inicializou por conta própria.
+ *
+ * @returns {HTMLTableElement}
+ */
+function otherDataTable() {
+    const element = document.createElement('table');
+    element.createTHead().insertRow().appendChild(document.createElement('th'));
+    element.createTBody().insertRow().insertCell();
+    document.body.appendChild(element);
+    $(element).DataTable({ language: getDatatableLanguage() });
+
+    return element;
+}
+
+describe('components/datatable.js: decorateSearchBox', () => {
+    it('chamar duas vezes na mesma tabela não repete o ícone nem o indicador', () => {
+        const { element } = gridView({
+            spec: {
+                serverSide: true,
+                ajax: { url: '/lista' },
+                assets: { searchIcon: '/i/b.svg', loadingIcon: '/i/c.gif' },
+            },
+        });
+        fakeServer();
+        initTagTable(element, { isMobile: false });
+
+        decorateSearchBox(element);
+        decorateSearchBox(element);
+
+        const filter = /** @type {HTMLElement} */ (document.querySelector('.dataTables_filter'));
+        expect(filter.querySelectorAll('label img')).toHaveLength(1);
+        expect(filter.querySelectorAll('img.loading-datatable-search')).toHaveLength(1);
+    });
+
+    it('loadingIndicator liga o indicador e o flex sem o modo servidor (a tela de inconsistências do sagres)', () => {
+        const { element } = gridView({
+            spec: { loadingIndicator: true, assets: { searchIcon: '/i/b.svg', loadingIcon: '/i/c.gif' } },
+        });
+
+        initTagTable(element, { isMobile: false });
+
+        const filter = /** @type {HTMLElement} */ (document.querySelector('.dataTables_filter'));
+        expect(filter.style.display).toBe('flex');
+        expect(filter.querySelector('img.loading-datatable-search')?.getAttribute('src')).toBe('/i/c.gif');
+    });
+
+    it('loadingIndicator: false desliga o indicador mesmo em modo servidor', () => {
+        fakeServer();
+        const { element } = gridView({
+            spec: {
+                serverSide: true,
+                loadingIndicator: false,
+                ajax: { url: '/lista' },
+                assets: { searchIcon: '/i/b.svg', loadingIcon: '/i/c.gif' },
+            },
+        });
+
+        initTagTable(element, { isMobile: false });
+
+        expect(document.querySelector('.dataTables_filter .loading-datatable-search')).toBeNull();
     });
 });
 

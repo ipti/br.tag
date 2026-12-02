@@ -27,6 +27,7 @@ write_scope:
   - tests/Unit/Shared/Frontend/DataTable/**
   - themes/default/views/layouts/fullmenu.php
   - app/modules/lunch/views/stock/index.php
+  - app/modules/sagres/views/default/inconsistencys.php
   - css/lunch.css
   - js/datatables/**
   - tests/e2e/datatable/**
@@ -131,6 +132,9 @@ O card começou como "transição segura" (o `init.js` ficava, porque o `fullmen
 - **`themes/default/views/layouts/fullmenu.php`:** a tag do `init.js` saiu e entrou `TFrontend::tableDefaultsScript()`. O `datatablesptbr.js` fica, porque `foods/resources/notice/*.js` ainda chama `getLanguagePtbr()`.
 - **`js/datatables/init.js` apagado** (o `config.js` já não existia). Uma cópia congelada, tirada do commit da base, ficou em `frontend/components/testing/legacy/datatables-init.legacy.txt` como oráculo dos testes de paridade do `pipeline` (com README, no mesmo molde do da ponte).
 - **`app/modules/lunch/views/stock/index.php`:** as duas tabelas ganharam o `searchPlaceholder` no próprio `data-tag-table` (o legado o escolhia pelo contêiner).
+- **`app/modules/sagres/views/default/inconsistencys.php`:** a tabela ganhou `data-tag-table='{"loadingIndicator":true}'`. O legado aplicava o `display:flex` e o indicador de carga **por id** (`#student-identification-table_filter`), e essa tela reutiliza o id numa tabela que não é de modo servidor; a chave nova `loadingIndicator` (padrão: o valor de `serverSide`) preserva isso. Apontado pela revisão do Guardião.
+- **Caixas de busca de tabelas de outros scripts** (`courseplan`, `admin/auditory`): o legado decorava toda `.dataTables_filter` da página (placeholder do padrão da rota, sem o texto da label, com o ícone); o `initAllTagTables` as decora de novo, **uma vez só** (marca `data-tag-decorated`) e sem o indicador de carga. Apontado pela revisão do Guardião.
+- **`initAllTagTables`:** um contrato inválido numa tabela não impede as outras; todas são tentadas e o primeiro erro é lançado no fim.
 - **`css/lunch.css`:** as setas de paginação apontavam para `../img/chevron-*.svg` (404); agora `../themes/default/img/`.
 - **Catraca e lint:** `plataforma` `js_toplevel` 9 → 7 e `route_literal` 1 → 0 (baseline abaixada); a supressão do `init.js` saiu de `eslint-suppressions.json`.
 - **Skill e cards:** a `tag-js-page-migration` (e o espelho em `.claude/skills`), o `R4-GRADES-01` e o `R6-PEQUENOS` diziam que `registerDefaultComponents` não podia ser chamado "enquanto o `init.js` estivesse na página"; atualizados.
@@ -154,7 +158,7 @@ O card começou como "transição segura" (o `init.js` ficava, porque o `fullmen
 ### Gates
 | Comando | Resultado |
 |---|---|
-| `npm test` (Vitest) | 863 passaram, 46 arquivos, 0 falhas (`datatable.test.js`: 68; `datatable-global.test.js`: 4) |
+| `npm test` (Vitest) | 869 passaram, 46 arquivos, 0 falhas (`datatable.test.js`: 74; `datatable-global.test.js`: 4) |
 | `npm run lint`, `npm run typecheck`, `prettier --check frontend` | limpos |
 | `npm run build`, `npm run entries:check` | verdes (15 chamadas conferidas) |
 | `php scripts/frontend-metrics` | sem violação; `--update` abaixou `plataforma` (`js_toplevel` 9 → 7, `route_literal` 1 → 0) |
@@ -174,7 +178,11 @@ Critérios de aceite do card:
 - Idioma pt-BR sem segunda requisição de `datatablesptbr.js`: **atendido** (1 pedido, o do layout).
 - `git grep -n "datatables/init" -- themes app`: **atendido, sem resultados**.
 
+### Revisão do Guardião
+Duas rodadas do `tag-plan-guardian` (a primeira, do trecho inicial; a segunda, da versão final com a ampliação): **aprovado com ressalvas**, sem bloqueantes. Tratados: o comentário do `TableDefaults` que fazia o `git grep "datatables/init"` falhar, o `display:flex` por id do sagres, a decoração das caixas de outros scripts e o laço que parava no primeiro contrato inválido. Ficam para uma pessoa: confirmar a ampliação de escopo (layout, `TFrontend`, ponte e `index.js`) e aceitar o risco de o `entries/app.js` ser o ponto único de inicialização. O Guardião não rodou o Playwright, o PHPUnit nem o PHPStan (sem stack e sem `vendor` no worktree); esses resultados são os da tabela acima.
+
 ### Pendências
+- **Sagres sem medição com dados:** `sagres/default/inconsistencys` respondeu 404 na sonda (a rota real exige outro caminho ou parâmetro) e a tabela está vazia no seed. O `loadingIndicator` foi coberto por teste Vitest, mas a tela não foi vista com dados.
 - **Cards de módulo (R4 a R7):** cada um pode emitir o `data-tag-table` da própria listagem; não é mais obrigatório (o padrão da rota cobre). Antes de mexer numa listagem, rode `tests/e2e/specs/datatable.spec.ts`.
 - **Sem seed para três listagens** (plano de curso, movimentação do inventário, profissional) e para `student/enrollment/index`: quando o seed ganhar dados, mova-as para `INITIALIZED` no spec.
 - **`getLanguagePtbr`:** `foods/resources/notice/*.js` ainda o chama (por isso o `datatablesptbr.js` segue no layout). Quando o módulo `foods` migrar, o script do layout pode sair.
