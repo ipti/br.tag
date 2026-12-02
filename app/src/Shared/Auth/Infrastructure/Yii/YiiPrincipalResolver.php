@@ -73,16 +73,11 @@ final class YiiPrincipalResolver implements PrincipalResolver
 
     private function resolveUser(Claims $claims): ?AuthenticatedPrincipal
     {
-        if (!str_starts_with($claims->subject, 'user:')) {
+        $userId = self::parseNumericUserId($claims->subject);
+        if ($userId === null) {
             return null;
         }
 
-        $rawId = substr($claims->subject, 5);
-        if (!ctype_digit($rawId)) {
-            return null;
-        }
-
-        $userId = (int) $rawId;
         $db = $this->db();
         $row = $db
             ->createCommand('SELECT id, username, name, active FROM users WHERE id = :id')
@@ -121,6 +116,17 @@ final class YiiPrincipalResolver implements PrincipalResolver
             usersSchools: $schools,
             hardfoot: !$this->hasUnrestrictedRole($db, $userId),
         );
+    }
+
+    private static function parseNumericUserId(string $subject): ?int
+    {
+        if (!str_starts_with($subject, 'user:')) {
+            return null;
+        }
+
+        $rawId = substr($subject, 5);
+
+        return ctype_digit($rawId) ? (int) $rawId : null;
     }
 
     private function hasUnrestrictedRole(CDbConnection $db, int $userId): bool

@@ -14,6 +14,7 @@ use function explode;
 use function implode;
 use function in_array;
 use function is_array;
+use function password_hash;
 use function password_verify;
 use function preg_split;
 use function str_contains;
@@ -21,6 +22,8 @@ use function stripos;
 use function substr;
 use function trim;
 use function urldecode;
+
+use const PASSWORD_BCRYPT;
 
 /**
  * Caso de uso para emissão de access token M2M (`POST /api/v1/oauth/token`, `grant_type=client_credentials`).
@@ -36,10 +39,10 @@ use function urldecode;
 final class IssueClientCredentialsTokenService
 {
     /**
-     * Hash bcrypt cost=10 público usado apenas para equalizar o tempo de `password_verify()` quando o
-     * `client_id` não existe no banco (nunca autentica ninguém).
+     * Hash bcrypt cost=10 gerado em runtime (uma única vez por worker) para equalizar o tempo de
+     * `password_verify()` quando o `client_id` não existe, sem manter nenhum hash literal no código.
      */
-    private const string TIMING_PAD_BCRYPT_HASH = '$2y$10$slqlBUUqZaNcxD1tA0nu4OXDwIv.yxrA5WojAfqxxymyWoDHppmGm';
+    private static ?string $timingPadHash = null;
 
     public function __construct(
         private readonly ApiClientRepository $clients,
@@ -51,6 +54,10 @@ final class IssueClientCredentialsTokenService
 
     public function handle(IssueClientCredentialsTokenInput $input, UserContext $actor): IssueClientCredentialsTokenResult
     {
+        if (!$actor->isMachine) {
+            throw OAuthErrorException::invalidRequest('Fluxo client_credentials é exclusivo para integrações M2M.');
+        }
+
         $basic = $this->parseBasicCredentials($input->authorizationHeader);
         $decision = $this->rateLimiter->consume($input->clientIp, $basic['clientId'] ?? null);
         if (!$decision->allowed) {
@@ -95,7 +102,7 @@ final class IssueClientCredentialsTokenService
     private function authenticateClient(string $clientId, string $clientSecret): ApiClientCredentials
     {
         $credentials = $this->clients->findCredentialsByClientId($clientId);
-        $hashToVerify = $credentials !== null ? $credentials->secretHash : self::TIMING_PAD_BCRYPT_HASH;
+        $hashToVerify = $credentials !== null ? $credentials->secretHash : self::timingPadHash();
         $secretMatches = password_verify($clientSecret, $hashToVerify);
 
         if ($credentials === null || !$secretMatches || !$credentials->active || !$credentials->serviceUserActive) {
@@ -103,6 +110,13 @@ final class IssueClientCredentialsTokenService
         }
 
         return $credentials;
+    }
+
+    private static function timingPadHash(): string
+    {
+        self::$timingPadHash ??= password_hash('tag-oauth-timing-pad', PASSWORD_BCRYPT, ['cost' => 10]);
+
+        return self::$timingPadHash;
     }
 
     private function validateGrantType(?string $grantType): void
@@ -151,6 +165,22 @@ final class IssueClientCredentialsTokenService
      */
     private function parseBasicCredentials(?string $authorizationHeader): ?array
     {
+        $decoded = $this->decodeBasicHeader($authorizationHeader);
+        if ($decoded === null || !str_contains($decoded, ':')) {
+            return null;
+        }
+
+        [$rawId, $rawSecret] = explode(':', $decoded, 2);
+        $clientId = trim(urldecode($rawId));
+        $clientSecret = urldecode($rawSecret);
+
+        return ($clientId !== '' && $clientSecret !== '')
+            ? ['clientId' => $clientId, 'clientSecret' => $clientSecret]
+            : null;
+    }
+
+    private function decodeBasicHeader(?string $authorizationHeader): ?string
+    {
         if ($authorizationHeader === null) {
             return null;
         }
@@ -161,20 +191,7 @@ final class IssueClientCredentialsTokenService
         }
 
         $decoded = base64_decode(trim(substr($trimmed, 6)), true);
-        if ($decoded === false || !str_contains($decoded, ':')) {
-            return null;
-        }
 
-        [$rawId, $rawSecret] = explode(':', $decoded, 2);
-        $clientId = trim(urldecode($rawId));
-        $clientSecret = urldecode($rawSecret);
-        if ($clientId === '' || $clientSecret === '') {
-            return null;
-        }
-
-        return [
-            'clientId' => $clientId,
-            'clientSecret' => $clientSecret,
-        ];
+        return $decoded !== false ? $decoded : null;
     }
 }

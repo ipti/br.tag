@@ -291,6 +291,18 @@ final class OauthTokenContractTest extends TestCase
         self::assertSame(400, $invalidScope->getStatusCode());
         self::assertSame('invalid_scope', self::decodeJson($invalidScope)['error'] ?? null);
 
+        // Corpo com Content-Type diferente de application/x-www-form-urlencoded é rejeitado (400 invalid_request).
+        $wrongContentType = $this->sendAndValidate('POST', '/api/v1/oauth/token', $op, [
+            'headers' => [
+                'Authorization' => $auth,
+                'Content-Type' => 'text/plain',
+                'X-Forwarded-For' => self::nextTestIp(),
+            ],
+            'body' => 'grant_type=client_credentials',
+        ]);
+        self::assertSame(400, $wrongContentType->getStatusCode());
+        self::assertSame('invalid_request', self::decodeJson($wrongContentType)['error'] ?? null);
+
         // `GET /api/v1/oauth/token` → 405 Method Not Allowed com Allow: POST e problem+json.
         $getResponse = self::http()->request('GET', '/api/v1/oauth/token');
         self::assertSame(405, $getResponse->getStatusCode());
@@ -367,6 +379,12 @@ final class OauthTokenContractTest extends TestCase
         self::assertStringContainsString('location ~* ^/api/v1/oauth/token/?$', $nginx);
         self::assertStringContainsString('limit_req zone=api_oauth_token burst=10 nodelay;', $nginx);
         self::assertStringContainsString('limit_req_status 429;', $nginx);
+        self::assertStringContainsString('error_page 429 = @api_oauth_rate_limited;', $nginx);
+        self::assertStringContainsString('location @api_oauth_rate_limited', $nginx);
+        self::assertStringContainsString('add_header Retry-After "60" always;', $nginx);
+        self::assertStringContainsString('add_header Cache-Control "no-store" always;', $nginx);
+        self::assertStringContainsString('add_header Pragma "no-cache" always;', $nginx);
+        self::assertStringContainsString('"error":"rate_limit_exceeded"', $nginx);
         self::assertStringContainsString('set_real_ip_from 10.0.0.0/8;', $nginx);
         self::assertStringContainsString('set_real_ip_from 172.16.0.0/12;', $nginx);
         self::assertStringContainsString('set_real_ip_from 192.168.0.0/16;', $nginx);

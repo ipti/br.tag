@@ -24,9 +24,11 @@ use Yii;
 use function base64_encode;
 use function constant;
 use function defined;
+use function explode;
 use function getenv;
 use function is_string;
 use function parse_str;
+use function strtolower;
 use function trim;
 
 /**
@@ -41,41 +43,42 @@ final class OauthController extends ApiController
 
     public function actionToken(): ApiResponse
     {
-        $clock = new SystemUtcClock();
-        $keyRing = KeyRing::fromEnv(getenv('JWT_KEYS'), getenv('JWT_ACTIVE_KID'));
-        $service = new IssueClientCredentialsTokenService(
-            clients: new YiiApiClientRepository(),
-            rateLimiter: new AuthRateLimiter(new YiiAuthAttemptRepository(), $clock),
-            jwtIssuer: new JwtIssuer($keyRing, $clock),
-            auditLogger: new YiiTLogAuthAuditLogger(),
-        );
-
-        $form = $this->readFormBody();
-        $ipResolver = ClientIpResolver::fromEnv(getenv('API_TRUSTED_PROXIES'));
-        $clientIp = $ipResolver->resolve(
-            is_string($_SERVER['REMOTE_ADDR'] ?? null) ? $_SERVER['REMOTE_ADDR'] : null,
-            is_string($_SERVER['HTTP_X_FORWARDED_FOR'] ?? null) ? $_SERVER['HTTP_X_FORWARDED_FOR'] : null,
-        );
-
-        $input = new IssueClientCredentialsTokenInput(
-            authorizationHeader: $this->readAuthorizationHeader(),
-            grantType: $form['grant_type'],
-            scope: $form['scope'],
-            clientIp: $clientIp,
-            issuerHost: is_string($_SERVER['HTTP_HOST'] ?? null) ? trim($_SERVER['HTTP_HOST']) : '',
-            tenant: $this->resolveTenant(),
-        );
-
-        $actor = new UserContext(
-            userId: 0,
-            isMachine: true,
-            school: null,
-            year: null,
-            roles: [],
-            scopes: [],
-        );
-
         try {
+            $form = $this->readFormBody();
+
+            $clock = new SystemUtcClock();
+            $keyRing = KeyRing::fromEnv(getenv('JWT_KEYS'), getenv('JWT_ACTIVE_KID'));
+            $service = new IssueClientCredentialsTokenService(
+                clients: new YiiApiClientRepository(),
+                rateLimiter: new AuthRateLimiter(new YiiAuthAttemptRepository(), $clock),
+                jwtIssuer: new JwtIssuer($keyRing, $clock),
+                auditLogger: new YiiTLogAuthAuditLogger(),
+            );
+
+            $ipResolver = ClientIpResolver::fromEnv(getenv('API_TRUSTED_PROXIES'));
+            $clientIp = $ipResolver->resolve(
+                is_string($_SERVER['REMOTE_ADDR'] ?? null) ? $_SERVER['REMOTE_ADDR'] : null,
+                is_string($_SERVER['HTTP_X_FORWARDED_FOR'] ?? null) ? $_SERVER['HTTP_X_FORWARDED_FOR'] : null,
+            );
+
+            $input = new IssueClientCredentialsTokenInput(
+                authorizationHeader: $this->readAuthorizationHeader(),
+                grantType: $form['grant_type'],
+                scope: $form['scope'],
+                clientIp: $clientIp,
+                issuerHost: is_string($_SERVER['HTTP_HOST'] ?? null) ? trim($_SERVER['HTTP_HOST']) : '',
+                tenant: $this->resolveTenant(),
+            );
+
+            $actor = new UserContext(
+                userId: 0,
+                isMachine: true,
+                school: null,
+                year: null,
+                roles: [],
+                scopes: [],
+            );
+
             $result = $service->handle($input, $actor);
         } catch (OAuthErrorException $exception) {
             return $this->renderJson($exception->toPayload(), $exception->statusCode, $exception->headers);
@@ -101,6 +104,10 @@ final class OauthController extends ApiController
      */
     private function readFormBody(): array
     {
+        if (!$this->hasFormUrlEncodedContentType()) {
+            throw OAuthErrorException::invalidRequest('Content-Type deve ser application/x-www-form-urlencoded.');
+        }
+
         $request = Yii::app()->getRequest();
         $grantType = $request->getPost('grant_type');
         $scope = $request->getPost('scope');
@@ -119,6 +126,18 @@ final class OauthController extends ApiController
             'grant_type' => is_string($grantType) ? $grantType : null,
             'scope' => is_string($scope) ? $scope : null,
         ];
+    }
+
+    private function hasFormUrlEncodedContentType(): bool
+    {
+        $rawHeader = $_SERVER['CONTENT_TYPE'] ?? $_SERVER['HTTP_CONTENT_TYPE'] ?? null;
+        if (!is_string($rawHeader) || trim($rawHeader) === '') {
+            return false;
+        }
+
+        $mediaType = strtolower(trim(explode(';', $rawHeader, 2)[0]));
+
+        return $mediaType === 'application/x-www-form-urlencoded';
     }
 
     private function readAuthorizationHeader(): ?string

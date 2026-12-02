@@ -17,35 +17,28 @@ use function strlen;
 use function substr;
 use function trim;
 
+use const FILTER_FLAG_NO_PRIV_RANGE;
+use const FILTER_FLAG_NO_RES_RANGE;
 use const FILTER_VALIDATE_IP;
 
 /**
  * Resolve o IP real do cliente para o limite de tentativas, confiando em `X-Forwarded-For` somente
- * quando `REMOTE_ADDR` pertence a um proxy confiável (faixas privadas RFC 1918 + loopback por padrão,
- * ou lista explícita em `API_TRUSTED_PROXIES`).
+ * quando `REMOTE_ADDR` pertence a um proxy confiável (faixas privadas RFC 1918 + loopback/reservadas
+ * por padrão, ou lista explícita em `API_TRUSTED_PROXIES`).
  */
 final class ClientIpResolver
 {
-    /** @var list<string> */
-    public const array DEFAULT_TRUSTED_PROXIES = [
-        '127.0.0.1/32',
-        '::1/128',
-        '10.0.0.0/8',
-        '172.16.0.0/12',
-        '192.168.0.0/16',
-    ];
-
     /**
-     * @param list<string> $trustedCidrs
+     * @param list<string>|null $trustedCidrs `null` usa a política padrão (faixas privadas RFC 1918 + loopback)
      */
-    public function __construct(private readonly array $trustedCidrs = self::DEFAULT_TRUSTED_PROXIES)
+    public function __construct(private readonly ?array $trustedCidrs = null)
     {
     }
 
     public static function fromEnv(string|false|null $rawTrustedProxies): self
     {
         if (!is_string($rawTrustedProxies) || trim($rawTrustedProxies) === '') {
-            return new self(self::DEFAULT_TRUSTED_PROXIES);
+            return new self(null);
         }
 
         $cidrs = [];
@@ -113,6 +106,11 @@ final class ClientIpResolver
 
     private function isTrustedProxy(string $ip): bool
     {
+        if ($this->trustedCidrs === null) {
+            // Aceita apenas faixas privadas RFC 1918, ULA IPv6 e loopback/reservadas (rejeita IPs públicos roteáveis).
+            return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+        }
+
         foreach ($this->trustedCidrs as $cidr) {
             if ($this->ipMatchesCidr($ip, $cidr)) {
                 return true;
@@ -125,34 +123,38 @@ final class ClientIpResolver
     private function ipMatchesCidr(string $ip, string $cidr): bool
     {
         $ipBin = inet_pton($ip);
-        if ($ipBin === false) {
+        $parsed = $ipBin !== false ? $this->parseCidr($cidr) : null;
+        if ($ipBin === false || $parsed === null) {
             return false;
         }
 
-        if (!str_contains($cidr, '/')) {
-            $subnetBin = inet_pton($cidr);
-
-            return $subnetBin !== false && $ipBin === $subnetBin;
-        }
-
-        [$subnet, $prefixRaw] = explode('/', $cidr, 2);
-        $subnetBin = inet_pton(trim($subnet));
-        if ($subnetBin === false || strlen($ipBin) !== strlen($subnetBin)) {
-            return false;
-        }
-
-        $maxBits = strlen($ipBin) * 8;
-        $prefixStr = trim($prefixRaw);
-        if (!ctype_digit($prefixStr)) {
-            return false;
-        }
-
-        $prefix = (int) $prefixStr;
-        if ($prefix < 0 || $prefix > $maxBits) {
+        [$subnetBin, $prefix] = $parsed;
+        if (strlen($ipBin) !== strlen($subnetBin) || $prefix > strlen($ipBin) * 8) {
             return false;
         }
 
         return $this->compareMaskedBytes($ipBin, $subnetBin, $prefix);
+    }
+
+    /**
+     * @return array{0: string, 1: int}|null
+     */
+    private function parseCidr(string $cidr): ?array
+    {
+        if (!str_contains($cidr, '/')) {
+            $subnetBin = inet_pton(trim($cidr));
+
+            return $subnetBin !== false ? [$subnetBin, strlen($subnetBin) * 8] : null;
+        }
+
+        [$subnet, $prefixRaw] = explode('/', $cidr, 2);
+        $subnetBin = inet_pton(trim($subnet));
+        $prefixStr = trim($prefixRaw);
+        if ($subnetBin === false || !ctype_digit($prefixStr)) {
+            return null;
+        }
+
+        return [$subnetBin, (int) $prefixStr];
     }
 
     private function compareMaskedBytes(string $ipBin, string $subnetBin, int $prefix): bool
