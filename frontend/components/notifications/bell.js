@@ -118,8 +118,9 @@ export function renderDropdown(data) {
     const unread = unreadOf(data);
     const items = Array.isArray(data.items) ? data.items : [];
 
+    const plural = unread > 1 ? 's' : '';
     // prettier-ignore
-    const badge = unread > 0 ? html`<span class="notif-dropdown-badge">${unread} não lida${unread > 1 ? 's' : ''}</span>` : '';
+    const badge = unread > 0 ? html`<span class="notif-dropdown-badge">${unread} não lida${plural}</span>` : '';
     // prettier-ignore
     const header = html`<div class="notif-dropdown-header"><strong>Notificações</strong>${raw(badge)}</div>`;
     // prettier-ignore
@@ -223,7 +224,8 @@ export function initNotificationBell() {
     $(document).on('click', onDocumentClick);
     $(document).on('click', '.js-notif-mark-read', onMarkRead);
 
-    fetchUnreadCount();
+    // A falha já é tratada dentro de fetchUnreadCount (`.catch`); `void` marca que não se espera a promessa.
+    void fetchUnreadCount();
     const timer = setInterval(fetchUnreadCount, POLL_INTERVAL);
 
     return () => {
