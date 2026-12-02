@@ -20,6 +20,7 @@ Cada página é definida em `specs/<módulo>.spec.ts` (uma linha por página) e 
 | `TAG_BASE_URL` | URL da aplicação (padrão `http://localhost`) |
 | `TAG_TEST_USER` | usuário de teste, por exemplo `teste_superuser` |
 | `TAG_TEST_PASSWORD` | senha do usuário de teste. **Nunca fica no repositório.** |
+| `TAG_TEST_ADMIN_USER` | usuário com perfil admin, que enxerga os menus do `fullmenu` (padrão `teste_admin`, **com a mesma senha**; o `yiic seedtestusers` cria os dois) |
 | `TAG_TEST_YEAR` | ano letivo (padrão `2026`) |
 
 Sem `TAG_TEST_USER` e `TAG_TEST_PASSWORD` a suíte falha logo no `global-setup` com uma mensagem clara.
