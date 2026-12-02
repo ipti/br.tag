@@ -8,6 +8,7 @@
         "goetas-webservices/xsd2php-runtime": "^0.2.2",
         "guzzlehttp/guzzle": "^7.0",
         "jms/serializer": "3.29.1",
+        "lcobucci/jwt": "^5",
         "php-di/php-di": "^7",
         "ramsey/uuid": "^4.2",
         "scssphp/scssphp": "^1.13.0",
