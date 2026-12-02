@@ -18,8 +18,10 @@ write_scope:
   - app/src/Shared/Auth/**
   - app/modules/api/controllers/v1/MeController.php
   - app/modules/api/openapi/v1.yaml
+  - app/config/api.php
   - tests/Unit/Classroom/**
   - tests/Integration/Classroom/**
+  - tests/Integration/Api/ApiConfigTest.php
   - tests/Api/Me/**
 read_only:
   - app/modules/grades/controllers/DefaultController.php
@@ -66,8 +68,9 @@ No web o papel vem do `authManager` pelo **id numérico** (`TagUtils::isInstruct
    - professor: só as turmas em que ele leciona na escola e no ano do token;
    - gestor, coordenador, leitor e administrador: todas as turmas da escola e do ano do token;
    - campos do DTO: `id`, `name`, `school_inep_fk`, `school_year`, `edcenso_stage_vs_modality_fk` e `turn`. Confirme os nomes das colunas no model `Classroom` antes de fixar o schema.
-5. **Escopo e papel:** exija o escopo de pessoa no token (o nome vem do R3-API-04; confirmar) e responda 403 se a escola do token não pertence às permitidas.
-6. **Testes:**
+5. **Rotas:** registre `GET api/v1/me` e `GET api/v1/me/classrooms` em `app/config/api.php` (o arquivo usa `useStrictParsing`: sem regra a rota dá 404) e atualize `tests/Integration/Api/ApiConfigTest.php`. É arquivo com dono, então este card também passa pelo coordenador, como o R3-API-04.
+6. **Escopo e papel:** exija o escopo de pessoa no token e responda 403 se a escola do token não pertence às permitidas. O nome do escopo **não vem do R3-API-04** (ele só trata M2M): quem o fixa é o R4-API-01, no `v1.yaml`. No controller, `ApiController::requireScope()` (401 sem token, 403 sem o escopo) e `requireRole()` (papel consultado no `authManager` na hora).
+7. **Testes:**
    - integração em `tests/Integration/Classroom/`, com um professor de duas turmas, outro de uma e um gestor, e uma turma de outra escola e uma de outro ano que não podem aparecer;
    - teste do caso de duplicidade (professor com duas linhas de ensino na mesma turma);
    - contrato de `/me` e `/me/classrooms` em `tests/Api/Me/`.

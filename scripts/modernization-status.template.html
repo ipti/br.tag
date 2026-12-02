@@ -51,6 +51,10 @@
   .rel:hover, .rel:focus-visible { background: var(--chip-bg); outline: none; }
   .rel .name { font-weight: 600; }
   .rel .goal { grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+  .rel .goal code, .rel .exit code { background: var(--chip-bg); padding: 0 4px; border-radius: 3px; font-size: 12px; }
+  .rel .exit { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; }
+  .rel .exit b { font-weight: 600; }
+  .rel .sub { grid-column: 1 / -1; font-size: 12.5px; }
   .rel .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; }
   .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
   .skill { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 13px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
@@ -77,6 +81,8 @@
     .rel { grid-template-columns: 1fr 60px; }
     .rel .bar { grid-column: 1 / -1; grid-row: 2; }
     .rel .goal { grid-row: 3; }
+    .rel .exit { grid-row: 4; }
+    .rel .sub { grid-row: 5; }
   }
 </style>
 </head>
@@ -148,6 +154,9 @@ const SLABEL = Object.fromEntries(STATUS);
 const cssVar = s => `var(--s-${s})`;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Texto do README das tasks: escapa e só então troca `trecho` por <code> e [texto](caminho) só pelo texto (o caminho é
+// relativo ao README e não abre aqui). O escape vem antes, então nada do texto vira HTML.
+const md = s => esc(s).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/`([^`]+)`/g, '<code>$1</code>');
 
 const byId = Object.fromEntries(DATA.cards.map(c => [c.id, c]));
 // "liberado": status pronto, sem dependência aberta e com skill/playbook existente
@@ -194,11 +203,19 @@ $('releases').innerHTML = DATA.releases.map(r => {
   const cs = DATA.cards.filter(c => c.release === r.id);
   const done = cs.filter(c => c.status === 'concluido').length;
   const rev = cs.filter(c => c.status === 'em-revisao').length;
+  // O que falta para o lançamento andar: quantos cards já podem começar, quantos aguardam e quantos são épicos em rascunho.
+  const sub = [
+    [cs.filter(c => c.ready === 'liberado').length, 'pode começar', 'podem começar', ''],
+    [cs.filter(c => c.ready === 'aguarda').length, 'aguarda', 'aguardam', ' warn'],
+    [cs.filter(c => c.status === 'rascunho').length, 'em rascunho', 'em rascunho', '']
+  ].filter(([n]) => n > 0).map(([n, one, many, k]) => `<span class="chip${k}">${n} ${n === 1 ? one : many}</span>`).join('');
   return `<div class="rel" tabindex="0" role="button" data-rel="${esc(r.id)}" aria-label="Filtrar ${esc(r.id)}">
     <div class="name">${esc(r.id)} · ${esc(r.name)}</div>
     <div class="bar" role="img" aria-label="${esc(r.id)}">${bar(cs)}</div>
     <div class="n">${done}/${cs.length}${rev ? ` · ${rev} rev.` : ''}</div>
-    <div class="goal">${esc(r.goal)}</div>
+    <div class="goal">${md(r.goal)}</div>
+    ${r.exit ? `<div class="exit"><b>Saída:</b> ${md(r.exit)}</div>` : ''}
+    ${sub ? `<div class="sub">${sub}</div>` : ''}
   </div>`;
 }).join('');
 document.querySelectorAll('.rel').forEach(el => {
