@@ -15,7 +15,8 @@ use function str_contains;
  * `DataTableGridView` emite; uma tabela pode sobrepor qualquer chave com o seu próprio `data-tag-table`.
  *
  * Chaves devolvidas (todas opcionais; sem elas vale o padrão: última coluna de ações, responsiva):
- * `actionColumns`, `nonOrderableColumns`, `searchPlaceholder`, `serverSide` + `ajax`, `ordering` e `filterRow`.
+ * `actionColumns`, `nonOrderableColumns`, `searchPlaceholder`, `serverSide` + `ajax`, `ordering`, `filterRow` e `tables`
+ * (contratos por seletor CSS, para as tabelas da página que precisam de um contrato diferente sem editar a view).
  *
  * Puro: sem Yii nem globais, para testar sem aplicação.
  */
@@ -96,6 +97,11 @@ final class TableDefaults
             $spec['ajax'] = ['url' => $studentAjaxUrl, 'method' => 'POST', 'pages' => 5];
         } elseif ($isStock) {
             $spec['ordering'] = false;
+            // Cada contêiner do estoque tem a sua tabela e o seu texto de busca (o legado escolhia pelo contêiner)
+            $spec['tables'] = [
+                '.stock-container .js-tag-table' => ['searchPlaceholder' => '  Pesquisar Itens'],
+                '.transactions-container .js-tag-table' => ['searchPlaceholder' => '  Pesquisar Movimentações'],
+            ];
         } elseif (str_contains($route, 'inventory')) {
             // CGridView com filtros: ordena pela primeira linha do cabeçalho
             $spec['filterRow'] = true;

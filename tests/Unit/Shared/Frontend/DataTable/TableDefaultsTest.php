@@ -114,12 +114,21 @@ final class TableDefaultsTest extends TestCase
         self::assertArrayNotHasKey('nonOrderableColumns', $spec);
     }
 
-    public function testStockTurnsOffOrderingAndLeavesThePlaceholderToEachTable(): void
+    public function testStockTurnsOffOrderingAndGivesEachContainerItsOwnPlaceholder(): void
     {
         $spec = TableDefaults::forRoute('lunch/stock/index', self::STUDENT_AJAX);
 
         self::assertFalse($spec['ordering']);
+        // Sem placeholder para a página: o texto é por contêiner (o `init.js` escolhia por `.stock-container` e
+        // `.transactions-container`)
         self::assertArrayNotHasKey('searchPlaceholder', $spec);
+        self::assertSame(
+            [
+                '.stock-container .js-tag-table' => ['searchPlaceholder' => '  Pesquisar Itens'],
+                '.transactions-container .js-tag-table' => ['searchPlaceholder' => '  Pesquisar Movimentações'],
+            ],
+            $spec['tables'],
+        );
         self::assertArrayNotHasKey('actionColumns', $spec);
         self::assertArrayNotHasKey('filterRow', $spec);
     }

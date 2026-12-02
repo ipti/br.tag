@@ -685,6 +685,38 @@ describe('components/datatable.js: padrão da página (#tag-table-defaults)', ()
         });
     });
 
+    it('os contratos por seletor (tables) valem só para a tabela que o seletor casa, e sem a chave tables no resultado', () => {
+        addPageDefaults(
+            '{"ordering":false,"tables":{".estoque .js-tag-table":{"searchPlaceholder":"  Pesquisar Itens"},".movimentos .js-tag-table":{"searchPlaceholder":"  Pesquisar Movimentações"}}}',
+        );
+        /** @param {string} className */
+        const inside = (className) => {
+            const box = document.createElement('div');
+            box.className = className;
+            const { holder, element } = gridView();
+            document.body.removeChild(holder);
+            box.appendChild(holder);
+            document.body.appendChild(box);
+
+            return element;
+        };
+
+        expect(readTableSpec(inside('estoque'))).toEqual({ ordering: false, searchPlaceholder: '  Pesquisar Itens' });
+        expect(readTableSpec(inside('movimentos'))).toEqual({
+            ordering: false,
+            searchPlaceholder: '  Pesquisar Movimentações',
+        });
+        // Fora dos dois contêineres: só o padrão da página
+        expect(readTableSpec(gridView().element)).toEqual({ ordering: false });
+    });
+
+    it('o atributo da própria tabela ainda vem por cima do contrato por seletor', () => {
+        addPageDefaults('{"tables":{".js-tag-table":{"searchPlaceholder":"do seletor","actionColumns":[1]}}}');
+        const { element } = gridView({ spec: { searchPlaceholder: 'da tabela' } });
+
+        expect(readTableSpec(element)).toEqual({ searchPlaceholder: 'da tabela', actionColumns: [1] });
+    });
+
     it('uma tabela crua (sem atributo) é configurada só pelo padrão da página: coluna de ações e placeholder', () => {
         addPageDefaults('{"actionColumns":[1],"searchPlaceholder":"  Pesquisar turma"}');
         const { element } = gridView({ columns: 3 });

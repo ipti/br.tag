@@ -26,8 +26,7 @@ write_scope:
   - app/src/Shared/Frontend/DataTable/**
   - tests/Unit/Shared/Frontend/DataTable/**
   - themes/default/views/layouts/fullmenu.php
-  - app/modules/lunch/views/stock/index.php
-  - app/modules/sagres/views/default/inconsistencys.php
+    - app/modules/sagres/views/default/inconsistencys.php
   - css/lunch.css
   - js/datatables/**
   - tests/e2e/datatable/**
@@ -120,7 +119,7 @@ Abra `?r=student/student/index` e confira, no painel de rede, uma única chamada
 ## Handoff
 
 ### Escopo (ampliado em 2026-12-02, a pedido do usuário)
-O card começou como "transição segura" (o `init.js` ficava, porque o `fullmenu.php` é arquivo com dono e as views eram só leitura). O usuário pediu depois para **ampliar o escopo e resolver as pendências e as issues**, então este PR também troca o layout, apaga o `init.js`, leva o mapa por rota para o PHP e corrige os três defeitos que o Handoff anterior só registrava. O `write_scope` do card foi ajustado e o `fullmenu.php` saiu de `forbidden` e de `read_only`: **o coordenador deve confirmar essa mudança de escopo no PR.**
+O card começou como "transição segura" (o `init.js` ficava, porque o `fullmenu.php` é arquivo com dono e as views eram só leitura). O usuário pediu depois para **ampliar o escopo e resolver as pendências e as issues**, então este PR também troca o layout, apaga o `init.js`, leva o mapa por rota para o PHP e corrige os três defeitos que o Handoff anterior só registrava. O `write_scope` do card foi ajustado e o `fullmenu.php` saiu de `forbidden` e de `read_only`. **O usuário deu o aval a essa ampliação em 2026-12-02** ("dou o aval para aumentar o escopo"); a confirmação do coordenador, se o processo a exigir, fica com a revisão do PR.
 
 ### Feito
 - **Contrato `data-tag-table`** (cabeçalho de `frontend/components/datatable.js`): JSON na `<table>` ou no contêiner mais próximo, com `actionColumns`, `nonOrderableColumns`, `searchPlaceholder`, `serverSide` + `ajax {url, method, pages}`, `ordering`, `filterRow` e `assets {searchIcon, loadingIcon}`.
@@ -131,7 +130,7 @@ O card começou como "transição segura" (o `init.js` ficava, porque o `fullmen
 - **`frontend/entries/app.js`** (já carregado pelo `fullmenu`): inicializa as `.js-tag-table` no `ready`. **`frontend/legacy-bridge/install.js`:** expõe `initDatatable` (o global que o `afterAjaxUpdate` e os módulos legados chamam; sem DataTables na página não faz nada). **`frontend/components/index.js`:** `registerDefaultComponents` usa `initTagTable`.
 - **`themes/default/views/layouts/fullmenu.php`:** a tag do `init.js` saiu e entrou `TFrontend::tableDefaultsScript()`. O `datatablesptbr.js` fica, porque `foods/resources/notice/*.js` ainda chama `getLanguagePtbr()`.
 - **`js/datatables/init.js` apagado** (o `config.js` já não existia). Uma cópia congelada, tirada do commit da base, ficou em `frontend/components/testing/legacy/datatables-init.legacy.txt` como oráculo dos testes de paridade do `pipeline` (com README, no mesmo molde do da ponte).
-- **`app/modules/lunch/views/stock/index.php`:** as duas tabelas ganharam o `searchPlaceholder` no próprio `data-tag-table` (o legado o escolhia pelo contêiner).
+- **Estoque, sem editar a view:** o padrão da rota ganhou a chave `tables` (contratos por seletor CSS, somados ao padrão nas tabelas que o seletor casa): `.stock-container .js-tag-table` e `.transactions-container .js-tag-table` recebem cada uma o seu `searchPlaceholder`, como o legado fazia por contêiner. **A view `app/modules/lunch/views/stock/index.php` não é alterada:** o `php-cs-fixer` do projeto (v3.9.5) não é idempotente nela (cada aplicação reindenta o bloco `$form = $this->beginWidget(...)` mais um tanto: 44, 80, 116 espaços), então qualquer PR que a toque reprova no check Lint.
 - **`app/modules/sagres/views/default/inconsistencys.php`:** a tabela ganhou `data-tag-table='{"loadingIndicator":true}'`. O legado aplicava o `display:flex` e o indicador de carga **por id** (`#student-identification-table_filter`), e essa tela reutiliza o id numa tabela que não é de modo servidor; a chave nova `loadingIndicator` (padrão: o valor de `serverSide`) preserva isso. Apontado pela revisão do Guardião.
 - **Caixas de busca de tabelas de outros scripts** (`courseplan`, `admin/auditory`): o legado decorava toda `.dataTables_filter` da página (placeholder do padrão da rota, sem o texto da label, com o ícone); o `initAllTagTables` as decora de novo, **uma vez só** (marca `data-tag-decorated`) e sem o indicador de carga. Apontado pela revisão do Guardião.
 - **`initAllTagTables`:** um contrato inválido numa tabela não impede as outras; todas são tentadas e o primeiro erro é lançado no fim.
@@ -158,13 +157,13 @@ O card começou como "transição segura" (o `init.js` ficava, porque o `fullmen
 ### Gates
 | Comando | Resultado |
 |---|---|
-| `npm test` (Vitest) | 869 passaram, 46 arquivos, 0 falhas (`datatable.test.js`: 74; `datatable-global.test.js`: 4) |
+| `npm test` (Vitest) | 871 passaram, 46 arquivos, 0 falhas (`datatable.test.js`: 76; `datatable-global.test.js`: 4) |
 | `npm run lint`, `npm run typecheck`, `prettier --check frontend` | limpos |
 | `npm run build`, `npm run entries:check` | verdes (15 chamadas conferidas) |
 | `php scripts/frontend-metrics` | sem violação; `--update` abaixou `plataforma` (`js_toplevel` 9 → 7, `route_literal` 1 → 0) |
-| `phpunit --testsuite Unit` (PHPUnit 11, no contêiner da stack) | 535 testes, 0 falhas (4 incompletos que já existiam); `TableDefaultsTest`: 36 testes, 88 asserções |
+| `phpunit --testsuite Unit` (PHPUnit 11, no contêiner da stack) | 535 testes, 0 falhas (4 incompletos que já existiam); `TableDefaultsTest`: 36 testes, 89 asserções |
 | `phpstan` nível máximo (`phpstan.src.neon`) em `TableDefaults` e legado (`phpstan.legacy.neon`) em `TFrontend` e `DataTableGridView` | sem erros |
-| `php-cs-fixer --dry-run` nos arquivos PHP novos e alterados | sem diferenças (na view do estoque só há trechos antigos que o config do repositório não cobre) |
+| `php-cs-fixer --dry-run` com a versão do `composer.lock` (v3.9.5, via a imagem da stack) e as duas configs do CI (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php`), nos 6 PHP que o PR altera | sem diferenças. **O check Lint do CI roda o fixer em todo PHP alterado, inclusive views**; o `php-cs-fixer` do checkout principal tem outra versão e dava resultado diferente, por isso o primeiro push reprovou |
 | `check-task-scope --validate-cards` e `--branch=task/R4-FRONT-01` | cards válidos; arquivos dentro do `write_scope` (rodado com o `vendor` do checkout principal, porque o worktree não instala o Composer) |
 | Sonda ampla do Playwright, **antes** (código com `init.js`) e **depois**, 42 rotas × 2 larguras (1280 e 375 px) | **84 de 84 idênticas** (colunas sem ordenação e ocultas, modo servidor, placeholder, ícones, indicador de carga e chamadas a `getstudentajax`) |
 | Playwright, `datatable.spec.ts` | 22 de 22 |
@@ -179,19 +178,20 @@ Critérios de aceite do card:
 - `git grep -n "datatables/init" -- themes app`: **atendido, sem resultados**.
 
 ### Revisão do Guardião
-Duas rodadas do `tag-plan-guardian` (a primeira, do trecho inicial; a segunda, da versão final com a ampliação): **aprovado com ressalvas**, sem bloqueantes. Tratados: o comentário do `TableDefaults` que fazia o `git grep "datatables/init"` falhar, o `display:flex` por id do sagres, a decoração das caixas de outros scripts e o laço que parava no primeiro contrato inválido. Ficam para uma pessoa: confirmar a ampliação de escopo (layout, `TFrontend`, ponte e `index.js`) e aceitar o risco de o `entries/app.js` ser o ponto único de inicialização. O Guardião não rodou o Playwright, o PHPUnit nem o PHPStan (sem stack e sem `vendor` no worktree); esses resultados são os da tabela acima.
+Duas rodadas do `tag-plan-guardian` (a primeira, do trecho inicial; a segunda, da versão final com a ampliação): **aprovado com ressalvas**, sem bloqueantes. Tratados: o comentário do `TableDefaults` que fazia o `git grep "datatables/init"` falhar, o `display:flex` por id do sagres, a decoração das caixas de outros scripts e o laço que parava no primeiro contrato inválido. A ampliação de escopo (layout, `TFrontend`, ponte e `index.js`) teve o aval do usuário; fica para quem revisa aceitar o risco de o `entries/app.js` ser o ponto único de inicialização. O Guardião não rodou o Playwright, o PHPUnit nem o PHPStan (sem stack e sem `vendor` no worktree); esses resultados são os da tabela acima.
 
 ### Pendências
 - **Sagres sem medição com dados:** `sagres/default/inconsistencys` respondeu 404 na sonda (a rota real exige outro caminho ou parâmetro) e a tabela está vazia no seed. O `loadingIndicator` foi coberto por teste Vitest, mas a tela não foi vista com dados.
 - **Cards de módulo (R4 a R7):** cada um pode emitir o `data-tag-table` da própria listagem; não é mais obrigatório (o padrão da rota cobre). Antes de mexer numa listagem, rode `tests/e2e/specs/datatable.spec.ts`.
 - **Sem seed para três listagens** (plano de curso, movimentação do inventário, profissional) e para `student/enrollment/index`: quando o seed ganhar dados, mova-as para `INITIALIZED` no spec.
 - **`getLanguagePtbr`:** `foods/resources/notice/*.js` ainda o chama (por isso o `datatablesptbr.js` segue no layout). Quando o módulo `foods` migrar, o script do layout pode sair.
+- **Issue sugerida:** o `php-cs-fixer` não é idempotente em `app/modules/lunch/views/stock/index.php` (bloco `$form = $this->beginWidget(...)` reindentado a mais a cada aplicação); qualquer PR que toque essa view reprova no Lint. Corrigir o arquivo à mão (por exemplo, abrindo o bloco `<?php` na coluna 0) ou tirar as views do escopo do fixer.
 - **Estilo inline no JS** (`style.cssText` do indicador de carga do componente): o CSS-cleanup do módulo pode movê-lo para uma classe.
 
 ### Riscos
 - **Médio, coberto pelo E2E:** todas as listagens agora passam pelo `entries/app.js`. Se esse bundle falhar ao carregar, nenhuma tabela é inicializada (antes o `init.js` era independente). O bundle é o mesmo do menu e do sino de notificações, então uma falha dele já derrubaria o menu.
 - O `<script id="tag-table-defaults">` vai em todo `fullmenu` (poucos bytes). JSON inválido lança erro claro no componente.
-- Mexe em arquivo com dono (`fullmenu.php`, `TFrontend.php`) e em `frontend/legacy-bridge/install.js` e `components/index.js`, que a skill trata como só leitura num card de página: por isso a ampliação precisa do aval do coordenador.
+- Mexe em arquivo com dono (`fullmenu.php`, `TFrontend.php`) e em `frontend/legacy-bridge/install.js` e `components/index.js`, que a skill trata como só leitura num card de página: por isso a ampliação foi aprovada pelo usuário (ver "Escopo").
 
 ### Rollback
 Reverter o PR: o `init.js` volta, o layout volta a carregá-lo, e o widget, o componente, a ponte e o CSS do estoque voltam ao estado anterior. Nenhuma migration, rota ou configuração foi alterada.

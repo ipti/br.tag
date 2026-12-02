@@ -20,6 +20,8 @@
 //   filterRow            `true`: se o `thead` tem mais de uma linha (filtros do CGridView), ordena pela primeira,
 //                        liga a busca e a paginação.
 //   assets               `searchIcon` e `loadingIcon` (URLs); sem eles, vêm da pasta de imagens do tema.
+//   tables               só no padrão da página: `{ "<seletor CSS>": { ...contrato } }`, somado ao padrão nas tabelas que
+//                        o seletor casa (o estoque tem duas tabelas com textos de busca diferentes, sem editar a view).
 // Sem contrato nem padrão da página vale o padrão do componente: última coluna de ações, responsiva, pt-BR.
 import $ from 'jquery';
 import { getDatatableLanguage } from './datatable-language.js';
@@ -268,6 +270,8 @@ const MOBILE_MAX_WIDTH = 768;
  * @property {boolean} [ordering] `false` desliga a ordenação
  * @property {boolean} [filterRow] ativa o tratamento da linha de filtros do CGridView
  * @property {{ searchIcon?: string, loadingIcon?: string }} [assets] URLs das imagens da casca do filtro
+ * @property {Record<string, TableSpec>} [tables] só no padrão da página: contratos por seletor CSS, somados ao padrão
+ *   nas tabelas que o casam (o atributo da própria tabela ainda vem por cima)
  */
 
 /**
@@ -326,16 +330,38 @@ export function readPageDefaults() {
  * @throws {Error} quando o atributo ou o script da página não é um JSON de objeto
  */
 export function readTableSpec(table) {
-    const defaults = readPageDefaults();
-    const holder = $(table).closest(`[${TABLE_SPEC_ATTRIBUTE}]`)[0];
-    if (!holder) {
-        return defaults;
+    const { tables: bySelector, ...defaults } = readPageDefaults();
+
+    // Padrão da página, depois os contratos por seletor que a tabela casa (o estoque: um texto de busca por contêiner)
+    let spec = /** @type {TableSpec} */ (defaults);
+    for (const [selector, override] of Object.entries(bySelector ?? {})) {
+        if ($(table).is(selector)) {
+            spec = mergeSpecs(spec, override);
+        }
     }
 
-    const own = parseSpec(holder.getAttribute(TABLE_SPEC_ATTRIBUTE) ?? '', `O atributo ${TABLE_SPEC_ATTRIBUTE}`);
-    const merged = { ...defaults, ...own };
-    if (defaults.assets || own.assets) {
-        merged.assets = { ...defaults.assets, ...own.assets };
+    const holder = $(table).closest(`[${TABLE_SPEC_ATTRIBUTE}]`)[0];
+    if (!holder) {
+        return spec;
+    }
+
+    return mergeSpecs(
+        spec,
+        parseSpec(holder.getAttribute(TABLE_SPEC_ATTRIBUTE) ?? '', `O atributo ${TABLE_SPEC_ATTRIBUTE}`),
+    );
+}
+
+/**
+ * Soma dois contratos, o segundo por cima, chave a chave (o `assets` também é somado).
+ *
+ * @param {TableSpec} base
+ * @param {TableSpec} over
+ * @returns {TableSpec}
+ */
+function mergeSpecs(base, over) {
+    const merged = { ...base, ...over };
+    if (base.assets || over.assets) {
+        merged.assets = { ...base.assets, ...over.assets };
     }
 
     return merged;
