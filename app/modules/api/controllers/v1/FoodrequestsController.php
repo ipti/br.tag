@@ -12,6 +12,7 @@ use Tag\Foods\Application\RegisterAcceptedItemInput;
 use Tag\Foods\Application\RegisterAcceptedItemService;
 use Tag\Foods\Application\RegisterReceivedItemInput;
 use Tag\Foods\Application\RegisterReceivedItemService;
+use Tag\Shared\Auth\ApiClient\ApiClientSummary;
 use Tag\Shared\Auth\ApiClient\Infrastructure\Yii\YiiApiClientRepository;
 use Tag\Shared\Auth\Claims;
 use Tag\Shared\Auth\UserContext;
@@ -86,9 +87,9 @@ final class FoodrequestsController extends ApiController
             throw new AccessDeniedException('Endpoint exclusivo para clientes M2M.', 403);
         }
 
-        $allowedSchools = $this->resolveMachineAllowedSchools($claims);
+        $client = $this->resolveMachineClient($claims);
         $actor = new UserContext(
-            userId: 0,
+            userId: $client->serviceUserId,
             isMachine: true,
             school: $claims->school,
             year: $claims->year,
@@ -97,17 +98,14 @@ final class FoodrequestsController extends ApiController
         );
 
         $this->resolveService(AuthorizeFoodRequestAccessService::class)->handle(
-            new AuthorizeFoodRequestAccessInput($referenceId, $allowedSchools),
+            new AuthorizeFoodRequestAccessInput($referenceId, $client->allowedSchools),
             $actor,
         );
 
         return [$this->readJson(), $actor];
     }
 
-    /**
-     * @return list<string>|null
-     */
-    private function resolveMachineAllowedSchools(Claims $claims): ?array
+    private function resolveMachineClient(Claims $claims): ApiClientSummary
     {
         $clientId = str_starts_with($claims->subject, 'client:') ? substr($claims->subject, 7) : '';
         $summary = $clientId !== '' ? (new YiiApiClientRepository())->findByClientId($clientId) : null;
@@ -115,7 +113,7 @@ final class FoodrequestsController extends ApiController
             throw new AccessDeniedException('Cliente M2M inativo ou inválido.', 401);
         }
 
-        return $summary->allowedSchools;
+        return $summary;
     }
 
     /**
