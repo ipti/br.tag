@@ -118,9 +118,9 @@ composer test:unit -- --filter ApiWebUser && composer test:integration -- --filt
   - `app/config/api.php` registra `'modules' => ['api' => ['class' => ApiModule::class]]`, a regra `['api/v1/ping/index', 'pattern' => 'api/v1/ping', 'verb' => 'GET']` e `ApiWebUser::class` no componente `user`.
 - **`tests/Integration/Shared/AccessPolicyCoverageTest.php`:** ignora `app/modules/api/controllers/` na checagem de herança de `app/components/Controller` (a API tem entrada e autenticação próprias e não é registrada em `app/config/main.php`, o que passou a ser garantido por teste em `ApiConfigTest`).
 - **Testes novos/atualizados:**
-  - `tests/Unit/Shared/ClaimsTest.php` (5 testes puramente unitários sem Yii);
-  - `tests/Integration/Api/ApiWebUserTest.php` (6 testes: memória sem `$_SESSION`, `authenticateFromClaims`, `schoolRefs`/`schoolOptions`/`hasLegacySchools`, `login`/`logout` → `LogicException`, `loginRequired` → 401, `TagUtils::isAdmin()` com `authManager` falso);
-  - `tests/Integration/Api/ApiControllerTest.php` (7 testes: `PingController` via `ApiModule`, `TagUtils::isAdmin()`, `TLog::info()`, `readJson` 200/400/415/vazio, `requireScope` 403, `requireRole` 403, `renderProblem`);
+  - `tests/Unit/Shared/ClaimsTest.php` (6 testes puramente unitários sem Yii);
+  - `tests/Integration/Api/ApiWebUserTest.php` (6 testes: memória sem `$_SESSION` inclusive `getFlashes`, `authenticateFromClaims`, `hardfoot` fail-closed, `schoolRefs`/`schoolOptions`/`hasLegacySchools`, `login`/`logout` → `LogicException`, `loginRequired` → 401, `TagUtils::isAdmin()` com `authManager` falso);
+  - `tests/Integration/Api/ApiControllerTest.php` (9 testes: `PingController` via `ApiModule`, `TagUtils::isAdmin()`, `TLog::info()`, `readJson` 200/400/escalar/415/vazio, `requireScope` 403, `requireRole` 403, rota pública `$requireAuth = false` com `Authorization: Basic`, `renderProblem`);
   - `tests/Integration/Api/ApiConfigTest.php`, `ApiEntrypointTest.php` e `router.php` atualizados com testes HTTP reais de `GET /api/v1/ping` (401 sem token, 401 token inválido, 200 com claims de teste, zero `Set-Cookie`, além da garantia de que `main.php` não registra `api` e todos os controllers de `api/controllers/*` estendem `ApiController` sem `Yii::app()->end()`).
 
 ### Decisões e desvios do card
