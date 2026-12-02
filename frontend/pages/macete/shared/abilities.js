@@ -54,14 +54,15 @@ function initAbilitySelector(root) {
  * @returns {void}
  */
 export function addAbility(root, ability) {
-    if (!ability || !ability.id) {
+    if (!ability?.id) {
         return;
     }
 
     const selected = $(root).find('.js-macete-abilities-selected');
-    const exists =
-        selected.find('.ability-panel-option-id').filter((_, input) => $(input).val() === String(ability.id)).length >
-        0;
+    const exists = selected
+        .find('.ability-panel-option-id')
+        .toArray()
+        .some((input) => $(input).val() === String(ability.id));
     if (exists) {
         return;
     }

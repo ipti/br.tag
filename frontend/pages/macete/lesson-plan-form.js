@@ -182,7 +182,7 @@ export function initLessonPlanForm(root, config) {
         }
 
         const index = $root.find('.js-macete-stage-component-row').length;
-        const row = $((template.textContent ?? '').replace(/__index__/g, String(index)).trim());
+        const row = $((template.textContent ?? '').replaceAll('__index__', String(index)).trim());
         row.appendTo($root.find('.js-macete-stage-components'));
         initSelect(row.find('select.js-macete-stage-component-stage'));
         initSelect(row.find('select.js-macete-stage-component-discipline'));

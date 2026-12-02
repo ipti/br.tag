@@ -48,7 +48,7 @@ function initEditor(textarea) {
             toolbar: [['bold', 'italic'], [{ list: 'ordered' }, { list: 'bullet' }], ['link'], ['clean']],
         },
     });
-    const rows = parseInt(textarea.attr('rows') ?? '', 10);
+    const rows = Number.parseInt(textarea.attr('rows') ?? '', 10);
     const editorMinHeight = Number.isNaN(rows) ? 110 : Math.max(70, rows * 22);
     editor.root.style.minHeight = `${editorMinHeight}px`;
 

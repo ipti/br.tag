@@ -31,7 +31,7 @@ export const MAX_RESULTS = 100;
  * Normaliza um texto para a busca: sem acento, sem diferenciar maiúsculas e sem espaço nas pontas ("matematica" acha
  * "Matemática").
  *
- * @param {unknown} value
+ * @param {string | number | string[] | null | undefined} value
  * @returns {string}
  */
 export function normalize(value) {
@@ -99,6 +99,16 @@ function templateRow(template) {
 }
 
 /**
+ * Leva à tela de novo plano já com o modelo escolhido.
+ *
+ * @param {number} templateId
+ * @returns {void}
+ */
+function goToTemplate(templateId) {
+    window.location.assign(url(LESSONSPLAN_CREATE, { templateId }));
+}
+
+/**
  * Lista de planos: o modal "Usar modelo" carrega os modelos do servidor ao abrir, filtra por código, texto, etapa e
  * componente, e leva à tela de novo plano já com o modelo escolhido.
  *
@@ -116,14 +126,6 @@ export function initLessonPlanIndex(root) {
     let filterTimer;
 
     /**
-     * @param {number} templateId
-     * @returns {void}
-     */
-    function goToTemplate(templateId) {
-        window.location.assign(url(LESSONSPLAN_CREATE, { templateId }));
-    }
-
-    /**
      * @param {number | null} templateId
      * @returns {void}
      */
@@ -133,7 +135,7 @@ export function initLessonPlanIndex(root) {
         if (templateId !== null) {
             $root
                 .find('.js-macete-template-results tr')
-                .filter((_, row) => Number(row.getAttribute('data-id')) === templateId)
+                .filter((_, row) => Number(/** @type {HTMLElement} */ (row).dataset.id) === templateId)
                 .addClass('selected');
         }
         $root.find('.js-macete-use-template-confirm').toggleClass('hide', templateId === null);
@@ -144,8 +146,8 @@ export function initLessonPlanIndex(root) {
         const matches = filterTemplateList(templates, {
             code: normalize($root.find('#js-macete-template-code').val()),
             text: normalize($root.find('#js-macete-template-text').val()),
-            stageId: parseInt(String($root.find('#js-macete-template-stage').val()), 10),
-            disciplineId: parseInt(String($root.find('#js-macete-template-discipline').val()), 10),
+            stageId: Number.parseInt(String($root.find('#js-macete-template-stage').val()), 10),
+            disciplineId: Number.parseInt(String($root.find('#js-macete-template-discipline').val()), 10),
         });
 
         const shown = matches.slice(0, MAX_RESULTS);

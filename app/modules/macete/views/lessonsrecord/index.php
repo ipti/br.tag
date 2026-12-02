@@ -28,7 +28,7 @@ $this->setPageTitle('TAG - Registrar Aula MACETE');
 
     <div class="mobile-row align-items--end">
         <div class="column t-field-select clearleft is-one-quarter">
-            <label class="t-field-select__label--required">Turma</label>
+            <label class="t-field-select__label--required" for="macete-record-classroom">Turma</label>
             <select id="macete-record-classroom" class="select-search-on t-field-select__input">
                 <option value="">Selecione a turma</option>
                 <?php foreach ($classrooms as $classroom): ?>
@@ -37,7 +37,7 @@ $this->setPageTitle('TAG - Registrar Aula MACETE');
             </select>
         </div>
         <div class="column t-field-select is-one-quarter">
-            <label class="t-field-select__label--required">Mês</label>
+            <label class="t-field-select__label--required" for="macete-record-month">Mês</label>
             <select id="macete-record-month" class="select-search-on t-field-select__input" disabled>
                 <option value="">Selecione a turma primeiro</option>
             </select>
