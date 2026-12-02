@@ -1,5 +1,3 @@
-import DOMPurify from 'dompurify';
-
 const RAW_BRAND = Symbol('tag.rawHtml');
 
 /**
@@ -44,7 +42,7 @@ export function escapeHtml(value) {
 }
 
 /**
- * Marca um trecho de HTML confiável (por exemplo, saída de `sanitize()` ou sub-template já montado por `html`)
+ * Marca um trecho de HTML confiável (por exemplo, saída de `sanitize()` (em `core/sanitize.js`) ou sub-template já montado por `html`)
  * para ser interpolado sem novo escape em `html`.
  *
  * @param {string} markup
@@ -98,15 +96,4 @@ export function html(strings, ...values) {
         output += strings[i + 1] ?? '';
     }
     return output;
-}
-
-/**
- * Sanitiza HTML não confiável usando DOMPurify e devolve uma string segura.
- *
- * @param {string} dirtyHtml
- * @param {import('dompurify').Config} [config]
- * @returns {string}
- */
-export function sanitize(dirtyHtml, config) {
-    return String(DOMPurify.sanitize(String(dirtyHtml), { ...config, RETURN_DOM: false, RETURN_DOM_FRAGMENT: false }));
 }

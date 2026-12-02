@@ -6,9 +6,10 @@
 // chamam o que querem.
 import $ from 'jquery';
 import * as components from '../components/index.js';
-import * as html from '../core/html.js';
+import * as htmlModule from '../core/html.js';
 import * as http from '../core/http.js';
 import { initWithin, onPage } from '../core/page.js';
+import { sanitize } from '../core/sanitize.js';
 import { url } from '../core/url.js';
 import { alertDialog, confirmDialog } from '../ui/dialog.js';
 import { clearFieldError, clearFieldWarning, showFieldError, showFieldWarning } from '../ui/form-errors.js';
@@ -121,7 +122,8 @@ export const LEGACY_GLOBALS = Object.freeze({
 export function createTagApi() {
     return {
         http,
-        html,
+        // `sanitize` vive em core/sanitize.js (o DOMPurify não vai nos bundles que só escapam texto); a ponte o mantém em TAG.html.
+        html: { ...htmlModule, sanitize },
         url,
         ui: {
             toast,
