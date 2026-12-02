@@ -33,6 +33,8 @@
     "autoload": {
         "psr-4": {
             "Tag\\": "app/src/",
+            "Tag\\Api\\Controllers\\": "app/modules/api/controllers/",
+            "Tag\\Api\\": "app/modules/api/",
             "SagresEdu\\": "app/modules/sagres/soap/src/sagresEdu/",
             "Genericos\\": "app/modules/sagres/soap/src/genericosClass/"
         },

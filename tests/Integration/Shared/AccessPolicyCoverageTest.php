@@ -32,6 +32,7 @@ use function preg_match;
 use function sort;
 use function sprintf;
 use function str_replace;
+use function str_starts_with;
 use function strtolower;
 
 use const JSON_PRETTY_PRINT;
@@ -331,9 +332,15 @@ final class AccessPolicyCoverageTest extends TestCase
 
         $parents = [];
         foreach ($files as $file) {
+            $rel = str_replace($root . '/', '', str_replace('\\', '/', $file));
+            // O módulo `api` (B4, R3-API-02) só existe em `app/config/api.php` (entrada `api.php`), tem autenticação
+            // própria (`ApiController extends CController`) e não passa pela `AccessPolicy` web.
+            if (str_starts_with($rel, 'app/modules/api/controllers/')) {
+                continue;
+            }
             $source = (string) file_get_contents($file);
             if (preg_match('/^\s*(?:abstract\s+|final\s+)?class\s+\w+\s+extends\s+\\\\?(\w+)/m', $source, $match) === 1) {
-                $parents[str_replace($root . '/', '', str_replace('\\', '/', $file))] = $match[1];
+                $parents[$rel] = $match[1];
             }
         }
 

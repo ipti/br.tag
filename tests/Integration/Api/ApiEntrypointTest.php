@@ -104,6 +104,48 @@ final class ApiEntrypointTest extends TestCase
         }
     }
 
+    public function testPingWithoutTokenReturns401ProblemJsonWithoutCookies(): void
+    {
+        $response = self::request('GET', '/api/v1/ping');
+
+        self::assertSame(401, $response['status']);
+        self::assertStringContainsString('application/problem+json', $response['headers']['content-type'] ?? '');
+        self::assertArrayNotHasKey('set-cookie', $response['headers'], 'GET /api/v1/ping sem token não pode emitir PHPSESSID.');
+
+        $body = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($body);
+        self::assertSame(401, $body['status'] ?? null);
+        self::assertSame('Unauthorized', $body['title'] ?? null);
+        self::assertSame('/api/v1/ping', $body['instance'] ?? null);
+    }
+
+    public function testPingWithTestClaimsReturns200JsonAndNoCookies(): void
+    {
+        $response = self::request('GET', '/__test/ping-authenticated', [
+            'Authorization: Bearer token-valido-teste',
+        ]);
+
+        self::assertSame(200, $response['status']);
+        self::assertStringContainsString('application/json', $response['headers']['content-type'] ?? '');
+        self::assertArrayNotHasKey('set-cookie', $response['headers'], 'GET /api/v1/ping autenticado não pode emitir PHPSESSID.');
+
+        $body = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame([
+            'status' => 'ok',
+            'subject' => 'user:42',
+            'kind' => 'user',
+            'school' => '28000001',
+            'year' => 2026,
+        ], $body);
+
+        $invalid = self::request('GET', '/__test/ping-authenticated', [
+            'Authorization: Bearer token-invalido',
+        ]);
+        self::assertSame(401, $invalid['status']);
+        self::assertStringContainsString('application/problem+json', $invalid['headers']['content-type'] ?? '');
+        self::assertArrayNotHasKey('set-cookie', $invalid['headers']);
+    }
+
     public function testUnknownApiRouteReturns404ProblemJsonWithoutCookies(): void
     {
         $response = self::request('GET', '/api/v1/inexistente', [
