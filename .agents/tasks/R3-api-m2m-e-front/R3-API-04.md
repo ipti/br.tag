@@ -6,7 +6,7 @@ module: plataforma
 type: api
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: em-revisao
 depends_on: [R3-API-03]
 size: M
 risk: alto
@@ -108,7 +108,7 @@ composer analyse
 - **Controller, rotas e nginx:**
   - `app/modules/api/controllers/v1/OauthController.php`: controller magro (`$requireAuth = false`), `actionToken()` e `actionMethodNotAllowed()` (405 `Allow: POST` `application/problem+json`), sem `echo`/`exit`/`Yii::app()->end()`.
   - `app/config/api.php`: registradas regras `POST api/v1/oauth/token` e `GET, PUT, PATCH, DELETE, HEAD api/v1/oauth/token` → 405, além do `JwtApiAuthenticator` no módulo `api`. Atualizado `tests/Integration/Api/ApiConfigTest.php`.
-  - `docker/nginx/default.conf`: `limit_req_zone` (`30r/m`), `location = /api/v1/oauth/token` (`limit_req burst=10 nodelay; limit_req_status 429;`), e `set_real_ip_from` para faixas privadas RFC 1918 + loopback com `real_ip_header X-Forwarded-For; real_ip_recursive on;`.
+  - `docker/nginx/default.conf`: `limit_req_zone` (`30r/m`), `location ~* ^/api/v1/oauth/token/?$` aninhado em `location ^~ /api/` (`limit_req burst=10 nodelay; limit_req_status 429;`), e `set_real_ip_from` para faixas privadas RFC 1918 + loopback com `real_ip_header X-Forwarded-For; real_ip_recursive on;`.
 - **Suíte de contrato OpenAPI e testes (`tests/Api/**`, `tests/Unit/Shared/Auth/**`, `composer.json`, `composer.lock`):**
   - Adicionado `league/openapi-psr7-validator:^0.24` (`require-dev`) e scripts `composer test:api` / `composer ci:test:api`.
   - `tests/Api/{phpunit.xml,bootstrap.php,router.php,ApiTestServer.php,OauthTokenContractTest.php}`: sobe e derruba `php -S` roteado para `api.php` com `HTTP_HOST` normalizado (sem `:porta`), valida todas as respostas contra `app/modules/api/openapi/v1.yaml` via PSR-7 validator, e cobre token válido + verificação JWT (`exp - iat = 900`, sem `roles`/`school`/`year`), `GET /api/v1/ping` (200, 401 sem token e 401 após revogação), segredo errado vs cliente inexistente indistinguíveis, cliente inativo, `grant_type` ausente/não suportado, `invalid_scope`, sem `Authorization`, `GET` → 405, 11ª tentativa → 429 com `Retry-After` e diretivas do nginx.
@@ -127,10 +127,11 @@ composer analyse
 - `docker exec -u root tag-app nginx -t` com `docker/nginx/default.conf` → `syntax is ok / test is successful`.
 - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php app/config/api.php`) → OK (0 diffs).
 - `phpstan/run-src.sh` (nível `max`, sem baseline) e `phpstan.legacy.neon` (`OauthController.php`, `app/config/api.php`) → `[OK] No errors`.
-- `phpunit --testsuite Unit` → `OK (489 tests, 1293 assertions, 4 incomplete)`.
+- `phpunit --testsuite Unit --filter "Auth|SmokeTest"` → `OK (34 tests, 234 assertions)` (suíte completa `Unit`: `489 tests`, `1293 assertions`, `4 incomplete`).
 - `phpunit --testsuite Integration --filter "Api|Auth"` → `OK (52 tests, 360 assertions)`.
-- `composer test:api` (`phpunit -c tests/Api/phpunit.xml`) → `OK (5 tests, 162 assertions)`.
+- `composer test:api` (`phpunit -c tests/Api/phpunit.xml`) → `OK (5 tests, 186 assertions)`.
 - `git grep -n -E 'Yii::app\(\)->end|\becho\b|\bexit\b' -- app/modules/api` → 0 ocorrências em código.
+- Revisão `tag-plan-guardian` (Rodada 2 após commit `af0bc5dd5`) → **APROVADO** (0 bloqueantes, 0 importantes).
 
 ### Pendências / riscos
 - **Pré-requisitos de deploy:** configurar `JWT_KEYS` (>= 32 bytes por `kid`), `JWT_ACTIVE_KID`, `API_CORS_ORIGINS` e (se houver proxy reverso fora das faixas RFC 1918) `API_TRUSTED_PROXIES` em homologação e produção, além de reconstruir a imagem com `docker/nginx/default.conf` atualizado.
