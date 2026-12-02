@@ -131,7 +131,8 @@ O card pedia apagar o `js/datatables/init.js`, mas o `fullmenu.php` (arquivo com
 | `npm run build`, `npm run entries:check` | verdes (15 chamadas conferidas) |
 | `php scripts/frontend-metrics` | sem violação; `plataforma js_toplevel` fica em 9 (os helpers dentro de `initDatatable()` evitam 9 → 15) |
 | `php-cs-fixer --dry-run` (`.php-cs-fixer.dist.php`) no widget | sem diferenças |
-| `scripts/check-task-scope --validate-cards` | 132 cards válidos (rodado antes das edições do card; ver pendência abaixo) |
+| `check-task-scope --validate-cards` | 133 cards válidos |
+| `check-task-scope --branch=task/R4-FRONT-01 --base=origin/docs/plano-modernizacao` | 6 arquivos alterados, todos dentro do `write_scope` (rodado com o `vendor` do checkout principal, porque o worktree não instala o Composer) |
 | Playwright, stack local descartável, **antes** (código original) | `datatable.spec.ts` com 16 de 18 passando: o do dicionário falhava (2 pedidos de `datatablesptbr.js`) e o do estoque (404 já existente, abaixo) |
 | Playwright, **depois** | `datatable.spec.ts`: 19 de 19; **suíte inteira (smoke e visual): 125 passaram, 2 ignorados, 0 falhas** (sem diferença visual nos snapshots) |
 
@@ -153,7 +154,7 @@ Critérios de aceite do card:
    - `lunch/stock` pede `/img/chevron-left.svg` e `/img/chevron-right.svg` na raiz do site e recebe 404 (nenhum smoke cobria a tela; o spec novo ignora os erros de console só nesse teste);
    - chamar `initDatatable()` de novo numa página com várias tabelas **duplica o ícone de busca** (medido no estoque: 2 → 4). Já era assim no legado e o componente novo não tem o defeito (decora só a tabela que inicializou);
    - `inventory/movement/index`, `courseplan/courseplan/index` e `professional/default/index` não ganham DataTables quando a lista está vazia por causa da regra "uma tabela vazia pula a página inteira" (o componente novo pula só a tabela vazia).
-4. **Escopo do card:** a edição do card (status, `write_scope` e este Handoff) é do próprio card; confira o `check-task-scope` no PR.
+4. **Escopo do card:** o `write_scope` ganhou `tests/e2e/specs/datatable.spec.ts` (o caminho original `tests/e2e/datatable/**` não é lido pelo Playwright); o coordenador deve confirmar essa mudança no PR.
 
 ### Riscos
 - **Médio, e coberto pelo E2E:** o `init.js` agora executa de forma síncrona no `ready` (antes esperava o `$.getScript`). Se alguma tela chamar `initDatatable()` antes de o `getLanguagePtbr` existir, cai no `$.getScript` como antes.
