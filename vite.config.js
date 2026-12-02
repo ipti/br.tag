@@ -17,6 +17,13 @@ const repoRoot = dirname(fileURLToPath(import.meta.url));
 const frontendRoot = resolve(repoRoot, 'frontend');
 const hotFile = resolve(repoRoot, 'build', 'hot');
 
+/**
+ * Arquivo JavaScript que pode ser entrada de produção: tudo que termina em .js, MENOS os testes (`*.test.js` e
+ * `*.spec.js`). Sem essa exclusão, um teste dentro de entries/ ou pages/ virava entrada do build (foi o caso de um
+ * `entries/app.test.js`: 266 kB, com o Vitest dentro). Os testes ficam ao lado do código e o Vitest os acha sozinho.
+ */
+const ENTRY_JS = /^(?!.*\.(test|spec)\.js$).+\.js$/;
+
 /** Arquivos de uma pasta de frontend/ que casam com `pattern`, como caminhos absolutos. */
 function filesIn(folder, pattern, recursive) {
   const base = join(frontendRoot, folder);
@@ -34,8 +41,8 @@ function filesIn(folder, pattern, recursive) {
 
 function discoverEntries() {
   const found = [
-    ...filesIn('pages', /\.js$/, true),
-    ...filesIn('entries', /\.js$/, false),
+    ...filesIn('pages', ENTRY_JS, true),
+    ...filesIn('entries', ENTRY_JS, false),
     ...filesIn('styles', /^[^_].*\.scss$/, false), // parciais (_nome.scss) não são entradas
   ];
 
