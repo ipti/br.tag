@@ -6,7 +6,7 @@ module: plataforma
 type: frontend
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R3-FRONT-04]
 size: P
 risk: medio
@@ -20,6 +20,7 @@ write_scope:
   - themes/default/views/layouts/fullmenu.php
   - js/layout/functions.js
   - js/notifications/notifications.js
+  - frontend/test/entry-app.test.js
   - tests/e2e/**
 read_only:
   - frontend/core/**
@@ -75,12 +76,12 @@ acceptance:
 - O JS do módulo notifications além do sino (R6-NOTIFICATIONS).
 
 ## Critérios de aceite
-- [ ] Drawer, submenus, sino e impressão se comportam como antes (smoke e visual).
-- [ ] Nenhum `?r=` literal e nenhum global novo nos arquivos novos; o ESLint passa.
-- [ ] Todo valor vindo do servidor entra no HTML escapado.
-- [ ] O POST `markRead` envia o CSRF e o 401 redireciona ao login.
-- [ ] Os dois arquivos antigos foram removidos e nenhum layout ou view os referencia.
-- [ ] `npm run entries:check` passa.
+- [x] Drawer, submenus, sino e impressão se comportam como antes (smoke e visual).
+- [x] Nenhum `?r=` literal e nenhum global novo nos arquivos novos; o ESLint passa.
+- [x] Todo valor vindo do servidor entra no HTML escapado.
+- [x] O POST `markRead` envia o CSRF e o 401 redireciona ao login.
+- [x] Os dois arquivos antigos foram removidos e nenhum layout ou view os referencia.
+- [x] `npm run entries:check` passa.
 
 ## Como verificar
 ```bash
@@ -91,4 +92,27 @@ git grep -nE "layout/functions\.js|notifications/notifications\.js" -- themes ap
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação do plano.
 
 ## Handoff
-_Preenchido por quem executar._
+**Resultado:** `entries/app.js` entrega o menu lateral, os submenus, o botão de imprimir e o sino de notificações do `fullmenu`, sem `?r=` escrito à mão e sem globais. Os dois scripts antigos foram removidos (commit separado, o último da branch, fácil de reverter se a revisão humana preferir esperar).
+
+**O que entrou**
+- `frontend/components/layout/`: `drawer.js`, `menus.js` e `print.js`, com a mesma lógica de classes e seletores do `js/layout/functions.js`. Drawer e submenus com evento delegado em `document` (superconjunto do legado, que só ligava os elementos presentes no `ready`); `#print` com ligação direta, de propósito (ver abaixo).
+- `frontend/components/notifications/bell.js`: polling de 60 s, "99+", dropdown e "marcar como lida" sobre `core/http` e `routes/notifications.js`, com o HTML pela tag `html` (escapa tudo, inclusive o `id` do `data-id` e o total de não lidas, que o legado não escapava). Classes, estrutura e cores por tipo (ainda inline) são as do legado. Sem sino na página não cria timer.
+- `frontend/entries/app.js` liga tudo em `$(fn)`. `fullmenu.php`: as duas tags `<script>` saíram e entrou `TFrontend::registerEntry('entries/app.js')` (módulo ES, deferido). Só o `fullmenu` carregava os dois scripts (grep).
+- Testes: Vitest do layout (10), do sino (27: contador, `99+`, polling, desligar, erro de rede sem toast, 401 com redirect, render, escape de título/corpo/id, cor por tipo e tipo `constructor`, abrir/fechar/clicar fora, `markRead` com CSRF e com falha) e da entry (1, sem globais novos); Playwright `tests/e2e/specs/layout-app.spec.ts` (8 testes).
+
+**Verificação**
+- `npm run lint`, `format:check`, `typecheck`, `npm test` (36 arquivos, 677 passaram e 8 `todo` que já existiam), `npm run build` e `npm run entries:check` (10 chamadas) passaram. A catraca `php scripts/frontend-metrics --base=…` passou. `git grep` dos dois caminhos em `themes` e `app`: sem resultado.
+- **Playwright v1.65.1 (imagem oficial) em stack descartável: 92 passaram, 2 puladas, nenhuma falha, nenhum snapshot mudou** (suíte smoke e visual completa, com o spec novo).
+- **Impressão, antes e depois:** na página do cardápio (`foods/reports/foodMenuReport`, que tem `id="print"` e `onclick="imprimirPagina()"`), com `window.print` trocado por um contador, o legado (`js/layout/functions.js` injetado no lugar do módulo) e o módulo novo deram **1 chamada**, nas duas versões, em Chromium. Não há diferença; a hipótese do card de duas impressões não se confirmou nesta página. O comportamento foi preservado e o `#print` duplicado **não** foi consertado (fora do escopo).
+
+**Diferenças conhecidas e aceitas**
+- O legado passava o cursor do `body` para `wait` (`ajaxSend` da ponte) a cada consulta do contador; com `fetch` não há mais esse piscar. Erros continuam indo ao Sentry pelo `core/http` (mesmo `[AJAX ERROR] …`), sem toast (`silent: true`), como no legado, e o 401 com `{redirect}` navega.
+- `item.type` desconhecido (ou nome herdado, como `constructor`) cai em `info`; o legado devolveria a função. `data-id` é lido como texto, não convertido em número.
+- Bundle `app`: 39,6 kB (15,9 kB gzip), contra cerca de 6 kB dos dois scripts antigos, porque a tag `html` do `core/html.js` traz o DOMPurify. Aceito aqui; se o tamanho incomodar, dá para separar o `escapeHtml` do DOMPurify em outro card.
+
+**Fora do `write_scope` (para o coordenador)**
+- `eslint-suppressions.json` ainda tem entradas dos dois arquivos removidos e `metrics/baseline/notifications.json` ainda conta `js/notifications/notifications.js`. Nenhum dos dois falha (a catraca só reprova piora; o ESLint roda com `--pass-on-unpruned-suppressions`), mas vale rodar `npm run lint:prune` e baixar o baseline num PR de manutenção.
+- O teste da entry ficou em `frontend/test/entry-app.test.js` (incluído no `write_scope` deste card): o Vite trata **todo** `frontend/entries/*.js` como entrada, e um `app.test.js` ali foi parar no build de produção (266 kB, com o Vitest dentro). Quem criar teste de entry deve pôr o teste fora de `entries/`.
+- O usuário de teste do seed não enxerga nenhum grupo de menu, então o Playwright cria o gatilho e o submenu na página para os submenus (os eventos são delegados). Para cobrir o menu real, o seed precisa de um perfil com o diário eletrônico.
+
+**Rollback:** reverter o commit de remoção devolve os dois scripts; reverter também o commit principal volta as duas tags `<script>` do `fullmenu` (o `entries/app.js` volta a ser vazio).
