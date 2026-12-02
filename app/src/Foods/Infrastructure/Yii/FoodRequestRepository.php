@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tag\Foods\Infrastructure\Yii;
 
 use FoodRequest;
+use FoodRequestVsSchoolIdentification;
 use Tag\Foods\Domain\FoodRequestData;
 use Tag\Foods\Domain\FoodRequestStatus;
 
+use function in_array;
 use function is_array;
 use function is_string;
+use function trim;
 
 /**
  * Repositório Yii da solicitação de alimentos (`food_request`).
@@ -31,6 +34,30 @@ class FoodRequestRepository
         }
 
         return new FoodRequestData(ModelValue::int($record->getAttribute('id')), $referenceId, ModelValue::string($record->getAttribute('status')));
+    }
+
+    /**
+     * Códigos INEP das escolas vinculadas à solicitação (`food_request_vs_school_identification`).
+     *
+     * @return list<string>
+     */
+    public function findSchoolIneps(int $requestId): array
+    {
+        FoodsModels::load();
+        $links = FoodRequestVsSchoolIdentification::model()->findAllByAttributes(
+            ['food_request_fk' => $requestId],
+            ['order' => 'school_fk ASC'],
+        );
+
+        $schools = [];
+        foreach ($links as $link) {
+            $inep = trim(ModelValue::string($link->getAttribute('school_fk')));
+            if ($inep !== '' && !in_array($inep, $schools, true)) {
+                $schools[] = $inep;
+            }
+        }
+
+        return $schools;
     }
 
     /**

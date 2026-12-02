@@ -7,6 +7,8 @@ namespace Tag\Tests\Unit\Foods\Support;
 use Tag\Foods\Domain\FoodQuantity;
 use Tag\Foods\Infrastructure\Yii\FoodRequestItemRepository;
 
+use function count;
+
 final class InMemoryFoodRequestItemRepository extends FoodRequestItemRepository
 {
     public function __construct(private readonly FoodsStore $store)
@@ -30,36 +32,48 @@ final class InMemoryFoodRequestItemRepository extends FoodRequestItemRepository
         return $quantities;
     }
 
-    public function acceptedExists(int $requestId, int $foodId, int $farmerId): bool
+    public function findAcceptedId(int $requestId, int $foodId, int $farmerId): ?int
     {
-        foreach ($this->store->accepted as $row) {
+        foreach ($this->store->accepted as $index => $row) {
             if ($row['request'] === $requestId && $row['food'] === $foodId && $row['farmer'] === $farmerId) {
-                return true;
+                return $index + 1;
             }
         }
 
-        return false;
+        return null;
     }
 
-    public function saveAccepted(int $requestId, int $foodId, int $farmerId, float $amount, string $measurementUnit): bool
+    public function saveAcceptedReturningId(int $requestId, int $foodId, int $farmerId, float $amount, string $measurementUnit): ?int
     {
         if ($this->store->failAcceptedSave) {
-            return false;
+            return null;
         }
 
-        $this->store->accepted[] = ['request' => $requestId, 'food' => $foodId, 'farmer' => $farmerId, 'amount' => $amount, 'unit' => $measurementUnit];
+        $this->store->accepted[] = [
+            'request' => $requestId,
+            'food' => $foodId,
+            'farmer' => $farmerId,
+            'amount' => $amount,
+            'unit' => $measurementUnit,
+        ];
 
-        return true;
+        return count($this->store->accepted);
     }
 
-    public function saveReceived(int $requestId, int $foodId, int $farmerId, float $amount, string $measurementUnit): bool
+    public function saveReceivedReturningId(int $requestId, int $foodId, int $farmerId, float $amount, string $measurementUnit): ?int
     {
         if ($this->store->failReceivedSave) {
-            return false;
+            return null;
         }
 
-        $this->store->received[] = ['request' => $requestId, 'food' => $foodId, 'farmer' => $farmerId, 'amount' => $amount, 'unit' => $measurementUnit];
+        $this->store->received[] = [
+            'request' => $requestId,
+            'food' => $foodId,
+            'farmer' => $farmerId,
+            'amount' => $amount,
+            'unit' => $measurementUnit,
+        ];
 
-        return true;
+        return count($this->store->received);
     }
 }

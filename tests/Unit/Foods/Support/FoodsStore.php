@@ -34,6 +34,9 @@ final class FoodsStore
     /** @var list<int> ids dos alimentos cadastrados */
     public array $foods = [];
 
+    /** @var array<int, list<string>> escolas vinculadas por id da solicitação */
+    public array $requestSchools = [];
+
     /** @var array<int, list<FoodQuantity>> itens pedidos, por id da solicitação */
     public array $requested = [];
 

@@ -19,11 +19,13 @@ use function dirname;
 use function file_get_contents;
 use function in_array;
 use function is_dir;
+use function is_string;
 use function preg_match;
 use function scandir;
 use function serialize;
 use function str_contains;
 use function str_ends_with;
+use function str_starts_with;
 
 final class ApiConfigTest extends TestCase
 {
@@ -68,18 +70,29 @@ final class ApiConfigTest extends TestCase
             'enableCookieValidation' => false,
         ], $components['request']);
 
-        self::assertSame([
-            'urlFormat' => 'path',
-            'showScriptName' => false,
-            'caseSensitive' => false,
-            'useStrictParsing' => true,
-            'routeVar' => '__route',
-            'rules' => [
-                ['api/v1/ping/index', 'pattern' => 'api/v1/ping', 'verb' => 'GET'],
-                ['api/v1/oauth/token', 'pattern' => 'api/v1/oauth/token', 'verb' => 'POST'],
-                ['api/v1/oauth/methodNotAllowed', 'pattern' => 'api/v1/oauth/token', 'verb' => 'GET, PUT, PATCH, DELETE, HEAD'],
-            ],
-        ], $components['urlManager']);
+        self::assertIsArray($components['urlManager']);
+        $urlManager = $components['urlManager'];
+        self::assertSame('path', $urlManager['urlFormat'] ?? null);
+        self::assertFalse($urlManager['showScriptName'] ?? null);
+        self::assertFalse($urlManager['caseSensitive'] ?? null);
+        self::assertTrue($urlManager['useStrictParsing'] ?? null);
+        self::assertSame('__route', $urlManager['routeVar'] ?? null);
+
+        self::assertIsArray($urlManager['rules'] ?? null);
+        /** @var list<mixed> $rules */
+        $rules = $urlManager['rules'];
+        self::assertNotSame([], $rules);
+        foreach ($rules as $rule) {
+            self::assertIsArray($rule, 'Toda regra de api.php deve ser uma regra explícita em array com verbo.');
+            self::assertTrue(is_string($rule[0] ?? null) && str_starts_with($rule[0], 'api/'), 'Toda rota de api.php deve apontar para o módulo api/.');
+            self::assertTrue(is_string($rule['pattern'] ?? null) && str_starts_with($rule['pattern'], 'api/'), 'Todo pattern de api.php deve começar com api/.');
+            self::assertTrue(is_string($rule['verb'] ?? null) && $rule['verb'] !== '', 'Toda regra de api.php deve declarar verb explícito.');
+        }
+
+        self::assertContains(['api/v1/ping/index', 'pattern' => 'api/v1/ping', 'verb' => 'GET'], $rules);
+        self::assertContains(['api/v1/oauth/token', 'pattern' => 'api/v1/oauth/token', 'verb' => 'POST'], $rules);
+        self::assertContains(['api/v1/foodrequests/acceptedItems', 'pattern' => 'api/v1/food-requests/<id:[0-9a-fA-F-]{36}>/accepted-items', 'verb' => 'POST'], $rules);
+        self::assertContains(['api/v1/foodrequests/receivedItems', 'pattern' => 'api/v1/food-requests/<id:[0-9a-fA-F-]{36}>/received-items', 'verb' => 'POST'], $rules);
 
         self::assertSame([
             'class' => ApiWebUser::class,

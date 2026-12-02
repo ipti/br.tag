@@ -11,6 +11,8 @@ final readonly class RegisterReceivedItemResult
 {
     public function __construct(
         public bool $requestFinished,
+        public int $itemId = 0,
+        public string $requestStatus = '',
     ) {
     }
 }

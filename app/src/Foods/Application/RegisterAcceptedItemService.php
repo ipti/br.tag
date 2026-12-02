@@ -69,19 +69,29 @@ final class RegisterAcceptedItemService
         }
 
         return $this->transactions->transactional(function () use ($input, $request, $farmerId): RegisterAcceptedItemResult {
-            $recorded = false;
-            if (!$this->items->acceptedExists($request->id, $input->foodId, $farmerId)) {
-                if (!$this->items->saveAccepted($request->id, $input->foodId, $farmerId, $input->amount, $input->measurementUnit)) {
-                    throw new BusinessRuleException('Não foi possível registrar que o alimento foi aceito');
-                }
-                $recorded = true;
+            $existingId = $this->items->findAcceptedId($request->id, $input->foodId, $farmerId);
+            $recorded = $existingId === null;
+            $itemId = $existingId ?? $this->items->saveAcceptedReturningId(
+                $request->id,
+                $input->foodId,
+                $farmerId,
+                $input->amount,
+                $input->measurementUnit,
+            );
+
+            if ($itemId === null) {
+                throw new BusinessRuleException('Não foi possível registrar que o alimento foi aceito');
             }
 
             // Reenvio do mesmo aceite: não grava item e não mexe no status, para um pedido já adiante no fluxo (por
             // exemplo `Finalizada`) não voltar para `Aceita por agricultor`. Só o repara se ainda estiver no status
             // inicial (item gravado, mas status não, o que o legado sem transação podia deixar).
             if (!$recorded && $request->status !== FoodRequestStatus::Sent->value) {
-                return new RegisterAcceptedItemResult(false, FoodRequestStatus::tryFrom($request->status) ?? FoodRequestStatus::Accepted);
+                return new RegisterAcceptedItemResult(
+                    false,
+                    FoodRequestStatus::tryFrom($request->status) ?? FoodRequestStatus::Accepted,
+                    $itemId,
+                );
             }
 
             $errors = $this->requests->updateStatus($request->id, FoodRequestStatus::Accepted);
@@ -89,7 +99,7 @@ final class RegisterAcceptedItemService
                 throw new ValidationFailedException($errors, 'Não foi possível modificar o status da solicitação');
             }
 
-            return new RegisterAcceptedItemResult($recorded, FoodRequestStatus::Accepted);
+            return new RegisterAcceptedItemResult($recorded, FoodRequestStatus::Accepted, $itemId);
         });
     }
 }

@@ -47,6 +47,8 @@ $components['urlManager'] = [
         ['api/v1/ping/index', 'pattern' => 'api/v1/ping', 'verb' => 'GET'],
         ['api/v1/oauth/token', 'pattern' => 'api/v1/oauth/token', 'verb' => 'POST'],
         ['api/v1/oauth/methodNotAllowed', 'pattern' => 'api/v1/oauth/token', 'verb' => 'GET, PUT, PATCH, DELETE, HEAD'],
+        ['api/v1/foodrequests/acceptedItems', 'pattern' => 'api/v1/food-requests/<id:[0-9a-fA-F-]{36}>/accepted-items', 'verb' => 'POST'],
+        ['api/v1/foodrequests/receivedItems', 'pattern' => 'api/v1/food-requests/<id:[0-9a-fA-F-]{36}>/received-items', 'verb' => 'POST'],
     ],
 ];
 
