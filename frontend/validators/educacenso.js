@@ -1,10 +1,12 @@
 // Regras de texto e de número do cadastro (as do Educacenso e dos formulários de escola, turma, aluno e professor),
 // portadas de `stringRules`, `numberRules` e das funções `validate*` de `themes/default/js/util.js`.
 //
-// Porte fiel: as expressões regulares são as mesmas, com os mesmos defeitos (veja o Handoff do R3-FRONT-02). Em
-// particular, `stringRules.personName` continua SEM `$` no fim. A única diferença de escrita é que `\/` e `\.` dentro
-// de um conjunto de caracteres perderam a barra (`[...\-/., ]`): o escape não faz nada ali (o ESLint de `frontend/`
-// o recusa) e as expressões casam exatamente o mesmo; os testes lado a lado com o `util.js` provam.
+// Porte fiel: as expressões regulares são as mesmas, com os mesmos defeitos (veja o Handoff do R3-FRONT-02), com UMA
+// exceção deliberada: `stringRules.personName` (issue #1311) agora termina com `$`, aceita apóstrofo e hífen e tem no
+// máximo 100 caracteres no nome inteiro (a coluna `student_identification.name` é `varchar(100)`). A única diferença de
+// escrita nas demais é que `\/` e `\.` dentro de um conjunto de caracteres perderam a barra (`[...\-/., ]`): o escape
+// não faz nada ali (o ESLint de `frontend/` o recusa) e as expressões casam exatamente o mesmo; os testes lado a lado
+// com o `util.js` provam.
 import { matchesRule } from './rule.js';
 
 /**
@@ -13,8 +15,9 @@ import { matchesRule } from './rule.js';
 export const stringRules = Object.freeze({
     schoolName: /^[A-Z0-9°ºª\- ]{4,100}$/,
     classroomName: /^[A-Z0-9°ºª\- ?]{4,80}$/,
-    // Sem `$` de propósito (porte fiel): aceita qualquer sufixo depois das letras. Defeito registrado no Handoff.
-    personName: /^[a-zA-ZÀ-ÖØ-öø-ÿ ]{1,100}/,
+    // Nome de pessoa: começa com letra (com ou sem acento, maiúscula ou minúscula) e segue com letras, espaço, hífen ou
+    // apóstrofo (reto ou tipográfico), até 100 caracteres. O legado não tinha `$` e aceitava qualquer sufixo (#1311).
+    personName: /^[a-zA-ZÀ-ÖØ-öø-ÿ][a-zA-ZÀ-ÖØ-öø-ÿ '’-]{0,99}$/,
     email: /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
     schoolAddress: /^[A-Z0-9°ºª\-/., ]*$/,
     rg: /^[A-Z0-9°ºª\- ]{1,20}$/,

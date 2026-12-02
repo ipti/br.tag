@@ -6,11 +6,22 @@ import date from './date.js?raw';
 import educacenso from './educacenso.js?raw';
 import * as validators from './index.js';
 import nis from './nis.js?raw';
+import personName from './person-name.js?raw';
 import rule from './rule.js?raw';
 import similarName from './similar-name.js?raw';
 
 /** O texto de cada módulo de produção (os testes e o `testing/` ficam de fora). */
-const PRODUCTION_SOURCES = { cep, cns, cpf, date, educacenso, nis, rule, 'similar-name': similarName };
+const PRODUCTION_SOURCES = {
+    cep,
+    cns,
+    cpf,
+    date,
+    educacenso,
+    nis,
+    'person-name': personName,
+    rule,
+    'similar-name': similarName,
+};
 
 describe('validators/index.js', () => {
     it.each(Object.entries(PRODUCTION_SOURCES))(
@@ -26,13 +37,15 @@ describe('validators/index.js', () => {
     it('exporta os nomes estáveis que o R3-FRONT-04 vai ligar aos globais do util.js', () => {
         expect(Object.keys(validators).sort()).toEqual(
             [
+                'PERSON_NAME_MESSAGES',
+                'REPEATED_LETTERS_LIMIT',
                 'compareSimilarName',
                 'dateRules',
-                'isValidBirthday',
                 'isValidDate',
                 'isValidTime',
                 'isValidYear',
                 'matchesRule',
+                'normalizePersonName',
                 'numberRules',
                 'stringRules',
                 'stringToDate',
@@ -50,6 +63,7 @@ describe('validators/index.js', () => {
                 'validateInstructorAddressNumber',
                 'validateLogin',
                 'validateNis',
+                'validatePersonName',
                 'validatePassword',
                 'validatePhone',
                 'validateRG',

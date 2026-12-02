@@ -17,6 +17,13 @@ const repoRoot = dirname(fileURLToPath(import.meta.url));
 const frontendRoot = resolve(repoRoot, 'frontend');
 const hotFile = resolve(repoRoot, 'build', 'hot');
 
+/**
+ * Arquivo JavaScript que pode ser entrada de produção: tudo que termina em .js, MENOS os testes (`*.test.js` e
+ * `*.spec.js`). Sem essa exclusão, um teste dentro de entries/ ou pages/ virava entrada do build (foi o caso de um
+ * `entries/app.test.js`: 266 kB, com o Vitest dentro). Os testes ficam ao lado do código e o Vitest os acha sozinho.
+ */
+const ENTRY_JS = /^(?!.*\.(test|spec)\.js$).+\.js$/;
+
 /** Arquivos de uma pasta de frontend/ que casam com `pattern`, como caminhos absolutos. */
 function filesIn(folder, pattern, recursive) {
   const base = join(frontendRoot, folder);
@@ -32,14 +39,14 @@ function filesIn(folder, pattern, recursive) {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
-// Em pages/, as pastas `shared/` (código que as páginas de um módulo importam) e os testes (`*.test.js`) ficam ao lado
-// das páginas, mas não são páginas: virar entrada deixaria um bundle sem uso por arquivo (e o de teste importaria o vitest).
-const NOT_A_PAGE = /(^|[\\/])shared[\\/]|\.test\.js$/;
+// Em pages/, a pasta `shared/` (código que as páginas de um módulo importam) fica ao lado das páginas, mas não é página:
+// virar entrada deixaria um bundle sem uso por arquivo. (Os testes já ficam de fora pelo ENTRY_JS.)
+const SHARED_DIR = /(^|[\/])shared[\/]/;
 
 function discoverEntries() {
   const found = [
-    ...filesIn('pages', /\.js$/, true).filter((file) => !NOT_A_PAGE.test(relative(frontendRoot, file))),
-    ...filesIn('entries', /\.js$/, false),
+    ...filesIn('pages', ENTRY_JS, true).filter((file) => !SHARED_DIR.test(relative(frontendRoot, file))),
+    ...filesIn('entries', ENTRY_JS, false),
     ...filesIn('styles', /^[^_].*\.scss$/, false), // parciais (_nome.scss) não são entradas
   ];
 

@@ -1,7 +1,7 @@
 {
     "files": {
         "app/modules/calendar/resources/common/js/calendar.js": {
-            "jquery_legacy": 11,
+            "jquery_legacy": 10,
             "js_toplevel": 3,
             "route_literal": 11
         },
@@ -22,7 +22,7 @@
         "inline_handler": 0,
         "inline_script": 0,
         "inline_style": 0,
-        "jquery_legacy": 11,
+        "jquery_legacy": 10,
         "js_toplevel": 3,
         "register_script_file": 1,
         "route_literal": 11

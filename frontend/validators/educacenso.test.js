@@ -86,18 +86,45 @@ function withoutUselessEscapes(pattern) {
 /**
  * @param {Readonly<Record<string, RegExp>>} newRules
  * @param {Record<string, RegExp>} legacyRules
+ * @param {string[]} [intentionalDifferences] regras que mudaram de propósito (têm de ser diferentes das do legado)
  */
-function expectSameRules(newRules, legacyRules) {
+function expectSameRules(newRules, legacyRules, intentionalDifferences = []) {
     expect(Object.keys(newRules).sort()).toEqual(Object.keys(legacyRules).sort());
     for (const [name, pattern] of Object.entries(legacyRules)) {
+        if (intentionalDifferences.includes(name)) {
+            expect(withoutUselessEscapes(newRules[name]), name).not.toBe(withoutUselessEscapes(pattern));
+            continue;
+        }
         expect(withoutUselessEscapes(newRules[name]), name).toBe(withoutUselessEscapes(pattern));
     }
 }
 
 describe('validators/educacenso.js: caracterização contra o themes/default/js/util.js', () => {
     it('stringRules e numberRules têm as mesmas regras do legado (só os escapes inúteis mudam de escrita)', () => {
-        expectSameRules(stringRules, legacy.stringRules);
+        // personName mudou de propósito (issue #1311): ver o describe de personName abaixo.
+        expectSameRules(stringRules, legacy.stringRules, ['personName']);
         expectSameRules(numberRules, legacy.numberRules);
+    });
+
+    describe('stringRules.personName (issue #1311: tem $, aceita apóstrofo e hífen)', () => {
+        it.each(['JOAO', 'João da Silva', 'maria', "D'Ávila", 'Jean-Paul', 'Ana Maria', 'ÀÉÎÕÜ çñ', 'A'])(
+            'aceita %j',
+            (text) => {
+                expect(stringRules.personName.test(text)).toBe(true);
+            },
+        );
+
+        it.each(['JOAO123', 'MARIA!!!', 'ANA@#$', '123JOAO', '@MARIA', '-JOAO', "'JOAO", '', ' JOAO', 'A'.repeat(101)])(
+            'recusa %j',
+            (text) => {
+                expect(stringRules.personName.test(text)).toBe(false);
+            },
+        );
+
+        it('o legado (congelado) aceitava qualquer sufixo depois das letras', () => {
+            expect(legacy.stringRules.personName.test('JOAO123')).toBe(true);
+            expect(legacy.stringRules.personName.test('MARIA!!!')).toBe(true);
+        });
     });
 
     describe('tabelas à mão', () => {

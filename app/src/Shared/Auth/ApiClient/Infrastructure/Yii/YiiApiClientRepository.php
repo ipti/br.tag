@@ -6,6 +6,7 @@ namespace Tag\Shared\Auth\ApiClient\Infrastructure\Yii;
 
 use CDbConnection;
 use DateTimeImmutable;
+use Tag\Shared\Auth\ApiClient\ApiClientCredentials;
 use Tag\Shared\Auth\ApiClient\ApiClientRepository;
 use Tag\Shared\Auth\ApiClient\ApiClientSummary;
 use Tag\Shared\Auth\SqlRowMapper;
@@ -112,6 +113,44 @@ final class YiiApiClientRepository implements ApiClientRepository
         }
 
         return $this->hydrate($row);
+    }
+
+    public function findCredentialsByClientId(string $clientId): ?ApiClientCredentials
+    {
+        $row = $this->db()
+            ->createCommand(
+                'SELECT c.id, c.client_id, c.name, c.secret_hash, c.scopes, c.allowed_schools, '
+                . 'c.service_user_fk, u.username AS service_username, c.active, u.active AS service_user_active '
+                . 'FROM api_client c INNER JOIN users u ON u.id = c.service_user_fk WHERE c.client_id = :client_id',
+            )
+            ->queryRow(true, [':client_id' => $clientId]);
+
+        if (!is_array($row)) {
+            return null;
+        }
+
+        return new ApiClientCredentials(
+            id: SqlRowMapper::asInt($row['id'] ?? null),
+            clientId: SqlRowMapper::asString($row['client_id'] ?? null),
+            name: SqlRowMapper::asString($row['name'] ?? null),
+            secretHash: SqlRowMapper::asString($row['secret_hash'] ?? null),
+            scopes: self::decodeStringList(SqlRowMapper::asString($row['scopes'] ?? '[]')),
+            allowedSchools: self::decodeNullableStringList($row['allowed_schools'] ?? null),
+            serviceUserId: SqlRowMapper::asInt($row['service_user_fk'] ?? null),
+            serviceUsername: SqlRowMapper::asString($row['service_username'] ?? null),
+            active: SqlRowMapper::asInt($row['active'] ?? 0) === 1,
+            serviceUserActive: SqlRowMapper::asInt($row['service_user_active'] ?? 0) === 1,
+        );
+    }
+
+    public function touchLastUsedAt(int $id, DateTimeImmutable $usedAt): void
+    {
+        $this->db()->createCommand()->update(
+            self::TABLE,
+            ['last_used_at' => SqlRowMapper::formatUtc($usedAt)],
+            'id = :id',
+            [':id' => $id],
+        );
     }
 
     public function deactivateClientAndServiceUser(string $clientId, int $serviceUserId): void

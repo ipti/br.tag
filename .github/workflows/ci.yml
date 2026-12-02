@@ -274,6 +274,15 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Run API contract tests (OpenAPI + embedded PHP server)
+        env:
+          TEST_DB_HOST: 127.0.0.1
+          TEST_DB_PORT: "3306"
+          TEST_DB_NAME: test.tag.ong.br
+          TEST_DB_USER: root
+          TEST_DB_PASSWORD: root
+        run: composer ci:test:api
+
   frontend-coverage:
     name: Frontend Coverage (Vitest)
     runs-on: ubuntu-latest
@@ -290,6 +299,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Lint OpenAPI v1 specification
+        run: npm run api:lint
 
       - name: Run Vitest with lcov coverage
         run: npm run test:coverage

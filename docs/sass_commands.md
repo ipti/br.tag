@@ -37,8 +37,9 @@ Sobe o servidor do Vite em `127.0.0.1:5173` e grava `build/hot`. Com esse arquiv
 **Para parar:** `Ctrl+C` (o `build/hot` é apagado).
 
 **Atenção:** nesse modo o CSS entra por JavaScript (o Vite o injeta na página), depois dos `<link>` das outras folhas
-(`form.css`, `notifications.css`, `layout.css`). A ordem da cascata pode diferir da produção; confira o resultado
-final com `composer sass:build` antes de abrir o PR.
+(como o `form.css`). A ordem da cascata pode diferir da produção; confira o resultado final com
+`composer sass:build` antes de abrir o PR. O CSS do sino de notificações não entra nessa conta: ele é a parcial
+`sass/scss/components/_notifications.scss`, compilada junto com o resto do design system.
 
 ### 3. Comando Docker direto
 
@@ -52,9 +53,9 @@ docker compose run --rm node sh -c "npm ci --no-audit --no-fund && npm run build
 br.tag/
 ├── frontend/styles/main.scss   # entrada do Vite: @use do design system
 ├── sass/
-│   ├── scss/                   # fonte do design system (main.scss, components/, _helpers.scss por último)
-│   └── css/
-│       └── notifications.css   # CSS solto, mantido à mão (não passa pelo Vite)
+│   └── scss/                   # fonte do design system (main.scss, components/, _helpers.scss por último)
+│       └── components/
+│           └── _notifications.scss   # sino de notificações (era sass/css/notifications.css)
 └── build/                      # saída do Vite (fora do git)
     ├── .vite/manifest.json
     └── assets/main-<hash>.css

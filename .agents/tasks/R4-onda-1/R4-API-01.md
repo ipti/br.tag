@@ -17,9 +17,11 @@ write_scope:
   - app/src/Shared/Auth/**
   - app/modules/api/controllers/v1/AuthController.php
   - app/modules/api/openapi/v1.yaml
+  - app/config/api.php
   - app/components/UserIdentity.php
   - tests/Unit/Shared/Auth/**
   - tests/Integration/Shared/Auth/**
+  - tests/Integration/Api/ApiConfigTest.php
   - tests/Api/Auth/**
 read_only:
   - app/models/LoginForm.php
@@ -29,7 +31,6 @@ read_only:
 forbidden:
   - composer.json
   - app/config/main.php
-  - app/config/api.php
   - app/models/**
 acceptance:
   - "composer lint"
@@ -42,7 +43,13 @@ acceptance:
 # R4-API-01: API v1: criar auth/login, auth/refresh, auth/logout e auth/context com o PasswordAuthenticator extraído do UserIdentity
 
 ## Contexto
-O app mobile precisa autenticar pessoas na API v1 (seção 6, B5). A infraestrutura de JWT, `ApiWebApplication`, `ApiWebUser` e as tabelas `api_refresh_token` e `api_auth_attempt` vem do R3-API-04 e dos cards anteriores do R3 (confirmar o escopo exato desse card). Este card entrega os quatro endpoints de pessoa.
+O app mobile precisa autenticar pessoas na API v1 (seção 6, B5). O que já existe na base (R3-API-01 a 04, todos concluídos):
+- **R3-API-02 e R3-API-03:** `ApiWebApplication`, `ApiWebUser`, emissão e verificação de JWT (`Jwt\JwtIssuer`, `Jwt\JwtVerifier`, claims com `sub=user:<id>`, `sid`, `school` e `year` só em token de pessoa), `app/src/Shared/Auth/RefreshToken/` e as tabelas `api_client`, `api_refresh_token` e `api_auth_attempt` (migration `app/migrations/3.15.6/v3.15.6_api_auth_tables.sql`).
+- **R3-API-04:** `v1.yaml` (OpenAPI **3.0.3**, `npm run api:lint`), a suíte de contrato `composer test:api` (servidor embutido, `tests/Api/`), o `RateLimit\AuthRateLimiter` (10 por minuto por IP + `client_id`, 30 por IP, janela de 60 s, 429 com `Retry-After`; reutilize-o no `auth/login`), o `JwtApiAuthenticator` (que confere no banco se o `users` ainda está ativo) e o `OauthController`, que serve de modelo de controller magro. **O R3-API-04 não cria refresh token nem define escopo de pessoa.**
+- **Pendência de escopo (decisão do coordenador):** nenhum card fixou o nome do escopo que o token de pessoa carrega (o único nome em uso é `foods.requests:write`, do M2M). Este card o define no `v1.yaml` e o `R4-API-02` (e o `R5-API-01`) o exigem.
+- **Política de `hardfoot` (R3-API-04):** o `YiiPrincipalResolver` trata como `hardfoot: true` o usuário sem papel irrestrito em `auth_assignment`. O `auth/login` e o `auth/context` devem manter essa postura.
+
+Este card entrega os quatro endpoints de pessoa. Como o `app/config/api.php` usa `useStrictParsing` com uma regra por rota, o card **registra as regras** `POST api/v1/auth/login`, `/auth/refresh`, `/auth/logout` e `/auth/context` (e as de `405`, como o R3-API-04 fez para `oauth/token`) e atualiza `tests/Integration/Api/ApiConfigTest.php`. Isso toca um arquivo com dono: trate-o como **card do coordenador**, como o R3-API-04 e o R3-API-05.
 
 A regra de senha está em `app/components/UserIdentity.php`, acoplada ao `CUserIdentity` e à sessão:
 - **Bug do `$record`: já corrigido no R2-SEC-04.** O `authenticate()` agora testa `$record === null` logo no início (usuário inexistente responde `ERROR_USERNAME_INVALID`, sem o aviso do PHP). Mantenha essa guarda e o teste ao extrair o authenticator.

@@ -79,6 +79,48 @@ describe('components/layout/drawer.js', () => {
     });
 });
 
+describe('components/layout/drawer.js: eventos delegados e stopPropagation (issue #1332)', () => {
+    beforeEach(() => {
+        document.body.innerHTML = `
+            <div id="ancestral"><button class="js-toggle-drawer">menu</button></div>
+            <div class="js-drawer t-drawer--mobile-hidden"></div>
+            <div class="menu-cover"></div>`;
+        track(initDrawer());
+    });
+
+    it('um handler delegado em document que cancela a propagação (como os do calendário e do timesheet) NÃO impede o drawer', () => {
+        // Auditoria da #1332: todo stopPropagation do repositório está em handlers delegados em document, ou nos eventos
+        // de collapse do menu. Handlers irmãos no mesmo nó não são afetados por stopPropagation (só por
+        // stopImmediatePropagation, e só quando o seletor deles casa com o alvo).
+        const onOtherDelegated = vi.fn((/** @type {JQuery.ClickEvent} */ event) => {
+            event.stopPropagation();
+        });
+        $(document).on('click', '.js-toggle-drawer', onOtherDelegated);
+        try {
+            /** @type {HTMLElement} */ (document.querySelector('.js-toggle-drawer')).click();
+
+            expect(onOtherDelegated).toHaveBeenCalledTimes(1);
+            expect(document.querySelector('.js-drawer')?.classList.contains('t-drawer--mobile-hidden')).toBe(false);
+        } finally {
+            $(document).off('click', '.js-toggle-drawer', onOtherDelegated);
+        }
+    });
+
+    it('LIMITE conhecido: um handler num ANCESTRAL do botão que cancele a propagação impede o drawer (não existe hoje)', () => {
+        // Nenhum script do repositório liga eventos no botão nem nos contêineres dele (grep dos seletores do drawer e dos
+        // submenus). Este teste fixa o limite: se alguém criar um caso assim, o drawer deixa de abrir.
+        const onAncestor = (/** @type {JQuery.ClickEvent} */ event) => {
+            event.stopPropagation();
+        };
+        $('#ancestral').on('click', onAncestor);
+
+        /** @type {HTMLElement} */ (document.querySelector('.js-toggle-drawer')).click();
+
+        expect(document.querySelector('.js-drawer')?.classList.contains('t-drawer--mobile-hidden')).toBe(true);
+        $('#ancestral').off('click', onAncestor);
+    });
+});
+
 describe('components/layout/menus.js', () => {
     beforeEach(() => {
         document.body.innerHTML = `

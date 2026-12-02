@@ -1,11 +1,13 @@
-// Defeitos do `themes/default/js/util.js` que o porte preserva de propósito (o card manda NÃO corrigir). Para cada
-// um: o teste de caracterização afirma o comportamento ATUAL, com o validator novo e o legado lado a lado, e um
-// `it.todo('Bug: ...')` guarda o comportamento esperado para quando houver decisão de produto. Cada defeito está
-// descrito, com o esperado, na lista de issues sugeridas do Handoff do R3-FRONT-02.
+// Defeitos do `themes/default/js/util.js` que o porte preservava e que agora o validator novo CORRIGE (issues #1308 a
+// #1314, decididas pelo produto). O `util.js` real foi removido no R3-FRONT-04; a cópia congelada
+// (`legacy-bridge/testing/legacy/util.legacy.txt`) é o oráculo: cada bloco afirma o que o legado fazia (o defeito) e o
+// que o validator novo faz hoje.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isValidBirthday, isValidDate } from './date.js';
-import { compareSimilarName } from './similar-name.js';
+import { isValidDate } from './date.js';
 import { stringRules } from './educacenso.js';
+import * as validators from './index.js';
+import { PERSON_NAME_MESSAGES, validatePersonName } from './person-name.js';
+import { compareSimilarName } from './similar-name.js';
 import { loadLegacyUtil } from './testing/legacy-util.js';
 
 const legacy = loadLegacyUtil();
@@ -35,75 +37,57 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-describe('defeito 1: isValidDate aceita datas que não existem (31/02, 31/04, 29/02 de ano comum)', () => {
-    it.each(['31/02/2020', '31/04/2020', '31/06/2020', '29/02/2019'])('%s passa, no novo e no legado', (date) => {
-        expect(isValidDate(date)).toBe(true);
+describe('#1308: datas que não existem (31/02, 31/04, 29/02 de ano comum)', () => {
+    it.each(['31/02/2020', '31/04/2020', '31/06/2020', '29/02/2019'])(
+        '%s: o legado aceitava, o novo recusa',
+        (date) => {
+            expect(legacy.validateDate(date)).toBeTruthy();
+            expect(isValidDate(date)).toBe(false);
+        },
+    );
+
+    it('29/02 de ano bissexto continua valendo', () => {
+        expect(isValidDate('29/02/2020')).toBe(true);
+        expect(isValidDate('29/02/2000')).toBe(true);
+        expect(isValidDate('29/02/1900')).toBe(false);
+    });
+});
+
+describe('#1309: ano de 2 dígitos', () => {
+    it.each(['15/03/90', '15/03/00', '01/01/99'])('%s: o legado aceitava, o novo recusa', (date) => {
         expect(legacy.validateDate(date)).toBeTruthy();
+        expect(isValidDate(date)).toBe(false);
     });
-
-    it.todo(
-        'Bug #1308: isValidDate deve recusar datas que não existem no calendário (31/02, 31/04, 29/02 em ano não bissexto)',
-    );
 });
 
-describe('defeito 2: isValidDate aceita ano de 2 dígitos', () => {
-    it.each(['15/03/90', '15/03/00', '01/01/99'])('%s passa, no novo e no legado', (date) => {
-        expect(isValidDate(date)).toBe(true);
-        expect(legacy.validateDate(date)).toBeTruthy();
+describe('#1310: validateBirthdayPerson (sem chamador) deixou de existir', () => {
+    it('o legado lia dd/mm/aaaa como mês/dia (recusava dia maior que 12) e fixava os anos em 1918 a 1999', () => {
+        expect(legacy.validateBirthdayPerson('25/03/1990')).toBeFalsy();
+        expect(legacy.validateBirthdayPerson('05/03/2000')).toBeFalsy();
     });
 
-    it.todo(
-        'Bug #1309: isValidDate deve exigir ano de 4 dígitos (ou o formulário deve completar o século de forma definida)',
-    );
+    it('o validator novo não exporta isValidBirthday', () => {
+        expect('isValidBirthday' in validators).toBe(false);
+    });
 });
 
-describe('defeito 3: isValidBirthday depende de como o navegador lê "dd/mm/aaaa"', () => {
-    it('recusa qualquer dia maior que 12 (o navegador lê mês/dia e devolve data inválida), no novo e no legado', () => {
-        for (const date of ['13/03/1990', '25/03/1990', '31/01/1990']) {
-            expect(isValidBirthday(date), date).toBe(false);
-            expect(legacy.validateBirthdayPerson(date), date).toBeFalsy();
-        }
-    });
-
-    it('aceita dia até 12 (trocando dia e mês; só o ano é lido), no novo e no legado', () => {
-        for (const date of ['05/03/1990', '12/12/1990', '01/01/1918']) {
-            expect(isValidBirthday(date), date).toBe(true);
-            expect(legacy.validateBirthdayPerson(date), date).toBeTruthy();
-        }
-    });
-
-    it('limita o ano a 1918 a 1999, fixo no código, no novo e no legado', () => {
-        for (const date of ['05/03/1917', '05/03/2000', '05/03/2020']) {
-            expect(isValidBirthday(date), date).toBe(false);
-            expect(legacy.validateBirthdayPerson(date), date).toBeFalsy();
-        }
-    });
-
-    it.todo(
-        'Bug #1310: isValidBirthday deve ler dd/mm/aaaa sem depender do navegador (aceitar 25/03/1990) e ter a faixa de anos decidida pelo produto',
-    );
-});
-
-describe('defeito 4: stringRules.personName não tem `$` no fim', () => {
-    it('aceita qualquer sufixo depois das letras, no novo e no legado', () => {
+describe('#1311: stringRules.personName agora tem `$` no fim', () => {
+    it('o legado aceitava qualquer sufixo depois das letras; o novo recusa número e símbolo', () => {
         for (const text of ['JOAO123', 'MARIA!!!', 'ANA@#$']) {
-            expect(stringRules.personName.test(text), text).toBe(true);
             expect(legacy.stringRules.personName.test(text), text).toBe(true);
-        }
-    });
-
-    it('a única recusa é não começar com letra ou espaço, no novo e no legado', () => {
-        for (const text of ['123JOAO', '@MARIA', '']) {
             expect(stringRules.personName.test(text), text).toBe(false);
-            expect(legacy.stringRules.personName.test(text), text).toBe(false);
         }
     });
 
-    it.todo('Bug #1311: personName deve terminar com `$` (recusar números e símbolos depois das letras)');
+    it('e aceita hífen e apóstrofo, que são de nomes de verdade', () => {
+        for (const text of ["D'Ávila", 'Jean-Paul', 'Ana Maria']) {
+            expect(stringRules.personName.test(text), text).toBe(true);
+        }
+    });
 });
 
-describe('defeito 5: validateNamePerson conta "4 vezes" mas recusa a partir de 5 (`until4 > 4`)', () => {
-    it('aceita a mesma letra 4 vezes seguidas e recusa 5, com a mensagem de "4 vezes" (legado, com AJAX trocado)', () => {
+describe('#1312: letra repetida (a mensagem dizia 4, o código recusava a partir de 5)', () => {
+    it('o legado aceitava 4 letras iguais seguidas e recusava 5, com a mensagem de "4 vezes"', () => {
         expect(runLegacyNameValidation('MARIAAAA SILVA')).toBeUndefined();
 
         const refused = runLegacyNameValidation('MARIAAAAA SILVA');
@@ -111,51 +95,47 @@ describe('defeito 5: validateNamePerson conta "4 vezes" mas recusa a partir de 5
         expect(refused?.[1]).toBe('O nome não deve possuir a mesma letra 4 vezes seguidas.');
     });
 
-    it('a contagem recomeça depois de um espaço: a mesma letra em palavras diferentes não soma', () => {
-        expect(runLegacyNameValidation('AAAA AAAA AAAA')).toBeUndefined();
+    it('o novo recusa a partir de 4, com a mesma mensagem, e aceita 3', () => {
+        expect(validatePersonName('MARIAAAA SILVA')).toMatchObject({
+            valid: false,
+            reason: 'repeated',
+            message: 'O nome não deve possuir a mesma letra 4 vezes seguidas.',
+        });
+        expect(validatePersonName('MARIAAA SILVA').valid).toBe(true);
     });
 
-    it.todo(
-        'Bug #1312: a regra deve recusar 4 letras iguais seguidas, como a mensagem diz (hoje `until4 > 4` recusa só a partir de 5)',
-    );
+    it('a contagem recomeça depois de um espaço: a mesma letra em palavras diferentes não soma', () => {
+        expect(validatePersonName('AAA AAA AAA').valid).toBe(true);
+    });
 });
 
-describe('defeito 6: a mensagem de nome fala em "maiúsculos de A a Z", mas a regra aceita minúsculas e acentos', () => {
-    it('aceita minúsculas e acentos (legado, com AJAX trocado)', () => {
-        expect(runLegacyNameValidation('João da Silva')).toBeUndefined();
-    });
-
+describe('#1313: mensagem de nome e espaço duplo', () => {
     const UPPERCASE_MESSAGE =
         'O campo aceita somente caracteres maiúsculos de A a Z, sem cedilhas e/ou acentos. Tamanho mínimo: 1.';
 
-    it('a mensagem aparece quando alguma palavra do nome não começa com letra (não só a primeira)', () => {
-        for (const name of ['123 456', 'MARIA 2 SILVA']) {
-            const refused = runLegacyNameValidation(name);
-            expect(refused?.[0], name).toBe(false);
-            expect(refused?.[1], name).toBe(UPPERCASE_MESSAGE);
-        }
+    it('o legado aceitava minúsculas e acentos, mas a mensagem dizia "só maiúsculas sem acento"', () => {
+        expect(runLegacyNameValidation('João da Silva')).toBeUndefined();
+        expect(runLegacyNameValidation('123 456')?.[1]).toBe(UPPERCASE_MESSAGE);
     });
 
-    it('espaço duplo entre as palavras (erro comum de digitação) recebe a mesma mensagem de "maiúsculos", e não a do espaço', () => {
-        // `trim().split(' ')` gera uma palavra vazia entre os dois espaços, e a regra recusa palavra vazia. A checagem
-        // de letra repetida (defeito 5) nem chega a rodar.
+    it('o novo aceita minúsculas e acentos e a mensagem descreve o que a regra aceita', () => {
+        expect(validatePersonName('João da Silva').valid).toBe(true);
+        expect(PERSON_NAME_MESSAGES.invalid).toBe(
+            'O campo aceita somente letras (com ou sem acento), espaço, hífen e apóstrofo, e cada palavra deve começar com uma letra.',
+        );
+        expect(validatePersonName('MARIA 2 SILVA')).toMatchObject({ valid: false, reason: 'invalid' });
+    });
+
+    it('o legado respondia ao espaço duplo com a mensagem de "maiúsculos"; o novo normaliza os espaços', () => {
         for (const name of ['MARIA  SILVA', 'MARIA     SILVA']) {
-            const refused = runLegacyNameValidation(name);
-            expect(refused?.[0], name).toBe(false);
-            expect(refused?.[1], name).toBe(UPPERCASE_MESSAGE);
+            expect(runLegacyNameValidation(name)?.[1], name).toBe(UPPERCASE_MESSAGE);
+            expect(validatePersonName(name), name).toMatchObject({ valid: true, normalized: 'MARIA SILVA' });
         }
     });
-
-    it.todo(
-        'Bug #1313: a mensagem (ou a regra) deve ser alinhada: hoje a mensagem exige maiúsculas sem acento e a regra aceita minúsculas e acentuadas',
-    );
-    it.todo(
-        'Bug #1313: espaço duplo entre as palavras deve ter mensagem própria (hoje recebe a de "maiúsculos de A a Z")',
-    );
 });
 
-describe('defeito 7: compareSimilarName vaza as globais name_test_1 e name_test_2 no legado', () => {
-    it('o legado deixa as globais depois de chamar; o validator novo não', () => {
+describe('#1314: compareSimilarName vazava as globais name_test_1 e name_test_2 no legado', () => {
+    it('o legado deixava as globais depois de chamar; o validator novo não (o util.js saiu no R3-FRONT-04)', () => {
         const scope = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis));
         delete scope.name_test_1;
         delete scope.name_test_2;
@@ -167,8 +147,4 @@ describe('defeito 7: compareSimilarName vaza as globais name_test_1 e name_test_
         expect(scope.name_test_1).toEqual(['MARIA', 'DA', 'SILVA']);
         expect(scope.name_test_2).toEqual(['MARIA', 'DA', 'SILVA']);
     });
-
-    it.todo(
-        'Bug #1314: o legado deve declarar name_test_1 e name_test_2 como locais (o R3-FRONT-04 troca o util.js pela ponte, que usa o validator novo)',
-    );
 });

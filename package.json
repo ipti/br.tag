@@ -17,11 +17,13 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "entries:check": "node scripts/entries-check.mjs",
+    "api:lint": "redocly lint app/modules/api/openapi/v1.yaml",
     "css:report": "node scripts/css-report/run.mjs",
     "css:report:test": "node --test scripts/css-report/sanity.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@redocly/cli": "2.86.0",
     "@types/dompurify": "3.0.5",
     "@types/jquery": "^4.0.1",
     "@vitest/coverage-v8": "^5.1.2",
