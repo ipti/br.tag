@@ -196,8 +196,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 2,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/DisciplineAndInstructorRelationReport.php": {
             "bs2_btn": 2,
@@ -234,8 +233,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 2,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/EnrollmentPerClassroomReport.php": {
             "inline_script": 1,
@@ -261,8 +259,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 2,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/InfrequentStudentsReport.php": {
             "bs2_btn": 2,
@@ -316,8 +313,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 4,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/OutOfTownStudentsReport.php": {
             "bs2_btn": 2,
@@ -326,8 +322,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 12,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/ReportOfStudentsBenefitingFromTheBF.php": {
             "bs2_btn": 2,
@@ -346,8 +341,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 2,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/StatisticalData.php": {
             "bs2_btn": 2,
@@ -384,8 +378,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 2,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/StudentPendingDocument.php": {
             "bs2_btn": 2,
@@ -432,8 +425,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 2,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/StudentsInAlphabeticalOrderRelationReport.php": {
             "bs2_btn": 2,
@@ -442,8 +434,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 2,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/StudentsUsingSchoolTransportationRelationReport.php": {
             "bs2_btn": 2,
@@ -461,8 +452,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 2,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/StudentsWithDisabilitiesPerSchool.php": {
             "bs2_btn": 2,
@@ -471,8 +461,7 @@
             "inline_handler": 1,
             "inline_script": 1,
             "inline_style": 2,
-            "js_toplevel": 1,
-            "register_script_file": 1
+            "js_toplevel": 1
         },
         "app/modules/schoolreport/views/reports/StudentsWithDisabilitiesRelationReport.php": {
             "bs2_btn": 2,
@@ -748,7 +737,7 @@
         "inline_style": 1424,
         "jquery_legacy": 7,
         "js_toplevel": 74,
-        "register_script_file": 68,
+        "register_script_file": 57,
         "route_literal": 5
     }
 }

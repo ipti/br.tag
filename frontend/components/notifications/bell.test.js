@@ -213,7 +213,7 @@ describe('components/notifications/bell.js', () => {
             expect(read.querySelector('.js-notif-mark-read')).toBeNull();
         });
 
-        it('a cor da borda vem do tipo, e tipo desconhecido (ou "constructor") cai em info', async () => {
+        it('a classe do item vem do tipo, e tipo desconhecido (ou "constructor") cai em info', async () => {
             routes[RECENT_URL] = () =>
                 json({
                     unread: 0,
@@ -221,18 +221,22 @@ describe('components/notifications/bell.js', () => {
                         { id: 1, type: 'error', title: 'a', body: 'b', is_read: 1 },
                         { id: 2, type: 'qualquer', title: 'a', body: 'b', is_read: 1 },
                         { id: 3, type: 'constructor', title: 'a', body: 'b', is_read: 1 },
+                        { id: 4, type: 'success', title: 'a', body: 'b', is_read: 1 },
+                        { id: 5, type: 'warning', title: 'a', body: 'b', is_read: 1 },
                     ],
                 });
             await start();
             /** @type {HTMLElement} */ (document.querySelector('#notification-bell-trigger')).click();
             await flush();
 
-            const styles = Array.from(dropdown().querySelectorAll('.notif-dropdown-item')).map((el) =>
-                el.getAttribute('style'),
-            );
-            expect(styles[0]).toContain('#e74c3c');
-            expect(styles[1]).toContain('#3498db');
-            expect(styles[2]).toContain('#3498db');
+            const items = Array.from(dropdown().querySelectorAll('.notif-dropdown-item'));
+            expect(items[0].classList.contains('notif-dropdown-item--error')).toBe(true);
+            expect(items[1].classList.contains('notif-dropdown-item--info')).toBe(true);
+            expect(items[2].classList.contains('notif-dropdown-item--info')).toBe(true);
+            expect(items[3].classList.contains('notif-dropdown-item--success')).toBe(true);
+            expect(items[4].classList.contains('notif-dropdown-item--warning')).toBe(true);
+            // As cores saíram dos estilos inline: nenhum item carrega style.
+            expect(dropdown().querySelector('[style]')).toBeNull();
         });
 
         it('lista vazia mostra "Nenhuma notificação"', async () => {

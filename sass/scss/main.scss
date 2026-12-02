@@ -43,6 +43,7 @@
 @use 'components/toast';
 @use 'components/dialog';
 @use 'components/form-errors';
+@use 'components/notifications';
 // CSS por módulo e página, escopado por .tag-m-<módulo> (R3-CSS-01). Cada módulo edita só o próprio pages/_<módulo>.scss.
 @use 'pages';
 

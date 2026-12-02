@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkCalls, findTFrontendCalls } from '../../scripts/lib/entries-check.mjs';
+import { checkCalls, findTFrontendCalls, findTestEntries } from '../../scripts/lib/entries-check.mjs';
 
 describe('findTFrontendCalls', () => {
     it('acha as chamadas com texto literal, com aspas simples ou duplas, e a linha de cada uma', () => {
@@ -91,5 +91,42 @@ describe('checkCalls', () => {
         const calls = [{ method: /** @type {const} */ ('registerEntry'), line: 1, entry: null }];
 
         expect(checkCalls(calls, manifest)).toEqual([]);
+    });
+});
+
+describe('findTestEntries', () => {
+    it('acha arquivos de teste que viraram entrada do manifest', () => {
+        const keys = [
+            'entries/app.js',
+            'entries/app.test.js',
+            'pages/x/form.spec.js',
+            'pages/x/form.js',
+            'styles/main.scss',
+        ];
+
+        expect(findTestEntries(keys)).toEqual(['entries/app.test.js', 'pages/x/form.spec.js']);
+    });
+
+    it('reconhece as variantes .mjs, .cjs e .ts', () => {
+        expect(findTestEntries(['a.test.mjs', 'b.spec.cjs', 'c.test.ts'])).toEqual([
+            'a.test.mjs',
+            'b.spec.cjs',
+            'c.test.ts',
+        ]);
+    });
+
+    it('ignora dependências de node_modules e nomes que só parecem testes', () => {
+        const keys = [
+            '../node_modules/pkg/dist/index.test.js',
+            'entries/latest.js',
+            'pages/contest.js',
+            'entries/test.js',
+        ];
+
+        expect(findTestEntries(keys)).toEqual([]);
+    });
+
+    it('manifest sem testes: lista vazia', () => {
+        expect(findTestEntries(['entries/app.js', 'styles/main.scss'])).toEqual([]);
     });
 });

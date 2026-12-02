@@ -15,9 +15,6 @@
         },
         "app/modules/notifications/views/notifications/view.php": {
             "inline_style": 19
-        },
-        "js/notifications/notifications.js": {
-            "route_literal": 4
         }
     },
     "totals": {
@@ -34,6 +31,6 @@
         "jquery_legacy": 0,
         "js_toplevel": 0,
         "register_script_file": 0,
-        "route_literal": 4
+        "route_literal": 0
     }
 }

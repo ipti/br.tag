@@ -77,3 +77,17 @@ export function checkCalls(calls, manifestKeys) {
 
     return problems;
 }
+
+/** Arquivo de teste: `*.test.js`, `*.spec.js` (e as variantes .mjs, .cjs, .ts). */
+const TEST_FILE = /\.(test|spec)\.[cm]?[jt]s$/;
+
+/**
+ * Entradas do manifest que são arquivos de teste. Um teste no build de produção é um erro (vira JavaScript servido às
+ * páginas, com o framework de teste dentro): o `vite.config.js` exclui `*.test.js` da descoberta de entradas, e esta
+ * conferência pega a recaída. Dependências de `node_modules` (chaves `../node_modules/...`) ficam de fora.
+ * @param {Iterable<string>} manifestKeys chaves de build/.vite/manifest.json
+ * @returns {string[]} as chaves que são testes
+ */
+export function findTestEntries(manifestKeys) {
+    return [...manifestKeys].filter((key) => TEST_FILE.test(key) && !key.includes('node_modules'));
+}

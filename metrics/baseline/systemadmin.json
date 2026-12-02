@@ -55,7 +55,7 @@
         "app/modules/systemadmin/views/default/exports.php": {
             "bs2_row_fluid": 3,
             "bs2_span": 2,
-            "inline_style": 4
+            "inline_style": 3
         },
         "app/modules/systemadmin/views/default/index.php": {
             "bs2_row_fluid": 3,
@@ -116,7 +116,7 @@
         "dialogs": 4,
         "inline_handler": 0,
         "inline_script": 5,
-        "inline_style": 34,
+        "inline_style": 33,
         "jquery_legacy": 1,
         "js_toplevel": 25,
         "register_script_file": 14,

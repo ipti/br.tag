@@ -95,14 +95,8 @@
             "js_toplevel": 4,
             "route_literal": 4
         },
-        "js/enrollment/gradesRelease/functions.js": {
-            "js_toplevel": 1
-        },
         "js/enrollment/reportCard/_initialization.js": {
             "route_literal": 4
-        },
-        "js/enrollment/reportCard/functions.js": {
-            "js_toplevel": 1
         }
     },
     "totals": {
@@ -117,7 +111,7 @@
         "inline_script": 8,
         "inline_style": 19,
         "jquery_legacy": 3,
-        "js_toplevel": 28,
+        "js_toplevel": 26,
         "register_script_file": 15,
         "route_literal": 33
     }

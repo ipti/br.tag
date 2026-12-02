@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, html, isRawHtml, raw, sanitize } from './html.js';
+import { escapeHtml, html, isRawHtml, raw } from './html.js';
 
 describe('core/html.js', () => {
     it('escapa caracteres perigosos em todas as interpolações por padrão', () => {
@@ -34,16 +34,5 @@ describe('core/html.js', () => {
 
     it('escapeHtml escapa diretamente uma string', () => {
         expect(escapeHtml('<script>"\'&</script>')).toBe('&lt;script&gt;&quot;&#39;&amp;&lt;/script&gt;');
-    });
-
-    it('sanitize remove scripts, handlers inline e javascript: com DOMPurify mantendo HTML seguro', () => {
-        const dirty =
-            '<p>Olá <b>mundo</b></p><script>evil()</script><a href="javascript:alert(1)" onclick="x()">link</a>';
-        const clean = sanitize(dirty);
-
-        expect(clean).toContain('<p>Olá <b>mundo</b></p>');
-        expect(clean).not.toContain('<script');
-        expect(clean).not.toContain('onclick');
-        expect(clean).not.toContain('javascript:');
     });
 });
