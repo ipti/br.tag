@@ -2,41 +2,45 @@
 
 declare(strict_types=1);
 
-namespace Tag\Shared\Auth\RefreshToken\Infrastructure;
+namespace Tag\Shared\Auth\RefreshToken\Infrastructure\Yii;
 
+use CDbConnection;
 use DateTimeImmutable;
 use DateTimeZone;
-use PDO;
 use RuntimeException;
 use Tag\Shared\Auth\RefreshToken\RefreshTokenRecord;
 use Tag\Shared\Auth\RefreshToken\RefreshTokenRepository;
 use Tag\Shared\Auth\RefreshToken\UserCredentialState;
+use Yii;
 
 use function is_array;
 use function is_int;
 use function is_string;
 
 /**
- * Repositório PDO de `api_refresh_token` e do estado de credenciais em `users`.
+ * Repositório Yii (`CDbConnection`) de `api_refresh_token` e do estado de credenciais em `users`.
+ *
+ * Sem conexão injetada, resolve `Yii::app()->getDb()` no momento do uso (mesmo padrão de `YiiTransactionManager`),
+ * compatível com o autowiring do `ContainerFactory` e com conexões por tenant em comandos de console.
  */
-final class PdoRefreshTokenRepository implements RefreshTokenRepository
+final class YiiRefreshTokenRepository implements RefreshTokenRepository
 {
     private const string SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';
 
-    public function __construct(private readonly PDO $pdo)
+    public function __construct(private readonly ?CDbConnection $connection = null)
     {
     }
 
     public function findByTokenHashForUpdate(string $tokenHash): ?RefreshTokenRecord
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT id, token_hash, family_id, user_fk, sid, school_fk, year, created_at, last_used_at, '
-            . 'idle_expires_at, absolute_expires_at, used_at, revoked_at, replaced_by_fk, credential_fingerprint '
-            . 'FROM api_refresh_token WHERE token_hash = :hash FOR UPDATE',
-        );
-        $stmt->execute([':hash' => $tokenHash]);
+        $row = $this->db()
+            ->createCommand(
+                'SELECT id, token_hash, family_id, user_fk, sid, school_fk, year, created_at, last_used_at, '
+                . 'idle_expires_at, absolute_expires_at, used_at, revoked_at, replaced_by_fk, credential_fingerprint '
+                . 'FROM api_refresh_token WHERE token_hash = :hash FOR UPDATE',
+            )
+            ->queryRow(true, [':hash' => $tokenHash]);
 
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!is_array($row)) {
             return null;
         }
@@ -56,25 +60,21 @@ final class PdoRefreshTokenRepository implements RefreshTokenRepository
         DateTimeImmutable $absoluteExpiresAt,
         string $credentialFingerprint,
     ): RefreshTokenRecord {
-        $stmt = $this->pdo->prepare(
-            'INSERT INTO api_refresh_token '
-            . '(token_hash, family_id, user_fk, sid, school_fk, year, created_at, idle_expires_at, absolute_expires_at, credential_fingerprint) '
-            . 'VALUES (:token_hash, :family_id, :user_fk, :sid, :school_fk, :year, :created_at, :idle_expires_at, :absolute_expires_at, :credential_fingerprint)',
-        );
-        $stmt->execute([
-            ':token_hash' => $tokenHash,
-            ':family_id' => $familyId,
-            ':user_fk' => $userId,
-            ':sid' => $sessionId,
-            ':school_fk' => $school,
-            ':year' => $year,
-            ':created_at' => self::formatUtc($createdAt),
-            ':idle_expires_at' => self::formatUtc($idleExpiresAt),
-            ':absolute_expires_at' => self::formatUtc($absoluteExpiresAt),
-            ':credential_fingerprint' => $credentialFingerprint,
+        $db = $this->db();
+        $db->createCommand()->insert('api_refresh_token', [
+            'token_hash' => $tokenHash,
+            'family_id' => $familyId,
+            'user_fk' => $userId,
+            'sid' => $sessionId,
+            'school_fk' => $school,
+            'year' => $year,
+            'created_at' => self::formatUtc($createdAt),
+            'idle_expires_at' => self::formatUtc($idleExpiresAt),
+            'absolute_expires_at' => self::formatUtc($absoluteExpiresAt),
+            'credential_fingerprint' => $credentialFingerprint,
         ]);
 
-        $id = (int) $this->pdo->lastInsertId();
+        $id = (int) $db->getLastInsertID();
 
         return new RefreshTokenRecord(
             id: $id,
@@ -98,34 +98,34 @@ final class PdoRefreshTokenRepository implements RefreshTokenRepository
     public function markUsedAndReplaced(int $id, DateTimeImmutable $usedAt, int $replacedById): void
     {
         $formatted = self::formatUtc($usedAt);
-        $stmt = $this->pdo->prepare(
-            'UPDATE api_refresh_token SET used_at = :used_at, last_used_at = :last_used_at, replaced_by_fk = :replaced_by WHERE id = :id',
+        $this->db()->createCommand()->update(
+            'api_refresh_token',
+            [
+                'used_at' => $formatted,
+                'last_used_at' => $formatted,
+                'replaced_by_fk' => $replacedById,
+            ],
+            'id = :id',
+            [':id' => $id],
         );
-        $stmt->execute([
-            ':used_at' => $formatted,
-            ':last_used_at' => $formatted,
-            ':replaced_by' => $replacedById,
-            ':id' => $id,
-        ]);
     }
 
     public function revokeFamily(string $familyId, DateTimeImmutable $revokedAt): void
     {
-        $stmt = $this->pdo->prepare(
-            'UPDATE api_refresh_token SET revoked_at = :revoked_at WHERE family_id = :family_id AND revoked_at IS NULL',
+        $this->db()->createCommand()->update(
+            'api_refresh_token',
+            ['revoked_at' => self::formatUtc($revokedAt)],
+            'family_id = :family_id AND revoked_at IS NULL',
+            [':family_id' => $familyId],
         );
-        $stmt->execute([
-            ':revoked_at' => self::formatUtc($revokedAt),
-            ':family_id' => $familyId,
-        ]);
     }
 
     public function findUserCredentialState(int $userId): ?UserCredentialState
     {
-        $stmt = $this->pdo->prepare('SELECT id, active, password FROM users WHERE id = :id');
-        $stmt->execute([':id' => $userId]);
+        $row = $this->db()
+            ->createCommand('SELECT id, active, password FROM users WHERE id = :id')
+            ->queryRow(true, [':id' => $userId]);
 
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!is_array($row)) {
             return null;
         }
@@ -135,6 +135,11 @@ final class PdoRefreshTokenRepository implements RefreshTokenRepository
             active: self::asInt($row['active'] ?? 0) === 1,
             passwordHash: self::asString($row['password'] ?? ''),
         );
+    }
+
+    private function db(): CDbConnection
+    {
+        return $this->connection ?? Yii::app()->getDb();
     }
 
     /**

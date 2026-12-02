@@ -2,14 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Tag\Shared\Auth\ApiClient\Infrastructure;
+namespace Tag\Shared\Auth\ApiClient\Infrastructure\Yii;
 
+use CDbConnection;
 use DateTimeImmutable;
 use DateTimeZone;
-use PDO;
 use RuntimeException;
 use Tag\Shared\Auth\ApiClient\ApiClientRepository;
 use Tag\Shared\Auth\ApiClient\ApiClientSummary;
+use Yii;
 
 use function is_array;
 use function is_int;
@@ -22,32 +23,34 @@ use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
 
 /**
- * Repositório PDO de `api_client` e de seus usuários de serviço em `users`.
+ * Repositório Yii (`CDbConnection`) de `api_client` e de seus usuários de serviço em `users`.
+ *
+ * Sem conexão injetada, resolve `Yii::app()->getDb()` no momento do uso (mesmo padrão de `YiiTransactionManager`),
+ * compatível com o autowiring do `ContainerFactory` e com conexões por tenant em comandos de console.
  */
-final class PdoApiClientRepository implements ApiClientRepository
+final class YiiApiClientRepository implements ApiClientRepository
 {
     private const string SQL_DATETIME_FORMAT = 'Y-m-d H:i:s';
 
-    public function __construct(private readonly PDO $pdo)
+    public function __construct(private readonly ?CDbConnection $connection = null)
     {
     }
 
     public function createServiceUser(string $name, string $username, string $unusablePassword, DateTimeImmutable $now): int
     {
+        $db = $this->db();
         $formatted = self::formatUtc($now);
-        $stmt = $this->pdo->prepare(
-            'INSERT INTO users (name, username, password, active, created_at, updated_at) '
-            . 'VALUES (:name, :username, :password, 1, :created_at, :updated_at)',
-        );
-        $stmt->execute([
-            ':name' => $name,
-            ':username' => $username,
-            ':password' => $unusablePassword,
-            ':created_at' => $formatted,
-            ':updated_at' => $formatted,
+
+        $db->createCommand()->insert('users', [
+            'name' => $name,
+            'username' => $username,
+            'password' => $unusablePassword,
+            'active' => 1,
+            'created_at' => $formatted,
+            'updated_at' => $formatted,
         ]);
 
-        return (int) $this->pdo->lastInsertId();
+        return (int) $db->getLastInsertID();
     }
 
     public function insertClient(
@@ -59,39 +62,38 @@ final class PdoApiClientRepository implements ApiClientRepository
         int $serviceUserId,
         DateTimeImmutable $now,
     ): int {
-        $stmt = $this->pdo->prepare(
-            'INSERT INTO api_client (client_id, name, secret_hash, scopes, allowed_schools, service_user_fk, active, created_at) '
-            . 'VALUES (:client_id, :name, :secret_hash, :scopes, :allowed_schools, :service_user_fk, 1, :created_at)',
-        );
-        $stmt->execute([
-            ':client_id' => $clientId,
-            ':name' => $name,
-            ':secret_hash' => $secretHash,
-            ':scopes' => json_encode($scopes, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-            ':allowed_schools' => $allowedSchools !== null
+        $db = $this->db();
+        $db->createCommand()->insert('api_client', [
+            'client_id' => $clientId,
+            'name' => $name,
+            'secret_hash' => $secretHash,
+            'scopes' => json_encode($scopes, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            'allowed_schools' => $allowedSchools !== null
                 ? json_encode($allowedSchools, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
                 : null,
-            ':service_user_fk' => $serviceUserId,
-            ':created_at' => self::formatUtc($now),
+            'service_user_fk' => $serviceUserId,
+            'active' => 1,
+            'created_at' => self::formatUtc($now),
         ]);
 
-        return (int) $this->pdo->lastInsertId();
+        return (int) $db->getLastInsertID();
     }
 
     public function findAll(): array
     {
-        $stmt = $this->pdo->query(
-            'SELECT c.id, c.client_id, c.name, c.scopes, c.allowed_schools, c.service_user_fk, u.username AS service_username, '
-            . 'c.active, c.created_at, c.last_used_at '
-            . 'FROM api_client c INNER JOIN users u ON u.id = c.service_user_fk ORDER BY c.id ASC',
-        );
-        if ($stmt === false) {
-            return [];
-        }
+        $rows = $this->db()
+            ->createCommand(
+                'SELECT c.id, c.client_id, c.name, c.scopes, c.allowed_schools, c.service_user_fk, u.username AS service_username, '
+                . 'c.active, c.created_at, c.last_used_at '
+                . 'FROM api_client c INNER JOIN users u ON u.id = c.service_user_fk ORDER BY c.id ASC',
+            )
+            ->queryAll();
 
         $result = [];
-        while (is_array($row = $stmt->fetch(PDO::FETCH_ASSOC))) {
-            $result[] = $this->hydrate($row);
+        foreach ($rows as $row) {
+            if (is_array($row)) {
+                $result[] = $this->hydrate($row);
+            }
         }
 
         return $result;
@@ -99,14 +101,14 @@ final class PdoApiClientRepository implements ApiClientRepository
 
     public function findByClientId(string $clientId): ?ApiClientSummary
     {
-        $stmt = $this->pdo->prepare(
-            'SELECT c.id, c.client_id, c.name, c.scopes, c.allowed_schools, c.service_user_fk, u.username AS service_username, '
-            . 'c.active, c.created_at, c.last_used_at '
-            . 'FROM api_client c INNER JOIN users u ON u.id = c.service_user_fk WHERE c.client_id = :client_id',
-        );
-        $stmt->execute([':client_id' => $clientId]);
+        $row = $this->db()
+            ->createCommand(
+                'SELECT c.id, c.client_id, c.name, c.scopes, c.allowed_schools, c.service_user_fk, u.username AS service_username, '
+                . 'c.active, c.created_at, c.last_used_at '
+                . 'FROM api_client c INNER JOIN users u ON u.id = c.service_user_fk WHERE c.client_id = :client_id',
+            )
+            ->queryRow(true, [':client_id' => $clientId]);
 
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!is_array($row)) {
             return null;
         }
@@ -116,11 +118,14 @@ final class PdoApiClientRepository implements ApiClientRepository
 
     public function deactivateClientAndServiceUser(string $clientId, int $serviceUserId): void
     {
-        $clientStmt = $this->pdo->prepare('UPDATE api_client SET active = 0 WHERE client_id = :client_id');
-        $clientStmt->execute([':client_id' => $clientId]);
+        $db = $this->db();
+        $db->createCommand()->update('api_client', ['active' => 0], 'client_id = :client_id', [':client_id' => $clientId]);
+        $db->createCommand()->update('users', ['active' => 0], 'id = :id', [':id' => $serviceUserId]);
+    }
 
-        $userStmt = $this->pdo->prepare('UPDATE users SET active = 0 WHERE id = :id');
-        $userStmt->execute([':id' => $serviceUserId]);
+    private function db(): CDbConnection
+    {
+        return $this->connection ?? Yii::app()->getDb();
     }
 
     /**

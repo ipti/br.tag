@@ -1,9 +1,9 @@
 <?php
 
 use Tag\Shared\Auth\ApiClient\ApiClientManager;
-use Tag\Shared\Auth\ApiClient\Infrastructure\PdoApiClientRepository;
-use Tag\Shared\Auth\RefreshToken\Infrastructure\PdoTransactionManager;
+use Tag\Shared\Auth\ApiClient\Infrastructure\Yii\YiiApiClientRepository;
 use Tag\Shared\Auth\SystemUtcClock;
+use Tag\Shared\Infrastructure\Yii\YiiTransactionManager;
 
 /**
  * Comando de console para gestão de clientes M2M da API (`api_client` + usuário de serviço) por tenant.
@@ -32,46 +32,100 @@ class ApiClientCommand extends CConsoleCommand
         $this->password = (string) getenv('PWD_DB_TAG');
     }
 
-    public function run($args)
+    public function actionIndex(): int
     {
-        if (!is_array($args) || $args === [] || $args[0] === 'help' || $args[0] === '--help') {
-            echo $this->getHelp();
+        echo $this->getHelp();
+        return 0;
+    }
+
+    /**
+     * Cria um cliente M2M e seu usuário de serviço no tenant informado.
+     *
+     * @param string      $name           Nome descritivo do cliente
+     * @param string      $scopes         Lista CSV de scopes permitidos
+     * @param string      $tenant         Subdomínio do tenant (<tenant>.tag.ong.br)
+     * @param string|null $allowedSchools Lista CSV opcional de códigos INEP de escolas (nulo = todas)
+     */
+    public function actionCreate($name, $scopes, $tenant, $allowedSchools = null): int
+    {
+        return $this->withTenantManager((string) $tenant, function (ApiClientManager $manager, string $cleanTenant) use ($name, $scopes, $allowedSchools): int {
+            $scopeList = $this->splitCsv(is_string($scopes) ? $scopes : '');
+            $schoolList = is_string($allowedSchools) && trim($allowedSchools) !== ''
+                ? $this->splitCsv($allowedSchools)
+                : null;
+
+            $created = $manager->create(is_string($name) ? $name : '', $scopeList, $schoolList);
+            $client = $created->client;
+
+            echo "Cliente M2M criado no tenant '{$cleanTenant}' ({$cleanTenant}.tag.ong.br):\n";
+            echo '  client_id:       ' . $client->clientId . "\n";
+            echo '  client_secret:   ' . $created->rawSecret . "\n";
+            echo '  name:            ' . $client->name . "\n";
+            echo '  scopes:          ' . implode(', ', $client->scopes) . "\n";
+            echo '  allowed_schools: ' . ($client->allowedSchools !== null ? implode(', ', $client->allowedSchools) : '(todas)') . "\n";
+            echo '  service_user:    ' . $client->serviceUsername . ' (id=' . $client->serviceUserId . ")\n";
+            echo "\nATENCAO: guarde o client_secret agora. Ele nao sera exibido novamente.\n";
+
             return 0;
-        }
+        });
+    }
 
-        $subcommand = (string) array_shift($args);
-        $options = $this->parseOptions($args);
+    /**
+     * Lista todos os clientes M2M cadastrados no tenant informado (nunca exibe segredos).
+     *
+     * @param string $tenant Subdomínio do tenant (<tenant>.tag.ong.br)
+     */
+    public function actionList($tenant): int
+    {
+        return $this->withTenantManager((string) $tenant, function (ApiClientManager $manager, string $cleanTenant): int {
+            $clients = $manager->list();
+            if ($clients === []) {
+                echo "Nenhum cliente M2M cadastrado no tenant '{$cleanTenant}'.\n";
+                return 0;
+            }
 
-        $tenant = $options['tenant'] ?? '';
-        if ($tenant === '') {
-            echo "Erro: informe o tenant com --tenant=<subdominio>.\n";
-            return 1;
-        }
+            echo "Clientes M2M no tenant '{$cleanTenant}' ({$cleanTenant}.tag.ong.br):\n";
+            foreach ($clients as $client) {
+                $status = $client->active ? 'ativo' : 'revogado';
+                $schools = $client->allowedSchools !== null ? implode(',', $client->allowedSchools) : '*';
+                echo sprintf(
+                    "  [%s] %s | %s | scopes=%s | schools=%s | user=%s(%d)\n",
+                    $status,
+                    $client->clientId,
+                    $client->name,
+                    implode(',', $client->scopes),
+                    $schools,
+                    $client->serviceUsername,
+                    $client->serviceUserId
+                );
+            }
 
-        try {
-            $pdo = $this->openTenantConnection($tenant);
-            $manager = new ApiClientManager(
-                new PdoApiClientRepository($pdo),
-                new PdoTransactionManager($pdo),
-                new SystemUtcClock()
+            return 0;
+        });
+    }
+
+    /**
+     * Revoga um cliente M2M e desativa seu usuário de serviço.
+     *
+     * @param string $clientId UUID do cliente M2M
+     * @param string $tenant   Subdomínio do tenant (<tenant>.tag.ong.br)
+     */
+    public function actionRevoke($clientId, $tenant): int
+    {
+        return $this->withTenantManager((string) $tenant, function (ApiClientManager $manager, string $cleanTenant) use ($clientId): int {
+            $revoked = $manager->revoke(is_string($clientId) ? $clientId : '');
+
+            echo sprintf(
+                "Cliente M2M revogado no tenant '%s': %s (%s) — usuario de servico %s (id=%d) desativado.\n",
+                $cleanTenant,
+                $revoked->clientId,
+                $revoked->name,
+                $revoked->serviceUsername,
+                $revoked->serviceUserId
             );
 
-            switch ($subcommand) {
-                case 'create':
-                    return $this->handleCreate($manager, $options, $tenant);
-                case 'list':
-                    return $this->handleList($manager, $tenant);
-                case 'revoke':
-                    return $this->handleRevoke($manager, $options, $tenant);
-                default:
-                    echo "Erro: subcomando desconhecido '{$subcommand}'.\n\n";
-                    echo $this->getHelp();
-                    return 1;
-            }
-        } catch (Throwable $exception) {
-            echo 'Erro: ' . $exception->getMessage() . "\n";
-            return 1;
-        }
+            return 0;
+        });
     }
 
     public function getHelp(): string
@@ -90,127 +144,100 @@ EOD;
     }
 
     /**
-     * @param array<string, string> $options
+     * Converte opções em kebab-case (`--allowed-schools`, `--client-id`) para o camelCase esperado pelo
+     * dispatcher nativo do `CConsoleCommand::run()` (que só casa `/^--(\w+)/`).
+     *
+     * @param array<int, mixed> $args
+     * @return array{0: string, 1: array<string, mixed>, 2: array<int, mixed>}
      */
-    private function handleCreate(ApiClientManager $manager, array $options, string $tenant): int
+    protected function resolveRequest($args)
     {
-        $name = $options['name'] ?? '';
-        $rawScopes = $options['scopes'] ?? '';
-        $rawSchools = $options['allowed-schools'] ?? null;
+        $aliases = [
+            '--allowed-schools' => '--allowedSchools',
+            '--client-id' => '--clientId',
+        ];
 
-        $scopes = $this->splitCsv($rawScopes);
-        $allowedSchools = $rawSchools !== null && trim($rawSchools) !== ''
-            ? $this->splitCsv($rawSchools)
-            : null;
+        $normalized = [];
+        foreach ($args as $arg) {
+            if (!is_string($arg)) {
+                $normalized[] = $arg;
+                continue;
+            }
 
-        $created = $manager->create($name, $scopes, $allowedSchools);
-        $client = $created->client;
-
-        echo "Cliente M2M criado no tenant '{$tenant}' ({$tenant}.tag.ong.br):\n";
-        echo '  client_id:       ' . $client->clientId . "\n";
-        echo '  client_secret:   ' . $created->rawSecret . "\n";
-        echo '  name:            ' . $client->name . "\n";
-        echo '  scopes:          ' . implode(', ', $client->scopes) . "\n";
-        echo '  allowed_schools: ' . ($client->allowedSchools !== null ? implode(', ', $client->allowedSchools) : '(todas)') . "\n";
-        echo '  service_user:    ' . $client->serviceUsername . ' (id=' . $client->serviceUserId . ")\n";
-        echo "\nATENCAO: guarde o client_secret agora. Ele nao sera exibido novamente.\n";
-
-        return 0;
-    }
-
-    private function handleList(ApiClientManager $manager, string $tenant): int
-    {
-        $clients = $manager->list();
-        if ($clients === []) {
-            echo "Nenhum cliente M2M cadastrado no tenant '{$tenant}'.\n";
-            return 0;
+            foreach ($aliases as $kebab => $camel) {
+                if ($arg === $kebab || strpos($arg, $kebab . '=') === 0) {
+                    $arg = $camel . substr($arg, strlen($kebab));
+                    break;
+                }
+            }
+            $normalized[] = $arg;
         }
 
-        echo "Clientes M2M no tenant '{$tenant}' ({$tenant}.tag.ong.br):\n";
-        foreach ($clients as $client) {
-            $status = $client->active ? 'ativo' : 'revogado';
-            $schools = $client->allowedSchools !== null ? implode(',', $client->allowedSchools) : '*';
-            echo sprintf(
-                "  [%s] %s | %s | scopes=%s | schools=%s | user=%s(%d)\n",
-                $status,
-                $client->clientId,
-                $client->name,
-                implode(',', $client->scopes),
-                $schools,
-                $client->serviceUsername,
-                $client->serviceUserId
-            );
-        }
-
-        return 0;
+        return parent::resolveRequest($normalized);
     }
 
     /**
-     * @param array<string, string> $options
+     * @param callable(ApiClientManager, string): int $callback
      */
-    private function handleRevoke(ApiClientManager $manager, array $options, string $tenant): int
+    private function withTenantManager(string $tenant, callable $callback): int
     {
-        $clientId = $options['client-id'] ?? '';
-        $revoked = $manager->revoke($clientId);
+        $connection = null;
+        try {
+            $cleanTenant = $this->validateTenant($tenant);
+            $connection = $this->openTenantConnection($cleanTenant);
+            $manager = new ApiClientManager(
+                new YiiApiClientRepository($connection),
+                new YiiTransactionManager($connection),
+                new SystemUtcClock()
+            );
 
-        echo sprintf(
-            "Cliente M2M revogado no tenant '%s': %s (%s) — usuario de servico %s (id=%d) desativado.\n",
-            $tenant,
-            $revoked->clientId,
-            $revoked->name,
-            $revoked->serviceUsername,
-            $revoked->serviceUserId
-        );
-
-        return 0;
+            return $callback($manager, $cleanTenant);
+        } catch (Throwable $exception) {
+            echo 'Erro: ' . $exception->getMessage() . "\n";
+            return 1;
+        } finally {
+            if ($connection instanceof CDbConnection && $connection->getActive()) {
+                $connection->setActive(false);
+            }
+        }
     }
 
-    private function openTenantConnection(string $tenant): PDO
+    private function validateTenant(string $tenant): string
     {
         $cleanTenant = strtolower(trim($tenant));
-        if (preg_match('/^[a-z0-9][a-z0-9_-]*$/', $cleanTenant) !== 1) {
+        if ($cleanTenant === '' || preg_match('/^[a-z0-9][a-z0-9_-]*$/', $cleanTenant) !== 1) {
             throw new InvalidArgumentException("Tenant inválido: '{$tenant}'. Use apenas letras, números, hífen ou sublinhado.");
         }
 
-        $database = $cleanTenant . '.tag.ong.br';
-        $serverPdo = new PDO("mysql:host={$this->host}", $this->username, $this->password);
-        $serverPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-        $stmt = $serverPdo->prepare('SHOW DATABASES LIKE :db');
-        $stmt->execute([':db' => $database]);
-        if ($stmt->fetchColumn() === false) {
-            throw new RuntimeException("Banco de dados do tenant não encontrado: {$database}");
-        }
-
-        $pdo = new PDO("mysql:host={$this->host};dbname={$database};charset=utf8mb4", $this->username, $this->password);
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-        return $pdo;
+        return $cleanTenant;
     }
 
-    /**
-     * @param array<int, mixed> $args
-     * @return array<string, string>
-     */
-    private function parseOptions(array $args): array
+    private function openTenantConnection(string $cleanTenant): CDbConnection
     {
-        $options = [];
-        foreach ($args as $arg) {
-            if (!is_string($arg) || strpos($arg, '--') !== 0) {
-                continue;
+        $database = $cleanTenant . '.tag.ong.br';
+
+        $serverConnection = new CDbConnection("mysql:host={$this->host};charset=utf8mb4", $this->username, $this->password);
+        $serverConnection->charset = 'utf8mb4';
+        $serverConnection->emulatePrepare = true;
+        $serverConnection->setActive(true);
+
+        try {
+            $found = $serverConnection
+                ->createCommand('SHOW DATABASES LIKE :db')
+                ->queryScalar([':db' => $database]);
+            if ($found === false) {
+                throw new RuntimeException("Banco de dados do tenant não encontrado: {$database}");
             }
-            $withoutDashes = substr($arg, 2);
-            $eqPos = strpos($withoutDashes, '=');
-            if ($eqPos === false) {
-                $options[$withoutDashes] = '1';
-                continue;
-            }
-            $key = substr($withoutDashes, 0, $eqPos);
-            $value = substr($withoutDashes, $eqPos + 1);
-            $options[$key] = $value;
+        } finally {
+            $serverConnection->setActive(false);
         }
 
-        return $options;
+        $connection = new CDbConnection("mysql:host={$this->host};dbname={$database};charset=utf8mb4", $this->username, $this->password);
+        $connection->charset = 'utf8mb4';
+        $connection->emulatePrepare = true;
+        $connection->setActive(true);
+
+        return $connection;
     }
 
     /**
