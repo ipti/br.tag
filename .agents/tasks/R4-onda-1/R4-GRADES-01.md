@@ -6,7 +6,7 @@ module: grades
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R3-FRONT-04, R2-GRADES-06]
 size: M
 risk: alto
@@ -24,6 +24,8 @@ write_scope:
   - js/enrollment/gradesRelease/**
   - js/enrollment/reportCard/**
   - tests/e2e/grades/**
+  - tests/e2e/specs/grades*.spec.ts
+  - tests/e2e/specs/__snapshots__/grades-*
   - metrics/baseline/grades.json
 read_only:
   - app/modules/grades/controllers/**
