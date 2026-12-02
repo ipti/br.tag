@@ -214,7 +214,8 @@ function toMarkdown(rows) {
   for (const partial of partials) {
     lines.push(`### \`${partial}\``, '', '| Linha | Seletor | Classificação | Evidência |', '| ---: | --- | --- | --- |');
     for (const row of rows.filter((item) => item.partial === partial)) {
-      lines.push(`| ${row.line} | \`${row.selector.replaceAll('|', String.raw`\|`)}\` | ${row.classification} | ${row.evidence} |`);
+      const selector = row.selector.replaceAll('|', String.raw`\|`); // o "|" quebraria a coluna da tabela
+      lines.push(`| ${row.line} | \`${selector}\` | ${row.classification} | ${row.evidence} |`);
     }
     lines.push('');
   }
