@@ -101,13 +101,17 @@ describe('legacy-bridge/enter-key: regra do produto (R3-FRONT-04)', () => {
         }
     });
 
-    it('vale também para um campo criado depois do carregamento (o legado só pegava os que já existiam)', () => {
+    it('vale também para um campo criado depois do carregamento (o legado também cancelava: o evento sobe por html e body)', () => {
         setBody(document, PAGE);
         const late = document.createElement('input');
         late.id = 'tardio';
         /** @type {HTMLFormElement} */ (document.getElementById('form')).appendChild(late);
+        const legacyLate = legacy.window.document.createElement('input');
+        legacyLate.id = 'tardio';
+        legacy.window.document.getElementById('form')?.appendChild(legacyLate);
 
-        expect(press(document, 'tardio')).toBe(true);
+        expect(press(legacy.window.document, 'tardio'), 'legado').toBe(true);
+        expect(press(document, 'tardio'), 'ponte').toBe(true);
     });
 
     it('shouldBlockEnter recusa alvos que não são elementos', () => {

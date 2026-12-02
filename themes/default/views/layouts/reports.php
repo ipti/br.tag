@@ -134,12 +134,8 @@ $r = $imob = 0;
 
             });
 
-            //Ao clicar ENTER não fará nada.
-            $('*').keypress(function(e) {
-                if (e.keyCode == $.ui.keyCode.ENTER) {
-                    e.preventDefault();
-                }
-            });
+            // O ENTER (cancelado só em <input> de formulário) é tratado pela ponte legada (R3-FRONT-04); a cópia
+            // que repetia aqui o `$('*').keypress` do common.js foi removida.
 
         	$(document).ready(function(){
 

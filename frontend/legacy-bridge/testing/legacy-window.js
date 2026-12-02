@@ -5,7 +5,6 @@
 // O que a página faz e o jsdom não: o jQuery 1.12.4 vem como script clássico; os plugins do Bootstrap 2 e do select2 (que
 // o `common.js` chama) entram como funções que só devolvem o conjunto; e o `event.srcElement`, que o `common.js` usa e o
 // jQuery 1.12 só copia com o jQuery Migrate (carregado pelo layout, mas não aqui), é posto de volta à mão.
-import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 import jquerySource from 'jquery/dist/jquery.js?raw';
 import commonSource from '../../../themes/default/js/common.js?raw';
@@ -18,8 +17,8 @@ import utilSource from '../../../themes/default/js/util.js?raw';
 /**
  * @typedef {object} LegacyPage
  * @property {LegacyWindow} window a janela
- * @property {(code: string) => any} run avalia o código como um script clássico (as `const` e `let` do nível raiz
- *   viram globais léxicas, como na página; o `eval` indireto da janela as prenderia ao próprio eval)
+ * @property {(code: string) => any} run avalia uma expressão na janela (por exemplo `typeof buscar`); enxerga também as
+ *   `const` e `let` do nível raiz dos scripts carregados, como um script de outra página
  * @property {() => void} close fecha a janela
  */
 
@@ -54,20 +53,42 @@ export function stubPlugins(jq, overrides = {}) {
 export async function createLegacyWindow(options = {}) {
     const { html = '', withCommon = true, plugins = {} } = options;
     const dom = new JSDOM(`<!doctype html><html><body>${html}</body></html>`, {
-        runScripts: 'outside-only',
+        // 'dangerously': os arquivos do legado entram como <script> (escopo global de verdade: as `const` e `let` do nível
+        // raiz viram globais léxicas, que o `eval` indireto da janela prenderia ao próprio eval).
+        runScripts: 'dangerously',
         url: 'http://localhost/',
         pretendToBeVisual: true,
     });
     const win = /** @type {LegacyWindow} */ (/** @type {unknown} */ (dom.window));
 
-    const context = dom.getInternalVMContext();
     /**
+     * Carrega um arquivo como `<script>` clássico da página.
+     *
+     * @param {string} code
+     * @returns {void}
+     */
+    const load = (code) => {
+        const script = win.document.createElement('script');
+        script.textContent = code;
+        win.document.body.appendChild(script);
+        // Depois de executado o <script> não faz falta (e o texto dele sujaria o HTML que os testes comparam).
+        script.remove();
+    };
+    /**
+     * Avalia uma expressão como `<script>` da página e devolve o valor (lido de um global temporário).
+     *
      * @param {string} code
      * @returns {any}
      */
-    const run = (code) => new vm.Script(code).runInContext(context);
+    const run = (code) => {
+        load(`window.__legacyResult = (${code});`);
+        const value = win.__legacyResult;
+        delete win.__legacyResult;
 
-    run(jquerySource);
+        return value;
+    };
+
+    load(jquerySource);
     const jq = win.jQuery;
     // O Migrate (1.4.1) devolve esta propriedade antiga do evento; o `common.js` lê `e.srcElement`.
     /** @type {any} */ (jq.event).props.push('srcElement');
@@ -75,9 +96,9 @@ export async function createLegacyWindow(options = {}) {
     stubPlugins(jq, plugins);
     /** @type {any} */ (jq).ui = { keyCode: { ENTER: 13 } };
 
-    run(utilSource);
+    load(utilSource);
     if (withCommon) {
-        run(commonSource);
+        load(commonSource);
     }
     await new Promise((resolve) => {
         if (win.document.readyState === 'complete') {

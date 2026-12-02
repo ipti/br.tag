@@ -1,5 +1,7 @@
-// ENTER em formulário. O `common.js` fazia `$("*").keypress(...)` e cancelava o ENTER em todo elemento que existia no
-// carregamento da página (inclusive `<textarea>`, que ficava sem quebra de linha, e botões) e em nenhum criado depois.
+// ENTER em formulário. O `common.js` fazia `$("*").keypress(...)`: o seletor liga o handler em todo elemento que existe
+// no carregamento, inclusive `html` e `body`, por onde o evento de QUALQUER elemento (também dos criados depois) passa ao
+// subir. Na prática o ENTER era cancelado em toda a página, inclusive em `<textarea>` (sem quebra de linha) e botões.
+// O `layouts/reports.php` tinha uma cópia desse bloco, removida no mesmo card.
 //
 // Regra decidida pelo produto (pergunta 6 do plano; confirmada em 2026-12-01, R3-FRONT-04), num ÚNICO listener no
 // `document`: o ENTER é cancelado só em `<input>` de texto dentro de um `<form>` (para não enviar o formulário sem
