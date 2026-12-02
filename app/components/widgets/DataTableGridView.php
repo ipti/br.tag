@@ -7,7 +7,16 @@ Yii::import('zii.widgets.grid.CGridView');
  * DataTableGridView
  *
  * Wrapper component for CGridView that automatically integrates DataTables.
- * Uses the existing init.js for DataTables initialization to maintain consistency.
+ *
+ * The behaviour of each table (action column, search placeholder, server-side paging...) travels in the
+ * `data-tag-table` attribute (a JSON object), emitted on the `div.grid-view` that wraps the table. The component that
+ * initializes the `js-tag-table` tables (`frontend/components/datatable.js`) reads that attribute instead of looking
+ * at the page URL; see the contract at the top of that file. Without the attribute the page default applies
+ * (`TFrontend::tableDefaults()`, emitted by the layout), and without that the plain default: last column holds the
+ * actions, responsive table.
+ *
+ * The attribute starts from the same route defaults the layout emits (`TFrontend::tableDefaults()`, computed by
+ * `Tag\Shared\Frontend\DataTable\TableDefaults`) and is overridden by `$tableOptions`.
  *
  * Usage:
  * ```php
@@ -15,11 +24,17 @@ Yii::import('zii.widgets.grid.CGridView');
  *     'dataProvider' => $dataProvider,
  *     'filter' => $model,  // Optional: enables CGridView filters
  *     'columns' => [...],
+ *     'tableOptions' => ['actionColumns' => [3]], // Optional: overrides the route defaults
  * ]);
  * ```
  */
 class DataTableGridView extends CGridView
 {
+    /**
+     * Attribute that carries the table contract.
+     */
+    public const TABLE_ATTRIBUTE = 'data-tag-table';
+
     /**
      * @var bool Whether to enable DataTables (default: true)
      */
@@ -31,13 +46,20 @@ class DataTableGridView extends CGridView
     public $htmlOptions = [];
 
     /**
+     * @var array<string, mixed> Table contract (`data-tag-table`) overrides, merged over the route defaults.
+     *                           Keys: actionColumns, nonOrderableColumns, searchPlaceholder, serverSide, ajax,
+     *                           ordering, filterRow, assets.
+     */
+    public $tableOptions = [];
+
+    /**
      * Initialize the widget
      */
     public function init()
     {
         // Set default CSS classes for DataTables
         if ($this->enableDataTable) {
-            // Use js-tag-table class to trigger init.js initialization
+            // js-tag-table class marks the tables the DataTables initializer picks up
             $defaultClasses = 'js-tag-table tag-table-primary table table-condensed table-striped table-hover table-primary table-vertical-center checkboxs';
 
             if (!isset($this->htmlOptions['width'])) {
@@ -54,6 +76,12 @@ class DataTableGridView extends CGridView
                     // Append our classes if js-tag-table is not present
                     $this->itemsCssClass = trim($this->itemsCssClass . ' ' . $defaultClasses);
                 }
+            }
+
+            // The table contract goes on the wrapper (CGridView only lets the table carry a class)
+            if (!isset($this->htmlOptions[self::TABLE_ATTRIBUTE])) {
+                // (object): without options the JSON is `{}` (an object), not `[]`, which the component refuses
+                $this->htmlOptions[self::TABLE_ATTRIBUTE] = CJSON::encode((object) $this->buildTableSpec());
             }
 
             // Set afterAjaxUpdate to re-initialize DataTables after AJAX updates
@@ -85,11 +113,29 @@ class DataTableGridView extends CGridView
 
     /**
      * Run the widget
-     * No need to register custom scripts - init.js handles everything
+     * No need to register custom scripts - the DataTables initializer handles every `js-tag-table` table
      */
     public function run()
     {
         parent::run();
-        // init.js will automatically initialize DataTables for tables with js-tag-table class
+    }
+
+    /**
+     * Build the `data-tag-table` contract: the route defaults with the theme images, and `$tableOptions` on top.
+     *
+     * @return array<string, mixed>
+     */
+    protected function buildTableSpec(): array
+    {
+        $spec = TFrontend::tableDefaults();
+
+        $overrides = $this->tableOptions;
+        if (isset($overrides['assets']) && is_array($overrides['assets'])) {
+            $currentAssets = isset($spec['assets']) && is_array($spec['assets']) ? $spec['assets'] : [];
+            $spec['assets'] = array_replace($currentAssets, $overrides['assets']);
+            unset($overrides['assets']);
+        }
+
+        return array_replace($spec, $overrides);
     }
 }

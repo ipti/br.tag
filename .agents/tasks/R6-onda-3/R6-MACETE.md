@@ -51,7 +51,7 @@ acceptance:
 - **Premissa conferida:** os 3 services de gravação (`MaceteLessonPlanService`, `...TemplateService`, `...LessonRecordService`) recebem dependências no construtor (opcionais, com `?? new ...`) e gerenciam a própria transação (`beginTransaction` ≈L17, `commit`, `rollBack` ≈L50 a ≈L71). Os outros 4 não têm construtor.
 - Os services ainda chamam `Yii::app()->db` e os ActiveRecords diretamente (7 `createCommand`: `MaceteInstructionalDaysService` ≈L127, `MaceteLessonPlanService` ≈L81, ≈L97, ≈L120, ≈L136 e `MaceteLessonPlanTemplateService` ≈L88, ≈L102). Isso viola a regra do anel de `app/src` (`Domain`/`Application` sem `Yii::app()` nem ActiveRecord), então a mudança é separar a regra da persistência.
 - `MaceteAccessService` (escopo de escola, ano e professor) é a base do `UserContext` do plano (seção 11).
-- Ainda há `?r=` em views: `lessonsplan/index.php` ≈L257 e ≈L330. Em `resources/`, 7 `?r=` literais existiam antes do R3-MACETE-01. **confirmar:** o que sobrou depois dele.
+- Depois do R3-MACETE-01, o módulo não tem mais `?r=` literal (nem em view nem em JS), `window.Macete`, `MaceteFormConfig` nem `resources/` publicado; o JS está em `frontend/pages/macete/` e a catraca do módulo está em zero nessas métricas. As views ainda usam `MaceteRoutes` nas views (rotas geradas).
 - Models (14): `MaceteLessonPlan`, `MaceteLessonPlanTemplate`, `MaceteLessonRecord`, `MaceteLessonMaterial` e as tabelas de apoio de seções, etapas, habilidades e recursos.
 
 ## Objetivo
@@ -71,8 +71,8 @@ Os services do MACETE viram classes de `app/src/Macete` sem Yii no domínio e na
    - [ ] Mover `MaceteAccessService` para `Shared/Auth` (`UserContext`) com card de contrato, se a fundação ainda não o tiver feito.
    - [ ] Manter `MaceteRichTextSanitizer` como serviço puro, com teste dos casos de XSS.
 5. **API:** nenhuma prevista. **confirmar:** se o app mobile precisa do plano e do registro de aula.
-6. **JS:** o R3-MACETE-01 já migrou. Aqui só restam os `?r=` das views (`lessonsplan/index.php`) e os 3 `<script>` inline, que passam para `frontend/pages/macete/` com `jsonScript`.
-7. **CSS:** `sass/scss/pages/_macete.scss`, mover o `style=` e trocar os 8 usos de Bootstrap 2.
+6. **JS:** feito no R3-MACETE-01 (`frontend/pages/macete/`). Aqui não resta migração; só manter a catraca em zero. Os dois `<script type="text/template">` das linhas de Ano/Série (`lessonsplan/_form.php` e `templates/_form.php`) ficam: são dados, não código.
+7. **CSS:** `sass/scss/pages/_macete.scss`, mover o `style=` e trocar os 8 usos de Bootstrap 2. Duas regras hoje aplicadas por `.css()` no JS (`display: flex; align-items: center` nos cartões de `lesson-record-days.js` e `cursor: pointer` nas linhas de `lesson-plan-index.js`) viram classe aqui, para o CSP do R8-FRONT-03.
 
 ## Fora de escopo
 - Novas funcionalidades do MACETE ou mudança de metodologia.

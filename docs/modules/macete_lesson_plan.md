@@ -99,9 +99,6 @@ app/modules/macete/
     MaceteLessonPlanService.php
     MaceteLessonRecordService.php
     MaceteAbilityService.php
-  resources/
-    lesson-plan.js
-    lesson-record.js
   views/
     lessonPlan/
       index.php
@@ -116,7 +113,7 @@ app/modules/macete/
       _form.php
 ```
 
-O modulo deve seguir o padrao de assets publicados usado por `courseplan` e `aeerecord`, com `baseScriptUrl` apontando para `resources/`.
+O JS do modulo fica em `frontend/pages/macete/` (empacotado pelo Vite e carregado pelas views com `TFrontend::registerEntry`), nao em `resources/` publicado (R3-MACETE-01).
 
 ## Banco de dados proposto
 
