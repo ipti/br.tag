@@ -17,8 +17,10 @@ write_scope:
   - app/src/Grades/**
   - app/modules/api/controllers/v1/ClassroomGradesController.php
   - app/modules/api/openapi/v1.yaml
+  - app/config/api.php
   - tests/Unit/Grades/**
   - tests/Integration/Grades/**
+  - tests/Integration/Api/ApiConfigTest.php
   - tests/Api/Grades/**
 read_only:
   - app/modules/grades/controllers/DefaultController.php
@@ -28,7 +30,6 @@ read_only:
 forbidden:
   - composer.json
   - app/config/main.php
-  - app/config/api.php
   - app/models/**
 acceptance:
   - "composer lint"

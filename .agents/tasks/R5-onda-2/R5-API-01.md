@@ -17,8 +17,10 @@ write_scope:
   - app/src/ClassDiary/**
   - app/modules/api/controllers/v1/ClassroomFrequencyController.php
   - app/modules/api/openapi/v1.yaml
+  - app/config/api.php
   - tests/Unit/ClassDiary/**
   - tests/Integration/ClassDiary/**
+  - tests/Integration/Api/ApiConfigTest.php
   - tests/Api/Frequency/**
 read_only:
   - app/modules/classdiary/**
@@ -26,7 +28,6 @@ read_only:
 forbidden:
   - composer.json
   - app/config/main.php
-  - app/config/api.php
   - app/models/**
 acceptance:
   - "composer lint"
@@ -58,7 +59,7 @@ Dois endpoints, `GET` e `PUT` de frequência de uma turma, sobre os services do 
 2. **Autorização por turma.** Um `ClassroomAccessPolicy` (em `app/src/ClassDiary/Domain` ou no contexto `Classroom` do R4-API-02):
    - professor: a turma precisa estar entre as dele no ano do token (mesma consulta do `GET /me/classrooms`);
    - demais perfis: a turma precisa ser da escola do token.
-3. **Escopo:** exija o escopo de pessoa para frequência (o nome vem do R3-API-04; confirmar). Papéis vêm do `authManager` na hora.
+3. **Escopo e rotas:** exija o escopo de pessoa (o nome é fixado pelo R4-API-01, não pelo R3-API-04, que só trata M2M) com `ApiController::requireScope()`. Papéis vêm do `authManager` na hora. Registre as rotas de frequência em `app/config/api.php` (`useStrictParsing`: sem regra a rota dá 404) e atualize `tests/Integration/Api/ApiConfigTest.php`; é arquivo com dono, então passa pelo coordenador.
 4. **Controller v1 magro:** `Input::fromArray()`, service, resposta. `AccessDenied` e o bloqueio viram 403 pelo `ExceptionMapper`; nada de `Yii::app()->end()`.
 5. **Idempotência:** lançar a mesma falta duas vezes não duplica registro em `class_faults`, e remover uma falta inexistente não falha.
 6. **Testes:**

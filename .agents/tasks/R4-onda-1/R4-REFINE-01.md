@@ -42,7 +42,7 @@ acceptance:
 ## Contexto
 Os épicos da onda 1 nasceram como `rascunho` ([R4-CLASSDIARY](R4-CLASSDIARY.md), [R4-STUDENT](R4-STUDENT.md) e [R4-CLASSROOM](R4-CLASSROOM.md)) com o inventário de 2026-11-27 do README. Até a onda começar, o código terá mudado: o R2 e o R3 mexem em `grades`, `foods` e na infraestrutura, e o próprio `classdiary` já ganhou o `EntryLockController` na branch de bloqueio de lançamentos.
 
-O plano (seção 8.3) manda gerar os cards de cada onda a partir de `scripts/inventory-actions.php` (card R1-AGT-03). O script emite um JSON por controller/action com superglobais, SQL cru, saída JSON, linhas de código e controle de acesso. Na data deste card o arquivo **ainda não existe** em `scripts/` (só há `generate-routes.php`); confirmar que o R1-AGT-03 o entregou.
+O plano (seção 8.3) manda gerar os cards de cada onda a partir de `scripts/inventory-actions.php` (card R1-AGT-03). O script emite um JSON por controller/action com superglobais, SQL cru, saída JSON, linhas de código e controle de acesso. O R1-AGT-03 está concluído e `scripts/inventory-actions.php` já existe; falta só rodá-lo nos três módulos (passo 1).
 
 O R3-FRONT-04 (ponte legada) é pré-requisito porque os cards de JS dos épicos pressupõem `frontend/pages/<módulo>/`, `onPage`/`registerEntry` e a ponte que substitui `common.js` e `util.js`.
 
