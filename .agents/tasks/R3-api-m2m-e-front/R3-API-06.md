@@ -6,7 +6,7 @@ module: foods
 type: api
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R3-API-05]
 size: P
 risk: medio
