@@ -22,9 +22,9 @@ produção antes da conclusão das etapas 1 a 3.
   validações de compatibilidade entre plano, turma, etapa e data da aula.
 - O plano agora registra uma lista de pares etapa–componente curricular; cada
   componente é carregado conforme a etapa selecionada.
-- Os campos narrativos pedagógicos usam Quill 2.0.3 localmente, com
-  formatação segura e fallback em `textarea` quando JavaScript estiver
-  indisponível.
+- Os campos narrativos pedagógicos usam Quill 2.0.2 (pacote npm, empacotado
+  pelo Vite), com formatação segura e fallback em `textarea` quando JavaScript
+  estiver indisponível.
 - Permanecem pendentes as decisões funcionais da etapa 0, a revisão visual da
   etapa 4 e os testes automatizados da etapa 5.
 
@@ -201,10 +201,12 @@ Escopo ativo:
 
 Comportamento:
 
-1. O Quill 2.0.3 é distribuído localmente em `themes/default/js/quill.min.js`,
-   com o tema Snow em `themes/default/css/quill.snow.css`. A barra oferece
-   negrito, itálico, listas com marcadores, listas numeradas, link e limpeza de
-   formatação.
+1. O Quill 2.0.2 vem do npm e é empacotado pelo Vite em
+   `frontend/pages/macete/shared/rich-text.js`, com o tema Snow
+   (`quill/dist/quill.snow.css`, carregado pelo `TFrontend::registerEntry`). A
+   barra oferece negrito, itálico, listas com marcadores, listas numeradas,
+   link e limpeza de formatação. O JS do módulo fica em `frontend/pages/macete/`
+   (R3-MACETE-01); `app/modules/macete/resources/` não existe mais.
 2. A colagem usa texto simples; imagens, tabelas, anexos, estilos e HTML livre
    não são aceitos nesta versão.
 3. Sem JavaScript, o campo permanece como `textarea` e pode ser preenchido e
