@@ -3,20 +3,31 @@
 // Tipos dos plugins do jQuery que o TAG usa e que não vêm no @types/jquery. É um arquivo de declaração global:
 // quem escreve `$(el).select2(...)` em frontend/ passa a ter o método tipado, e um erro de digitação falha o `typecheck`.
 //
-// As versões em uso (plano, seção 7): select2 3.4.5 (API por string, não a 4.x), jquery.mask, DataTables 1.10 e os
-// plugins de modal, tooltip e collapse do Bootstrap 2. Os tipos descrevem só o que o código do TAG chama; acrescente
+// As versões em uso (plano, seção 7): select2 3.4.5 (API por string, não a 4.x), jquery.mask, bootstrap-datepicker
+// 1.6, DataTables (o `themes/default/js/datatables.min.js` é a 1.13.2, não a 1.10 que o plano cita) e os plugins de
+// modal, tooltip e collapse do Bootstrap 2. Os tipos descrevem só o que o código do TAG chama; acrescente
 // aqui quando uma página nova precisar de mais.
 
-/** Opções do select2 3.x que o TAG usa. */
+/**
+ * Opções do select2 que o TAG usa. As de seleção máxima têm o nome da 3.x (`maximumSelectionSize`) e o da 4.x
+ * (`maximumSelectionLength`); `frontend/components/select2.js` escolhe o certo pela versão do plugin.
+ */
 interface Select2Options {
     placeholder?: string;
     allowClear?: boolean;
     width?: string;
     minimumInputLength?: number;
+    minimumResultsForSearch?: number;
+    maximumSelectionSize?: number;
+    maximumSelectionLength?: number;
+    dropdownCssClass?: string;
     multiple?: boolean;
     data?: Array<{ id: string | number; text: string }>;
     formatNoMatches?: (term: string) => string;
 }
+
+/** Máscara dinâmica do jquery.mask: recebe o valor digitado e devolve a máscara a aplicar. */
+type MaskFunction = (value: string, event?: Event, field?: JQuery, options?: MaskOptions) => string;
 
 /** Opções do jquery.mask. */
 interface MaskOptions {
@@ -26,9 +37,51 @@ interface MaskOptions {
     selectOnFocus?: boolean;
     translation?: Record<string, { pattern: RegExp; optional?: boolean; recursive?: boolean } | null>;
     onChange?: (value: string) => void;
+    onKeyPress?: (value: string, event: Event, field: JQuery, options: MaskOptions) => void;
 }
 
-/** Opções do DataTables 1.10 que o TAG usa. */
+/** Opções do bootstrap-datepicker (1.6.x, exposto como `$.fn.bsDatepicker`) que o TAG usa. */
+interface BsDatepickerOptions {
+    language?: string;
+    format?: string;
+    autoclose?: boolean;
+    todayHighlight?: boolean;
+    allowInputToggle?: boolean;
+    disableTouchKeyboard?: boolean;
+    keyboardNavigation?: boolean;
+    orientation?: string;
+    clearBtn?: boolean;
+    maxViewMode?: number;
+    startDate?: string | Date;
+    endDate?: string | Date;
+    container?: string | Element;
+}
+
+/** O que o DataTables manda ao servidor no modo `serverSide`. Só os campos que o TAG lê. */
+interface DataTablesRequest {
+    draw: number;
+    start: number;
+    length: number;
+    order: unknown;
+    columns: unknown;
+    search: unknown;
+    [key: string]: unknown;
+}
+
+/** Estado interno de uma tabela do DataTables. `clearCache` é o que o `clearPipeline()` liga. */
+interface DataTablesSettings {
+    clearCache?: boolean;
+    [key: string]: unknown;
+}
+
+/** Opção `ajax` em forma de função (o `pipeline` devolve uma). */
+type DataTablesAjaxFunction = (
+    request: DataTablesRequest,
+    drawCallback: (json: unknown) => void,
+    settings: DataTablesSettings,
+) => unknown;
+
+/** Opções do DataTables (1.13 em uso, API compatível com a 1.10) que o TAG usa. */
 interface DataTablesOptions {
     language?: Record<string, unknown>;
     paging?: boolean;
@@ -38,6 +91,11 @@ interface DataTablesOptions {
     pageLength?: number;
     columnDefs?: Array<Record<string, unknown>>;
     destroy?: boolean;
+    serverSide?: boolean;
+    responsive?: boolean;
+    select?: boolean | { items?: string; style?: string };
+    ajax?: string | DataTablesAjaxFunction;
+    orderCellsTop?: boolean;
 }
 
 /** API do DataTables devolvida por `.DataTable()` (maiúsculo). Só o que o TAG chama. */
@@ -47,6 +105,20 @@ interface DataTablesApi {
     clear(): DataTablesApi;
     search(value: string): DataTablesApi;
     rows(selector?: unknown): { data(): unknown; remove(): DataTablesApi };
+    /** Existe depois de `registerClearPipeline()` (frontend/components/datatable.js). */
+    clearPipeline?(): DataTablesApi;
+}
+
+/** `$.fn.dataTable`: o plugin (minúsculo, devolve o jQuery) e o que ele pendura em si. */
+interface DataTablesFunction {
+    (options?: DataTablesOptions): JQuery;
+    version: string;
+    Api: {
+        register(
+            name: string,
+            handler: (this: { iterator(type: string, fn: (settings: DataTablesSettings) => void): unknown }) => unknown,
+        ): void;
+    };
 }
 
 /** Comandos do modal, do tooltip e do collapse do Bootstrap 2. */
@@ -60,11 +132,14 @@ interface JQuery<TElement = HTMLElement> {
     select2(command: 'data'): unknown;
     select2(command: 'open' | 'close' | 'destroy' | 'enable' | 'disable'): this;
 
-    mask(mask: string, options?: MaskOptions): this;
+    mask(mask: string | MaskFunction, options?: MaskOptions): this;
     unmask(): this;
 
-    /** DataTables antigo (minúsculo): devolve o jQuery. */
-    dataTable(options?: DataTablesOptions): this;
+    /** bootstrap-datepicker (o `$.fn.datepicker` do jQuery UI fica livre: R2-FRONT-05). */
+    bsDatepicker(options?: BsDatepickerOptions): this;
+
+    /** DataTables antigo (minúsculo): devolve o jQuery; também carrega `Api` e `version`. */
+    dataTable: DataTablesFunction;
     /** DataTables novo (maiúsculo): devolve a API. */
     DataTable(options?: DataTablesOptions): DataTablesApi;
 
