@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tag\Shared\Auth\RateLimit;
 
 use function array_reverse;
+use function ctype_digit;
 use function explode;
 use function filter_var;
 use function inet_pton;
@@ -141,7 +142,12 @@ final class ClientIpResolver
         }
 
         $maxBits = strlen($ipBin) * 8;
-        $prefix = (int) trim($prefixRaw);
+        $prefixStr = trim($prefixRaw);
+        if (!ctype_digit($prefixStr)) {
+            return false;
+        }
+
+        $prefix = (int) $prefixStr;
         if ($prefix < 0 || $prefix > $maxBits) {
             return false;
         }

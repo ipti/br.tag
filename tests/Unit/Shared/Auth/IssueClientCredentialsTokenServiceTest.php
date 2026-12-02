@@ -161,10 +161,24 @@ final class IssueClientCredentialsTokenServiceTest extends TestCase
             serviceUserActive: true,
         );
 
+        $inactiveServiceUserClient = new ApiClientCredentials(
+            id: 3,
+            clientId: 'inactive-user-client',
+            name: 'Usuario Servico Inativo',
+            secretHash: password_hash($secret, PASSWORD_BCRYPT, ['cost' => 10]),
+            scopes: ['foods.requests:write'],
+            allowedSchools: null,
+            serviceUserId: 12,
+            serviceUsername: 'api-client-3',
+            active: true,
+            serviceUserActive: false,
+        );
+
         $state = [
             'clients' => [
                 'active-client' => $activeClient,
                 'inactive-client' => $inactiveClient,
+                'inactive-user-client' => $inactiveServiceUserClient,
             ],
             'touched' => [],
             'logs' => [],
@@ -177,6 +191,13 @@ final class IssueClientCredentialsTokenServiceTest extends TestCase
         ));
         self::assertSame(401, $inactiveErr->statusCode);
         self::assertSame('invalid_client', $inactiveErr->oauthError);
+
+        $inactiveUserErr = $this->captureOAuthError(fn () => $service->handle(
+            new IssueClientCredentialsTokenInput('Basic ' . base64_encode('inactive-user-client:' . $secret), 'client_credentials', null, '203.0.113.4', 'demo.tag.ong.br', 'DEMO'),
+            $this->machineActor(),
+        ));
+        self::assertSame(401, $inactiveUserErr->statusCode);
+        self::assertSame('invalid_client', $inactiveUserErr->oauthError);
 
         $missingGrantErr = $this->captureOAuthError(fn () => $service->handle(
             new IssueClientCredentialsTokenInput('Basic ' . base64_encode('active-client:' . $secret), null, null, '203.0.113.6', 'demo.tag.ong.br', 'DEMO'),

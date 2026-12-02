@@ -18,10 +18,14 @@ use Yii;
 
 use function ctype_digit;
 use function is_array;
+use function str_starts_with;
 use function substr;
 
 /**
  * Resolve `Claims` validadas de um JWT em `AuthenticatedPrincipal` consultando `api_client`/`users` no Yii.
+ *
+ * Mantém postura fail-closed para `hardfoot`: clientes M2M recebem `hardfoot: true`, e usuários só recebem
+ * `hardfoot: false` quando possuem explicitamente um dos papéis irrestritos do `UserIdentity`.
  */
 final class YiiPrincipalResolver implements PrincipalResolver
 {
@@ -45,6 +49,10 @@ final class YiiPrincipalResolver implements PrincipalResolver
 
     private function resolveClient(Claims $claims): ?AuthenticatedPrincipal
     {
+        if (!str_starts_with($claims->subject, 'client:')) {
+            return null;
+        }
+
         $clientId = substr($claims->subject, 7);
         $credentials = $this->clients->findCredentialsByClientId($clientId);
         if ($credentials === null || !$credentials->active || !$credentials->serviceUserActive) {
@@ -59,12 +67,16 @@ final class YiiPrincipalResolver implements PrincipalResolver
                 name: $credentials->name,
             ),
             usersSchools: [],
-            hardfoot: false,
+            hardfoot: true,
         );
     }
 
     private function resolveUser(Claims $claims): ?AuthenticatedPrincipal
     {
+        if (!str_starts_with($claims->subject, 'user:')) {
+            return null;
+        }
+
         $rawId = substr($claims->subject, 5);
         if (!ctype_digit($rawId)) {
             return null;
@@ -107,8 +119,21 @@ final class YiiPrincipalResolver implements PrincipalResolver
                 name: SqlRowMapper::asString($row['name'] ?? null),
             ),
             usersSchools: $schools,
-            hardfoot: false,
+            hardfoot: !$this->hasUnrestrictedRole($db, $userId),
         );
+    }
+
+    private function hasUnrestrictedRole(CDbConnection $db, int $userId): bool
+    {
+        $found = $db
+            ->createCommand(
+                'SELECT 1 FROM auth_assignment '
+                . "WHERE userid = :uid AND itemname IN ('admin', 'nutritionist', 'reader', 'guardian', 'superuser') "
+                . 'LIMIT 1',
+            )
+            ->queryScalar([':uid' => (string) $userId]);
+
+        return $found !== false;
     }
 
     private function db(): CDbConnection

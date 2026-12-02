@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tag\Tests\Api;
 
 use CDbConnection;
+use DateTimeImmutable;
+use DateTimeZone;
 use GuzzleHttp\Client;
 use Lcobucci\JWT\Encoding\JoseEncoder;
 use Lcobucci\JWT\Token\Parser;
@@ -17,6 +19,8 @@ use Psr\Http\Message\ResponseInterface;
 use Tag\Shared\Auth\ApiClient\ApiClientManager;
 use Tag\Shared\Auth\ApiClient\CreatedApiClient;
 use Tag\Shared\Auth\ApiClient\Infrastructure\Yii\YiiApiClientRepository;
+use Tag\Shared\Auth\Claims;
+use Tag\Shared\Auth\Infrastructure\Yii\YiiPrincipalResolver;
 use Tag\Shared\Auth\Jwt\JwtVerifier;
 use Tag\Shared\Auth\SubjectKind;
 use Tag\Shared\Auth\SystemUtcClock;
@@ -26,10 +30,11 @@ use Yii;
 use function base64_encode;
 use function dirname;
 use function file_get_contents;
+use function hash;
+use function intdiv;
 use function is_array;
 use function is_string;
 use function json_decode;
-use function sleep;
 use function sprintf;
 use function time;
 
@@ -124,9 +129,16 @@ final class OauthTokenContractTest extends TestCase
         self::assertInstanceOf(Plain::class, $parsed);
         $iat = $parsed->claims()->get('iat');
         $exp = $parsed->claims()->get('exp');
-        self::assertInstanceOf(\DateTimeImmutable::class, $iat);
-        self::assertInstanceOf(\DateTimeImmutable::class, $exp);
+        self::assertInstanceOf(DateTimeImmutable::class, $iat);
+        self::assertInstanceOf(DateTimeImmutable::class, $exp);
         self::assertSame(900, $exp->getTimestamp() - $iat->getTimestamp());
+
+        // Confirma postura fail-closed do `YiiPrincipalResolver` (`hardfoot: true` para cliente M2M).
+        $resolvedPrincipal = (new YiiPrincipalResolver($this->db()))->resolve(
+            new Claims('client:' . $created->client->clientId, SubjectKind::Client, ['foods.requests:write']),
+        );
+        self::assertNotNull($resolvedPrincipal);
+        self::assertTrue($resolvedPrincipal->hardfoot);
         self::assertFalse($parsed->claims()->has('roles'));
         self::assertFalse($parsed->claims()->has('school'));
         self::assertFalse($parsed->claims()->has('year'));
@@ -286,19 +298,33 @@ final class OauthTokenContractTest extends TestCase
         self::assertStringContainsString('application/problem+json', $getResponse->getHeaderLine('Content-Type'));
     }
 
-    public function testEleventhAttemptWithinSameMinuteReturns429WithRetryAfter(): void
+    public function testEleventhAttemptWithinSameMinuteReturns429WithRetryAfterAndPrunesOldWindows(): void
     {
-        // Garante que as 11 requisições caibam dentro da mesma janela fixa de 60 s do relógio UTC.
-        $remainingInWindow = 60 - (time() % 60);
-        if ($remainingInWindow < 12) {
-            sleep($remainingInWindow + 1);
-        }
-
         $op = new OperationAddress('/oauth/token', 'post');
         $ip = self::nextTestIp();
         $auth = self::basicHeader('rate-limit-client-id', 'segredo-invalido');
 
-        for ($i = 1; $i <= 10; $i++) {
+        // Insere registro com > 1 dia para provar que a limpeza automática em `api_auth_attempt` realmente roda no MySQL.
+        $staleBucket = hash('sha256', 'stale-window-probe');
+        $staleTime = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-2 days')->format('Y-m-d H:i:s');
+        $this->db()->createCommand()->insert('api_auth_attempt', [
+            'bucket' => $staleBucket,
+            'window_start' => $staleTime,
+            'attempts' => 5,
+        ]);
+
+        $windowBefore = intdiv(time(), 60);
+        $rateLimitedResponse = null;
+        $attemptsInCurrentWindow = 0;
+
+        // Sem `sleep()`: se o relógio virar o minuto no meio da rajada, continua na nova janela até atingir 429.
+        for ($i = 1; $i <= 22; $i++) {
+            $nowWindow = intdiv(time(), 60);
+            if ($nowWindow !== $windowBefore) {
+                $windowBefore = $nowWindow;
+                $attemptsInCurrentWindow = 0;
+            }
+
             $res = $this->sendAndValidate('POST', '/api/v1/oauth/token', $op, [
                 'headers' => [
                     'Authorization' => $auth,
@@ -306,22 +332,30 @@ final class OauthTokenContractTest extends TestCase
                 ],
                 'form_params' => ['grant_type' => 'client_credentials'],
             ]);
-            self::assertSame(401, $res->getStatusCode(), "Tentativa {$i} deveria responder 401.");
+            ++$attemptsInCurrentWindow;
+
+            if ($i === 1) {
+                $staleLeft = (int) $this->db()
+                    ->createCommand('SELECT COUNT(*) FROM api_auth_attempt WHERE bucket = :b')
+                    ->queryScalar([':b' => $staleBucket]);
+                self::assertSame(0, $staleLeft, 'Registros com mais de 1 dia devem ser removidos automaticamente.');
+            }
+
+            if ($res->getStatusCode() === 429) {
+                $rateLimitedResponse = $res;
+                break;
+            }
+
+            self::assertSame(401, $res->getStatusCode(), "Tentativa {$attemptsInCurrentWindow} da janela deveria responder 401.");
+            self::assertLessThanOrEqual(10, $attemptsInCurrentWindow, 'A 11ª tentativa dentro da mesma janela de 60 s deveria devolver 429.');
         }
 
-        $eleventh = $this->sendAndValidate('POST', '/api/v1/oauth/token', $op, [
-            'headers' => [
-                'Authorization' => $auth,
-                'X-Forwarded-For' => $ip,
-            ],
-            'form_params' => ['grant_type' => 'client_credentials'],
-        ]);
-
-        self::assertSame(429, $eleventh->getStatusCode());
-        self::assertSame('rate_limit_exceeded', self::decodeJson($eleventh)['error'] ?? null);
-        self::assertGreaterThanOrEqual(1, (int) $eleventh->getHeaderLine('Retry-After'));
-        self::assertLessThanOrEqual(60, (int) $eleventh->getHeaderLine('Retry-After'));
-        self::assertSame('no-store', $eleventh->getHeaderLine('Cache-Control'));
+        self::assertNotNull($rateLimitedResponse, 'Deveria receber 429 na 11ª tentativa dentro da mesma janela.');
+        self::assertSame(11, $attemptsInCurrentWindow);
+        self::assertSame('rate_limit_exceeded', self::decodeJson($rateLimitedResponse)['error'] ?? null);
+        self::assertGreaterThanOrEqual(1, (int) $rateLimitedResponse->getHeaderLine('Retry-After'));
+        self::assertLessThanOrEqual(60, (int) $rateLimitedResponse->getHeaderLine('Retry-After'));
+        self::assertSame('no-store', $rateLimitedResponse->getHeaderLine('Cache-Control'));
     }
 
     public function testNginxConfigProtectsOauthTokenRouteWithLimitReqAndRealIp(): void
@@ -330,7 +364,7 @@ final class OauthTokenContractTest extends TestCase
         self::assertIsString($nginx);
 
         self::assertStringContainsString('limit_req_zone $binary_remote_addr zone=api_oauth_token:10m rate=30r/m;', $nginx);
-        self::assertStringContainsString('location = /api/v1/oauth/token', $nginx);
+        self::assertStringContainsString('location ~* ^/api/v1/oauth/token/?$', $nginx);
         self::assertStringContainsString('limit_req zone=api_oauth_token burst=10 nodelay;', $nginx);
         self::assertStringContainsString('limit_req_status 429;', $nginx);
         self::assertStringContainsString('set_real_ip_from 10.0.0.0/8;', $nginx);

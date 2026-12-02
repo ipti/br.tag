@@ -44,4 +44,13 @@ final class ClientIpResolverTest extends TestCase
         self::assertSame('0.0.0.0', $resolver->resolve('not-an-ip', '203.0.113.8'));
         self::assertSame('127.0.0.1', $resolver->resolve('127.0.0.1', 'invalid-ip'));
     }
+
+    public function testFailsClosedOnMalformedCidrPrefixes(): void
+    {
+        $resolver = ClientIpResolver::fromEnv('10.0.0.0/abc, 10.0.0.0/, 10.0.0.0/-1, 10.0.0.0/33');
+
+        // Nenhum CIDR malformado pode virar `/0` e confiar em X-Forwarded-For de IP público.
+        self::assertSame('198.51.100.77', $resolver->resolve('198.51.100.77', '203.0.113.9'));
+        self::assertSame('10.0.0.5', $resolver->resolve('10.0.0.5', '203.0.113.9'));
+    }
 }

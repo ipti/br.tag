@@ -132,5 +132,11 @@ composer analyse
 - `composer test:api` (`phpunit -c tests/Api/phpunit.xml`) → `OK (5 tests, 162 assertions)`.
 - `git grep -n -E 'Yii::app\(\)->end|\becho\b|\bexit\b' -- app/modules/api` → 0 ocorrências em código.
 
+### Pendências / riscos
+- **Pré-requisitos de deploy:** configurar `JWT_KEYS` (>= 32 bytes por `kid`), `JWT_ACTIVE_KID`, `API_CORS_ORIGINS` e (se houver proxy reverso fora das faixas RFC 1918) `API_TRUSTED_PROXIES` em homologação e produção, além de reconstruir a imagem com `docker/nginx/default.conf` atualizado.
+- **Política de `hardfoot` na API:** `YiiPrincipalResolver` mantém postura fail-closed (`hardfoot: true` para clientes M2M e para usuários sem papel irrestrito em `auth_assignment`); em `R3-API-05` a autorização por escola de clientes M2M usará `api_client.allowed_schools` explicitamente.
+- **ContainerFactory (próximo card):** `OauthController::actionToken()` instancia `IssueClientCredentialsTokenService` diretamente por estar fora do `write_scope` tocar `ContainerFactory.php`; um card futuro pode registrar os bindings de `Auth` no container PHP-DI.
+- **Qualidade de `tests/Api`:** incluir `tests/Api` em `.php-cs-fixer.src.php` (atualmente fora de `write_scope`) caso deseje formatação automática dedicada à nova suíte no CI.
+
 ### Rollback
 - Reverter o PR remove as rotas de `/api/v1/oauth/token`, o `OauthController`, o `limit_req` do nginx e os passos de CI; nenhuma tabela ou rota web existente é alterada.

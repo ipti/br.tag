@@ -58,15 +58,16 @@ final class AuthRateLimiter
             $this->repository->pruneOlderThan($now->modify('-' . self::RETENTION_SECONDS . ' seconds'));
         }
 
+        // Checa o limite de IP antes de gravar bucket `ip-client`, impedindo flood de linhas com `client_id` aleatório.
+        if ($ipAttempts > $this->ipLimitPerMinute) {
+            return new RateLimitDecision(false, $retryAfter, $ipAttempts, $this->ipLimitPerMinute);
+        }
+
         $cleanClientId = $clientId !== null ? trim($clientId) : '';
         $clientAttempts = 0;
         if ($cleanClientId !== '') {
             $clientBucket = hash('sha256', 'ip-client:' . $normalizedIp . ':' . $cleanClientId);
             $clientAttempts = $this->repository->incrementBucket($clientBucket, $windowStart);
-        }
-
-        if ($ipAttempts > $this->ipLimitPerMinute) {
-            return new RateLimitDecision(false, $retryAfter, $ipAttempts, $this->ipLimitPerMinute);
         }
 
         if ($cleanClientId !== '' && $clientAttempts > $this->clientLimitPerMinute) {

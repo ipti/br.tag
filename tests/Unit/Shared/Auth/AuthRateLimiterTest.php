@@ -9,6 +9,8 @@ use PHPUnit\Framework\TestCase;
 use Tag\Shared\Auth\RateLimit\AuthAttemptRepository;
 use Tag\Shared\Auth\RateLimit\AuthRateLimiter;
 
+use function count;
+
 final class AuthRateLimiterTest extends TestCase
 {
     public function testBlocksEleventhAttemptForSameIpAndClientWithinMinuteAndResetsNextMinute(): void
@@ -53,6 +55,12 @@ final class AuthRateLimiterTest extends TestCase
         self::assertFalse($blocked->allowed);
         self::assertSame(60, $blocked->retryAfterSeconds);
         self::assertSame(30, $blocked->limit);
+
+        // Após estourar o limite de IP, novos client_id aleatórios não criam linhas extras de bucket `ip-client`.
+        $bucketCountBeforeFlood = count($state['buckets']);
+        $floodBlocked = $limiter->consume('203.0.113.99', 'client-flood-aleatorio');
+        self::assertFalse($floodBlocked->allowed);
+        self::assertSame($bucketCountBeforeFlood, count($state['buckets']));
     }
 
     /**
