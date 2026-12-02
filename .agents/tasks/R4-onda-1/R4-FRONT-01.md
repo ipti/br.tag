@@ -26,7 +26,7 @@ write_scope:
   - app/src/Shared/Frontend/DataTable/**
   - tests/Unit/Shared/Frontend/DataTable/**
   - themes/default/views/layouts/fullmenu.php
-    - app/modules/sagres/views/default/inconsistencys.php
+  - app/modules/sagres/views/default/inconsistencys.php
   - css/lunch.css
   - js/datatables/**
   - tests/e2e/datatable/**
