@@ -40,6 +40,13 @@ Antes de iniciar uma tarefa, identifique a skill correspondente (fonte única em
 | Refatorar UI para o design system TAG | `.agents/skills/tag-ui-refactor/SKILL.md` |
 | Preparar release / PR | `.agents/skills/tag-release/SKILL.md` |
 | Executar testes E2E | `.agents/skills/tag-e2e-testing/SKILL.md` |
+| Montar golden master / testes de caracterização | `.agents/skills/tag-golden-master/SKILL.md` |
+| Extrair service de action ou usecase legado | `.agents/skills/tag-extract-service/SKILL.md` |
+| Escrever testes unitários e de integração de `app/src` | `.agents/skills/tag-write-tests/SKILL.md` |
+| Adicionar endpoint à API JSON (v1) | `.agents/skills/tag-add-api-endpoint/SKILL.md` |
+| Migrar o JS de uma página para `frontend/pages/` | `.agents/skills/tag-js-page-migration/SKILL.md` |
+| Limpar o CSS de um módulo (escopo, catraca, visual) | `.agents/skills/tag-css-cleanup/SKILL.md` |
+| Revisão cruzada de card, branch ou PR | `.agents/skills/tag-review/SKILL.md` |
 
 ## Checklists de encerramento
 

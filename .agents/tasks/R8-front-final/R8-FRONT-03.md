@@ -45,7 +45,7 @@ A meta final da F4 é uma CSP com `script-src 'self'`, começando em Report-Only
 - **Google Analytics:** `themes/default/views/layouts/fullmenu.php` (≈L120–129) e `login.php` (≈L17–23) têm o `gtag` com `<script async src="https://www.googletagmanager.com/gtag/js?id=...">` e um bloco inline de configuração. É decisão do produto: manter o GA4 exige liberar `https://www.googletagmanager.com` em `script-src` e os domínios de coleta em `connect-src`, ou remover o GA.
 - **CDNs que sobraram:** `resultsmanagement.php` (≈L27–80, se a ilha ainda existir; ver R7-RESULTSMANAGEMENT), `app/modules/sagres/views/default/index.php` (≈L147) e `gestaopresente/views/default/index.php` (≈L91, jszip do cdnjs), `resultsmanagement/views/default/index.php` (≈L13–14, Google Maps e um `markerclusterer` de `googlecode.com` via `http://`).
 - **Estilos:** os 2.055 `style=` e 129 `<style>` exigem `style-src 'unsafe-inline'` até a F5 zerar a catraca. Este card **não** pede `style-src` estrito.
-- **Sentry no navegador:** **confirmar:** onde é carregado (o `common.js` checa `window.Raven`) e se precisa de `connect-src`.
+- **Sentry no navegador:** **confirmar:** onde é carregado (a ponte legada, em `frontend/legacy-bridge/ajax.js`, checa `window.Raven`) e se precisa de `connect-src`.
 - **`eval`:** **confirmar** por grep em `js/` e `frontend/` o uso de `eval(`, `new Function(` e `setTimeout("...")`, que a CSP bloqueia.
 
 ## Objetivo
