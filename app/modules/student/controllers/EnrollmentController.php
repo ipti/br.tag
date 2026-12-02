@@ -1,15 +1,6 @@
 <?php
 
-Yii::import('application.modules.sedsp.models.Student.*');
-Yii::import('application.modules.sedsp.datasources.sed.Student.*');
-Yii::import('application.modules.sedsp.mappers.*');
-Yii::import('application.modules.sedsp.usecases.Enrollment.*');
-Yii::import('application.modules.sedsp.models.Enrollment.*');
-Yii::import('application.modules.sedsp.usecases.*');
-Yii::import('application.modules.sedsp.usecases.Student.*');
-Yii::import('application.modules.sedsp.interfaces.*');
-Yii::import('application.modules.sedsp.datasources.sed.Enrollment.*');
-class EnrollmentController extends Controller implements AuthenticateSEDTokenInterface
+class EnrollmentController extends Controller
 {
     /**
      * @var string the default layout for the views. Defaults to '//layouts/column2', meaning
@@ -25,12 +16,6 @@ class EnrollmentController extends Controller implements AuthenticateSEDTokenInt
         return [
             'accessControl',
         ];
-    }
-
-    public function authenticateSedToken()
-    {
-        $loginUseCase = new LoginUseCase();
-        $loginUseCase->checkSEDToken();
     }
 
     /**
@@ -200,9 +185,6 @@ class EnrollmentController extends Controller implements AuthenticateSEDTokenInt
 
         $model->enrollment_date = $date->format('d/m/Y');
 
-        $class = Classroom::model()->findByPk($model->classroom_fk);
-        $oldClass = $class->gov_id === null ? $class->inep_id : $class->gov_id;
-
         $modelStudentIdentification = StudentIdentification::model()->find('inep_id="' . $model->student_inep_id . '"');
         if ($model->student_fk == null && $model->classroom_fk == null) {
             $model->student_fk = $modelStudentIdentification->id;
@@ -249,72 +231,8 @@ class EnrollmentController extends Controller implements AuthenticateSEDTokenInt
                     $model->enrollment_date = DateTime::createFromFormat('Y-m-d', $model->enrollment_date);
                     $model->enrollment_date = $model->enrollment_date->format('d/m/Y');
                     $message = '';
-                    if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                        $this->authenticateSedToken();
-
-                        $inNumRA = StudentIdentification::model()->findByPk($model->student_fk);
-                        $inAluno = new InAluno($inNumRA->gov_id, null, 'SP');
-                        $class = Classroom::model()->findByPk($model->classroom_fk);
-                        $newClass = $class->gov_id === null ? $class->inep_id : $class->gov_id;
-
-                        if ($model->sedsp_sync == 0) {
-                            $model->studentFk->processEnrollment($model->studentFk, $model);
-                        }
-
-                        if ($model->status === '2' || $model->status === '5') {
-                            $classroomMapper = new ClassroomMapper();
-                            $ensino = (object)$classroomMapper->convertStageToTipoEnsino($class->edcenso_stage_vs_modality_fk);
-
-                            $inDataMovimento = date('d/m/Y');
-                            $inNumAluno = '00';
-                            $inNumClasseOrigem = $oldClass;
-                            $inNumClasseDestino = $newClass;
-
-                            $inTrocarAlunoEntreClasses = new InTrocarAlunoEntreClasses(
-                                $inAluno,
-                                new InMatriculaTrocar(Yii::app()->user->year, $inDataMovimento, $inNumAluno, $inNumClasseOrigem, $inNumClasseDestino),
-                                new InNivelEnsino($ensino->tipoEnsino, $ensino->serieAno)
-                            );
-
-                            $trocarAlunoEntreClassesUseCase = new TrocarAlunoEntreClassesUseCase();
-                            $result = $trocarAlunoEntreClassesUseCase->exec($inTrocarAlunoEntreClasses);
-                        } elseif ($model->status === '3' || $model->status === '11') {
-                            $class = Classroom::model()->findByPk($model->classroom_fk);
-                            $inNumClasse = $class->gov_id === null ? $class->inep_id : $class->gov_id;
-
-                            $inExcluirMatricula = new InExcluirMatricula($inAluno, $inNumClasse);
-
-                            $deleteEnrollmentUseCase = new DeleteEnrollmentUseCase();
-                            $result = $deleteEnrollmentUseCase->exec($inExcluirMatricula);
-                        } elseif ($model->status === '4') {
-                            $inTipoBaixa = $_POST['reason'];
-                            if ($inTipoBaixa == '1') {
-                                $inMotivoBaixa = $_POST['secondReason'];
-                            } else {
-                                $inMotivoBaixa = null;
-                            }
-
-                            $inDataBaixa = date('Y-m-d');
-                            $class = Classroom::model()->findByPk($model->classroom_fk);
-                            $inNumClasse = $class->gov_id === null ? $class->inep_id : $class->gov_id;
-
-                            $inBaixarMatricula = new InBaixarMatricula($inAluno, $inTipoBaixa, $inMotivoBaixa, $inDataBaixa, $inNumClasse);
-
-                            $terminateEnrollmentUseCase = new TerminateEnrollmentUseCase();
-                            $result = $terminateEnrollmentUseCase->exec($inBaixarMatricula);
-                        }
-
-                        if ($result->outErro === null) {
-                            $flash = 'success';
-                            $message .= 'Matrícula alterada com sucesso!';
-                        } else {
-                            $flash = 'error';
-                            $message .= 'Matrícula alterada com sucesso no TAG, mas não foi possível sincronizá-la com o SEDSP. Motivo: ' . $result->outErro;
-                        }
-                    } else {
-                        $flash = 'success';
-                        $message .= 'Matrícula alterada com sucesso!';
-                    }
+                    $flash = 'success';
+                    $message .= 'Matrícula alterada com sucesso!';
                     Log::model()->saveAction('enrollment', $model->id, 'U', $model->studentFk->name . '|' . $model->classroomFk->name);
                     Yii::app()->user->setFlash($flash, $message);
                 }

@@ -127,22 +127,6 @@ $(".save-classroom").click(function () {
         error = true;
         message += "Campo <b>Local de Funcionamento Diferenciado</b> é obrigatório.<br>";
     }
-    if ($("#Classroom_sedsp_acronym").length && $("#Classroom_sedsp_acronym").val() === "") {
-        error = true;
-        message += "Campo <b>Turma</b> é obrigatório.<br>";
-    }
-    if ($("#Classroom_sedsp_school_unity_fk").length && $("#Classroom_sedsp_school_unity_fk").val() === "") {
-        error = true;
-        message += "Campo <b>Unidade Escolar</b> é obrigatório.<br>";
-    }
-    if ($("#Classroom_sedsp_classnumber").length && ($("#Classroom_sedsp_classnumber").val() === "" || $("#Classroom_sedsp_classnumber").val() < 1 || $("#Classroom_sedsp_classnumber").val() > 99)) {
-        error = true;
-        message += "Campo <b>Sala de Aula</b> é obrigatório, com limite de 02 dígitos.<br>";
-    }
-    if ($("#Classroom_sedsp_max_physical_capacity").length && ($("#Classroom_sedsp_max_physical_capacity").val() === "" || $("#Classroom_sedsp_max_physical_capacity").val() < 1 || $("#Classroom_sedsp_max_physical_capacity").val() > 99)) {
-        error = true;
-        message += "Campo <b>Capacidade Física Máxima</b> é obrigatório, com limite máximo de 99.<br>";
-    }
     if (typeof isQualificationCourseAxisRequired === "function" && isQualificationCourseAxisRequired()) {
         const qualificationCourseAxisCode = Number($("#Classroom_qualification_course_axis_code").val());
         if (!Number.isInteger(qualificationCourseAxisCode) || qualificationCourseAxisCode < 1 || qualificationCourseAxisCode > 99) {

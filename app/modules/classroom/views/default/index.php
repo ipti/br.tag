@@ -8,7 +8,6 @@
     ];
 
     $cs = Yii::app()->getClientScript();
-    $cs->registerScriptFile($baseUrl . '/js/classroom/index/functions.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
     ?>
 
@@ -137,30 +136,6 @@
             'htmlOptions' => ['width' => '100px', 'style' => 'text-align: center;'],
         ]
     );
-    if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-        array_push(
-            $columns,
-            [
-                'header' => 'Sincronizado',
-                'class' => 'CButtonColumn',
-                'template' => '{sync}{unsync}',
-                'buttons' => [
-                    'sync' => [
-                        'imageUrl' => Yii::app()->theme->baseUrl . '/img/SyncTrue.png',
-                        'visible' => '$data->sedsp_sync',
-                        'options' => ['class' => 'sync', 'style' => 'width: 25px; display: inline-block']
-                    ],
-                    'unsync' => [
-                        'url' => 'Yii::app()->createUrl("classroom/default/syncToSedsp",array("id"=>$data->id))',
-                        'imageUrl' => Yii::app()->theme->baseUrl . '/img/notSync.png',
-                        'visible' => '!$data->sedsp_sync',
-                        'options' => ['class' => 'unsync', 'style' => 'width: 25px; display: inline-block']
-                    ],
-                ],
-                'htmlOptions' => ['style' => 'text-align: center'],
-            ]
-        );
-    }
 
     $this->widget('zii.widgets.grid.CGridView', [
         'dataProvider' => $dataProvider,
@@ -168,7 +143,7 @@
         'enableSorting' => false,
         'itemsCssClass' => 'js-tag-table tag-table-primary table table-condensed
                         table-striped table-hover table-primary table-vertical-center checkboxs',
-        // 'afterAjaxUpdate' => 'function(id, data){initDatatable()}', // causa erro quando SEDSP desabilitado
+        // 'afterAjaxUpdate' => 'function(id, data){initDatatable()}', // causava erro
         'columns' => $columns,
     ]);
     ?>
@@ -181,39 +156,4 @@
     </div>
 </div>
 
-<div class="modal fade modal-content" id="syncClassroomToSEDSP" tabindex="-1" role="dialog">
-    <div class="modal-dialog" role="document">
-        <div class="modal-header">
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position:static;">
-                <img src="<?php echo Yii::app()->theme->baseUrl; ?>/img/Close.svg" alt=""
-                     style="vertical-align: -webkit-baseline-middle">
-            </button>
-            <h4 class="modal-title"
-                id="myModalLabel">Sincronizar Turma para o SEDSP</h4>
-        </div>
-        <form method="post" action="">
-            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
-            <div class="centered-loading-gif">
-                <i class="fa fa-spin fa-spinner"></i>
-            </div>
-            <div class="modal-body">
-                <div class="alert alert-error no-show"></div>
-                <div class="row-fluid">
-                    Você tem certeza?
-                    <input type="hidden" name="sync-classroom-url" id="sync-classroom-url" value="">
-                </div>
-
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default"
-                            data-dismiss="modal">Cancelar
-                    </button>
-                    <button type="button"
-                            class="btn btn-primary sync-classroom-button">Confirmar
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
 

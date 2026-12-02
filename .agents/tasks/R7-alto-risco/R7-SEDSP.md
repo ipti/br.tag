@@ -40,6 +40,8 @@ acceptance:
 # R7-SEDSP: sedsp: contrato da integração SED-SP, autenticação segura e sincronização fora do model
 
 ## Contexto
+> **Decisão de 2026-12-02: o SEDSP está depreciado.** A integração saiu de todos os módulos que não são o `sedsp` (menus, telas, controllers e models de aluno, matrícula, turma, escola e wizard): não há mais sincronização, botão, coluna, modal nem campo do SEDSP fora do próprio módulo, e o `StudentController` e o `EnrollmentController` não implementam mais `AuthenticateSEDTokenInterface`. O módulo `app/modules/sedsp/` e as colunas `sedsp_*` e `gov_id` ficam como estão, sem uso pelas telas. **Este épico precisa ser reavaliado antes de qualquer card filho: a opção provável é remover o módulo, a feature `FEAT_SEDSP`, as variáveis `SEDSP_*`, a tabela `sedsp_school_unities` e as colunas (migration própria, com aprovação).** As linhas abaixo descrevem o estado de 2026-11-27, e a parte "Consumidores fora do módulo" e "Sincronização dentro do model" já não vale.
+
 **Uma pessoa lidera e o agente apoia.** Responsável: _a definir no R7-REFINE-01_. A integração fala com um sistema externo do governo de São Paulo; não há ambiente de teste previsível, então o contrato precisa de respostas gravadas.
 **Para que serve:** integra o TAG à SED-SP (sistema estadual): login na API, importação de escolas, turmas, alunos e matrículas, geração e vínculo do RA (registro do aluno) e envio de alunos e turmas.
 

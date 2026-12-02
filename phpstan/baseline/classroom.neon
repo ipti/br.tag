@@ -55,39 +55,9 @@ parameters:
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$final_hour\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$final_minute\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$gov_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 4
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$initial_hour\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$initial_minute\.$#'
-			identifier: property.notFound
-			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
@@ -109,57 +79,21 @@ parameters:
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$sedsp_acronym\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$sedsp_classnumber\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$sedsp_max_physical_capacity\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$sedsp_sync\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$studentEnrollments\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$turn\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$week_days_friday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$week_days_monday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$week_days_saturday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
@@ -171,19 +105,19 @@ parameters:
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$week_days_thursday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$week_days_tuesday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$week_days_wednesday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
@@ -205,67 +139,7 @@ parameters:
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
-			message: '#^Access to an undefined property CoursePlan\:\:\$final_hour\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property CoursePlan\:\:\$final_minute\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property CoursePlan\:\:\$gov_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property CoursePlan\:\:\$initial_hour\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property CoursePlan\:\:\$initial_minute\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property CoursePlan\:\:\$sedsp_acronym\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property CoursePlan\:\:\$sedsp_classnumber\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property CoursePlan\:\:\$sedsp_max_physical_capacity\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property CoursePlan\:\:\$sedsp_sync\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
 			message: '#^Access to an undefined property CoursePlan\:\:\$studentEnrollments\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property CoursePlan\:\:\$turn\.$#'
 			identifier: property.notFound
 			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
@@ -273,19 +147,19 @@ parameters:
 		-
 			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_friday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_monday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_saturday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
@@ -297,19 +171,19 @@ parameters:
 		-
 			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_thursday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_tuesday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property CoursePlan\:\:\$week_days_wednesday\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
@@ -319,21 +193,9 @@ parameters:
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
-			message: '#^Call to an undefined method CoursePlan\:\:syncToSEDSP\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
 			message: '#^Method DefaultController\:\:loadModel\(\) invoked with 2 parameters, 1 required\.$#'
 			identifier: arguments.count
 			count: 8
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Variable \$erro might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-

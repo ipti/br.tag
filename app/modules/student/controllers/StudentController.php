@@ -1,27 +1,11 @@
 <?php
 
-Yii::import('application.modules.sedsp.models.Student.*');
-Yii::import('application.modules.sedsp.datasources.sed.Student.*');
-Yii::import('application.modules.sedsp.mappers.*');
-Yii::import('application.modules.sedsp.usecases.Enrollment.*');
-Yii::import('application.modules.sedsp.models.Enrollment.*');
-Yii::import('application.modules.sedsp.usecases.*');
-Yii::import('application.modules.sedsp.usecases.Student.*');
-Yii::import('application.modules.sedsp.interfaces.*');
-Yii::import('application.modules.sedsp.datasources.sed.Enrollment.*');
-
 /**
  * StudentController handles all student-related operations:
- * identification, enrollment, documents, transfers, and SEDSP sync.
+ * identification, enrollment, documents and transfers.
  */
-class StudentController extends Controller implements AuthenticateSEDTokenInterface
+class StudentController extends Controller
 {
-    /** Operation type constant for create */
-    public const CREATE = 'create';
-
-    /** Operation type constant for update */
-    public const UPDATE = 'update';
-
     /**
      * @var string Layout for the views.
      */
@@ -41,17 +25,6 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
 
     /** @var string StudentDisorder model class name */
     private $studentDisorder = 'StudentDisorder';
-
-    /**
-     * Authenticates the SED token.
-     *
-     * @return void
-     */
-    public function authenticateSedToken()
-    {
-        $loginUseCase = new LoginUseCase();
-        $loginUseCase->checkSEDToken();
-    }
 
     /**
      * @return array action filters
@@ -80,7 +53,6 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
                     'getGradesAndFrequency',
                     'comparestudentname',
                     'getstudentajax',
-                    'syncToSedsp',
                     'gettransferclassrooms',
                     'comparestudentcpf',
                     'comparestudentcivilregisterenrollmentnumber',
@@ -215,9 +187,6 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
         $columns[4] = 'cpf';
         $columns[5] = 'inep_id';
         $columns[6] = 'actions';
-        if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-            $columns[6] = 'sedsp_sync';
-        }
 
         $criteria = new CDbCriteria();
         $query = $requestData['search']['value'];
@@ -268,14 +237,6 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
                             id='student-delete' href='/?r=student/student/delete&id=" . $student->id . "'>
                             <img src='" . Yii::app()->theme->baseUrl . '/img/deletar.svg' . "' alt='Excluir'></img>
                             </a>";
-            if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                $sync = "<a style='cursor: pointer;display: inline-block' title='Sincronizar' id='student-sync' class='" . ($student->sedsp_sync ? 'sync' : 'unsync') . "' href='/?r=student/student/syncToSedsp&id=" . $student->id . "'>";
-                $sync .= $student->sedsp_sync
-                    ? '<img src="' . Yii::app()->theme->baseUrl . '/img/SyncTrue.png" style="width: 25px;text-align: center">'
-                    : '<img src="' . Yii::app()->theme->baseUrl . '/img/notSync.png" style="width: 25px;text-align: center">';
-                $sync .= '</a>&nbsp;';
-                $nestedData[] = $sync;
-            }
             $data[] = $nestedData;
         }
 
@@ -287,32 +248,6 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
         ];
 
         echo json_encode($jsonData);
-    }
-
-    /**
-     * Synchronizes a student with SEDSP system.
-     *
-     * @param int $id Student ID
-     *
-     * @return void Redirects to index page
-     */
-    public function actionSyncToSedsp($id)
-    {
-        $modelStudentIdentification = new StudentIdentification();
-
-        $this->authenticateSedToken();
-        $syncResult = (object)$modelStudentIdentification->syncStudentWithSED($id, new StudentEnrollment(), self::UPDATE);
-
-        if ($syncResult->identification->outErro !== null) {
-            $flash = 'error';
-            $msg = 'Não foi possível sincronizar o aluno ' . $modelStudentIdentification->name . '. Motivo: ' . $syncResult->identification->outErro;
-        } else {
-            $flash = 'success';
-            $msg = 'Sincronização realizada com sucesso!';
-        }
-
-        Yii::app()->user->setFlash($flash, $msg);
-        $this->redirect(['index']);
     }
 
     /**
@@ -486,10 +421,6 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
             date_default_timezone_set('America/Recife');
             $modelStudentIdentification->last_change = date('Y-m-d G:i:s');
 
-            if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                $modelStudentIdentification->scenario = 'formSubmit';
-            }
-
             if ($modelStudentIdentification->validate() && $modelStudentDocumentsAndAddress->validate() && $modelStudentIdentification->save()) {
                 $modelStudentDocumentsAndAddress->id = $modelStudentIdentification->id;
                 $modelStudentRestrictions->student_fk = $modelStudentIdentification->id;
@@ -533,23 +464,6 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
                     if ($saved) {
                         $flash = 'success';
                         $msg = 'O Cadastro de ' . $modelStudentIdentification->name . ' foi criado com sucesso!';
-
-                        if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                            $this->authenticateSedToken();
-                            $syncResult = $modelStudentIdentification->syncStudentWithSED($modelStudentIdentification->id, $modelEnrollment, self::CREATE);
-
-                            if ($syncResult->identification->outErro !== null || $syncResult->enrollment->outErro !== null || $syncResult === false) {
-                                $flash = 'error';
-                                $msg = '<span style="color: white;background: #23b923; padding:10px;border-radius: 4px;">Cadastro do aluno ' . $modelStudentIdentification->name .
-                                    '  criado com sucesso no TAG, mas não foi possível sincronizá-lo com a SEDSP. Motivo: </span>';
-                                if ($syncResult->identification->outErro) {
-                                    $msg .= '<br>Ficha do Aluno: ' . $syncResult->identification->outErro;
-                                }
-                                if ($syncResult->enrollment->outErro) {
-                                    $msg .= '<br>Matrícula: ' . $syncResult->enrollment->outErro;
-                                }
-                            }
-                        }
 
                         Log::model()->saveAction(
                             'student',
@@ -687,24 +601,6 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
                     if ($saved) {
                         $flash = 'success';
                         $msg = 'O Cadastro de ' . $modelStudentIdentification->name . ' foi alterado com sucesso!';
-
-                        if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                            $this->authenticateSedToken();
-                            $syncResult = (object)$modelStudentIdentification->syncStudentWithSED($id, $modelEnrollment, self::UPDATE);
-
-                            if ($syncResult->identification->outErro !== null || $syncResult->enrollment->outErro !== null) {
-                                $flash = 'error';
-                                $msg = '<span style="color: white;background: #23b923;
-                                    padding:10px;border-radius: 4px;">Cadastro do aluno ' . $modelStudentIdentification->name .
-                                    '  alterado com sucesso no TAG, mas não foi possível sincronizá-lo com a SEDSP. Motivo: </span>';
-                                if ($syncResult->identification->outErro) {
-                                    $msg .= '<br>Ficha do Aluno: ' . $syncResult->identification->outErro;
-                                }
-                                if ($syncResult->enrollment->outErro) {
-                                    $msg .= '<br>Matrícula: ' . $syncResult->enrollment->outErro;
-                                }
-                            }
-                        }
 
                         Log::model()->saveAction(
                             'student',
@@ -865,12 +761,6 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
      */
     public function actionDelete($id)
     {
-        $classes = Yii::app()->db->createCommand()
-            ->select('classroom_inep_id')
-            ->from('student_enrollment')
-            ->where('student_fk = :id', [':id' => $id])
-            ->queryColumn();
-
         try {
             $enrollment = $this->loadModel($id, $this->studentEnrollment);
             $delete = true;
@@ -891,17 +781,12 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
             }
 
             $identification = $this->loadModel($id, $this->studentIdentification);
-            $inNumRA = $identification->gov_id;
 
             if (isset($identification->id) && $identification->id > 0) {
                 $identification->delete();
             }
 
             if ($delete) {
-                if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                    $this->excluirMatriculaFromSED($classes, $inNumRA);
-                }
-
                 Yii::app()->user->setFlash('success', Yii::t('default', 'Aluno excluído com sucesso!'));
                 $this->redirect(['index']);
             } else {
@@ -917,30 +802,6 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
                 )
             );
             $this->redirect('?r=student/student');
-        }
-    }
-
-    /**
-     * Deletes student enrollment from SED system.
-     *
-     * @param array  $classes  Array of classroom IDs
-     * @param string $inNumRA  Student registration number
-     *
-     * @return void
-     */
-    public function excluirMatriculaFromSED($classes, $inNumRA)
-    {
-        if (count($classes) != '0') {
-            $excluirMatriculaFromSEDUseCase = new ExcluirMatriculaFromSEDUseCase();
-
-            foreach ($classes as $classe) {
-                $statusDelete = $excluirMatriculaFromSEDUseCase->exec(
-                    new InExcluirMatricula(new InAluno($inNumRA, null, 'SP'), $classe)
-                );
-                if ($statusDelete->outErro !== null) {
-                    $erros[] = $statusDelete->outErro;
-                }
-            }
         }
     }
 

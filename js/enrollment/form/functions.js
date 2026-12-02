@@ -33,10 +33,6 @@ function toggleDisabledInputs(idForm, value) {
     });
 }
 
-$(document).on('change', '#reasonDropdown select', function () {
-    checkDropdownValue();
-});
-
 $('#StudentEnrollment_status').change(function () {
     manageTransferedStudentFields();
 })

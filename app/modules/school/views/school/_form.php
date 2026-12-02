@@ -123,10 +123,10 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column is-two-fifths clearleft">
                             <div class="t-field-text">
                                 <?php echo $form->label(
-                                    $modelSchoolIdentification,
-                                    'name',
-                                    ['class' => 't-field-text__label--required']
-                                ); ?>
+    $modelSchoolIdentification,
+    'name',
+    ['class' => 't-field-text__label--required']
+); ?>
                                 <?php echo $form->textField(
                                     $modelSchoolIdentification,
                                     'name',
@@ -135,7 +135,6 @@ $form = $this->beginWidget('CActiveForm', [
                                         'maxlength' => 100,
                                         'placeholder' => 'Digite o Nome da Escola',
                                         'class' => 't-field-text__input',
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error(
@@ -177,9 +176,9 @@ $form = $this->beginWidget('CActiveForm', [
                                         ]
                                     ) ?>
                                 <?php echo $form->error(
-                                    $modelSchoolIdentification,
-                                    'inep_id'
-                                ); ?>
+                                        $modelSchoolIdentification,
+                                        'inep_id'
+                                    ); ?>
                             </div>
                         </div>
                     </div>
@@ -188,10 +187,10 @@ $form = $this->beginWidget('CActiveForm', [
                             <div class="column is-two-fifths clearleft">
                                 <div class="t-field-tarea">
                                     <?php echo $form->label(
-                                        $modelSchoolIdentification,
-                                        'territory_context',
-                                        ['class' => 't-field-tarea__label']
-                                    ); ?>
+                                    $modelSchoolIdentification,
+                                    'territory_context',
+                                    ['class' => 't-field-tarea__label']
+                                ); ?>
                                     <?php echo $form->textArea(
                                         $modelSchoolIdentification,
                                         'territory_context',
@@ -199,7 +198,6 @@ $form = $this->beginWidget('CActiveForm', [
                                             'rows' => 3,
                                             'placeholder' => 'Contextualize a escola, comunidade e território.',
                                             'class' => 't-field-tarea__input',
-                                            'disabled' => $disabledFields
                                         ]
                                     ); ?>
                                     <?php echo $form->error(
@@ -214,10 +212,10 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column is-two-fifths clearleft">
                             <div class="t-field-select">
                                 <?php echo $form->label(
-                                    $modelSchoolIdentification,
-                                    'administrative_dependence',
-                                    ['class' => 't-field-select__label--required']
-                                ); ?>
+                                        $modelSchoolIdentification,
+                                        'administrative_dependence',
+                                        ['class' => 't-field-select__label--required']
+                                    ); ?>
                                 <?php echo $form->dropDownList(
                                     $modelSchoolIdentification,
                                     'administrative_dependence',
@@ -230,7 +228,6 @@ $form = $this->beginWidget('CActiveForm', [
                                     ],
                                     [
                                         'class' => 'select-search-off t-field-select__input select2-container',
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error(
@@ -295,13 +292,13 @@ $form = $this->beginWidget('CActiveForm', [
                                 ); ?>
                                 <?php
                                 $options = DatePickerWidget::renderDatePicker($modelSchoolIdentification, 'initial_date');
-                                $options['htmlOptions'] = array_merge(isset($options['htmlOptions']) ? $options['htmlOptions'] : [], ['style' => 'background-color: #fff;']);
-                                $this->widget('zii.widgets.jui.CJuiDatePicker', $options);
-                                echo CHtml::link('	Limpar', '#', [
-                                    'id' => 'initial_reset'
-                                ]);
-                                echo $form->error($modelSchoolIdentification, 'initial_date');
-                                ?>
+$options['htmlOptions'] = array_merge(isset($options['htmlOptions']) ? $options['htmlOptions'] : [], ['style' => 'background-color: #fff;']);
+$this->widget('zii.widgets.jui.CJuiDatePicker', $options);
+echo CHtml::link('	Limpar', '#', [
+    'id' => 'initial_reset'
+]);
+echo $form->error($modelSchoolIdentification, 'initial_date');
+?>
                             </div>
                         </div>
                     </div>
@@ -309,29 +306,29 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column is-two-fifths clearleft">
                             <div class="t-field-text">
                                 <?php echo $form->label(
-                                    $modelSchoolIdentification,
-                                    'Final do período letivo',
-                                    ['class' => 't-field-text__label']
-                                ); ?>
+    $modelSchoolIdentification,
+    'Final do período letivo',
+    ['class' => 't-field-text__label']
+); ?>
                                 <?php
                                 $options = DatePickerWidget::renderDatePickerFinal($modelSchoolIdentification, 'final_date');
-                                $options['htmlOptions'] = array_merge(isset($options['htmlOptions']) ? $options['htmlOptions'] : [], ['style' => 'background-color: #fff;']);
-                                $this->widget('zii.widgets.jui.CJuiDatePicker', $options);
+$options['htmlOptions'] = array_merge(isset($options['htmlOptions']) ? $options['htmlOptions'] : [], ['style' => 'background-color: #fff;']);
+$this->widget('zii.widgets.jui.CJuiDatePicker', $options);
 
-                                echo CHtml::link('Limpar', '#', [
-                                    'id' => 'final_reset'
-                                ]);
-                                echo $form->error($modelSchoolIdentification, 'final_date');
-                                ?>
+echo CHtml::link('Limpar', '#', [
+    'id' => 'final_reset'
+]);
+echo $form->error($modelSchoolIdentification, 'final_date');
+?>
                             </div>
                         </div>
                         <div class="column clearleft--on-mobile is-two-fifths">
                             <div class="t-field-select">
                                 <?php echo $form->label(
-                                    $modelSchoolIdentification,
-                                    'regulation',
-                                    ['class' => 't-field-select__label--required']
-                                ); ?>
+    $modelSchoolIdentification,
+    'regulation',
+    ['class' => 't-field-select__label--required']
+); ?>
                                 <?php echo $form->dropDownList(
                                     $modelSchoolIdentification,
                                     'regulation',
@@ -366,9 +363,9 @@ $form = $this->beginWidget('CActiveForm', [
                                         $modelSchoolIdentification->logo_file_name . '<a href="' . Yii::app()->controller->createUrl('school/removeLogo', ['id' => $modelSchoolIdentification->inep_id]) . '" class="deleteTeachingData" title="Excluir"></a>' : '' ?>
                                 </span>
                                 <?php echo $form->fileField(
-                                    $modelSchoolIdentification,
-                                    'logo_file_content'
-                                ); ?>
+                                            $modelSchoolIdentification,
+                                            'logo_file_content'
+                                        ); ?>
                                 <?php echo $form->error(
                                     $modelSchoolIdentification,
                                     'logo_file_content'
@@ -547,7 +544,6 @@ $form = $this->beginWidget('CActiveForm', [
                                     }, 500);
                                 }"
                                         ],
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error($modelSchoolIdentification, 'cep'); ?>
@@ -568,7 +564,6 @@ $form = $this->beginWidget('CActiveForm', [
                                         'maxlength' => 100,
                                         'placeholder' => 'Digite o Endereço',
                                         'class' => 't-field-text__input',
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error(
@@ -626,7 +621,6 @@ $form = $this->beginWidget('CActiveForm', [
                                         'maxlength' => 10,
                                         'class' => 't-field-text__input',
                                         'placeholder' => 'Digite o Número',
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error(
@@ -653,7 +647,6 @@ $form = $this->beginWidget('CActiveForm', [
                                         'maxlength' => 50,
                                         'placeholder' => 'Digite o Bairro ou Povoado',
                                         'class' => 't-field-text__input',
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error(
@@ -687,7 +680,6 @@ $form = $this->beginWidget('CActiveForm', [
                                         $('#SchoolIdentification_edcenso_district_fk').html(data.District).val(valD).trigger('change');
                                     }",
                                         ],
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error($modelSchoolIdentification, 'edcenso_city_fk'); ?>
@@ -711,7 +703,6 @@ $form = $this->beginWidget('CActiveForm', [
                                         'maxlength' => 20,
                                         'placeholder' => 'Digite o Complemento',
                                         'class' => 't-field-text__input',
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error(
@@ -758,7 +749,6 @@ $form = $this->beginWidget('CActiveForm', [
                                     [
                                         'prompt' => 'Selecione um distrito',
                                         'class' => 'select-search-on t-field-select__input select2-container',
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error(
@@ -809,7 +799,6 @@ $form = $this->beginWidget('CActiveForm', [
                                     [
                                         'placeholder' => 'Digite a Latitude',
                                         'class' => 't-field-text__input',
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error(
@@ -831,7 +820,6 @@ $form = $this->beginWidget('CActiveForm', [
                                     [
                                         'placeholder' => 'Digite a Longitude',
                                         'class' => 't-field-text__input',
-                                        'disabled' => $disabledFields
                                     ]
                                 ); ?>
                                 <?php echo $form->error($modelSchoolIdentification, 'longitude'); ?>
@@ -843,7 +831,7 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column is-two-fifths clearleft">
                             <div class="t-field-select">
                                 <?php
-                                ?>
+?>
                                 <?php echo $form->label(
                                     $modelSchoolIdentification,
                                     'edcenso_regional_education_organ_fk',
@@ -851,20 +839,20 @@ $form = $this->beginWidget('CActiveForm', [
                                 ); ?>
                                 <?php
                                 $criteria = new CDbCriteria();
-                                $criteria->select = 't.*';
-                                $criteria->join = 'LEFT JOIN edcenso_city city ON city.id = t.edcenso_city_fk ';
-                                $criteria->condition = 'city.edcenso_uf_fk = "' . $modelSchoolIdentification->edcenso_uf_fk . '"';
-                                $criteria->order = 'name';
-                                echo $form->dropDownList(
-                                    $modelSchoolIdentification,
-                                    'edcenso_regional_education_organ_fk',
-                                    CHtml::listData(EdcensoRegionalEducationOrgan::model()->findAll($criteria), 'code', 'name'),
-                                    ['prompt' => 'Selecione o órgão', 'class' => 'select-search-on t-field-select__input select2-container']
-                                ); ?>
+$criteria->select = 't.*';
+$criteria->join = 'LEFT JOIN edcenso_city city ON city.id = t.edcenso_city_fk ';
+$criteria->condition = 'city.edcenso_uf_fk = "' . $modelSchoolIdentification->edcenso_uf_fk . '"';
+$criteria->order = 'name';
+echo $form->dropDownList(
+    $modelSchoolIdentification,
+    'edcenso_regional_education_organ_fk',
+    CHtml::listData(EdcensoRegionalEducationOrgan::model()->findAll($criteria), 'code', 'name'),
+    ['prompt' => 'Selecione o órgão', 'class' => 'select-search-on t-field-select__input select2-container']
+); ?>
                                 <?php echo $form->error(
-                                    $modelSchoolIdentification,
-                                    'edcenso_regional_education_organ_fk'
-                                ); ?>
+    $modelSchoolIdentification,
+    'edcenso_regional_education_organ_fk'
+); ?>
                             </div>
                         </div>
                         <div class="column clearleft--on-mobile is-two-fifths">
@@ -1514,10 +1502,10 @@ $form = $this->beginWidget('CActiveForm', [
                                 id="SchoolStructure_operation_location">
                                 <div class="t-field-checkbox">
                                     <?php echo $form->checkBox(
-                                        $modelSchoolStructure,
-                                        'operation_location_building',
-                                        ['value' => 1, 'uncheckValue' => 0]
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'operation_location_building',
+                                    ['value' => 1, 'uncheckValue' => 0]
+                                ); ?>
                                     <label class="t-field-checkbox">
                                         <?php echo SchoolStructure::model()->attributeLabels()['operation_location_building']; ?>
                                     </label>
@@ -1575,12 +1563,12 @@ $form = $this->beginWidget('CActiveForm', [
                             </div>
                             <div class="t-field-select">
                                 <?php echo $form->label(
-                                    $modelSchoolStructure,
-                                    'building_occupation_situation',
-                                    [
-                                        'class' => 't-field-select__label--required'
-                                    ]
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'building_occupation_situation',
+                                        [
+                                            'class' => 't-field-select__label--required'
+                                        ]
+                                    ); ?>
                                 <?php echo $form->DropDownList(
                                     $modelSchoolStructure,
                                     'building_occupation_situation',
@@ -1610,17 +1598,17 @@ $form = $this->beginWidget('CActiveForm', [
                                 <label class="t-field-checkbox__label">
                                     <?php echo SchoolStructure::model()->attributeLabels()['shared_building_with_school']; ?>
                                     <?php echo $form->error(
-                                        $modelSchoolStructure,
-                                        'shared_building_with_school'
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'shared_building_with_school'
+                                ); ?>
                                 </label>
                             </div>
                             <div class="t-field-select">
                                 <?php echo $form->label(
-                                    $modelSchoolStructure,
-                                    'shared_school_inep_id_1',
-                                    ['class' => 't-field-select__label']
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'shared_school_inep_id_1',
+                                        ['class' => 't-field-select__label']
+                                    ); ?>
                                 <?php echo $form->dropDownList(
                                     $modelSchoolStructure,
                                     'shared_school_inep_id_1',
@@ -1647,10 +1635,10 @@ $form = $this->beginWidget('CActiveForm', [
                             <div class="t-field-checkbox-group clear-margin--top dependencies-container">
                                 <div class="t-field-checkbox">
                                     <?php echo $form->checkBox(
-                                        $modelSchoolStructure,
-                                        'dependencies_warehouse',
-                                        ['value' => 1, 'uncheckValue' => 0]
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'dependencies_warehouse',
+                                    ['value' => 1, 'uncheckValue' => 0]
+                                ); ?>
                                     <label class="t-field-checkbox">
                                         <?php echo SchoolStructure::model()->attributeLabels()['dependencies_warehouse']; ?>
                                     </label>
@@ -2117,10 +2105,10 @@ $form = $this->beginWidget('CActiveForm', [
                             </label>
                             <div class="t-field-checkbox">
                                 <?php echo $form->checkBox(
-                                    $modelSchoolStructure,
-                                    'provide_potable_water',
-                                    ['value' => 1, 'uncheckValue' => 0]
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'provide_potable_water',
+                                        ['value' => 1, 'uncheckValue' => 0]
+                                    ); ?>
                                 <label class="t-field-checkbox__label">
                                     <?php echo SchoolStructure::model()->attributeLabels()['provide_potable_water']; ?>
                                 </label>
@@ -2173,10 +2161,10 @@ $form = $this->beginWidget('CActiveForm', [
                             <div class="t-field-checkbox-group clear-margin--top energy-supply-container">
                                 <div class="t-field-checkbox">
                                     <?php echo $form->checkBox(
-                                        $modelSchoolStructure,
-                                        'energy_supply_public',
-                                        ['value' => 1, 'uncheckValue' => 0]
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'energy_supply_public',
+                                    ['value' => 1, 'uncheckValue' => 0]
+                                ); ?>
                                     <label class="t-field-checkbox">
                                         <?php echo SchoolStructure::model()->attributeLabels()['energy_supply_public']; ?>
                                     </label>
@@ -2216,10 +2204,10 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column clearleft--on-mobile is-two-fifths">
                             <div class="t-field-checkbox clear-margin--top ">
                                 <?php echo $form->checkBox(
-                                    $modelSchoolStructure,
-                                    'ppp_updated',
-                                    ['value' => 1, 'uncheckValue' => 0]
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'ppp_updated',
+                                        ['value' => 1, 'uncheckValue' => 0]
+                                    ); ?>
                                 <label class="t-field-checkbox__label">
                                     <!-- <?php echo $form->label($modelSchoolStructure, 'ppp_updated', ['class' => 'control-label']); ?> -->
                                     <?php echo SchoolStructure::model()->attributeLabels()['ppp_updated']; ?>
@@ -2250,10 +2238,10 @@ $form = $this->beginWidget('CActiveForm', [
                             <div class="t-field-checkbox-group clear-margin--top sewage-container">
                                 <div class="t-field-checkbox">
                                     <?php echo $form->checkBox(
-                                        $modelSchoolStructure,
-                                        'sewage_public',
-                                        ['value' => 1, 'uncheckValue' => 0]
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'sewage_public',
+                                    ['value' => 1, 'uncheckValue' => 0]
+                                ); ?>
                                     <label class="t-field-checkbox">
                                         <?php echo SchoolStructure::model()->attributeLabels()['sewage_public']; ?>
                                     </label>
@@ -2293,16 +2281,16 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column clearleft--on-mobile is-two-fifths">
                             <div class="t-field-checkbox clear-margin--top">
                                 <?php echo $form->checkBox(
-                                    $modelSchoolStructure,
-                                    'space_schoolenviroment',
-                                    ['value' => 1, 'uncheckValue' => 0]
-                                ); ?>
-                                <label class="t-field-checkbox__label">
-                                    <!-- <?php echo $form->label(
                                         $modelSchoolStructure,
                                         'space_schoolenviroment',
-                                        ['class' => 'control-label']
-                                    ); ?> -->
+                                        ['value' => 1, 'uncheckValue' => 0]
+                                    ); ?>
+                                <label class="t-field-checkbox__label">
+                                    <!-- <?php echo $form->label(
+                                    $modelSchoolStructure,
+                                    'space_schoolenviroment',
+                                    ['class' => 'control-label']
+                                ); ?> -->
                                     <?php echo SchoolStructure::model()->attributeLabels()['space_schoolenviroment']; ?>
                                     <?php echo $form->error(
                                         $modelSchoolStructure,
@@ -2312,16 +2300,16 @@ $form = $this->beginWidget('CActiveForm', [
                             </div>
                             <div class="t-field-checkbox">
                                 <?php echo $form->checkBox(
-                                    $modelSchoolStructure,
-                                    'community_integration',
-                                    ['value' => 1, 'uncheckValue' => 0]
-                                ); ?>
-                                <label class="t-field-checkbox__label">
-                                    <!-- <?php echo $form->label(
                                         $modelSchoolStructure,
                                         'community_integration',
-                                        ['class' => 'control-label']
-                                    ); ?> -->
+                                        ['value' => 1, 'uncheckValue' => 0]
+                                    ); ?>
+                                <label class="t-field-checkbox__label">
+                                    <!-- <?php echo $form->label(
+                                    $modelSchoolStructure,
+                                    'community_integration',
+                                    ['class' => 'control-label']
+                                ); ?> -->
                                     <?php echo SchoolStructure::model()->attributeLabels()['community_integration']; ?>
                                     <?php echo $form->error(
                                         $modelSchoolStructure,
@@ -2339,10 +2327,10 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="t-field-checkbox-group clear-margin--top garbage_destination_container">
                             <div class="t-field-checkbox">
                                 <?php echo $form->checkBox(
-                                    $modelSchoolStructure,
-                                    'garbage_destination_collect',
-                                    ['value' => 1, 'uncheckValue' => 0]
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'garbage_destination_collect',
+                                        ['value' => 1, 'uncheckValue' => 0]
+                                    ); ?>
                                 <label class="t-field-checkbox">
                                     <?php echo SchoolStructure::model()->attributeLabels()['garbage_destination_collect']; ?>
                                 </label>
@@ -2698,7 +2686,7 @@ $form = $this->beginWidget('CActiveForm', [
                                     '4' => 'Amarela',
                                     '5' => 'Indígena'
                                 ], ['class' => 'select-search-off t-field-select__input select2-container', 'id' => 'color_race']);
-                                ?>
+?>
                                 <?php echo $form->error($modelManagerIdentification, 'color_race'); ?>
                             </div>
                         </div>
@@ -2707,10 +2695,10 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column is-two-fifths clearleft">
                             <div class="t-field-select">
                                 <?php echo $form->label(
-                                    $modelManagerIdentification,
-                                    'sex',
-                                    ['class' => 't-field-select__label--required']
-                                ); ?>
+    $modelManagerIdentification,
+    'sex',
+    ['class' => 't-field-select__label--required']
+); ?>
                                 <?php echo $form->DropDownList(
                                     $modelManagerIdentification,
                                     'sex',
@@ -2773,7 +2761,7 @@ $form = $this->beginWidget('CActiveForm', [
                                         ]
                                     ]
                                 );
-                                ?>
+?>
                                 <?php echo $form->error($modelManagerIdentification, 'nationality'); ?>
                             </div>
                         </div>
@@ -2781,23 +2769,23 @@ $form = $this->beginWidget('CActiveForm', [
                             <div class="t-field-select">
                                 <label class="t-field-select__input">País de Origem</label>
                                 <?php
-                                echo $form->dropDownList(
-                                    $modelManagerIdentification,
-                                    'edcenso_nation_fk',
-                                    CHtml::listData(EdcensoNation::model()->findAll([
-                                        'order' => 'name'
-                                    ]), 'id', 'name'),
-                                    [
-                                        'prompt' => 'Selecione uma nação',
-                                        'class' => 'select-search-on t-field-select__input select2-container nationality-sensitive no-br',
-                                        'disabled' => 'disabled'
-                                    ]
-                                );
-                                ?>
+echo $form->dropDownList(
+    $modelManagerIdentification,
+    'edcenso_nation_fk',
+    CHtml::listData(EdcensoNation::model()->findAll([
+        'order' => 'name'
+    ]), 'id', 'name'),
+    [
+        'prompt' => 'Selecione uma nação',
+        'class' => 'select-search-on t-field-select__input select2-container nationality-sensitive no-br',
+        'disabled' => 'disabled'
+    ]
+);
+?>
                                 <?php echo $form->error(
-                                    $modelManagerIdentification,
-                                    'edcenso_nation_fk'
-                                ); ?>
+    $modelManagerIdentification,
+    'edcenso_nation_fk'
+); ?>
                             </div>
                         </div>
                     </div>
@@ -2818,11 +2806,11 @@ $form = $this->beginWidget('CActiveForm', [
                                         'prompt' => 'Selecione uma cidade',
                                     ]
                                 );
-                                ?>
+?>
                                 <?php echo $form->error(
-                                    $modelManagerIdentification,
-                                    'edcenso_uf_fk'
-                                ); ?>
+    $modelManagerIdentification,
+    'edcenso_uf_fk'
+); ?>
                             </div>
                         </div>
                         <div class="column clearleft--on-mobile is-two-fifths">
@@ -2843,7 +2831,7 @@ $form = $this->beginWidget('CActiveForm', [
                                         'class' => 'select-search-on nationality-sensitive br t-field-select__input select2-container',
                                     ]
                                 );
-                                ?>
+?>
                                 <?php echo $form->error($modelManagerIdentification, 'edcenso_city_fk'); ?>
                             </div>
                         </div>
@@ -2852,10 +2840,10 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column is-two-fifths clearleft">
                             <div class="t-field-text">
                                 <?php echo $form->label(
-                                    $modelManagerIdentification,
-                                    'number_ato',
-                                    ['class' => 't-field-text__label']
-                                ); ?>
+    $modelManagerIdentification,
+    'number_ato',
+    ['class' => 't-field-text__label']
+); ?>
                                 <?php echo $form->textField(
                                     $modelManagerIdentification,
                                     'number_ato',
@@ -2923,10 +2911,10 @@ $form = $this->beginWidget('CActiveForm', [
                             <div class="column is-two-fifths clearleft">
                                 <div class="t-field-text">
                                     <?php echo $form->label(
-                                        $modelManagerIdentification,
-                                        'filiation_1',
-                                        ['class' => 't-field-text__label']
-                                    ); ?>
+                                    $modelManagerIdentification,
+                                    'filiation_1',
+                                    ['class' => 't-field-text__label']
+                                ); ?>
                                     <?php echo $form->textField(
                                         $modelManagerIdentification,
                                         'filiation_1',
@@ -3072,27 +3060,27 @@ $form = $this->beginWidget('CActiveForm', [
                                         'filiation_1_scholarity',
                                         ['class' => 't-field-select__label']
                                     );
-                                    echo $form->dropDownList(
-                                        $modelManagerIdentification,
-                                        'filiation_1_scholarity',
-                                        [
-                                            null => 'Selecione a escolaridade da filiação 1',
-                                            0 => 'Não sabe ler e escrever ',
-                                            1 => 'Sabe ler e escrever',
-                                            2 => 'Ens. Fund. Incompleto',
-                                            3 => 'Ens. Fund. Completo',
-                                            4 => 'Ens. Médio Incompleto',
-                                            5 => 'Ens. Médio Completo',
-                                            6 => 'Ens. Sup. Incompleto',
-                                            7 => 'Ens. Sup. Completo'
-                                        ],
-                                        ['class' => 'select-search-off js-disabled-finputs js-finput-clear t-field-select__input select2-container']
-                                    );
-                                    ?>
+echo $form->dropDownList(
+    $modelManagerIdentification,
+    'filiation_1_scholarity',
+    [
+        null => 'Selecione a escolaridade da filiação 1',
+        0 => 'Não sabe ler e escrever ',
+        1 => 'Sabe ler e escrever',
+        2 => 'Ens. Fund. Incompleto',
+        3 => 'Ens. Fund. Completo',
+        4 => 'Ens. Médio Incompleto',
+        5 => 'Ens. Médio Completo',
+        6 => 'Ens. Sup. Incompleto',
+        7 => 'Ens. Sup. Completo'
+    ],
+    ['class' => 'select-search-off js-disabled-finputs js-finput-clear t-field-select__input select2-container']
+);
+?>
                                     <?php echo $form->error(
-                                        $modelManagerIdentification,
-                                        'filiation_1_scholarity'
-                                    ); ?>
+    $modelManagerIdentification,
+    'filiation_1_scholarity'
+); ?>
                                 </div>
                             </div>
                             <div class="column clearleft--on-mobile is-two-fifths">
@@ -3119,11 +3107,11 @@ $form = $this->beginWidget('CActiveForm', [
                                         ],
                                         ['class' => 'select-search-off js-disabled-finputs js-finput-clear t-field-select__input select2-container']
                                     );
-                                    ?>
+?>
                                     <?php echo $form->error(
-                                        $modelManagerIdentification,
-                                        'filiation_2_scholarity'
-                                    ); ?>
+    $modelManagerIdentification,
+    'filiation_2_scholarity'
+); ?>
                                 </div>
                             </div>
                         </div>
@@ -3180,10 +3168,10 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column is-two-fifths clearleft">
                             <div class="t-field-select">
                                 <?php echo $form->label(
-                                    $modelManagerIdentification,
-                                    'residence_zone',
-                                    ['class' => 't-field-select__label--required']
-                                ); ?>
+                                        $modelManagerIdentification,
+                                        'residence_zone',
+                                        ['class' => 't-field-select__label--required']
+                                    ); ?>
                                 <?php echo $form->DropDownList(
                                     $modelManagerIdentification,
                                     'residence_zone',
@@ -3544,10 +3532,10 @@ $form = $this->beginWidget('CActiveForm', [
                                 </label>
                                 <div class="t-field-checkbox">
                                     <?php echo $form->checkBox(
-                                        $modelSchoolStructure,
-                                        'equipments_satellite_dish',
-                                        ['value' => 1, 'uncheckValue' => 0]
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'equipments_satellite_dish',
+                                    ['value' => 1, 'uncheckValue' => 0]
+                                ); ?>
                                     <label class="t-field-checkbox">
                                         <?php echo SchoolStructure::model()->attributeLabels()['equipments_satellite_dish']; ?>
                                     </label>
@@ -3617,10 +3605,10 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column clearleft--on-mobile is-two-fifths">
                             <div class="t-field-checkbox">
                                 <?php echo $form->checkBox(
-                                    $modelSchoolStructure,
-                                    'bandwidth',
-                                    ['value' => 1, 'uncheckValue' => 0]
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'bandwidth',
+                                        ['value' => 1, 'uncheckValue' => 0]
+                                    ); ?>
                                 <label class="t-field-checkbox__label">
                                     <?php echo SchoolStructure::model()->attributeLabels()['bandwidth']; ?>
                                     <?php echo $form->error($modelSchoolStructure, 'bandwidth'); ?>
@@ -3633,10 +3621,10 @@ $form = $this->beginWidget('CActiveForm', [
                             <div class="t-field-checkbox-group internet-access-container">
                                 <div class="t-field-checkbox">
                                     <?php echo $form->checkBox(
-                                        $modelSchoolStructure,
-                                        'internet_access_administrative',
-                                        ['value' => 1, 'uncheckValue' => 0]
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'internet_access_administrative',
+                                    ['value' => 1, 'uncheckValue' => 0]
+                                ); ?>
                                     <label class="t-field-checkbox">
                                         <?php echo SchoolStructure::model()->attributeLabels()['internet_access_administrative']; ?>
                                     </label>
@@ -3976,10 +3964,10 @@ $form = $this->beginWidget('CActiveForm', [
                         <div class="column is-two-fifths clearleft">
                             <div class="t-field-select">
                                 <?php echo $form->label(
-                                    $modelSchoolStructure,
-                                    'aee',
-                                    ['class' => 't-field-select__label']
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'aee',
+                                        ['class' => 't-field-select__label']
+                                    ); ?>
                                 <?php echo $form->DropDownList(
                                     $modelSchoolStructure,
                                     'aee',
@@ -4024,17 +4012,17 @@ $form = $this->beginWidget('CActiveForm', [
                                 <label class="t-field-checkbox__label">
                                     <?php echo SchoolStructure::model()->attributeLabels()['basic_education_cycle_organized']; ?>
                                     <?php echo $form->error(
-                                        $modelSchoolStructure,
-                                        'basic_education_cycle_organized'
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'basic_education_cycle_organized'
+                                ); ?>
                                 </label>
                             </div>
                             <div class="t-field-select">
                                 <?php echo $form->label(
-                                    $modelSchoolStructure,
-                                    'different_location',
-                                    ['class' => 't-field-select__label']
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'different_location',
+                                        ['class' => 't-field-select__label']
+                                    ); ?>
                                 <?php
                                 echo $form->DropDownList($modelSchoolStructure, 'different_location', [
                                     null => 'Selecione a localização',
@@ -4046,7 +4034,7 @@ $form = $this->beginWidget('CActiveForm', [
                                     '6' => 'Unidade de uso sustentável em área remanescente de quilombos',
                                     '7' => 'Não se aplica',
                                 ], ['class' => 'select-search-off t-field-select__input select2-container']);
-                                ?>
+?>
                                 <?php echo $form->error($modelSchoolStructure, 'different_location'); ?>
                             </div>
                             <div class="t-field-checkbox-group">
@@ -4055,10 +4043,10 @@ $form = $this->beginWidget('CActiveForm', [
                                 </label>
                                 <div class="t-field-checkbox">
                                     <?php echo $form->checkBox(
-                                        $modelSchoolStructure,
-                                        'sociocultural_didactic_material_none',
-                                        ['value' => 1, 'uncheckValue' => 0]
-                                    ); ?>
+    $modelSchoolStructure,
+    'sociocultural_didactic_material_none',
+    ['value' => 1, 'uncheckValue' => 0]
+); ?>
                                     <label class="t-field-checkbox">
                                         <?php echo SchoolStructure::model()->attributeLabels()['sociocultural_didactic_material_none']; ?>
                                     </label>
@@ -4092,26 +4080,26 @@ $form = $this->beginWidget('CActiveForm', [
                                     <?php echo SchoolStructure::model()->attributeLabels()['native_education_language']; ?>
                                 </label>
                                 <?php echo $form->dropDownList(
-                                    $modelSchoolStructure,
-                                    'native_education_language',
-                                    [
-                                        '0' => 'Não oferece educação indígena',
-                                        '1' => 'Língua indígena',
-                                        '2' => 'Língua portuguesa',
-                                        '3' => 'Língua indígena e língua portuguesa',
-                                    ],
-                                    ['class' => 't-field-select__input', 'prompt' => 'Selecione']
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'native_education_language',
+                                        [
+                                            '0' => 'Não oferece educação indígena',
+                                            '1' => 'Língua indígena',
+                                            '2' => 'Língua portuguesa',
+                                            '3' => 'Língua indígena e língua portuguesa',
+                                        ],
+                                        ['class' => 't-field-select__input', 'prompt' => 'Selecione']
+                                    ); ?>
                                 <?php echo $form->error($modelSchoolStructure, 'native_education_language'); ?>
                             </div>
 
                             <div id="native_education_languages_container">
                                 <div class="t-field-select">
                                     <?php echo $form->label(
-                                        $modelSchoolStructure,
-                                        'edcenso_native_languages_fk',
-                                        ['class' => 't-field-select__label']
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'edcenso_native_languages_fk',
+                                    ['class' => 't-field-select__label']
+                                ); ?>
                                     <?php echo $form->DropDownList(
                                         $modelSchoolStructure,
                                         'edcenso_native_languages_fk',
@@ -4146,16 +4134,16 @@ $form = $this->beginWidget('CActiveForm', [
                                             'class' => 'select-search-on t-field-select__input select2-container'
                                         ]
                                     );
-                                    ?>
+?>
                                     <?php echo $form->error($modelSchoolStructure, 'edcenso_native_languages_fk2'); ?>
                                 </div>
 
                                 <div class="t-field-select">
                                     <?php echo $form->label(
-                                        $modelSchoolStructure,
-                                        'edcenso_native_languages_fk3',
-                                        ['class' => 't-field-select__label']
-                                    ); ?>
+    $modelSchoolStructure,
+    'edcenso_native_languages_fk3',
+    ['class' => 't-field-select__label']
+); ?>
                                     <?php echo $form->DropDownList(
                                         $modelSchoolStructure,
                                         'edcenso_native_languages_fk3',
@@ -4165,23 +4153,23 @@ $form = $this->beginWidget('CActiveForm', [
                                             'class' => 'select-search-on t-field-select__input select2-container'
                                         ]
                                     );
-                                    ?>
+?>
                                     <?php echo $form->error($modelSchoolStructure, 'edcenso_native_languages_fk3'); ?>
                                 </div>
                             </div><!-- /#native_education_languages_container -->
 
                             <div class="t-field-checkbox">
                                 <?php echo $form->checkBox(
-                                    $modelSchoolStructure,
-                                    'brazil_literate',
-                                    ['value' => 1, 'uncheckValue' => 0]
-                                ); ?>
+    $modelSchoolStructure,
+    'brazil_literate',
+    ['value' => 1, 'uncheckValue' => 0]
+); ?>
                                 <label class="t-field-checkbox__label">
                                     <!-- <?php echo $form->label(
-                                        $modelSchoolStructure,
-                                        'brazil_literate',
-                                        ['class' => 'control-label']
-                                    ); ?> -->
+                                    $modelSchoolStructure,
+                                    'brazil_literate',
+                                    ['class' => 'control-label']
+                                ); ?> -->
                                     <?php echo SchoolStructure::model()->attributeLabels()['brazil_literate']; ?>
                                     <?php echo $form->error($modelSchoolStructure, 'brazil_literate'); ?>
                                 </label>
@@ -4189,30 +4177,30 @@ $form = $this->beginWidget('CActiveForm', [
 
                             <div class="t-field-checkbox">
                                 <?php echo $form->checkBox(
-                                    $modelSchoolStructure,
-                                    'open_weekend',
-                                    ['value' => 1, 'uncheckValue' => 0]
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'open_weekend',
+                                        ['value' => 1, 'uncheckValue' => 0]
+                                    ); ?>
                                 <label class="t-field-checkbox__label">
                                     <?php echo SchoolStructure::model()->attributeLabels()['open_weekend']; ?>
                                     <?php echo $form->error(
-                                        $modelSchoolStructure,
-                                        'open_weekend'
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'open_weekend'
+                                ); ?>
                                 </label>
                             </div>
                             <div class="t-field-checkbox">
                                 <?php echo $form->checkBox(
-                                    $modelSchoolStructure,
-                                    'pedagogical_formation_by_alternance',
-                                    ['value' => 1, 'uncheckValue' => 0]
-                                ); ?>
+                                        $modelSchoolStructure,
+                                        'pedagogical_formation_by_alternance',
+                                        ['value' => 1, 'uncheckValue' => 0]
+                                    ); ?>
                                 <label class="t-field-checkbox__label">
                                     <?php echo SchoolStructure::model()->attributeLabels()['pedagogical_formation_by_alternance']; ?>
                                     <?php echo $form->error(
-                                        $modelSchoolStructure,
-                                        'pedagogical_formation_by_alternance'
-                                    ); ?>
+                                    $modelSchoolStructure,
+                                    'pedagogical_formation_by_alternance'
+                                ); ?>
                                 </label>
                             </div>
                         </div>
@@ -4504,7 +4492,7 @@ $form = $this->beginWidget('CActiveForm', [
                                             ],
                                         ]);
                                     }
-                                    ?>
+?>
                                 </div>
                             </div>
                             <style>
@@ -4520,12 +4508,12 @@ $form = $this->beginWidget('CActiveForm', [
                         <row class="reports">
                             <div class="reports_cards">
                                 <a class="t-button-secondary" rel="noopener" target="_blank" href="<?= @Yii::app()->createUrl(
-                                    'school/school/reportsMonthlyTransaction',
-                                    [
-                                        'id' => $modelSchoolIdentification->inep_id,
-                                        'type' => 1
-                                    ]
-                                ); ?>">
+    'school/school/reportsMonthlyTransaction',
+    [
+        'id' => $modelSchoolIdentification->inep_id,
+        'type' => 1
+    ]
+); ?>">
                                     <span class="t-icon-printer"></span>
 
                                     Movimentação Mensal Anos Iniciais

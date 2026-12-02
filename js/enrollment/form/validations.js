@@ -45,10 +45,6 @@ $(".save-enrollment").click(function () {
         message +=
             "Quando a turma é multiseriada o campo <b>Etapa de Ensino</b> é obrigatório.<br>";
     }
-    if ($("#reason").val() === '0' && $("#statusDropdown").val() === '4') {
-        error = true;
-        message += "Preencha o \"Tipo da Baixa\".";
-    }
     if ($("#StudentEnrollment_public_transport").is(":checked") && $("#StudentEnrollment_transport_responsable_government").val() === "") {
         error = true;
         message += "Quando o campo <b>Transporte escolar público</b> é marcado, o campo <b>Poder público responsável pelo transporte escolar</b> é obrigatório.<br>";

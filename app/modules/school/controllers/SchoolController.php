@@ -257,8 +257,6 @@ class SchoolController extends Controller
         $modelSchoolStructure = $this->loadModel($id, $this->schoolStucture);
         $modelManagerIdentification = $this->loadModel($id, $this->managerIdentification);
 
-        $disableFieldWhenItsUBATUBA = Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP);
-
         // Uncomment the following line if AJAX validation is needed
         // $this->performAjaxValidation($modelSchoolIdentification);
 
@@ -342,7 +340,6 @@ class SchoolController extends Controller
                 'modelSchoolIdentification' => $modelSchoolIdentification,
                 'modelSchoolStructure' => $modelSchoolStructure,
                 'modelManagerIdentification' => $modelManagerIdentification,
-                'disabledFields' => $disableFieldWhenItsUBATUBA
             ]
         );
     }
