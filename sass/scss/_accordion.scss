@@ -11,10 +11,10 @@
         user-select: none;
     }
     &__icon {
-        transition: all 200ms;
+        transition: transform 200ms;
         &.closed{
             transform: rotate(90deg);
-            transition: all 200ms;
+            transition: transform 200ms;
         }
         
     }

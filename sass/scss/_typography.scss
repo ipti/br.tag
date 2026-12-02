@@ -2,6 +2,9 @@
 @font-face {
     font-family: 'icone-tag';
     src: url('/themes/default/fonts/IconsTag_V20.ttf');
+    // Fonte de ícones: os glifos são letras (por exemplo 'Ú'). Com `swap` a letra apareceria no lugar do ícone até a
+    // fonte carregar; `block` mostra o espaço vazio nesse intervalo, que é o comportamento certo para ícone.
+    font-display: block;
 }
 h1 {
     font-size: $FontSizeHeadingTitle1;
