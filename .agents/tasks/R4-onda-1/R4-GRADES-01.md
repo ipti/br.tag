@@ -27,6 +27,7 @@ write_scope:
   - tests/e2e/specs/grades*.spec.ts
   - tests/e2e/specs/__snapshots__/grades-*
   - metrics/baseline/grades.json
+  - eslint-suppressions.json
 read_only:
   - app/modules/grades/controllers/**
   - app/modules/grades/views/default/grades.php

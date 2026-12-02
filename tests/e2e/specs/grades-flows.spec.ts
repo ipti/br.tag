@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import fs from 'node:fs';
 import { test, expect } from '../support/guard';
 
 // R4-GRADES-01: fluxos das telas de lançamento de notas (gradesRelease) e de boletim (reportCard), nas duas rotas
@@ -12,6 +13,49 @@ import { test, expect } from '../support/guard';
 // regra e as unidades vêm de JSON fixo no formato dos controllers (DefaultController::actionGetGradesRelease e
 // actionGetReportCardGrades): o seed não traz estrutura de notas. Os salvamentos também são simulados, para o teste não
 // gravar nada no banco; o que se confere é o que o JS envia.
+
+/**
+ * Forma canônica de um trecho de HTML: uma linha por nó, com os atributos em ordem alfabética e o texto sem espaços
+ * sobrando. A ordem dos atributos e o recuo mudam com o sanitizador, mas não mudam a tela.
+ */
+async function canonicalHtml(page: Page, html: string): Promise<string[]> {
+  return page.evaluate((markup) => {
+    const out: string[] = [];
+    const walk = (node: Node, depth: number) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim();
+        if (text) out.push(`${' '.repeat(depth)}#${text}`);
+        return;
+      }
+      if (!(node instanceof Element)) return;
+      const attrs = Array.from(node.attributes)
+        // `cursor` sozinho no style vem do `ajaxComplete` da ponte (todo `a` ganha `cursor: pointer` depois de um $.ajax);
+        // o `core/http` usa fetch, que não dispara esse evento, e um `a` com href já tem o cursor de mão.
+        .filter((attr) => !(attr.name === 'style' && /^cursor:\s*pointer;?$/.test(attr.value.trim())))
+        .map((attr) => `${attr.name}=${JSON.stringify(attr.value)}`)
+        .sort()
+        .join(' ');
+      out.push(`${' '.repeat(depth)}<${node.tagName.toLowerCase()}${attrs ? ` ${attrs}` : ''}>`);
+      node.childNodes.forEach((child) => walk(child, depth + 1));
+    };
+    const root = new DOMParser().parseFromString(`<body>${markup}</body>`, 'text/html').body;
+    walk(root, 0);
+    return out;
+  }, html);
+}
+
+/**
+ * Compara a tabela montada com o snapshot gravado contra o JS antigo (o oráculo). A única diferença permitida é o
+ * endereço da ficha individual, que agora vem da rota gerada (`/?r=schoolreport/forms/individualRecord`).
+ */
+async function expectLegacyTable(page: Page, snapshotName: string): Promise<void> {
+  const actual = await page.locator('.js-grades-container').innerHTML();
+  const legacy = fs
+    .readFileSync(test.info().snapshotPath(snapshotName), 'utf8')
+    .replaceAll('href="?r=schoolreport/forms/IndividualRecord&', 'href="/?r=schoolreport/forms/individualRecord&')
+    .replaceAll('href="?r=schoolreport/forms/IndividualRecord&amp;', 'href="/?r=schoolreport/forms/individualRecord&amp;');
+  expect(await canonicalHtml(page, actual)).toEqual(await canonicalHtml(page, legacy));
+}
 
 const CLASSROOM_ID = '9001';
 const DISCIPLINE_ID = '3';
@@ -283,7 +327,7 @@ for (const pageCase of PAGES) {
         await expect(page.locator('input.givenClasses2')).toHaveValue('20');
         expect(await page.locator('.grades-table thead tr').nth(1).innerText()).toContain('Ficha individual');
         const link = rows.nth(0).locator('a.t-link-button--info');
-        await expect(link).toHaveAttribute('href', '?r=schoolreport/forms/IndividualRecord&enrollment_id=9003');
+        await expect(link).toHaveAttribute('href', '/?r=schoolreport/forms/individualRecord&enrollment_id=9003');
         await expect(link).toHaveAttribute('target', '_blank');
         await expect(rows.nth(0).locator('input.grade').nth(2)).toHaveValue('9.0');
         expect((await rowTexts(rows.nth(0))).slice(-1)).toEqual(['8.1']);
@@ -295,8 +339,7 @@ for (const pageCase of PAGES) {
       const body = pageCase.kind === 'release' ? RELEASE_N : REPORT_N;
       await openPage(page, pageCase.route);
       await loadTable(page, pageCase.loadRoute, body);
-      const html = await page.locator('.js-grades-container').innerHTML();
-      expect(html).toMatchSnapshot(`grades-${pageCase.kind}-table-notes.html`);
+      await expectLegacyTable(page, `grades-${pageCase.kind}-table-notes.html`);
     });
 
     test('regra de conceitos: selects com o conceito marcado e o conceito final @smoke', async ({ page }) => {
@@ -314,8 +357,7 @@ for (const pageCase of PAGES) {
       expect((await first.locator('select.final-concept option').allInnerTexts()).map((text) => text.trim())).toEqual(['', 'A', 'B', 'C']);
       await expect(page.locator('.grades-table thead')).toContainText('Conceito Final');
 
-      const html = await page.locator('.js-grades-container').innerHTML();
-      expect(html).toMatchSnapshot(`grades-${pageCase.kind}-table-concepts.html`);
+      await expectLegacyTable(page, `grades-${pageCase.kind}-table-concepts.html`);
     });
 
     test('filtros de digitação: faltas só numéricas e nota no formato permitido @smoke', async ({ page }) => {
@@ -578,17 +620,21 @@ for (const pageCase of PAGES.filter((p) => p.kind === 'release')) {
 const BLOCKED_MESSAGE = 'O lançamento de notas está bloqueado para este ano letivo.';
 
 interface Locked403 {
-  /** O que a tela mostra hoje, por página (o JS de `js/enrollment` e o do módulo divergiram: ver o Handoff do card). */
+  /** O que a tela mostra depois do erro. */
   alertText: string | null;
   frozen: boolean;
 }
 
-/** Estado atual (JS antigo). O R4-GRADES-01 unifica as duas rotas: este mapa muda junto com a decisão registrada. */
+/**
+ * Depois do R4-GRADES-01 as quatro páginas se comportam como a cópia do módulo se comportava (decisão registrada no
+ * Handoff): a mensagem do servidor aparece na área de aviso e a tabela é liberada. Antes, só o gradesRelease de
+ * `default` fazia isso; as outras três ficavam travadas e sem mensagem.
+ */
 const SAVE_403: Record<string, Locked403> = {
   'release-default': { alertText: BLOCKED_MESSAGE, frozen: false },
-  'release-entry': { alertText: null, frozen: true },
-  'report-default': { alertText: null, frozen: true },
-  'report-entry': { alertText: null, frozen: true },
+  'release-entry': { alertText: BLOCKED_MESSAGE, frozen: false },
+  'report-default': { alertText: BLOCKED_MESSAGE, frozen: false },
+  'report-entry': { alertText: BLOCKED_MESSAGE, frozen: false },
 };
 
 for (const pageCase of PAGES) {

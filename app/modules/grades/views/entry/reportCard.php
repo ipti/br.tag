@@ -4,20 +4,17 @@
  */
 
 $baseUrl = Yii::app()->baseUrl;
-$baseScriptUrl = $this->module->baseScriptUrl;
+TFrontend::registerEntry('pages/grades/report-card.js');
 $cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseUrl . '/js/enrollment/reportCard/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/legacy/reportCard/functions.js?v=' . TAG_VERSION, CClientScript::POS_END);
-
-$script = "var getGradesUrl = '" . Yii::app()->createUrl('grades/default/getGrades') . "';";
-
-$cs->registerScript('variables', $script, CClientScript::POS_END);
 $cs->registerCssFile($baseUrl . '/css/grades.css');
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Report Card'));
 
 ?>
 
-<div class="main">
+<div class="main" data-page="grades/report-card">
+    <?php echo TFrontend::jsonScript('grades-report-card-config', [
+        'disciplinesRoute' => GradesRoutes::DEFAULT_GETDISCIPLINES,
+    ]); ?>
     <?php
     $form = $this->beginWidget('CActiveForm', [
         'id' => 'classes-form',

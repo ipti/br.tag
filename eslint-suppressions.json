@@ -257,34 +257,6 @@
       "count": 10
     }
   },
-  "app/modules/grades/resources/legacy/gradesRelease/_initialization.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 2
-    },
-    "no-jquery/no-is-numeric": {
-      "count": 2
-    },
-    "no-jquery/no-trim": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
-  "app/modules/grades/resources/legacy/reportCard/_initialization.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 2
-    },
-    "no-jquery/no-is-numeric": {
-      "count": 2
-    },
-    "no-jquery/no-trim": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
   "app/modules/inventory/resources/quotation/functions.js": {
     "no-restricted-syntax": {
       "count": 1
@@ -678,34 +650,6 @@
   "js/enrollment/grades/functions.js": {
     "no-jquery/no-is-numeric": {
       "count": 1
-    }
-  },
-  "js/enrollment/gradesRelease/_initialization.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 2
-    },
-    "no-jquery/no-is-numeric": {
-      "count": 2
-    },
-    "no-jquery/no-trim": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
-  "js/enrollment/reportCard/_initialization.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 2
-    },
-    "no-jquery/no-is-numeric": {
-      "count": 2
-    },
-    "no-jquery/no-trim": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 6
     }
   },
   "js/instructor/form/_initialization.js": {
