@@ -187,7 +187,19 @@ final class FoodRequestsContractTest extends TestCase
         $state = (new FoodsStateReader(self::pdo(), $this->dataset))->read();
         self::assertSame('Finalizada', $state['food_request'][0]['status'] ?? null);
         self::assertCount(1, $state['food_request_item_accepted']);
+        self::assertSame('food.A', $state['food_request_item_accepted'][0]['food'] ?? null);
+        self::assertSame('farmer.1', $state['food_request_item_accepted'][0]['farmer'] ?? null);
+        self::assertSame((float) FoodsGoldenMasterDataset::ITEM_A_AMOUNT, $state['food_request_item_accepted'][0]['amount'] ?? null);
+        self::assertSame('Kg', $state['food_request_item_accepted'][0]['measurementUnit'] ?? null);
         self::assertCount(2, $state['food_request_item_received']);
+        self::assertSame('food.A', $state['food_request_item_received'][0]['food'] ?? null);
+        self::assertSame('farmer.1', $state['food_request_item_received'][0]['farmer'] ?? null);
+        self::assertSame((float) FoodsGoldenMasterDataset::ITEM_A_AMOUNT, $state['food_request_item_received'][0]['amount'] ?? null);
+        self::assertSame(FoodsGoldenMasterDataset::ITEM_A_UNIT, $state['food_request_item_received'][0]['measurementUnit'] ?? null);
+        self::assertSame('food.B', $state['food_request_item_received'][1]['food'] ?? null);
+        self::assertSame('farmer.2', $state['food_request_item_received'][1]['farmer'] ?? null);
+        self::assertSame((float) FoodsGoldenMasterDataset::ITEM_B_AMOUNT, $state['food_request_item_received'][1]['amount'] ?? null);
+        self::assertSame(FoodsGoldenMasterDataset::ITEM_B_UNIT, $state['food_request_item_received'][1]['measurementUnit'] ?? null);
     }
 
     public function testEnforcesAuthScopeAndAllowedSchoolsRestrictions(): void
