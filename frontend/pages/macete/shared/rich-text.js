@@ -1,7 +1,7 @@
 import $ from 'jquery';
 import Quill from 'quill';
 import 'quill/dist/quill.snow.css';
-import { sanitize } from '../../../core/html.js';
+import { sanitize } from '../../../core/sanitize.js';
 
 /** Tags e atributos que o editor aceita (o que o toolbar produz: negrito, itálico, listas e link). */
 const ALLOWED_TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li', 'a', 'div'];
