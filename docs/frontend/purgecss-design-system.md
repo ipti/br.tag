@@ -24,7 +24,7 @@ O relatório não altera nenhum CSS e não é gate do CI: é uma consulta sob de
 | Classificação | Critério |
 |---|---|
 | `uso dinâmico provável` | alguma classe ausente começa com um prefixo montado por concatenação (um token inteiro terminado em `-` ou `_` no código, como `'t-badge-' + tipo`) |
-| `dúvida` | a classe ausente aparece em arquivo versionado fora do SCSS e fora da lista de conteúdo, ou o seletor foi rejeitado por tag, id, atributo ou pseudo-elemento |
+| `dúvida` | a classe ausente aparece em algum arquivo de texto do repositório fora do SCSS e fora da lista de conteúdo (a busca é feita em Node, sem chamar o `git`), ou o seletor foi rejeitado por tag, id, atributo ou pseudo-elemento |
 | `sem uso confirmado` | nem o nome nem um prefixo de concatenação aparecem em lugar algum fora do SCSS e da documentação |
 
 A classificação é uma **sugestão**. Antes de remover, cada candidato passou por `git grep` do nome inteiro e dos fragmentos (prefixos e sufixos, como `t-drawer-`, `-toggle`, `--active`) em todo o repositório fora de `sass/scss`, `docs` e documentos `.md`.

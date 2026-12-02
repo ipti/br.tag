@@ -7,16 +7,15 @@
  * 1. Compila sass/scss/main.scss em memória (expanded, com source map).
  * 2. Roda o PurgeCSS (purgecss.config.cjs) sobre o CSS compilado, só para obter a lista de seletores rejeitados.
  * 3. Mapeia cada seletor de volta ao parcial (source map) e junta a evidência: a classe aparece como prefixo de
- *    concatenação? aparece em algum arquivo versionado fora do SCSS?
+ *    concatenação? aparece em algum arquivo de texto do repositório fora do SCSS?
  * 4. Grava build/css-report/rejected.json (ordenado, sem data, para o resultado ser idêntico entre execuções) e
  *    build/css-report/rejected.md (a tabela por parcial do documento). build/ não é versionado.
  *
  * Classificação (sugestão, a decisão é de quem remove):
  *   uso dinâmico provável  alguma classe do seletor tem um prefixo montado por concatenação no código
- *   dúvida                 a classe aparece em arquivo versionado fora do SCSS e fora da lista de conteúdo
+ *   dúvida                 a classe aparece em arquivo de texto fora do SCSS e fora da lista de conteúdo
  *   sem uso confirmado     nem o nome nem prefixo de concatenação aparecem em lugar algum fora do SCSS
  */
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -111,46 +110,88 @@ function isSafelisted(name) {
   return config.safelist.standard.some((item) => (item instanceof RegExp ? item.test(name) : item === name));
 }
 
+// Onde procurar o nome de uma classe que o extrator não achou: qualquer arquivo de texto do repositório fora do SCSS,
+// da documentação e das cópias de trabalho. Equivale ao `git grep -F` do método, sem depender do PATH.
+const WIDE_FILES = '**/*.{php,phtml,js,mjs,cjs,ts,css,html,htm,twig,json,xml,yml,yaml,txt,sql}';
+const WIDE_IGNORE = [
+  '**/node_modules/**',
+  '**/vendor/**',
+  '**/runtime/**',
+  '.git/**',
+  '.claude/**',
+  '.codegraph/**',
+  'build/**',
+  'coverage/**',
+  'assets/**',
+  'app/export/**',
+  'app/import/**',
+  'sass/scss/**',
+  'docs/**',
+  'package-lock.json',
+  'scripts/css-report/**',
+  'tests/e2e/specs/__snapshots__/**',
+];
+
+/**
+ * @param {Set<string>} names nomes de classe (sem o ponto)
+ * @returns {Promise<Set<string>>} os nomes que aparecem em algum arquivo de texto fora do SCSS e da documentação
+ */
+async function namesOutsideScss(names) {
+  const found = new Set();
+  if (names.size === 0) {
+    return found;
+  }
+  const files = await fg(WIDE_FILES, { cwd: root, dot: false, ignore: WIDE_IGNORE });
+  for (const file of files) {
+    const text = readFileSync(path.join(root, file), 'utf8');
+    for (const name of names) {
+      if (!found.has(name) && text.includes(name)) {
+        found.add(name);
+      }
+    }
+  }
+  return found;
+}
+
+/**
+ * O PurgeCSS rejeita o seletor inteiro quando UMA das classes falta; só as que faltam entram na evidência.
+ *
+ * @param {string} selector seletor rejeitado
+ * @param {Set<string>} tokens candidatos de uso achados pelo extrator
+ * @returns {string[]} classes do seletor que não aparecem no código e não estão na safelist
+ */
+function missingClasses(selector, tokens) {
+  const all = [...selector.matchAll(CLASS_IN_SELECTOR)].map((match) => match[1]);
+  return all.filter((name) => !tokens.has(name) && !isSafelisted(name));
+}
+
 /**
  * @param {string} name nome da classe (sem o ponto)
- * @returns {boolean} true se o nome aparece em algum arquivo versionado fora do SCSS e da documentação
+ * @param {Set<string>} prefixes prefixos de concatenação do código
+ * @returns {string | undefined} o maior prefixo de concatenação que a classe começa
  */
-function appearsOutsideScss(name) {
-  try {
-    const out = execFileSync(
-      'git',
-      ['grep', '-I', '-l', '-F', '-e', name, '--', '.', ':!sass/scss', ':!docs', ':!package-lock.json', ':!scripts/css-report', ':!tests/e2e/specs/__snapshots__', ':!*.md'],
-      { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
-    );
-    return out.trim().length > 0;
-  } catch (error) {
-    if (error.status === 1) {
-      return false; // git grep sai com 1 quando não acha nada
-    }
-    throw error;
-  }
+function concatenationPrefix(name, prefixes) {
+  return [...prefixes].filter((candidate) => name.startsWith(candidate)).sort((a, b) => b.length - a.length)[0];
 }
 
 /**
  * @param {string} selector seletor rejeitado
- * @param {{ tokens: Set<string>, prefixes: Set<string> }} content tokens e prefixos de concatenação do código
+ * @param {{ tokens: Set<string>, prefixes: Set<string>, outside: Set<string> }} content tokens, prefixos de concatenação e nomes achados fora do SCSS
  * @returns {{ classification: string, evidence: string }} classificação sugerida e a evidência
  */
 function classify(selector, content) {
-  const { tokens, prefixes } = content;
-  const all = [...selector.matchAll(CLASS_IN_SELECTOR)].map((match) => match[1]);
-  // O PurgeCSS rejeita o seletor inteiro quando UMA das classes falta; só as que faltam entram na evidência.
-  const classes = all.filter((name) => !tokens.has(name) && !isSafelisted(name));
+  const { tokens, prefixes, outside } = content;
+  const classes = missingClasses(selector, tokens);
   if (classes.length === 0) {
     return { classification: 'dúvida', evidence: 'rejeitado por tag, id, atributo ou pseudo-elemento, sem classe ausente' };
   }
   const dynamic = [];
   const elsewhere = [];
   for (const name of classes) {
-    const prefix = [...prefixes].filter((candidate) => name.startsWith(candidate)).sort((a, b) => b.length - a.length)[0];
+    const prefix = concatenationPrefix(name, prefixes);
     if (prefix) {
       dynamic.push(`${name} ~ ${prefix}`);
-    } else if (appearsOutsideScss(name)) {
+    } else if (outside.has(name)) {
       elsewhere.push(name);
     }
   }
@@ -173,7 +214,7 @@ function toMarkdown(rows) {
   for (const partial of partials) {
     lines.push(`### \`${partial}\``, '', '| Linha | Seletor | Classificação | Evidência |', '| ---: | --- | --- | --- |');
     for (const row of rows.filter((item) => item.partial === partial)) {
-      lines.push(`| ${row.line} | \`${row.selector.replace(/\|/g, '\\|')}\` | ${row.classification} | ${row.evidence} |`);
+      lines.push(`| ${row.line} | \`${row.selector.replaceAll('|', String.raw`\|`)}\` | ${row.classification} | ${row.evidence} |`);
     }
     lines.push('');
   }
@@ -185,18 +226,20 @@ async function buildReport() {
   const { css, sourceMap } = compileDesignSystem();
   const rejected = await rejectedSelectors(css);
   const { found, unmapped } = mapToPartials(css, sourceMap, rejected);
-  const content = await scanContent();
+  const { tokens, prefixes } = await scanContent();
 
   const unique = [...new Map(found.map((item) => [`${item.partial}:${item.line}:${item.selector}`, item])).values()];
+  const toSearch = new Set(unique.flatMap((item) => missingClasses(item.selector, tokens)).filter((name) => !concatenationPrefix(name, prefixes)));
+  const content = { tokens, prefixes, outside: await namesOutsideScss(toSearch) };
   const rows = unique
     .map((item) => ({ ...item, ...classify(item.selector, content) }))
-    .sort((a, b) => a.partial.localeCompare(b.partial) || a.line - b.line || a.selector.localeCompare(b.selector));
+    .toSorted((a, b) => a.partial.localeCompare(b.partial) || a.line - b.line || a.selector.localeCompare(b.selector));
 
   const summary = {};
   for (const row of rows) {
     summary[row.classification] = (summary[row.classification] ?? 0) + 1;
   }
-  return { summary, unmapped: unmapped.sort(), rejected: rows };
+  return { summary, unmapped: unmapped.toSorted((a, b) => a.localeCompare(b)), rejected: rows };
 }
 
 async function main() {
@@ -207,7 +250,7 @@ async function main() {
   writeFileSync(path.join(outDir, 'rejected.md'), toMarkdown(rows));
 
   console.log(`css:report: ${rows.length} seletor(es) rejeitado(s) em ${new Set(rows.map((row) => row.partial)).size} parcial(is); ${unmapped.length} sem origem.`);
-  for (const [name, count] of Object.entries(summary).sort()) {
+  for (const [name, count] of Object.entries(summary).toSorted(([a], [b]) => a.localeCompare(b))) {
     console.log(`  ${name}: ${count}`);
   }
   console.log(`  relatório: ${path.relative(root, path.join(outDir, 'rejected.json'))} e rejected.md (nenhum CSS foi alterado)`);

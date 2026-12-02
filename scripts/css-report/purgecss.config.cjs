@@ -52,7 +52,7 @@ const safelist = {
     /^t-(badge|button|icon)-/,
     // Classes de contexto do R3-CSS-01: <body class="tag-m-<módulo> tag-p-<módulo>-<controller>-<ação>"> só existe em
     // tempo de execução (BodyClass::forRoute).
-    /^tag-(m|p)-/,
+    /^tag-[mp]-/,
     // Estados que o JS do Bootstrap 2 e o dos componentes ligam e desligam.
     'modal',
     'fade',
