@@ -120,7 +120,7 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 - **Views:** `TFrontend::registerEntry('pages/macete/<nome>.js')` no lugar de todos os `registerScriptFile`/`registerCssFile`/`registerScript`; `data-page` no `<form>` (via `htmlOptions` do `CActiveForm`) ou no `#mainPage`; `TFrontend::jsonScript` entrega a rota dos componentes (planos × modelos) no lugar do `window.MaceteFormConfig`. O `<script>` inline de `lessonsplan/index.php` saiu.
 - **`MaceteModule`** não publica mais `resources` (sem `forceCopy` e sem `$baseScriptUrl`); ficam `baseUrl` e o `setImport`.
 - **Apagados (com aprovação):** os cinco JS de `app/modules/macete/resources/`, `themes/default/js/quill.min.js` e `themes/default/css/quill.snow.css` (grep: só o MACETE os usava). O `themes/default/js/purify.min.js` **fica**: 20 outros arquivos o usam.
-- **Catraca (`metrics/baseline/macete.json`):** `route_literal` 9 → 0, `register_script_file` 13 → 0, `inline_script` 2 → 0, `dialogs` 2 → 0; as outras métricas do módulo (`bs2_*`, `inline_style`) não mudaram. O `eslint-suppressions.json` perdeu as 62 linhas dos arquivos apagados.
+- **Catraca (`metrics/baseline/macete.json`):** `route_literal` 9 → 0, `register_script_file` 13 → 0, `inline_script` 2 → 0, `dialogs` 2 → 0; as outras métricas do módulo (`bs2_*`, `inline_style`) não mudaram. O `eslint-suppressions.json` perdeu 62 linhas: 46 dos cinco JS apagados e 16 de supressões órfãs de `js/layout/functions.js` e `js/notifications/notifications.js` (arquivos que já não existiam desde o R3-FRONT-05).
 - **Testes:** 80 testes novos de Vitest (7 arquivos, ao lado do código) e `tests/e2e/specs/macete-flows.spec.ts` (7 fluxos no navegador). O `macete.spec.ts` ganhou 3 telas (novo plano, registrar aula, novo registro de aula), com snapshots-base **gerados com o JS antigo**.
 
 ### Decisões
@@ -140,7 +140,8 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 - **A exclusão do registro não mostra o aviso de sucesso:** o POST segue o redirecionamento do servidor e já consome o aviso (flash). O e2e confere que o registro sai da lista.
 - A **resposta de um plano antigo pode sobrescrever o resumo** se a pessoa trocar o plano duas vezes seguidas (só os componentes têm número de pedido).
 - O relatório do mês recebe **`disciplineId=null` (a palavra)**, como sempre. A rota do relatório é a gerada (`schoolreport/reports/maceteDiaryReport`); o legado escrevia `MaceteDiaryReport` (o Yii não diferencia maiúsculas no nome da ação).
-- Os cartões dos dias e as linhas dos modelos mantêm o `style` inline de antes (`display: flex; align-items: center;` e `cursor: pointer`): o CSP do R8-FRONT-03 vai pedir classe.
+- O **resumo da unidade** só com espaços continua mostrando vazio (o legado fazia `val() ? val().trim() : "—"`).
+- Os cartões dos dias (`display: flex; align-items: center`) e as linhas dos modelos (`cursor: pointer`) recebem o estilo por `.css()`, como o legado, e não por `style=` no HTML (um CSP sem `unsafe-inline` o barraria). Para o R8-FRONT-03 virar classe, o `sass/scss/components/_macete.scss` (fora do escopo deste card) precisa ganhar as duas regras.
 
 ### Gates
 | Comando | Resultado |
@@ -154,10 +155,11 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 | `php scripts/frontend-metrics` (todos os módulos) | sem violação; macete como acima |
 | Playwright em stack descartável, **JS antigo** (baseline) | 7 fluxos e 5 telas (smoke) verdes; snapshots-base gerados |
 | Playwright em stack descartável, **JS novo** | 7 fluxos, 4 telas (smoke) e 4 telas (visual) verdes, **sem diferença** contra o baseline do JS antigo |
+| Playwright, suíte inteira (107 testes, JS novo) | 105 verdes, 2 pulados (os que a suíte já pulava); nenhuma outra tela mudou |
 | `git grep -nE "window\.Macete\|MaceteFormConfig\|\?r=\|registerScriptFile" -- app/modules/macete frontend/pages/macete` | sem resultados |
 
 ### Pendências e issues sugeridas
-- **Atualizar a skill `tag-js-page-migration` (v2)** com o roteiro abaixo, num PR de docs depois deste merge.
+- **Atualizar a skill `tag-js-page-migration` (v2)** com o roteiro abaixo, num PR de docs depois deste merge. Nesse PR, atualizar também `docs/macete/README.md` (Quill e DOMPurify agora vêm do npm; o Quill do tema saiu) e a nota do `R6-MACETE` sobre `?r=` em `resources/` e em `lessonsplan/index.php`.
 - Issues para os defeitos "mantidos de propósito" acima (resumo da linha vazia, "Selecione a turma" no resumo, plano antigo sobrescrevendo, aviso de exclusão).
 - Nenhum layout emite o `tag-layout-config` (`TFrontend::layoutConfig`): o `url()` parte da raiz do host (`/?r=...`), o que vale hoje (decisão: todos os deploys na raiz).
 - O Quill (≈200 kB, 60 kB gzip) vai num pedaço compartilhado só pelas telas com editor.

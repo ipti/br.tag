@@ -43,7 +43,7 @@ export function dayCard(day, classroomId) {
     const href = url(LESSONSRECORD_DAY, { classroomId, date: day.date });
 
     // prettier-ignore
-    return html`<div class="column clearfix no-grow"><a class="t-cards" href="${href}"><div class="t-cards-content"><div style="display: flex; align-items: center;"><div class="${badgeClass}">${badgeText}</div><div class="t-tag-primary">${day.weekDay}</div></div><div class="t-cards-title">${formattedDate}</div></div></a></div>`;
+    return html`<div class="column clearfix no-grow"><a class="t-cards" href="${href}"><div class="t-cards-content"><div><div class="${badgeClass}">${badgeText}</div><div class="t-tag-primary">${day.weekDay}</div></div><div class="t-cards-title">${formattedDate}</div></div></a></div>`;
 }
 
 /**
@@ -135,6 +135,8 @@ export function initLessonRecordDays(root) {
         printLink.attr('href', printUrl).removeClass('hide');
 
         days.append(html`${(data.days ?? []).map((day) => raw(dayCard(day, classroom)))}`);
+        // pelo CSSOM, como o legado: um `style=` no HTML seria barrado por um CSP sem `unsafe-inline` (R8-FRONT-03)
+        days.find('.t-cards-content > div:first-child').css({ display: 'flex', 'align-items': 'center' });
 
         subtitle.removeClass('hide');
     }

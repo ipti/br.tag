@@ -110,7 +110,8 @@ export function initLessonPlanForm(root, config) {
         $root
             .find('.js-macete-summary-stage')
             .text(associations.length + (associations.length === 1 ? ' etapa' : ' etapas'));
-        $root.find('.js-macete-summary-unit').text(String(unitInput.val() ?? '').trim() || '—');
+        const unit = String(unitInput.val() ?? '');
+        $root.find('.js-macete-summary-unit').text(unit ? unit.trim() : '—');
         $root
             .find('.js-macete-summary-abilities')
             .text(abilitiesCount + (abilitiesCount === 1 ? ' habilidade' : ' habilidades'));

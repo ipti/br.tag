@@ -95,7 +95,7 @@ export function resultsCountText(total) {
  */
 function templateRow(template) {
     // prettier-ignore
-    return html`<tr data-id="${template.id}" style="cursor: pointer;"><td>${template.code || ''}</td><td>${template.name}</td><td>${template.stage || ''}</td><td>${template.discipline || ''}</td></tr>`;
+    return html`<tr data-id="${template.id}"><td>${template.code || ''}</td><td>${template.name}</td><td>${template.stage || ''}</td><td>${template.discipline || ''}</td></tr>`;
 }
 
 /**
@@ -150,6 +150,8 @@ export function initLessonPlanIndex(root) {
 
         const shown = matches.slice(0, MAX_RESULTS);
         $root.find('.js-macete-template-results').html(html`${shown.map((template) => raw(templateRow(template)))}`);
+        // pelo CSSOM, como o legado: um `style=` no HTML seria barrado por um CSP sem `unsafe-inline` (R8-FRONT-03)
+        $root.find('.js-macete-template-results tr').css('cursor', 'pointer');
         $root.find('.js-macete-template-count').text(resultsCountText(matches.length));
 
         // Mantém a seleção só se o modelo escolhido continua na lista

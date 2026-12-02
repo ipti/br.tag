@@ -225,10 +225,8 @@ test.describe('MACETE: plano de aula', () => {
     await page.locator('.js-macete-next').first().click();
 
     const active = page.locator(`.js-macete-stage-field[data-stage-id="${STAGE_ID}"]`);
-    if ((await active.count()) > 0) {
-      await expect(active.first()).toBeVisible();
-      await expect(active.first().locator('.ql-editor').first()).toBeVisible();
-    }
+    await expect(active.first()).toBeVisible();
+    await expect(active.first().locator('.ql-editor').first()).toBeVisible();
   });
 });
 

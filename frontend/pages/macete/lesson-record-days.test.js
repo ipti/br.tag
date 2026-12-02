@@ -173,6 +173,9 @@ describe('macete/lesson-record-days.js: dias', () => {
             year: '2026',
         });
         expect($('#macete-record-days .t-cards')).toHaveLength(2);
+        // o estilo vai pelo CSSOM (sem `style=` no HTML, por causa de um futuro CSP)
+        expect($('#macete-record-days .t-cards-content > div:first-child').first().css('display')).toBe('flex');
+        expect($('#macete-record-days [style]').length).toBeGreaterThan(0);
         expect($('#macete-record-days .t-cards').eq(0).text()).toContain('Registrada (2)');
         expect($('.js-macete-record-subtitle').hasClass('hide')).toBe(false);
         expect($('#macete-record-print').hasClass('hide')).toBe(false);

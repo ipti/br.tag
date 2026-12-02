@@ -173,6 +173,7 @@ describe('macete/lesson-plan-index.js: modal "Usar modelo"', () => {
         expect($('.js-macete-template-search').hasClass('hide')).toBe(false);
         expect($('.js-macete-template-list').hasClass('hide')).toBe(false);
         expect(rowNames()).toEqual(['Frações', 'Ciclo da água']);
+        expect($('.js-macete-template-results tr').first().css('cursor')).toBe('pointer');
         expect($('.js-macete-template-count').text()).toBe('2 modelos encontrados.');
     });
 
