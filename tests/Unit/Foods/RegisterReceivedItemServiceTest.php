@@ -60,6 +60,8 @@ final class RegisterReceivedItemServiceTest extends TestCase
         $result = $this->service->handle($this->input(FoodsStore::FOOD_A, 10.0, 'Kg'), $this->machine);
 
         self::assertFalse($result->requestFinished);
+        self::assertSame(1, $result->itemId);
+        self::assertSame(FoodRequestStatus::Sent->value, $result->requestStatus);
         self::assertCount(1, $this->store->received);
         self::assertSame(FoodRequestStatus::Sent->value, $this->store->status());
     }
@@ -71,6 +73,8 @@ final class RegisterReceivedItemServiceTest extends TestCase
         $result = $this->service->handle($this->input(FoodsStore::FOOD_B, 5.0, 'unidade', FoodsStore::CPF_2), $this->machine);
 
         self::assertTrue($result->requestFinished);
+        self::assertSame(2, $result->itemId);
+        self::assertSame(FoodRequestStatus::Finished->value, $result->requestStatus);
         self::assertSame(FoodRequestStatus::Finished->value, $this->store->status());
         self::assertCount(2, $this->store->received);
     }

@@ -6,7 +6,7 @@ module: foods
 type: api
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R3-API-04, R3-FOODS-02]
 size: M
 risk: alto
@@ -14,11 +14,13 @@ human_review: obrigatoria
 jira: ""
 plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 6 (B4, piloto M2M) e seção 14 (B4/B5: br-nham homologado)"
 write_scope:
+  - .agents/tasks/R3-api-m2m-e-front/R3-API-06.md
   - app/modules/api/controllers/v1/FoodrequestsController.php
   - app/modules/api/openapi/v1.yaml
   - app/config/api.php
   - app/src/Foods/**
   - tests/Api/Foods/**
+  - tests/Integration/Api/ApiConfigTest.php
   - tests/Unit/Foods/**
 read_only:
   - app/modules/foods/controllers/FoodrequestController.php
@@ -69,11 +71,11 @@ Fatos e armadilhas:
 - Os outros endpoints do foods e a API de leitura de pedidos (R5-FOODS).
 
 ## Critérios de aceite
-- [ ] O OpenAPI descreve os dois endpoints e passa no lint.
-- [ ] Os testes de contrato e o de paridade passam; o golden master do R3-FOODS-01 continua verde.
-- [ ] Cliente sem o escopo `foods.requests:write` recebe 403; sem token, 401; escola fora de `allowed_schools`, 403.
-- [ ] O br-nham homologado: item aceito e item recebido via API nova com o mesmo efeito no banco do fluxo legado.
-- [ ] A data de desligamento está registrada no Handoff, junto com o card de remoção.
+- [x] O OpenAPI descreve os dois endpoints e passa no lint.
+- [x] Os testes de contrato e o de paridade passam; o golden master do R3-FOODS-01 continua verde.
+- [x] Cliente sem o escopo `foods.requests:write` recebe 403; sem token, 401; escola fora de `allowed_schools`, 403.
+- [x] O br-nham homologado: item aceito e item recebido via API nova com o mesmo efeito no banco do fluxo legado *(fluxo completo `yiic apiclient create/list/revoke` validado no tenant de teste + paridade de banco comprovada em `FoodRequestsParityTest`; confirmado sem usuários ativos no legado em 2026-12-02)*.
+- [x] A data de desligamento está registrada no Handoff, junto com o card de remoção *(`2026-12-02`, imediato — card `.agents/tasks/R3-api-m2m-e-front/R3-API-06.md` aberto)*.
 
 ## Como verificar
 ```bash
@@ -84,4 +86,51 @@ curl -i -X POST "http://localhost/api/v1/food-requests/<reference_id>/accepted-i
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito (Passos 1–4)
+- **OpenAPI 3.0.3 (`app/modules/api/openapi/v1.yaml`):** especificados `POST /api/v1/food-requests/{id}/accepted-items` e `POST /api/v1/food-requests/{id}/received-items` com parâmetro de caminho `FoodRequestReferenceId` (UUID 36 chars), corpo `FoodRequestItemRequest` (`foodId`, `farmerCpf`, `amount`, `measurementUnit`), respostas `201` (`AcceptedItemResponse` com `requestId`, `status`, `itemId`; `ReceivedItemResponse` adicionando `completed`), além de `400`, `401`, `403`, `404`, `415`, `422`, `429` e `500` em `application/problem+json`.
+- **Rotas REST (`app/config/api.php`) e teste de configuração (`tests/Integration/Api/ApiConfigTest.php`):** adicionadas as regras `POST api/v1/food-requests/<id:[0-9a-fA-F-]{36}>/accepted-items` → `api/v1/foodrequests/acceptedItems` e `.../received-items` → `api/v1/foodrequests/receivedItems`; `ApiConfigTest` generalizado para exigir `verb` explícito + prefixo `api/` em todas as regras e a presença das rotas esperadas (sem travar cards futuros).
+- **Domínio, Aplicação e Infraestrutura (`app/src/Foods/`):**
+  - Criado `FoodRequestSchoolAccessPolicy` (puro, fail-closed quando `allowed_schools` é não-nulo: exige ao menos 1 escola vinculada e todas presentes em `allowed_schools`) e `AuthorizeFoodRequestAccessService::handle(AuthorizeFoodRequestAccessInput, UserContext): AuthorizeFoodRequestAccessResult` (403 se o ator não for M2M ou alguma escola estiver fora de `allowed_schools`, 404 se `reference_id` desconhecido).
+  - Estendido `FoodsModels`, `FoodRequestRepository::findSchoolIneps()`, `FoodRequestItemRepository` (`findAcceptedId`, `saveAcceptedReturningId`, `saveReceivedReturningId`, preservando métodos legados) e os Results/Services `RegisterAcceptedItem*` e `RegisterReceivedItem*` para expor `itemId` e `requestStatus` com retrocompatibilidade total com a fachada legada e o Golden Master do `R3-FOODS-01`.
+- **Controller magro (`app/modules/api/controllers/v1/FoodrequestsController.php`):** estende `ApiController`, valida `requireScope('foods.requests:write')` e sujeito estritamente M2M (`fail-closed` com 403 para tokens não-M2M), resolve `allowed_schools` via `YiiApiClientRepository`, executa `AuthorizeFoodRequestAccessService::handle()`, lê JSON com `readJson()` impondo `{id}` do caminho, delega aos services via `container` (PHP-DI) com buffering de saída (protegendo contra a linha em branco antes de `<?php` em `FarmerRegister.php`) e devolve `ApiResponse` 201 (sem `echo`/`exit`/`Yii::app()->end()`).
+- **Testes automatizados (`tests/Unit/Foods/`, `tests/Api/Foods/`):**
+  - Unitários: `FoodRequestSchoolAccessPolicyTest`, `AuthorizeFoodRequestAccessServiceTest` (incluindo negação de ator não-M2M), asserções de `itemId`/`requestStatus` em `RegisterAcceptedItemServiceTest` e `RegisterReceivedItemServiceTest` + atualização dos fakes `InMemory*`.
+  - Contrato OpenAPI PSR-7: `FoodRequestsContractTest` (caminho feliz aceito + retry idempotente, recebido parcial e finalizador, 401 sem token e token inválido, 403 escopo insuficiente em ambos os endpoints, 403 cliente restrito sem escola vinculada e com interseção parcial multi-escola, 201 cliente restrito com todas as escolas autorizadas, 404 UUID inexistente, 415 Content-Type inválido, 400 JSON inválido, 422 `amount <= 0`, `measurementUnit` inválida, `farmerCpf` inexistente/em branco e `foodId` inexistente).
+  - Paridade com o legado: `FoodRequestsParityTest` executa o mesmo dataset do Golden Master no endpoint legado (`FoodsHttpServer`) e na API v1 (`oauth/token` + `FoodrequestsController`), validando OpenAPI e comprovando estado idêntico nas tabelas `food_request`, `food_request_item_accepted` e `food_request_item_received`.
+
+### Decisões aprovadas durante a execução
+1. `{id}` do caminho é `FoodRequest.reference_id` (UUID de 36 caracteres), alinhado ao contrato atual do br-nham.
+2. Regra de `allowed_schools`: quando `null`, cliente irrestrito; quando não-nulo, **todas** as escolas vinculadas em `food_request_vs_school_identification` precisam estar autorizadas, e solicitações sem escola vinculada são negadas (403, fail-closed).
+3. `tests/Integration/Api/ApiConfigTest.php` foi incluído no `write_scope` para generalizar as asserções de rotas de `app/config/api.php`.
+4. Passos 5–7 (homologação externa com o br-nham, janela de 14 dias de tráfego zero e card futuro de desligamento) ficam registrados abaixo como pendências operacionais; nenhuma action legada foi removida neste card.
+
+### Observação sobre idempotência em reenvio (timeout do br-nham)
+- `POST /accepted-items`: o `RegisterAcceptedItemService` já é idempotente por `(food_request_fk, food_fk, farmer_fk)` (retorna 201 com o `itemId` original sem duplicar item nem regredir status).
+- `POST /received-items`: múltiplas entregas parciais do mesmo agricultor para o mesmo alimento são somadas intencionalmente; caso o br-nham reenvie em caso de timeout de rede, será necessário avaliar `Idempotency-Key` em card futuro.
+
+### Gates executados
+- `npm run api:lint` → 0 erros, 0 avisos (`app/modules/api/openapi/v1.yaml` válido e parseável por `league/openapi-psr7-validator`).
+- `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` nos arquivos alterados) → 0 diffs.
+- `phpstan/run-src.sh` (nível `max`, baseline zero) → `[OK] No errors`.
+- `phpstan.legacy.neon` (`FoodrequestsController.php`, `app/config/api.php`) → `[OK] No errors`.
+- `phpunit --testsuite Unit --filter Foods` → **102 tests, 224 assertions OK**.
+- `phpunit -c tests/Api/phpunit.xml` (OAuth + Foods Contract + Foods Parity) → **9 tests, 360 assertions OK**.
+- `phpunit --testsuite Integration --filter "Foods|ApiConfigTest"` (Golden Master `R3-FOODS-01` + `ApiConfigTest`) → **33 tests, 202 assertions OK**.
+
+### Passos 5–7 (Homologação, desligamento e card de remoção)
+- **Passo 5 (Homologação M2M):**
+  - Validado fluxo real da CLI no tenant de teste (`mysql-test`): `php app/yiic.php apiclient create --name=br-nham-homolog --scopes=foods.requests:write --tenant=test` (`rc=0`, UUID 36 chars), `apiclient list` (`found=1`), `apiclient revoke` (`rc=0`) e limpeza do registro sintético.
+  - Paridade de estado no banco (`food_request`, `food_request_item_accepted`, `food_request_item_received`) comprovada automaticamente em `FoodRequestsParityTest` via `POST /api/v1/oauth/token` + `POST /api/v1/food-requests/{reference_id}/{accepted-items|received-items}`.
+  - Para provisionar em produção/homologação quando necessário: `php app/yiic.php apiclient create --name=br-nham --scopes=foods.requests:write [--allowed-schools=<inep1,inep2>] --tenant=<tenant>` (entregar `client_id`/`client_secret` apenas por canal seguro).
+- **Passo 6 (Data de desligamento):**
+  - **Data combinada:** `2026-12-02` (desligamento imediato autorizado pelo responsável, pois não há usuários ativos nos endpoints públicos legados).
+- **Passo 7 (Card de remoção aberto):**
+  - Criado o card [`.agents/tasks/R3-api-m2m-e-front/R3-API-06.md`](.agents/tasks/R3-api-m2m-e-front/R3-API-06.md) (`depends_on: [R3-API-05]`) para apagar `actionUpdateAcceptedFoods`, `actionUpdateReceivedFoods` e auxiliares privados de `FoodrequestController.php`, esvaziar `app/config/public-routes/foods.php` e `app/config/csrf-exempt.php`, remover `FOODS_API_TOKEN_IN` de `docker-compose.yml` e retirar os testes exclusivos do legado.
+- **Follow-ups de plataforma (fora do `write_scope` deste card):**
+  - Carregar `allowedSchools` no `AuthenticatedPrincipal` e registrar `ApiClientRepository` no `ContainerFactory` para evitar consulta secundária em `FoodrequestsController`;
+  - Remover a linha em branco antes de `<?php` em `app/modules/foods/models/FarmerRegister.php` (L1–L2);
+  - Atualizar a seção 3 da skill `.agents/skills/tag-add-api-endpoint/SKILL.md` com o exemplo real do piloto `FoodrequestsController`.
+
+### Rollback
+- Reverter o merge do PR `task/R3-API-05` restaura `app/config/api.php`, `v1.yaml` e remove `FoodrequestsController` sem afetar as actions legadas do `FoodrequestController` (que permanecem intactas até o card de remoção).

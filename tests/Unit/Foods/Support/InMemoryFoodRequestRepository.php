@@ -19,6 +19,11 @@ final class InMemoryFoodRequestRepository extends FoodRequestRepository
         return $this->store->requests[$referenceId] ?? null;
     }
 
+    public function findSchoolIneps(int $requestId): array
+    {
+        return $this->store->requestSchools[$requestId] ?? [];
+    }
+
     public function updateStatus(int $requestId, FoodRequestStatus $status): array
     {
         if ($this->store->statusErrors !== []) {

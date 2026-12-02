@@ -50,18 +50,37 @@ class FoodRequestItemRepository
      */
     public function acceptedExists(int $requestId, int $foodId, int $farmerId): bool
     {
-        FoodsModels::load();
+        return $this->findAcceptedId($requestId, $foodId, $farmerId) !== null;
+    }
 
-        return FoodRequestItemAccepted::model()->exists(
+    /**
+     * Devolve o `id` do aceite já registrado para `(request, food, farmer)`, ou `null` se não existir.
+     */
+    public function findAcceptedId(int $requestId, int $foodId, int $farmerId): ?int
+    {
+        FoodsModels::load();
+        $record = FoodRequestItemAccepted::model()->find(
             'food_request_fk = :request AND food_fk = :food AND farmer_fk = :farmer',
             [':request' => $requestId, ':food' => $foodId, ':farmer' => $farmerId],
         );
+
+        return $record instanceof FoodRequestItemAccepted
+            ? ModelValue::int($record->getAttribute('id'))
+            : null;
     }
 
     /**
      * @return bool true se gravou
      */
     public function saveAccepted(int $requestId, int $foodId, int $farmerId, float $amount, string $measurementUnit): bool
+    {
+        return $this->saveAcceptedReturningId($requestId, $foodId, $farmerId, $amount, $measurementUnit) !== null;
+    }
+
+    /**
+     * Grava o aceite e devolve o `id` gerado (ou `null` se falhar).
+     */
+    public function saveAcceptedReturningId(int $requestId, int $foodId, int $farmerId, float $amount, string $measurementUnit): ?int
     {
         FoodsModels::load();
         $item = new FoodRequestItemAccepted();
@@ -71,13 +90,21 @@ class FoodRequestItemRepository
         $item->amount = $amount;
         $item->measurementUnit = $measurementUnit;
 
-        return $item->save();
+        return $item->save() ? ModelValue::int($item->getAttribute('id')) : null;
     }
 
     /**
      * @return bool true se gravou
      */
     public function saveReceived(int $requestId, int $foodId, int $farmerId, float $amount, string $measurementUnit): bool
+    {
+        return $this->saveReceivedReturningId($requestId, $foodId, $farmerId, $amount, $measurementUnit) !== null;
+    }
+
+    /**
+     * Grava o recebimento e devolve o `id` gerado (ou `null` se falhar).
+     */
+    public function saveReceivedReturningId(int $requestId, int $foodId, int $farmerId, float $amount, string $measurementUnit): ?int
     {
         FoodsModels::load();
         $item = new FoodRequestItemReceived();
@@ -87,6 +114,6 @@ class FoodRequestItemRepository
         $item->amount = $amount;
         $item->measurementUnit = $measurementUnit;
 
-        return $item->save();
+        return $item->save() ? ModelValue::int($item->getAttribute('id')) : null;
     }
 }

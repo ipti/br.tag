@@ -23,6 +23,7 @@ final class FoodsModels
         'FoodRequestItem',
         'FoodRequestItemAccepted',
         'FoodRequestItemReceived',
+        'FoodRequestVsSchoolIdentification',
     ];
 
     public static function load(): void

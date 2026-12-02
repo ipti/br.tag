@@ -52,6 +52,7 @@ final class RegisterAcceptedItemServiceTest extends TestCase
         $result = $this->service->handle($this->input(), $this->machine);
 
         self::assertTrue($result->itemRecorded);
+        self::assertSame(1, $result->itemId);
         self::assertSame(FoodRequestStatus::Accepted, $result->requestStatus);
         self::assertSame(FoodRequestStatus::Accepted->value, $this->store->status());
         self::assertSame(
@@ -114,6 +115,8 @@ final class RegisterAcceptedItemServiceTest extends TestCase
 
         self::assertTrue($first->itemRecorded);
         self::assertFalse($second->itemRecorded);
+        self::assertSame(1, $first->itemId);
+        self::assertSame($first->itemId, $second->itemId);
         self::assertSame(FoodRequestStatus::Accepted, $second->requestStatus);
         self::assertCount(1, $this->store->accepted);
         self::assertSame(FoodRequestStatus::Accepted->value, $this->store->status());

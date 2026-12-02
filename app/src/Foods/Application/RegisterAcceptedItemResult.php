@@ -15,6 +15,7 @@ final readonly class RegisterAcceptedItemResult
     public function __construct(
         public bool $itemRecorded,
         public FoodRequestStatus $requestStatus,
+        public int $itemId = 0,
     ) {
     }
 }

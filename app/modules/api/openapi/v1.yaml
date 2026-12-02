@@ -20,6 +20,8 @@ servers:
 tags:
   - name: Auth
     description: Emissao de tokens de acesso da API v1
+  - name: Foods
+    description: Integracao M2M de solicitacoes de alimentos (piloto br-nham)
   - name: System
     description: Verificacao de conectividade e autenticacao da API v1
 paths:
@@ -175,7 +177,156 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  /food-requests/{id}/accepted-items:
+    post:
+      operationId: registerFoodRequestAcceptedItem
+      summary: Registrar item aceito por agricultor em uma solicitacao de alimentos
+      description: >-
+        Registra o aceite de fornecimento de um alimento pelo agricultor na solicitacao identificada
+        por `FoodRequest.reference_id` (UUID). Exige token Bearer com escopo `foods.requests:write`
+        e autorizacao do cliente para todas as escolas vinculadas a solicitacao (`allowed_schools`).
+        Operacao idempotente para o mesmo trio `(solicitacao, alimento, agricultor)`.
+      tags:
+        - Foods
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/FoodRequestReferenceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FoodRequestItemRequest'
+      responses:
+        '201':
+          description: Aceite registrado (ou reenvio idempotente confirmado).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcceptedItemResponse'
+        '400':
+          $ref: '#/components/responses/ProblemBadRequest'
+        '401':
+          $ref: '#/components/responses/ProblemUnauthorized'
+        '403':
+          $ref: '#/components/responses/ProblemForbidden'
+        '404':
+          $ref: '#/components/responses/ProblemNotFound'
+        '415':
+          $ref: '#/components/responses/ProblemUnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ProblemUnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/ProblemTooManyRequests'
+        '500':
+          $ref: '#/components/responses/ProblemInternalServerError'
+  /food-requests/{id}/received-items:
+    post:
+      operationId: registerFoodRequestReceivedItem
+      summary: Registrar item recebido de agricultor em uma solicitacao de alimentos
+      description: >-
+        Registra o recebimento de uma quantidade de alimento entregue pelo agricultor na solicitacao
+        identificada por `FoodRequest.reference_id` (UUID) e finaliza automaticamente a solicitacao
+        quando todos os itens pedidos forem integralmente recebidos. Exige token Bearer com escopo
+        `foods.requests:write` e autorizacao do cliente para todas as escolas da solicitacao.
+      tags:
+        - Foods
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/FoodRequestReferenceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FoodRequestItemRequest'
+      responses:
+        '201':
+          description: Recebimento registrado com sucesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceivedItemResponse'
+        '400':
+          $ref: '#/components/responses/ProblemBadRequest'
+        '401':
+          $ref: '#/components/responses/ProblemUnauthorized'
+        '403':
+          $ref: '#/components/responses/ProblemForbidden'
+        '404':
+          $ref: '#/components/responses/ProblemNotFound'
+        '415':
+          $ref: '#/components/responses/ProblemUnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ProblemUnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/ProblemTooManyRequests'
+        '500':
+          $ref: '#/components/responses/ProblemInternalServerError'
 components:
+  parameters:
+    FoodRequestReferenceId:
+      name: id
+      in: path
+      required: true
+      description: UUID `FoodRequest.reference_id` da solicitacao de alimentos.
+      schema:
+        type: string
+        minLength: 36
+        maxLength: 36
+        pattern: '^[0-9a-fA-F-]{36}$'
+        example: 550e8400-e29b-41d4-a716-446655440000
+  responses:
+    ProblemBadRequest:
+      description: Corpo JSON invalido ou malformado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemUnauthorized:
+      description: Token ausente, expirado, de outro tenant ou invalido.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemForbidden:
+      description: Escopo insuficiente (`foods.requests:write`) ou escola da solicitacao fora de `allowed_schools`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemNotFound:
+      description: Solicitacao de alimentos nao encontrada para o `reference_id` informado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemUnsupportedMediaType:
+      description: Content-Type diferente de `application/json`.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemUnprocessableEntity:
+      description: Erro de validacao por campo (inclusive CPF sem agricultor, alimento inexistente ou quantidade <= 0).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemTooManyRequests:
+      description: Limite de requisicoes excedido.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemInternalServerError:
+      description: Erro interno do servidor.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
   securitySchemes:
     basicAuth:
       type: http
@@ -273,6 +424,81 @@ components:
           type: integer
           nullable: true
           example: 2026
+    FoodRequestItemRequest:
+      type: object
+      required:
+        - foodId
+        - farmerCpf
+        - amount
+        - measurementUnit
+      properties:
+        foodId:
+          type: integer
+          minimum: 1
+          description: Identificador numerico do alimento (`food.id`).
+          example: 101
+        farmerCpf:
+          type: string
+          minLength: 1
+          description: CPF do agricultor cadastrado (`farmer_register.cpf`).
+          example: '12345678909'
+        amount:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          description: Quantidade maior que zero.
+          example: 10.5
+        measurementUnit:
+          type: string
+          description: Unidade de medida (`g`, `Kg`, `l`, `pacote` ou `unidade`; aceita qualquer caixa).
+          example: Kg
+    AcceptedItemResponse:
+      type: object
+      required:
+        - requestId
+        - status
+        - itemId
+      additionalProperties: false
+      properties:
+        requestId:
+          type: string
+          description: UUID `FoodRequest.reference_id` da solicitacao.
+          example: 550e8400-e29b-41d4-a716-446655440000
+        status:
+          type: string
+          description: Status atual da solicitacao apos o aceite.
+          example: Aceita por agricultor
+        itemId:
+          type: integer
+          minimum: 1
+          description: Identificador do registro em `food_request_item_accepted`.
+          example: 42
+    ReceivedItemResponse:
+      type: object
+      required:
+        - requestId
+        - status
+        - itemId
+        - completed
+      additionalProperties: false
+      properties:
+        requestId:
+          type: string
+          description: UUID `FoodRequest.reference_id` da solicitacao.
+          example: 550e8400-e29b-41d4-a716-446655440000
+        status:
+          type: string
+          description: Status atual da solicitacao apos o recebimento.
+          example: Finalizada
+        itemId:
+          type: integer
+          minimum: 1
+          description: Identificador do registro em `food_request_item_received`.
+          example: 99
+        completed:
+          type: boolean
+          description: Indica se este recebimento completou todos os itens pedidos e finalizou a solicitacao.
+          example: true
     ProblemDetails:
       type: object
       required:

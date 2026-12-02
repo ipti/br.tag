@@ -72,7 +72,14 @@ final class RegisterReceivedItemService
         }
 
         return $this->transactions->transactional(function () use ($input, $request, $farmerId): RegisterReceivedItemResult {
-            if (!$this->items->saveReceived($request->id, $input->foodId, $farmerId, $input->amount, $input->measurementUnit)) {
+            $itemId = $this->items->saveReceivedReturningId(
+                $request->id,
+                $input->foodId,
+                $farmerId,
+                $input->amount,
+                $input->measurementUnit,
+            );
+            if ($itemId === null) {
                 throw new BusinessRuleException('Não foi possível registrar o alimento');
             }
 
@@ -81,7 +88,7 @@ final class RegisterReceivedItemService
                 $this->items->findReceived($request->id),
             );
             if (!$finished) {
-                return new RegisterReceivedItemResult(false);
+                return new RegisterReceivedItemResult(false, $itemId, $request->status);
             }
 
             $errors = $this->requests->updateStatus($request->id, FoodRequestStatus::Finished);
@@ -89,7 +96,7 @@ final class RegisterReceivedItemService
                 throw new ValidationFailedException($errors, 'Não foi possível modificar o status da solicitação');
             }
 
-            return new RegisterReceivedItemResult(true);
+            return new RegisterReceivedItemResult(true, $itemId, FoodRequestStatus::Finished->value);
         });
     }
 }
