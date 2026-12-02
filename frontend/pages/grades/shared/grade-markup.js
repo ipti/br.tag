@@ -93,7 +93,7 @@ function gradeValue(cell, rule) {
     if (cell?.value == '' || cell?.value == null) {
         return '';
     }
-    return parseFloat(String(cell.value)).toFixed(1);
+    return Number.parseFloat(String(cell.value)).toFixed(1);
 }
 
 /**
@@ -114,7 +114,7 @@ function givenClassesFields(count, students) {
             const value = student.grades[i]?.givenClasses;
             if (value !== undefined && value !== null) {
                 given = value;
-                total += parseInt(String(given), 10);
+                total += Number.parseInt(String(given), 10);
                 break;
             }
         }
@@ -225,7 +225,7 @@ export function buildReleaseTable(data, previousFrequency) {
                 faults = '';
             } else {
                 faults = cell.faults;
-                totalFaults += parseInt(String(cell.faults), 10);
+                totalFaults += Number.parseInt(String(cell.faults), 10);
             }
             out += buildInputOrSelect(data.rule, valueGrade, data.concepts);
 
@@ -238,7 +238,7 @@ export function buildReleaseTable(data, previousFrequency) {
         }
 
         if (totalGivenClasses !== 0) {
-            frequency = parseInt(String(((totalGivenClasses - totalFaults) / totalGivenClasses) * 100), 10);
+            frequency = Number.parseInt(String(((totalGivenClasses - totalFaults) / totalGivenClasses) * 100), 10);
         }
 
         if (data.rule === 'N') {

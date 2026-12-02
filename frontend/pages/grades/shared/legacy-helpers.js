@@ -3,7 +3,7 @@
 // inclusive o que parece defeito.
 
 /**
- * Igual a `$.isNumeric` do jQuery 1.12.4 (`!isArray(x) && (x - parseFloat(x) + 1) >= 0`): aceita `"1e3"` e `"0x10"`,
+ * Igual a `$.isNumeric` do jQuery 1.12.4 (`!isArray(x) && (x - Number.parseFloat(x) + 1) >= 0`): aceita `"1e3"` e `"0x10"`,
  * recusa `""`, `null` e arrays. A página não usa o `$.isNumeric` direto (depreciado no jQuery 3).
  *
  * @param {unknown} value
@@ -11,7 +11,7 @@
  */
 export function isNumeric(value) {
     const text = value && String(value);
-    return !Array.isArray(value) && Number(text) - parseFloat(String(text)) + 1 >= 0;
+    return !Array.isArray(value) && Number(text) - Number.parseFloat(String(text)) + 1 >= 0;
 }
 
 /**
