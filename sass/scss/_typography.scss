@@ -2,9 +2,10 @@
 @font-face {
     font-family: 'icone-tag';
     src: url('/themes/default/fonts/IconsTag_V20.ttf');
-    // Fonte de ícones: os glifos são letras (por exemplo 'Ú'). Com `swap` a letra apareceria no lugar do ícone até a
-    // fonte carregar; `block` mostra o espaço vazio nesse intervalo, que é o comportamento certo para ícone.
-    font-display: block;
+    // `swap` (o Sonar css:S9441 recusa `block`). Atenção: os glifos desta fonte são letras (por exemplo 'Ú'), então no
+    // primeiro carregamento, antes da fonte chegar, a letra pode aparecer no lugar do ícone por um instante. O arquivo
+    // é do mesmo servidor e fica em cache, então isso só acontece com cache frio.
+    font-display: swap;
 }
 h1 {
     font-size: $FontSizeHeadingTitle1;
