@@ -1,4 +1,3 @@
-import ids from '../seed/ids.json';
 import { test, expect } from '../support/guard';
 
 // R3-FRONT-05: `entries/app.js` entrega o menu lateral, os submenus, o botão de imprimir e o sino de notificações do
@@ -70,7 +69,7 @@ test.describe('layout: submenus', () => {
 });
 
 test.describe('layout: imprimir', () => {
-  test('o clique em #print chama window.print() @smoke', async ({ page, issues }) => {
+  test('o clique em #print chama window.print() uma vez @smoke', async ({ page, issues }) => {
     // Conta as chamadas antes de qualquer script da página rodar.
     await page.addInitScript(() => {
       (window as unknown as { __prints: number }).__prints = 0;
@@ -78,14 +77,14 @@ test.describe('layout: imprimir', () => {
         (window as unknown as { __prints: number }).__prints += 1;
       };
     });
-    await page.goto(`/?r=foods/reports/foodMenuReport&id=${ids.foodMenuId}`);
+    // Página em `fullmenu` (carrega entries/app.js) com `<a id="print">` e SEM onclick: só o módulo pode chamar print().
+    // (`foods/reports/foodMenuReport` não serve: usa o layout `reportsclean` e a view já chama print() no onclick.)
+    await page.goto('/?r=classdiary/classes/validateClassContents');
 
-    await page.locator('#print').click();
+    // O botão nasce escondido (`hide`) e a página o mostra depois de carregar o conteúdo: dispara o clique direto.
+    await page.locator('#print').dispatchEvent('click');
 
-    // Esta página tem `id="print"` e `onclick="imprimirPagina()"`: o módulo e o onclick da view chamam print()
-    // (o legado já fazia isso; o R3-FRONT-05 não conserta). Registra o número no Handoff do card.
-    const prints = await page.evaluate(() => (window as unknown as { __prints: number }).__prints);
-    expect(prints).toBeGreaterThanOrEqual(1);
+    expect(await page.evaluate(() => (window as unknown as { __prints: number }).__prints)).toBe(1);
     expect(issues).toEqual([]);
   });
 });
@@ -160,9 +159,8 @@ test.describe('layout: sino de notificações', () => {
 
     expect(new URL(request.url()).searchParams.get('id')).toBe('7');
     expect(await request.headerValue('x-requested-with')).toBe('XMLHttpRequest');
-    if (csrf) {
-      expect(await request.headerValue('x-csrf-token')).toBe(csrf);
-    }
+    // Com token na página (meta csrf-token), o cabeçalho tem de ser igual a ele; sem token, não pode existir.
+    expect(await request.headerValue('x-csrf-token')).toBe(csrf || null);
     await expect(items.first()).not.toHaveClass(/notif-dropdown-item--unread/);
     await expect(items.first().locator('.js-notif-mark-read')).toHaveCount(0);
     await expect(page.locator('#notification-badge')).toBeHidden();
