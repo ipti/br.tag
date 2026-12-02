@@ -10,23 +10,12 @@
  *  @var $selectedAbilities CourseClassAbilities[]
  */
 
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$themeUrl = Yii::app()->theme->baseUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerCssFile($themeUrl . '/css/quill.snow.css?v=' . TAG_VERSION);
-$cs->registerScriptFile($themeUrl . '/js/quill.min.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/macete.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/rich-text.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScript(
-    'macete-templates-form-config',
-    'window.MaceteFormConfig = { getDisciplinesUrl: "' . MaceteRoutes::url(MaceteRoutes::TEMPLATES_GETDISCIPLINES) . '" };',
-    CClientScript::POS_HEAD
-);
-$cs->registerScriptFile($baseScriptUrl . '/lesson-plan.js?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/macete/lesson-plan-form.js');
 
 $form = $this->beginWidget('CActiveForm', [
     'id' => 'macete-lesson-plan-template-form',
     'enableAjaxValidation' => false,
+    'htmlOptions' => ['data-page' => 'macete/lesson-plan-form'],
 ]);
 
 $sectionValue = static function (string $type, string $target = 'general') use ($sectionValues): string {
@@ -49,6 +38,9 @@ $selectedAbilitiesCount = count($selectedAbilities);
 ?>
 
 <div class="main">
+    <?php echo TFrontend::jsonScript('macete-lesson-plan-form-config', [
+        'disciplinesRoute' => MaceteRoutes::TEMPLATES_GETDISCIPLINES,
+    ]); ?>
     <div class="mobile-row">
         <div class="column">
             <h1><?php echo $template->isNewRecord ? 'Novo Modelo de Plano MACETE' : 'Editar Modelo de Plano MACETE'; ?></h1>

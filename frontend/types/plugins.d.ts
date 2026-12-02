@@ -24,6 +24,30 @@ interface Select2Options {
     multiple?: boolean;
     data?: Array<{ id: string | number; text: string }>;
     formatNoMatches?: (term: string) => string;
+    /** Busca no servidor (3.x): `url` + `data(term)` montam o pedido e `results(resposta)` devolve `{ results }`. */
+    ajax?: Select2AjaxOptions;
+    /** Texto do item escolhido. O select2 3 o passa por `escapeMarkup` antes de mostrar. */
+    formatSelection?: (item: Select2Item) => string;
+    /** HTML de cada resultado da lista; só vale como HTML se `escapeMarkup` devolver o texto como veio. */
+    formatResult?: (item: Select2Item) => string;
+    escapeMarkup?: (markup: string) => string;
+}
+
+/** Um item do select2 vindo do servidor: `id` e `text` (ou os campos próprios do TAG, como `code` e `description`). */
+interface Select2Item {
+    id?: string | number;
+    text?: string;
+    [field: string]: unknown;
+}
+
+/** Opção `ajax` do select2 3.4. */
+interface Select2AjaxOptions {
+    url: string;
+    dataType?: string;
+    quietMillis?: number;
+    cache?: boolean;
+    data?: (term: string, page: number) => Record<string, unknown>;
+    results?: (data: unknown, page: number) => { results: Select2Item[]; more?: boolean };
 }
 
 /** Máscara dinâmica do jquery.mask: recebe o valor digitado e devolve a máscara a aplicar. */
@@ -130,6 +154,7 @@ interface JQuery<TElement = HTMLElement> {
     select2(command: 'val'): string | string[];
     select2(command: 'val', value: string | number | Array<string | number> | null): this;
     select2(command: 'data'): unknown;
+    select2(command: 'data', value: unknown): this;
     select2(command: 'open' | 'close' | 'destroy' | 'enable' | 'disable'): this;
 
     mask(mask: string | MaskFunction, options?: MaskOptions): this;
@@ -168,3 +193,6 @@ interface Window {
     /** SDK legado Raven do componente yii-sentry (opcional). */
     Raven?: SentryLikeClient;
 }
+
+// Folhas de estilo que um módulo importa só pelo efeito (o Vite as põe no CSS da entrada, que o `registerEntry` carrega).
+declare module 'quill/dist/quill.snow.css';

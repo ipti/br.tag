@@ -303,52 +303,6 @@
       "count": 1
     }
   },
-  "app/modules/macete/resources/lesson-plan.js": {
-    "no-jquery/no-is-array": {
-      "count": 1
-    },
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "app/modules/macete/resources/lesson-record-days.js": {
-    "no-restricted-syntax": {
-      "count": 10
-    }
-  },
-  "app/modules/macete/resources/lesson-record.js": {
-    "no-alert": {
-      "count": 2
-    },
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "app/modules/macete/resources/macete.js": {
-    "no-jquery/no-is-array": {
-      "count": 1
-    },
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "app/modules/macete/resources/rich-text.js": {
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "app/modules/professional/resources/common/js/allocation.js": {
     "no-alert": {
       "count": 10

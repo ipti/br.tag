@@ -39,9 +39,13 @@ function filesIn(folder, pattern, recursive) {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
+// Em pages/, a pasta `shared/` (código que as páginas de um módulo importam) fica ao lado das páginas, mas não é página:
+// virar entrada deixaria um bundle sem uso por arquivo. (Os testes já ficam de fora pelo ENTRY_JS.)
+const SHARED_DIR = /(^|[\\/])shared[\\/]/;
+
 function discoverEntries() {
   const found = [
-    ...filesIn('pages', ENTRY_JS, true),
+    ...filesIn('pages', ENTRY_JS, true).filter((file) => !SHARED_DIR.test(relative(frontendRoot, file))),
     ...filesIn('entries', ENTRY_JS, false),
     ...filesIn('styles', /^[^_].*\.scss$/, false), // parciais (_nome.scss) não são entradas
   ];

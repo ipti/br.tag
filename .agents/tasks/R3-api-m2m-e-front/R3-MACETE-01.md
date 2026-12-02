@@ -6,7 +6,7 @@ module: macete
 type: frontend
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R3-FRONT-04]
 size: M
 risk: medio
@@ -22,6 +22,13 @@ write_scope:
   - package-lock.json
   - metrics/baseline/macete.json
   - tests/e2e/macete/**
+  - tests/e2e/specs/macete*.spec.ts
+  - tests/e2e/specs/__snapshots__/macete-*
+  - frontend/types/plugins.d.ts
+  - eslint-suppressions.json
+  - vite.config.js
+  - themes/default/js/quill.min.js
+  - themes/default/css/quill.snow.css
 read_only:
   - frontend/core/**
   - frontend/ui/**
@@ -29,7 +36,6 @@ read_only:
   - frontend/routes/macete.js
   - app/modules/macete/MaceteRoutes.php
   - app/modules/macete/controllers/**
-  - themes/default/js/quill.min.js
   - themes/default/js/purify.min.js
 forbidden:
   - composer.json
@@ -107,4 +113,66 @@ git grep -nE "window\.Macete|MaceteFormConfig|\?r=|registerScriptFile" -- app/mo
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais (usuário com a funcionalidade MACETE) e a aprovação do plano.
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- **JS em `frontend/pages/macete/`:** quatro páginas, que registram `onPage('macete/<nome>', ...)` — `lesson-plan-form.js` (plano **e** modelo), `lesson-record-form.js`, `lesson-record-days.js` e `lesson-plan-index.js` (o `<script>` inline do modal de modelos) — e três módulos em `shared/` (`tabs.js`, `abilities.js`, `rich-text.js`). Sem `window.*`, sem `?r=` escrito à mão, com os eventos delegados a partir do `root` da página. Cada página exporta também a função `initX(root, config)`, que os testes chamam direto.
+- **Quill 2.0.2 e DOMPurify do npm** (`package.json` fixa `quill` em 2.0.2, e não na 2.0.3 que o tema trazia: o Snyk barra a 2.0.3 por GHSA-v3m3-f69x-jf25, XSS de severidade baixa no recurso de exportar HTML, sem versão corrigida; a tela lê `editor.root.innerHTML` e sanitiza, e o e2e do editor passa igual nas duas; o DOMPurify 3.5.0 já era dependência do `core/html.js`). O editor sempre sanitiza o que carrega (o legado só sanitizava se o `purify.min.js` estivesse na página). O CSS do Quill entra pelo manifest (`import 'quill/dist/quill.snow.css'`, e o `registerEntry` registra o `<link>`).
+- **Views:** `TFrontend::registerEntry('pages/macete/<nome>.js')` no lugar de todos os `registerScriptFile`/`registerCssFile`/`registerScript`; `data-page` no `<form>` (via `htmlOptions` do `CActiveForm`) ou no `#mainPage`; `TFrontend::jsonScript` entrega a rota dos componentes (planos × modelos) no lugar do `window.MaceteFormConfig`. O `<script>` inline de `lessonsplan/index.php` saiu.
+- **`MaceteModule`** não publica mais `resources` (sem `forceCopy` e sem `$baseScriptUrl`); ficam `baseUrl` e o `setImport`.
+- **Apagados (com aprovação):** os cinco JS de `app/modules/macete/resources/`, `themes/default/js/quill.min.js` e `themes/default/css/quill.snow.css` (grep: só o MACETE os usava). O `themes/default/js/purify.min.js` **fica**: 20 outros arquivos o usam.
+- **Catraca (`metrics/baseline/macete.json`):** `route_literal` 9 → 0, `register_script_file` 13 → 0, `inline_script` 2 → 0, `dialogs` 2 → 0; as outras métricas do módulo (`bs2_*`, `inline_style`) não mudaram. O `eslint-suppressions.json` perdeu 62 linhas: 46 dos cinco JS apagados e 16 de supressões órfãs de `js/layout/functions.js` e `js/notifications/notifications.js` (arquivos que já não existiam desde o R3-FRONT-05).
+- **Testes:** 80 testes novos de Vitest (7 arquivos, ao lado do código) e `tests/e2e/specs/macete-flows.spec.ts` (7 fluxos no navegador). O `macete.spec.ts` ganhou 3 telas (novo plano, registrar aula, novo registro de aula), com snapshots-base **gerados com o JS antigo**.
+
+### Decisões
+- **`data-page` no `<form>`** (planos, modelos e registros): o gancho de `submit` do editor precisa ficar no próprio form, e as abas, o resumo e os botões estão dentro dele. A tela de modelos passou a receber o gancho de envio (o legado só cobria os formulários de plano e de registro).
+- **Uma entrada para plano e modelo** (`lesson-plan-form`), e a **rota** que lista os componentes vem do `jsonScript` (`MaceteRoutes::LESSONSPLAN_GETDISCIPLINES` ou `TEMPLATES_GETDISCIPLINES`); sem config, usa a dos planos.
+- **`pages/<módulo>/shared/` e `*.test.js` não são entradas do Vite.** O `vite.config.js` descobria todo `.js` de `frontend/pages/**` (o card manda criar `shared/`): três linhas excluem os dois padrões.
+- **Escopo ampliado (aprovado em 2026-12-02):** `vite.config.js`; `frontend/types/plugins.d.ts` (tipos do select2 `ajax`, `formatResult`, `formatSelection`, `escapeMarkup` e `select2('data', x)`, e a declaração do CSS do Quill); `eslint-suppressions.json`; `tests/e2e/specs/macete*.spec.ts` e os snapshots (o Playwright só roda `tests/e2e/specs/`, não `tests/e2e/macete/`); e os dois arquivos do Quill no tema.
+- **Erros de rede:** quando um pedido falha, o `core/http` mostra um toast; o legado ficava calado (componentes, meses, dias, resumo do plano). Os modelos usam `silent: true` e mostram a mensagem no próprio modal, como antes; a exclusão usa `silent: true` e o texto de antes ("Não foi possível excluir o registro.").
+- **`confirm` virou `confirmDialog`** (o `<dialog>` do design system, variante `danger`, botão "Excluir"). É uma `Promise`: o POST da exclusão vem depois do `await`.
+- **O item escolhido na busca de habilidade agora sai escapado** (o legado devolvia o texto sem escape, com um `escapeMarkup` que não escapava nada). O visual é o mesmo.
+- **`<option>` por `new Option` + `replaceChildren`** e listas por `html` + `raw` (a regra `jqueryHtmlSink` barra `.append(x)` com argumento que não seja literal ou `html`); `.appendTo`/`.insertBefore` quando o argumento é jQuery.
+
+### Mantido de propósito (parece defeito; corrigir é decisão de produto)
+- O **resumo conta a linha vazia como uma etapa** ("1 etapa", e o componente mostra "Selecione o Ano/Série — Selecione o Ano/Série primeiro"): ele só ignora o texto "Selecione a etapa", e a opção vazia do servidor é "Selecione o Ano/Série".
+- O campo **"Turma" do resumo do registro** mostra "Selecione a turma" enquanto não há turma escolhida (o `select2('data')` devolve o texto da opção vazia).
+- **Abrir um registro que já tem plano não pede o plano de novo:** a chamada de `updatePlanSummary(plano, false)` existe, mas o primeiro elemento com a classe `js-macete-plan-select` é o container do select2 (ele copia as classes do `<select>`), cujo `.val()` é vazio. O resumo é o que o servidor desenhou. O e2e confere isso.
+- **A exclusão do registro não mostra o aviso de sucesso:** o POST segue o redirecionamento do servidor e já consome o aviso (flash). O e2e confere que o registro sai da lista.
+- A **resposta de um plano antigo pode sobrescrever o resumo** se a pessoa trocar o plano duas vezes seguidas (só os componentes têm número de pedido).
+- O relatório do mês recebe **`disciplineId=null` (a palavra)**, como sempre. A rota do relatório é a gerada (`schoolreport/reports/maceteDiaryReport`); o legado escrevia `MaceteDiaryReport` (o Yii não diferencia maiúsculas no nome da ação).
+- O **resumo da unidade** só com espaços continua mostrando vazio (o legado fazia `val() ? val().trim() : "—"`).
+- Os cartões dos dias (`display: flex; align-items: center`) e as linhas dos modelos (`cursor: pointer`) recebem o estilo por `.css()`, como o legado, e não por `style=` no HTML (um CSP sem `unsafe-inline` o barraria). Para o R8-FRONT-03 virar classe, o `sass/scss/components/_macete.scss` (fora do escopo deste card) precisa ganhar as duas regras.
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `npm run lint` (`frontend/` estrito, legado com supressões) | verde |
+| `npm run typecheck` (`tsc` strict + `checkJs`) | verde |
+| `npm test` (Vitest) | 43 arquivos, 757 testes, 8 todo (80 testes novos do MACETE) |
+| `npm run build` e `npm run entries:check` | verde; o manifest tem só as 4 páginas do MACETE (sem `shared/` nem testes); 15 chamadas conferidas |
+| `prettier --check frontend` | verde |
+| `php -l` nas 6 views e no módulo alterados | verde |
+| `php scripts/frontend-metrics` (todos os módulos) | sem violação; macete como acima |
+| Playwright em stack descartável, **JS antigo** (baseline) | 7 fluxos e 5 telas (smoke) verdes; snapshots-base gerados |
+| Playwright em stack descartável, **JS novo** | 7 fluxos, 4 telas (smoke) e 4 telas (visual) verdes, **sem diferença** contra o baseline do JS antigo |
+| Playwright, suíte inteira (107 testes, JS novo) | 105 verdes, 2 pulados (os que a suíte já pulava); nenhuma outra tela mudou |
+| `git grep -nE "window\.Macete\|MaceteFormConfig\|\?r=\|registerScriptFile" -- app/modules/macete frontend/pages/macete` | sem resultados |
+
+### Pendências e issues sugeridas
+- **Atualizar a skill `tag-js-page-migration` (v2)** com o roteiro abaixo, num PR de docs depois deste merge. Nesse PR, atualizar também `docs/macete/README.md` (Quill e DOMPurify agora vêm do npm; o Quill do tema saiu) e a nota do `R6-MACETE` sobre `?r=` em `resources/` e em `lessonsplan/index.php`.
+- Issues para os defeitos "mantidos de propósito" acima (resumo da linha vazia, "Selecione a turma" no resumo, plano antigo sobrescrevendo, aviso de exclusão).
+- Nenhum layout emite o `tag-layout-config` (`TFrontend::layoutConfig`): o `url()` parte da raiz do host (`/?r=...`), o que vale hoje (decisão: todos os deploys na raiz).
+- O Quill (≈200 kB, 60 kB gzip) vai num pedaço compartilhado só pelas telas com editor.
+
+### Roteiro reaproveitável (para a skill `tag-js-page-migration`)
+1. **Smoke antes:** escreva o spec de fluxos no navegador contra o JS antigo e grave os snapshots-base; dependa só de ids, classes `js-*` e do texto da tela (assim o mesmo spec vale para o JS novo). Dado que o seed não tem: crie pela tela e **apague no fim** (o `removeOnServer` do spec faz o POST com o token), para não sobrar nada nas telas do visual. Rota que o seed não alimenta (habilidades da BNCC, calendário): `page.route` com o formato do controller. O select2 esconde o `<select>` (`selectOption(..., { force: true })`) e **copia as classes para o container**: em teste e em JS use `select.js-x`, não só `.js-x`.
+2. **Estrutura:** `frontend/pages/<módulo>/<página>.js` (uma por tela), `shared/*.js` para o que várias telas dividem (não vira entrada) e `*.test.js` ao lado. Cada página: `export function initX(root, config)` e `onPage('<módulo>/<página>', (root, config) => initX(root, config))`.
+3. **View:** `TFrontend::registerEntry('pages/<módulo>/<página>.js')`; `data-page` no `<form>` (`'htmlOptions' => ['data-page' => ...]`) ou no contêiner da tela; `TFrontend::jsonScript('<id>', [...])` dentro dele. O que era `var x = <?= json_encode ?>` ou `window.X = {...}` vira `config`.
+4. **Rotas:** `url(ROTA_GERADA, params)` de `frontend/routes/<módulo>.js` (o PHP passa a rota como texto no `jsonScript` quando ela varia por tela). A rota gerada pode ter caixa diferente da do legado.
+5. **HTML:** `new Option` + `replaceChildren` para `<option>`; `html` (e `raw` para listas de trechos já montados) para o resto; `.appendTo`/`.insertBefore` com jQuery; nunca `.append(variável)`.
+6. **Testes (Vitest + jsdom):** `vi.mock('../../core/http.js')`, HTML com `setBody` (`legacy-bridge/testing/dom.js`) e plugins reais com `loadPlugins()`. O Quill roda no jsdom com `Range.prototype.getBoundingClientRect` e `getClientRects` simulados.
+7. **Entradas do Vite:** `pages/**/shared/**` e `*.test.js` ficam fora (`vite.config.js`).
+
+### Riscos e rollback
+- **Risco médio, o esperado:** é o JS de telas com formulário e editor. O smoke (7 fluxos) e o visual (4 telas) passam iguais com os dois JS. Falha de rede agora mostra toast (antes era silenciosa).
+- **Rollback:** reverter o PR (ele restaura os cinco JS, os dois arquivos do Quill no tema, as views e o `MaceteModule`). Não há migration nem mudança de dado.

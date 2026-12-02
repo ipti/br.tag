@@ -7,10 +7,12 @@
 /* @var $templateDisciplines array */
 /* @var $filters array */
 
+TFrontend::registerEntry('pages/macete/lesson-plan-index.js');
+
 $this->setPageTitle('TAG - Planos MACETE');
 ?>
 
-<div id="mainPage" class="main">
+<div id="mainPage" class="main" data-page="macete/lesson-plan-index">
     <div class="row-fluid">
         <div class="span12">
             <h1>Planos MACETE</h1>
@@ -184,15 +186,15 @@ $this->setPageTitle('TAG - Planos MACETE');
                         <div class="column clearleft t-field-select">
                             <label class="t-field-select__label" for="js-macete-template-stage">Etapa</label>
                             <?php echo CHtml::dropDownList(
-                                'js-macete-template-stage',
-                                '',
-                                CHtml::listData($templateStages, 'id', 'name'),
-                                [
-                                    'id' => 'js-macete-template-stage',
-                                    'class' => 't-field-select__input',
-                                    'prompt' => 'Todas as etapas',
-                                ]
-                            ); ?>
+                    'js-macete-template-stage',
+                    '',
+                    CHtml::listData($templateStages, 'id', 'name'),
+                    [
+                        'id' => 'js-macete-template-stage',
+                        'class' => 't-field-select__input',
+                        'prompt' => 'Todas as etapas',
+                    ]
+                ); ?>
                         </div>
                         <div class="column t-field-select">
                             <label class="t-field-select__label" for="js-macete-template-discipline">Componente</label>
@@ -237,143 +239,3 @@ $this->setPageTitle('TAG - Planos MACETE');
         </div>
     </div>
 </div>
-
-<script>
-    (function ($) {
-        // Acima disso a lista pede para refinar a busca: o acervo de um ano
-        // passa de mil modelos e montar todas as linhas deixa o modal lento
-        var MAX_RESULTS = 100;
-        var templatesLoaded = false;
-        var templates = [];
-        var selectedId = null;
-        var filterTimer = null;
-
-        // Busca sem diferenciar maiúsculas nem acentos ("matematica" acha "Matemática")
-        function normalize(value) {
-            return (value || '').toString().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-        }
-
-        function goToTemplate(templateId) {
-            window.location.href = '?r=macete/lessonsplan/create&templateId=' + encodeURIComponent(templateId);
-        }
-
-        function selectTemplate(templateId) {
-            selectedId = templateId;
-            $('.js-macete-template-results tr').removeClass('selected');
-            if (templateId !== null) {
-                $('.js-macete-template-results tr[data-id="' + templateId + '"]').addClass('selected');
-            }
-            $('.js-macete-use-template-confirm').toggleClass('hide', templateId === null);
-        }
-
-        function filterTemplates() {
-            var code = normalize($('#js-macete-template-code').val());
-            var words = normalize($('#js-macete-template-text').val()).split(/\s+/).filter(Boolean);
-            var stageId = parseInt($('#js-macete-template-stage').val(), 10);
-            var disciplineId = parseInt($('#js-macete-template-discipline').val(), 10);
-
-            var matches = templates.filter(function (template) {
-                if (code && template.codeText.indexOf(code) === -1) {
-                    return false;
-                }
-                // Etapa e componente precisam estar no mesmo par: um modelo
-                // de Matemática no 1º ano e Ciências no 2º não aparece em
-                // "2º ano + Matemática"
-                if ((stageId || disciplineId) && !template.components.some(function (component) {
-                    return (!stageId || component.stage_id === stageId)
-                        && (!disciplineId || component.discipline_id === disciplineId);
-                })) {
-                    return false;
-                }
-                return words.every(function (word) {
-                    return template.searchText.indexOf(word) !== -1;
-                });
-            });
-
-            var body = $('.js-macete-template-results').empty();
-            $.each(matches.slice(0, MAX_RESULTS), function () {
-                body.append(
-                    $('<tr>').attr('data-id', this.id).css('cursor', 'pointer').append(
-                        $('<td>').text(this.code || ''),
-                        $('<td>').text(this.name),
-                        $('<td>').text(this.stage || ''),
-                        $('<td>').text(this.discipline || '')
-                    )
-                );
-            });
-
-            var count;
-            if (!matches.length) {
-                count = 'Nenhum modelo encontrado. Confira o código ou tente outras palavras.';
-            } else if (matches.length > MAX_RESULTS) {
-                count = matches.length + ' modelos encontrados. Mostrando os ' + MAX_RESULTS + ' primeiros: refine a busca para achar o que procura.';
-            } else {
-                count = matches.length + (matches.length === 1 ? ' modelo encontrado.' : ' modelos encontrados.');
-            }
-            $('.js-macete-template-count').text(count);
-
-            // Mantém a seleção só se o modelo escolhido continua na lista
-            var stillListed = matches.slice(0, MAX_RESULTS).some(function (template) {
-                return template.id === selectedId;
-            });
-            selectTemplate(stillListed ? selectedId : null);
-        }
-
-        function loadTemplates() {
-            if (templatesLoaded) {
-                return;
-            }
-            templatesLoaded = true;
-
-            $.ajax({
-                type: 'POST',
-                url: '?r=macete/lessonsplan/getTemplates',
-                dataType: 'json',
-            }).done(function (data) {
-                $('.js-macete-template-loading').addClass('hide');
-
-                if (!data || !data.length) {
-                    $('.js-macete-template-empty').removeClass('hide');
-                    return;
-                }
-
-                templates = $.map(data, function (template) {
-                    template.codeText = normalize(template.code);
-                    template.searchText = normalize([template.name, template.theme, template.code].join(' '));
-                    return template;
-                });
-
-                $('.js-macete-template-search, .js-macete-template-list').removeClass('hide');
-                filterTemplates();
-                $('#js-macete-template-text').trigger('focus');
-            }).fail(function () {
-                // Libera uma nova tentativa ao reabrir o modal
-                templatesLoaded = false;
-                $('.js-macete-template-loading').text('Não foi possível carregar os modelos. Feche e abra de novo para tentar outra vez.');
-            });
-        }
-
-        $('#js-macete-use-template').on('show.bs.modal shown.bs.modal', loadTemplates);
-
-        $(document).on('input', '#js-macete-template-code, #js-macete-template-text', function () {
-            clearTimeout(filterTimer);
-            filterTimer = setTimeout(filterTemplates, 200);
-        });
-
-        $(document).on('change', '#js-macete-template-stage, #js-macete-template-discipline', filterTemplates);
-
-        $(document).on('click', '.js-macete-template-results tr', function () {
-            selectTemplate($(this).data('id'));
-        });
-
-        $(document).on('dblclick', '.js-macete-template-results tr', function () {
-            goToTemplate($(this).data('id'));
-        });
-
-        $(document).on('click', '.js-macete-use-template-confirm', function () {
-            if (selectedId !== null) {
-                goToTemplate(selectedId);
-            }
-        });
-    })(jQuery);
-</script>

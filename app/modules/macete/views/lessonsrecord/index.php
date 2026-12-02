@@ -2,14 +2,12 @@
 /* @var $this LessonsrecordController */
 /* @var $classrooms Classroom[] */
 
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseScriptUrl . '/lesson-record-days.js?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/macete/lesson-record-days.js');
 
 $this->setPageTitle('TAG - Registrar Aula MACETE');
 ?>
 
-<div id="mainPage" class="main">
+<div id="mainPage" class="main" data-page="macete/lesson-record-days">
     <div class="row-fluid">
         <div class="span12">
             <h1>Registrar Aula MACETE</h1>
@@ -30,7 +28,7 @@ $this->setPageTitle('TAG - Registrar Aula MACETE');
 
     <div class="mobile-row align-items--end">
         <div class="column t-field-select clearleft is-one-quarter">
-            <label class="t-field-select__label--required">Turma</label>
+            <label class="t-field-select__label--required" for="macete-record-classroom">Turma</label>
             <select id="macete-record-classroom" class="select-search-on t-field-select__input">
                 <option value="">Selecione a turma</option>
                 <?php foreach ($classrooms as $classroom): ?>
@@ -39,7 +37,7 @@ $this->setPageTitle('TAG - Registrar Aula MACETE');
             </select>
         </div>
         <div class="column t-field-select is-one-quarter">
-            <label class="t-field-select__label--required">Mês</label>
+            <label class="t-field-select__label--required" for="macete-record-month">Mês</label>
             <select id="macete-record-month" class="select-search-on t-field-select__input" disabled>
                 <option value="">Selecione a turma primeiro</option>
             </select>
