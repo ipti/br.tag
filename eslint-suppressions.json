@@ -801,22 +801,6 @@
       "count": 5
     }
   },
-  "js/layout/functions.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 3
-    },
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
-    }
-  },
-  "js/notifications/notifications.js": {
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
   "js/reports/ConclusionCertification/_initialization.js": {
     "no-jquery/no-parse-json": {
       "count": 1

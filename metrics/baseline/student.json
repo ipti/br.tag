@@ -51,7 +51,7 @@
             "bs2_widget": 2,
             "inline_handler": 2,
             "inline_script": 2,
-            "inline_style": 48,
+            "inline_style": 47,
             "js_toplevel": 5,
             "register_script_file": 7
         },
@@ -104,7 +104,7 @@
         "dialogs": 5,
         "inline_handler": 2,
         "inline_script": 4,
-        "inline_style": 68,
+        "inline_style": 67,
         "jquery_legacy": 1,
         "js_toplevel": 67,
         "register_script_file": 16,
