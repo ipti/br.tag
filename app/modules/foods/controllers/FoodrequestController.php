@@ -1,12 +1,5 @@
 <?php
 
-use Tag\Foods\Application\RegisterAcceptedItemInput;
-use Tag\Foods\Application\RegisterAcceptedItemService;
-use Tag\Foods\Application\RegisterReceivedItemInput;
-use Tag\Foods\Application\RegisterReceivedItemService;
-use Tag\Shared\Auth\UserContext;
-use Tag\Shared\Http\ExceptionMapper;
-
 class FoodrequestController extends Controller
 {
     public function accessRules()
@@ -23,9 +16,7 @@ class FoodrequestController extends Controller
                     'getFarmerFoods',
                     'getFoodNotice',
                     'getFoodNoticeItems',
-                    'updateReceivedFoods',
-                    'updateRequestStatus',
-                    'updateAcceptedFoods'
+                    'updateRequestStatus'
                 ],
                 'users' => ['*'],
             ],
@@ -170,144 +161,6 @@ class FoodrequestController extends Controller
             }
         }
         return true;
-    }
-
-    /**
-     * Autentica as chamadas do br-nham (Cloud Function) pelo header Authorization.
-     * O token esperado vem de FOODS_API_TOKEN_IN (aceita vários separados por vírgula, para a troca de token
-     * sem parada). Falha fechada: variável vazia rejeita sempre, inclusive o header "Bearer " vazio.
-     * Responde 401 em JSON (R3-FOODS-03); o corpo mantém a chave `error` e as mensagens de antes.
-     */
-    private function requireNhamToken(): void
-    {
-        // Segura qualquer saída solta até a resposta (ver `respondNham`).
-        ob_start();
-
-        $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
-
-        if (!$authHeader) {
-            $this->respondNham(['error' => 'token nao informado'], 401);
-        }
-
-        $expectedTokens = array_filter(array_map('trim', explode(',', (string) getenv('FOODS_API_TOKEN_IN'))));
-        $authorized = false;
-        foreach ($expectedTokens as $expectedToken) {
-            if (hash_equals('Bearer ' . $expectedToken, $authHeader)) {
-                $authorized = true;
-            }
-        }
-
-        if (!$authorized) {
-            $this->respondNham(['error' => 'token nao autorizado'], 401);
-        }
-    }
-
-    /**
-     * Responde JSON com o status HTTP, descartando antes qualquer saída solta.
-     *
-     * Um arquivo de model que comece com uma linha em branco antes do `<?php` (o `FarmerRegister.php` é assim) emite
-     * esse byte quando o autoload o carrega. Com a saída já enviada, o PHP não muda mais o status nem o
-     * `Content-Type`, e um 422 sairia como 200 `text/html`. `requireNhamToken` abre o buffer antes de qualquer
-     * autoload; aqui ele é descartado e só então o cabeçalho sai.
-     *
-     * @param array<string, mixed> $body
-     */
-    private function respondNham(array $body, int $status): void
-    {
-        $this->discardStrayOutput();
-
-        $this->renderJson($body, $status);
-    }
-
-    /**
-     * Descarta os buffers de saída abertos. Para se algum não puder ser removido (`ob_end_clean()` devolve false),
-     * em vez de repetir para sempre.
-     */
-    private function discardStrayOutput(): void
-    {
-        while (ob_get_level() > 0 && ob_end_clean()) {
-            // cada volta remove um nível
-        }
-    }
-
-    /**
-     * Responde o sucesso como o legado respondia: o JSON no corpo, HTTP 200 e sem `Content-Type` próprio (o PHP
-     * manda `text/html`). O R3-FOODS-03 decidiu só o formato dos erros; mudar o do sucesso seria uma divergência que
-     * ninguém pediu. A saída solta (ver `respondNham`) é descartada antes.
-     *
-     * @param array<string, string> $body
-     */
-    private function respondNhamSuccess(array $body): void
-    {
-        $this->discardStrayOutput();
-
-        echo json_encode($body);
-        Yii::app()->end();
-    }
-
-    /**
-     * O br-nham é uma integração sem usuário do TAG: o service recebe um contexto de máquina, sem escola, ano, papéis
-     * nem escopos (a conferência do token é desta action, não do service).
-     */
-    private function nhamContext(): UserContext
-    {
-        return new UserContext(0, true, null, null, [], []);
-    }
-
-    /**
-     * Responde a falha de um service no formato do br-nham: o status HTTP do `ExceptionMapper` (404, 422 ou 500) e o
-     * corpo com a chave `error` (a mensagem) e, quando houver erros por campo, `details`.
-     */
-    private function renderNhamError(Throwable $exception): void
-    {
-        $error = $this->service(ExceptionMapper::class)->map($exception);
-
-        $body = ['error' => $error->body['message']];
-        if (isset($error->body['errors'])) {
-            $body['details'] = $error->body['errors'];
-        }
-
-        $this->respondNham($body, $error->status);
-    }
-
-    public function actionUpdateAcceptedFoods()
-    {
-        $this->requireNhamToken();
-
-        try {
-            $this->service(RegisterAcceptedItemService::class)->handle(
-                RegisterAcceptedItemInput::fromArray($_POST),
-                $this->nhamContext(),
-            );
-        } catch (Throwable $exception) {
-            $this->renderNhamError($exception);
-
-            return;
-        }
-
-        $this->respondNhamSuccess(['success' => 'Status da solicitacao modificado com sucesso']);
-    }
-
-    public function actionUpdateReceivedFoods()
-    {
-        $this->requireNhamToken();
-
-        try {
-            $result = $this->service(RegisterReceivedItemService::class)->handle(
-                RegisterReceivedItemInput::fromArray($_POST),
-                $this->nhamContext(),
-            );
-        } catch (Throwable $exception) {
-            $this->renderNhamError($exception);
-
-            return;
-        }
-
-        $this->respondNhamSuccess(
-            $result->requestFinished
-                ? ['success' => 'Status da solicitacao modificado com sucesso']
-                : ['success' => 'Alimento registrado com sucesso']
-        );
     }
 
     public function actionGetFoodRequest()

@@ -81,8 +81,6 @@ export const FOODREQUEST_GETFOODNOTICEITEMS = 'foods/foodrequest/getFoodNoticeIt
 export const FOODREQUEST_GETFOODREQUEST = 'foods/foodrequest/getFoodRequest';
 export const FOODREQUEST_INDEX = 'foods/foodrequest/index';
 export const FOODREQUEST_UPDATE = 'foods/foodrequest/update';
-export const FOODREQUEST_UPDATEACCEPTEDFOODS = 'foods/foodrequest/updateAcceptedFoods';
-export const FOODREQUEST_UPDATERECEIVEDFOODS = 'foods/foodrequest/updateReceivedFoods';
 export const FOODREQUEST_VIEW = 'foods/foodrequest/view';
 
 // ReportsController

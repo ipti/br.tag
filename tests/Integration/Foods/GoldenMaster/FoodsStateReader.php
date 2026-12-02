@@ -11,9 +11,8 @@ use function array_values;
 use function sprintf;
 
 /**
- * Le o estado das tabelas afetadas pelas actions legadas e o normaliza para o snapshot:
- * linhas ordenadas por id, ids gerados pelo banco viram ordinais (#1, #2...), chaves do dataset viram rotulos
- * e datas escritas com NOW() viram "<datetime>" (null continua null, o que registra se o codigo tocou a coluna).
+ * Lê o estado das tabelas de solicitação de alimentos (`food_request`, `food_request_item_accepted` e
+ * `food_request_item_received`) e normaliza ids/datas para asserções determinísticas em `FoodRequestsContractTest`.
  */
 final class FoodsStateReader
 {

@@ -17,13 +17,14 @@ use Tag\Shared\Auth\ApiClient\Infrastructure\Yii\YiiApiClientRepository;
 use Tag\Shared\Auth\SystemUtcClock;
 use Tag\Shared\Infrastructure\Yii\YiiTransactionManager;
 use Tag\Tests\Api\ApiTestServer;
-use Tag\Tests\Integration\Foods\GoldenMaster\FoodsHttpServer;
+use Tag\Tests\Integration\Foods\GoldenMaster\FoodsStateReader;
 use Tag\Tests\Support\Builders\FoodsGoldenMasterDataset;
 use Tag\Tests\Support\Builders\FoodsGoldenMasterDatasetBuilder;
 use Yii;
 
 use function base64_encode;
 use function dirname;
+use function getenv;
 use function is_array;
 use function json_decode;
 use function sprintf;
@@ -72,7 +73,7 @@ final class FoodRequestsContractTest extends TestCase
             'timeout' => 5.0,
         ]);
 
-        self::$pdo = FoodsHttpServer::connectPdo();
+        self::$pdo = self::connectTestPdo();
     }
 
     protected function setUp(): void
@@ -181,6 +182,24 @@ final class FoodRequestsContractTest extends TestCase
         self::assertTrue($finalBody['completed'] ?? null);
         self::assertIsInt($finalBody['itemId'] ?? null);
         self::assertGreaterThan(0, $finalBody['itemId']);
+
+        // 4) Estado persistido no banco (food_request, food_request_item_accepted, food_request_item_received)
+        $state = (new FoodsStateReader(self::pdo(), $this->dataset))->read();
+        self::assertSame('Finalizada', $state['food_request'][0]['status'] ?? null);
+        self::assertCount(1, $state['food_request_item_accepted']);
+        self::assertSame('food.A', $state['food_request_item_accepted'][0]['food'] ?? null);
+        self::assertSame('farmer.1', $state['food_request_item_accepted'][0]['farmer'] ?? null);
+        self::assertSame((float) FoodsGoldenMasterDataset::ITEM_A_AMOUNT, $state['food_request_item_accepted'][0]['amount'] ?? null);
+        self::assertSame('Kg', $state['food_request_item_accepted'][0]['measurementUnit'] ?? null);
+        self::assertCount(2, $state['food_request_item_received']);
+        self::assertSame('food.A', $state['food_request_item_received'][0]['food'] ?? null);
+        self::assertSame('farmer.1', $state['food_request_item_received'][0]['farmer'] ?? null);
+        self::assertSame((float) FoodsGoldenMasterDataset::ITEM_A_AMOUNT, $state['food_request_item_received'][0]['amount'] ?? null);
+        self::assertSame(FoodsGoldenMasterDataset::ITEM_A_UNIT, $state['food_request_item_received'][0]['measurementUnit'] ?? null);
+        self::assertSame('food.B', $state['food_request_item_received'][1]['food'] ?? null);
+        self::assertSame('farmer.2', $state['food_request_item_received'][1]['farmer'] ?? null);
+        self::assertSame((float) FoodsGoldenMasterDataset::ITEM_B_AMOUNT, $state['food_request_item_received'][1]['amount'] ?? null);
+        self::assertSame(FoodsGoldenMasterDataset::ITEM_B_UNIT, $state['food_request_item_received'][1]['measurementUnit'] ?? null);
     }
 
     public function testEnforcesAuthScopeAndAllowedSchoolsRestrictions(): void
@@ -448,6 +467,25 @@ final class FoodRequestsContractTest extends TestCase
     private function db(): CDbConnection
     {
         return Yii::app()->getDb();
+    }
+
+    private static function connectTestPdo(): PDO
+    {
+        $password = getenv('TEST_DB_PASSWORD');
+        $host = getenv('TEST_DB_HOST') ?: 'mysql-test';
+        $port = getenv('TEST_DB_PORT') ?: '3306';
+        $name = getenv('TEST_DB_NAME') ?: 'test.tag.ong.br';
+        $user = getenv('TEST_DB_USER') ?: 'root';
+
+        return new PDO(
+            sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $name),
+            $user,
+            $password === false ? 'root' : $password,
+            [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ],
+        );
     }
 
     private static function pdo(): PDO

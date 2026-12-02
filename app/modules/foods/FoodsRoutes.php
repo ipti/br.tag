@@ -75,8 +75,6 @@ class FoodsRoutes
     public const FOODREQUEST_GETFOODREQUEST = 'foods/foodrequest/getFoodRequest';
     public const FOODREQUEST_INDEX = 'foods/foodrequest/index';
     public const FOODREQUEST_UPDATE = 'foods/foodrequest/update';
-    public const FOODREQUEST_UPDATEACCEPTEDFOODS = 'foods/foodrequest/updateAcceptedFoods';
-    public const FOODREQUEST_UPDATERECEIVEDFOODS = 'foods/foodrequest/updateReceivedFoods';
     public const FOODREQUEST_VIEW = 'foods/foodrequest/view';
 
     // ReportsController

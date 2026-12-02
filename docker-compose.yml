@@ -32,7 +32,6 @@ services:
       # Segredos e ferramentas: valores reais só no ambiente local ou no deploy, nunca no repositório.
       GII_ENABLED: 0 # 1 + GII_PASSWORD liga o gii (só com YII_DEBUG ligado, e só em localhost)
       GII_PASSWORD: ''
-      FOODS_API_TOKEN_IN: '' # token que o br-nham envia ao TAG (aceita vários, separados por vírgula)
       FOODS_API_TOKEN_OUT: '' # token que o TAG envia ao br-nham
       SEDSP_USER: ''
       SEDSP_PASSWORD: ''
