@@ -8,18 +8,12 @@
 /* @var $dayContextLocked bool */
 /* @var $backUrl string */
 
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$themeUrl = Yii::app()->theme->baseUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerCssFile($themeUrl . '/css/quill.snow.css?v=' . TAG_VERSION);
-$cs->registerScriptFile($themeUrl . '/js/quill.min.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/macete.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/rich-text.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/lesson-record.js?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/macete/lesson-record-form.js');
 
 $form = $this->beginWidget('CActiveForm', [
     'id' => 'macete-lesson-record-form',
     'enableAjaxValidation' => false,
+    'htmlOptions' => ['data-page' => 'macete/lesson-record-form'],
 ]);
 
 $selectedPlan = $lessonRecord->lessonPlanFk;

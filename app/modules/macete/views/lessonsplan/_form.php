@@ -13,18 +13,12 @@
  *  @var $professorName string
  */
 
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$themeUrl = Yii::app()->theme->baseUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerCssFile($themeUrl . '/css/quill.snow.css?v=' . TAG_VERSION);
-$cs->registerScriptFile($themeUrl . '/js/quill.min.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/macete.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/rich-text.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/lesson-plan.js?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/macete/lesson-plan-form.js');
 
 $form = $this->beginWidget('CActiveForm', [
     'id' => 'macete-lesson-plan-form',
     'enableAjaxValidation' => false,
+    'htmlOptions' => ['data-page' => 'macete/lesson-plan-form'],
 ]);
 
 $sectionValue = static function (string $type, string $target = 'general') use ($sectionValues): string {
@@ -47,6 +41,9 @@ $selectedAbilitiesCount = count($selectedAbilities);
 ?>
 
 <div class="main">
+    <?php echo TFrontend::jsonScript('macete-lesson-plan-form-config', [
+        'disciplinesRoute' => MaceteRoutes::LESSONSPLAN_GETDISCIPLINES,
+    ]); ?>
     <div class="mobile-row">
         <div class="column">
             <h1><?php echo $lessonPlan->isNewRecord ? 'Novo Plano MACETE' : 'Editar Plano MACETE'; ?></h1>

@@ -32,9 +32,13 @@ function filesIn(folder, pattern, recursive) {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
+// Em pages/, as pastas `shared/` (código que as páginas de um módulo importam) e os testes (`*.test.js`) ficam ao lado
+// das páginas, mas não são páginas: virar entrada deixaria um bundle sem uso por arquivo (e o de teste importaria o vitest).
+const NOT_A_PAGE = /(^|[\\/])shared[\\/]|\.test\.js$/;
+
 function discoverEntries() {
   const found = [
-    ...filesIn('pages', /\.js$/, true),
+    ...filesIn('pages', /\.js$/, true).filter((file) => !NOT_A_PAGE.test(relative(frontendRoot, file))),
     ...filesIn('entries', /\.js$/, false),
     ...filesIn('styles', /^[^_].*\.scss$/, false), // parciais (_nome.scss) não são entradas
   ];

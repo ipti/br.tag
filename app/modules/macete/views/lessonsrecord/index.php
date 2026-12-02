@@ -2,14 +2,12 @@
 /* @var $this LessonsrecordController */
 /* @var $classrooms Classroom[] */
 
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseScriptUrl . '/lesson-record-days.js?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/macete/lesson-record-days.js');
 
 $this->setPageTitle('TAG - Registrar Aula MACETE');
 ?>
 
-<div id="mainPage" class="main">
+<div id="mainPage" class="main" data-page="macete/lesson-record-days">
     <div class="row-fluid">
         <div class="span12">
             <h1>Registrar Aula MACETE</h1>
