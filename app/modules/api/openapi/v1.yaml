@@ -1,0 +1,306 @@
+openapi: 3.0.3
+info:
+  title: TAG API v1
+  version: 1.0.0
+  description: >-
+    API HTTP JSON do TAG (Tecnologia de Apoio a Gestao).
+    Todos os endpoints utilizam `application/problem+json` (RFC 9457) para erros, com excecao de
+    `POST /oauth/token`, que adota o formato OAuth 2.0 `{"error","error_description"}` (RFC 6749 secao 5.2)
+    exigido por clientes e bibliotecas M2M.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: https://{tenant}.tag.ong.br/api/v1
+    description: Ambiente de producao/homologacao por tenant
+    variables:
+      tenant:
+        default: demo
+        description: Subdominio do municipio/tenant no TAG
+tags:
+  - name: Auth
+    description: Emissao de tokens de acesso da API v1
+  - name: System
+    description: Verificacao de conectividade e autenticacao da API v1
+paths:
+  /oauth/token:
+    post:
+      operationId: issueOAuthToken
+      summary: Emitir access token M2M (client_credentials)
+      description: >-
+        Autentica um cliente M2M (`api_client`) via HTTP Basic (`client_id:client_secret`) usando
+        `grant_type=client_credentials` (RFC 6749 secao 4.4) e emite um JWT HS256 derivado por tenant
+        com validade de 15 minutos, sem refresh token e sem papeis RBAC.
+        Erros deste endpoint seguem o formato OAuth 2.0 (RFC 6749 secao 5.2) com `Cache-Control: no-store`
+        e `Pragma: no-cache`.
+      tags:
+        - Auth
+      security:
+        - basicAuth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClientCredentialsRequest'
+      responses:
+        '200':
+          description: Access token emitido com sucesso.
+          headers:
+            Cache-Control:
+              description: Impede cache do token emitido.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+            Pragma:
+              description: Compatibilidade HTTP/1.0 para impedir cache.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-cache
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '400':
+          description: Requisicao OAuth invalida (`invalid_request`, `unsupported_grant_type` ou `invalid_scope`).
+          headers:
+            Cache-Control:
+              description: Impede cache da resposta de erro de token.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+            Pragma:
+              description: Compatibilidade HTTP/1.0 para impedir cache.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-cache
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuthError'
+        '401':
+          description: Credenciais de cliente ausentes, invalidas ou revogadas (`invalid_client`).
+          headers:
+            WWW-Authenticate:
+              description: Esquema de autenticacao exigido para o cliente M2M.
+              required: true
+              schema:
+                type: string
+                example: Basic realm="TAG API"
+            Cache-Control:
+              description: Impede cache da resposta de erro de token.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+            Pragma:
+              description: Compatibilidade HTTP/1.0 para impedir cache.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-cache
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuthError'
+        '429':
+          description: Limite de tentativas excedido na janela de 60 segundos.
+          headers:
+            Retry-After:
+              description: Tempo em segundos ate a liberacao da proxima janela.
+              required: true
+              schema:
+                type: integer
+                minimum: 1
+            Cache-Control:
+              description: Impede cache da resposta de rate limit.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+            Pragma:
+              description: Compatibilidade HTTP/1.0 para impedir cache.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-cache
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OAuthError'
+        '500':
+          description: Erro interno (ex. chaves JWT ausentes ou falha de armazenamento).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /ping:
+    get:
+      operationId: getApiPing
+      summary: Verificar conectividade e autenticacao da API v1
+      description: >-
+        Retorna as informacoes basicas do principal autenticado pelo JWT Bearer (usuario ou cliente M2M).
+      tags:
+        - System
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Token valido e sessao em memoria populada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PingResponse'
+        '401':
+          description: Token ausente, expirado, de outro tenant ou invalido.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '500':
+          description: Erro interno do servidor.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: Credenciais `client_id:client_secret` do `api_client` em Base64.
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token JWT HS256 emitido por `POST /oauth/token` (ou login de usuario no R4).
+  schemas:
+    ClientCredentialsRequest:
+      type: object
+      required:
+        - grant_type
+      properties:
+        grant_type:
+          type: string
+          description: Deve ser `client_credentials`.
+          example: client_credentials
+        scope:
+          type: string
+          description: Lista opcional de escopos separados por espaco (subconjunto de `api_client.scopes`).
+          example: foods.requests:write
+    TokenResponse:
+      type: object
+      required:
+        - access_token
+        - token_type
+        - expires_in
+        - scope
+      additionalProperties: false
+      properties:
+        access_token:
+          type: string
+          description: Access token JWT HS256 assinado com a chave derivada do tenant.
+        token_type:
+          type: string
+          enum:
+            - Bearer
+        expires_in:
+          type: integer
+          minimum: 1
+          example: 900
+        scope:
+          type: string
+          description: Escopos concedidos separados por espaco.
+          example: foods.requests:write
+    OAuthError:
+      type: object
+      required:
+        - error
+        - error_description
+      additionalProperties: false
+      properties:
+        error:
+          type: string
+          enum:
+            - invalid_request
+            - invalid_client
+            - unsupported_grant_type
+            - invalid_scope
+            - rate_limit_exceeded
+        error_description:
+          type: string
+    PingResponse:
+      type: object
+      required:
+        - status
+        - subject
+        - kind
+        - school
+        - year
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+        subject:
+          type: string
+          nullable: true
+          example: client:4cb655cb-9e22-4390-b705-c7fbec68f538
+        kind:
+          type: string
+          nullable: true
+          enum:
+            - user
+            - client
+        school:
+          type: string
+          nullable: true
+          example: '28000001'
+        year:
+          type: integer
+          nullable: true
+          example: 2026
+    ProblemDetails:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+          example: Unauthorized
+        status:
+          type: integer
+          example: 401
+        detail:
+          type: string
+          nullable: true
+          example: Autenticacao obrigatoria.
+        instance:
+          type: string
+          nullable: true
+          example: /api/v1/ping
+        errors:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: array
+            items:
+              type: string

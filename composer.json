@@ -19,6 +19,7 @@
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3",
         "goetas-webservices/xsd2php": "^0.4",
+        "league/openapi-psr7-validator": "^0.24",
         "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpmd/phpmd": "^2.13",
         "phpstan/phpstan": "^2.0",
@@ -78,6 +79,7 @@
         "test": "docker exec tag-app ./vendor/bin/phpunit",
         "test:unit": "docker exec tag-app ./vendor/bin/phpunit --testsuite Unit",
         "test:integration": "docker exec tag-app ./vendor/bin/phpunit --testsuite Integration",
+        "test:api": "docker exec tag-app ./vendor/bin/phpunit -c tests/Api/phpunit.xml",
         "ci:lint": [
             "vendor/bin/parallel-lint -j 4 --exclude vendor --exclude app/vendor --exclude app/runtime --exclude tests/e2e --exclude app/modules/instructor/usecases/importInstructorUserUseCase.php --exclude app/modules/resultsmanagement/components/views/sideInfo.php app tests scripts",
             "PHP_CS_FIXER_IGNORE_ENV=1 vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.src.php --dry-run --diff"
@@ -89,6 +91,7 @@
         ],
         "ci:test:unit": "vendor/bin/phpunit --testsuite Unit",
         "ci:test:integration": "vendor/bin/phpunit --testsuite Integration",
+        "ci:test:api": "vendor/bin/phpunit -c tests/Api/phpunit.xml",
         "sagres-gen": "./vendor/bin/xsd2php convert app/modules/sagres/config.yml app/modules/sagres/soap/Educacao.xsd",
         "migrate": "docker exec tag-app php /app/app/yiic sqlmigration run",
         "migrate:dry": "docker exec tag-app php /app/app/yiic sqlmigration run",

@@ -45,6 +45,8 @@ $components['urlManager'] = [
     'routeVar' => '__route',
     'rules' => [
         ['api/v1/ping/index', 'pattern' => 'api/v1/ping', 'verb' => 'GET'],
+        ['api/v1/oauth/token', 'pattern' => 'api/v1/oauth/token', 'verb' => 'POST'],
+        ['api/v1/oauth/methodNotAllowed', 'pattern' => 'api/v1/oauth/token', 'verb' => 'GET, PUT, PATCH, DELETE, HEAD'],
     ],
 ];
 
@@ -110,6 +112,9 @@ return [
     'modules' => [
         'api' => [
             'class' => \Tag\Api\ApiModule::class,
+            'authenticator' => new \Tag\Shared\Auth\Jwt\JwtApiAuthenticator(
+                new \Tag\Shared\Auth\Infrastructure\Yii\YiiPrincipalResolver()
+            ),
         ],
     ],
     'components' => $components,

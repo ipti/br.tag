@@ -7,9 +7,11 @@ namespace Tag\Tests\Integration\Api;
 use PHPUnit\Framework\TestCase;
 use Sentry\Event;
 use Tag\Api\ApiModule;
+use Tag\Shared\Auth\Jwt\JwtApiAuthenticator;
 use Tag\Shared\Infrastructure\Yii\ApiWebUser;
 use Tag\Tests\Support\YiiTestBootstrapper;
 
+use function array_keys;
 use function basename;
 use function define;
 use function defined;
@@ -49,11 +51,11 @@ final class ApiConfigTest extends TestCase
         self::assertNotContains('application.controllers.*', $config['import']);
         self::assertContains('application.models.*', $config['import']);
 
-        self::assertSame([
-            'api' => [
-                'class' => ApiModule::class,
-            ],
-        ], $config['modules'], 'A API carrega apenas o módulo api, sem gii nem módulos web.');
+        self::assertIsArray($config['modules']);
+        self::assertSame(['api'], array_keys($config['modules']), 'A API carrega apenas o módulo api, sem gii nem módulos web.');
+        self::assertIsArray($config['modules']['api']);
+        self::assertSame(ApiModule::class, $config['modules']['api']['class'] ?? null);
+        self::assertInstanceOf(JwtApiAuthenticator::class, $config['modules']['api']['authenticator'] ?? null);
 
         self::assertIsArray($config['components']);
         $components = $config['components'];
@@ -74,6 +76,8 @@ final class ApiConfigTest extends TestCase
             'routeVar' => '__route',
             'rules' => [
                 ['api/v1/ping/index', 'pattern' => 'api/v1/ping', 'verb' => 'GET'],
+                ['api/v1/oauth/token', 'pattern' => 'api/v1/oauth/token', 'verb' => 'POST'],
+                ['api/v1/oauth/methodNotAllowed', 'pattern' => 'api/v1/oauth/token', 'verb' => 'GET, PUT, PATCH, DELETE, HEAD'],
             ],
         ], $components['urlManager']);
 
