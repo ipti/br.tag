@@ -1,6 +1,6 @@
 ---
 id: R7-SEDSP
-title: "sedsp: contrato da integração SED-SP, autenticação segura e sincronização fora do model"
+title: "sedsp: decidir a remoção do módulo depreciado (a integração com a SED-SP não será endurecida)"
 release: R7
 module: sedsp
 type: epico
@@ -32,9 +32,9 @@ forbidden:
   - .github/workflows/**
   - app/models/**
 acceptance:
-  - "composer lint && composer analyse"
-  - "Testes de contrato dos datasources com respostas gravadas da SED-SP (composer test:integration -- --filter SedSp; confirmar o script em R1)"
-  - "php scripts/inventory-actions.php: nenhuma action do sedsp sem proteção ou fora de public-routes/sedsp.php"
+  - "Decisão registrada por uma pessoa responsável (remover o módulo sedsp ou manter parado), conforme o ADR 4"
+  - "Se remover: git grep -n -i sedsp -- app themes js sass só acha o que a decisão manteve"
+  - "Se remover: migration com dry-run e rollback (composer run migrate:dry)"
 ---
 
 # R7-SEDSP: sedsp: contrato da integração SED-SP, autenticação segura e sincronização fora do model
@@ -58,45 +58,27 @@ acceptance:
 - Consumidores fora do módulo: `app/models/{Classroom,StudentEnrollment,StudentIdentification,SedspSchoolUnities}.php`, módulos `classroom` e `student` e o módulo `wizard`.
 
 ## Objetivo
-A integração SED-SP tem contrato testado com respostas gravadas, autenticação sem segredo no código e a sincronização fora do model.
+Decidir com uma pessoa o que fazer com o módulo `sedsp` depreciado (remover ou manter parado) e, se for remover, fazer isso com migration própria.
 
 ## Passos
-1. O card de refinamento (R7-REFINE-01) quebra este épico em cards `R7-SEDSP-<nn>`.
-2. **SEC**
-   - [ ] `filters()` com `accessControl` na `DefaultController`; definir os papéis (secretaria e admin).
-   - [ ] Tratar `SED_TOKEN` ausente ou expirado (novo login) e emitir o cookie com `httpOnly`, `secure` e validade curta; avaliar a sessão em vez de cookie.
-   - [ ] Confirmar que o `Basic` literal saiu do código (R0-INFRA-01) e que a URL de homologação não é o padrão em produção.
-3. **GM**
-   - [ ] Gravar respostas reais anonimizadas da SED-SP e escrever testes de contrato dos datasources e mappers (import de escola, turma, aluno e RA).
-   - [ ] Caracterizar `syncStudentWithSED` (aluno novo, existente, erro 401) antes de mover.
-4. **SVC**
-   - [ ] `app/src/SedSp/`: cliente HTTP atrás de interface (Guzzle em `Infrastructure`), `SyncStudentWithSedService`, `ImportSchoolFromSedService`, `GenerateRaService`; mappers como classes puras.
-   - [ ] Unificar os DTOs duplicados (`InInscricao`, `InNivelEnsino`) em um só.
-   - [ ] Card de contrato para retirar `syncStudentWithSED` de `StudentIdentification` mantendo um delegador.
-5. **API:** nenhuma prevista.
-6. **JS:** o arquivo de 104 linhas e os `<script>` das views para `frontend/pages/sedsp/`.
-7. **CSS:** `sass/scss/pages/_sedsp.scss`; mover os 40 `style=` e trocar os 6 usos de Bootstrap 2.
+1. O card de refinamento (R7-REFINE-01) **não** deve quebrar este épico em cards de endurecimento da integração (contrato com respostas gravadas, autenticação, sincronização fora do model): a integração foi depreciada ([ADR 4](../../../docs/adrs/4_DEPRECIACAO_DO_SEDSP.md)).
+2. **Decisão** (uma pessoa aprova): remover o módulo `app/modules/sedsp/`, a feature `FEAT_SEDSP`, as variáveis `SEDSP_*`, a tabela `sedsp_school_unities` e as colunas `sedsp_*` e `gov_id`, ou manter tudo parado.
+3. Se for remover: cards `R7-SEDSP-<nn>` para o módulo e as rotas (e o `public-routes/sedsp.php`), a migration (skill `tag-database-migration`, com dry-run e rollback) e a baseline `metrics/baseline/sedsp.json`. Os arquivos com dono (`app/models/**`, layouts) seguem proibidos: use card de contrato.
 
 ## Fora de escopo
+- Reativar ou endurecer a integração (contrato dos datasources, autenticação, sincronização fora do model).
 - Mudar as regras de mapeamento de etapa e modalidade entre TAG e SED.
 
 ## Critérios de aceite
-- [ ] **SEC:** toda action está protegida ou listada em `app/config/public-routes/sedsp.php`; não há credencial no código; o token tem tratamento de ausência e expiração.
-- [ ] **GM:** os datasources têm teste de contrato com respostas gravadas, e a sincronização tem teste de caracterização.
-- [ ] **SVC:** as actions são magras; as regras estão em `app/src/SedSp/` com pelo menos 80% de cobertura; um só `InInscricao` e um só `InNivelEnsino`.
-- [ ] **API:** não se aplica.
-- [ ] **JS e CSS:** páginas em `frontend/pages/sedsp/` e `_sedsp.scss`; catraca sem `?r=` literais.
+- [ ] Há uma decisão registrada por uma pessoa responsável (remover ou manter parado).
+- [ ] Se a decisão for remover: a migration passou em dry-run e tem rollback; `git grep -n -i "sedsp" -- app themes` só acha o que a decisão manteve.
 - [ ] A pessoa responsável aprovou cada PR.
 
 ## Como verificar
 ```bash
+git grep -n -i "sedsp" -- app themes js sass   # só o que a decisão manteve
 composer lint && composer analyse
-composer test:integration -- --filter SedSp   # confirmar o script em R1
-php scripts/inventory-actions.php
-git grep -n "Basic " -- app/modules/sedsp
-curl -i "http://localhost/?r=sedsp/default/importFullSchool"   # visitante: 302 para o login
 ```
-Testes de navegador contra a SED-SP real seguem `.agents/rules/e2e-testing.md` e dependem de um ambiente de homologação: antes de rodar, peça a URL, as credenciais e a aprovação.
 
 ## Handoff
 _Preenchido por quem executar._
