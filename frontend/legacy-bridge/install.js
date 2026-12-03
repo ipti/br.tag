@@ -37,6 +37,8 @@ export const BRIDGE_VERSION = '1.0.0';
  * Os nomes globais que `util.js` e `common.js` definiam, com o mesmo nome. Os que dependem do servidor ou do DOM
  * ficam em `form-messages.js` e `student-checks.js`; os puros, em `validators/` e `util-pure.js`.
  *
+ * Mais o `initDatatable`, que vinha de `js/datatables/init.js` (R4-FRONT-01).
+ *
  * Fora de propósito: `origin` e `pathname` (as `const` soltas do `util.js`, que só as quatro funções com AJAX usavam;
  * agora a URL vem de `core/url.js`) e `isOpen` (o estado do menu, que `installMenuToggle` cria).
  */
@@ -91,6 +93,15 @@ export const LEGACY_GLOBALS = Object.freeze({
     existsStudentWithCPF: studentChecks.existsStudentWithCPF,
     validateCivilCertificationTermNumber: studentChecks.validateCivilCertificationTermNumber,
     validateCivilRegisterEnrollmentNumber: studentChecks.validateCivilRegisterEnrollmentNumber,
+
+    // DataTables: o antigo `initDatatable()` do `js/datatables/init.js`, que os módulos chamam depois de carregar uma
+    // tabela por AJAX e o `afterAjaxUpdate` do `DataTableGridView` chama depois de atualizar o grid. Sem o DataTables na
+    // página (os layouts `reports` e `enrollmentonline`) não faz nada.
+    initDatatable: () => {
+        if (typeof $.fn.DataTable === 'function') {
+            components.initAllTagTables();
+        }
+    },
 
     // Mensagens e marcações de campo
     errorMessage: messages.errorMessage,

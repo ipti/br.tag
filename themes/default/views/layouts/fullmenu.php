@@ -316,7 +316,8 @@ for ($i = 0; $i < count($years); $i++) {
     <script
         src='<?php echo Yii::app()->theme->baseUrl; ?>/js/jquery/fullcalendar/fullcalendar.min.js?v=<?= TAG_VERSION?>'></script>
     <script src='<?php echo Yii::app()->theme->baseUrl; ?>/js/purify.min.js'></script>
-    <script src='<?php echo Yii::app()->baseUrl; ?>/js/datatables/init.js?v=<?= TAG_VERSION?>'></script>
+    <!-- Padrão das tabelas .js-tag-table para esta rota (R4-FRONT-01): quem inicializa é o entries/app.js -->
+    <?= TFrontend::tableDefaultsScript() ?>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/datatables.min.js"></script>
     <script src="<?php echo Yii::app()->theme->baseUrl; ?>/js/datatablesptbr.js"></script>
 </body>

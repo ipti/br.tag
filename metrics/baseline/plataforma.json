@@ -1,9 +1,5 @@
 {
     "files": {
-        "js/datatables/init.js": {
-            "js_toplevel": 2,
-            "route_literal": 1
-        },
         "themes/default/views/layouts/_session_timer.php": {
             "inline_script": 1,
             "js_toplevel": 3
@@ -46,8 +42,8 @@
         "inline_script": 7,
         "inline_style": 9,
         "jquery_legacy": 0,
-        "js_toplevel": 9,
+        "js_toplevel": 7,
         "register_script_file": 2,
-        "route_literal": 1
+        "route_literal": 0
     }
 }

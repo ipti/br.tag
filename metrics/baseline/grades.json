@@ -14,19 +14,6 @@
             "js_toplevel": 6,
             "route_literal": 4
         },
-        "app/modules/grades/resources/legacy/gradesRelease/_initialization.js": {
-            "js_toplevel": 4,
-            "route_literal": 4
-        },
-        "app/modules/grades/resources/legacy/gradesRelease/functions.js": {
-            "js_toplevel": 1
-        },
-        "app/modules/grades/resources/legacy/reportCard/_initialization.js": {
-            "route_literal": 4
-        },
-        "app/modules/grades/resources/legacy/reportCard/functions.js": {
-            "js_toplevel": 1
-        },
         "app/modules/grades/views/concept/_form.php": {
             "register_script_file": 2
         },
@@ -46,14 +33,10 @@
             "register_script_file": 2
         },
         "app/modules/grades/views/default/gradesRelease.php": {
-            "inline_script": 1,
-            "inline_style": 1,
-            "register_script_file": 2
+            "inline_style": 1
         },
         "app/modules/grades/views/default/reportCard.php": {
-            "inline_script": 1,
-            "inline_style": 1,
-            "register_script_file": 2
+            "inline_style": 1
         },
         "app/modules/grades/views/entry/grades.php": {
             "bs2_row_fluid": 1,
@@ -63,14 +46,10 @@
             "register_script_file": 2
         },
         "app/modules/grades/views/entry/gradesRelease.php": {
-            "inline_script": 1,
-            "inline_style": 1,
-            "register_script_file": 2
+            "inline_style": 1
         },
         "app/modules/grades/views/entry/reportCard.php": {
-            "inline_script": 1,
-            "inline_style": 1,
-            "register_script_file": 2
+            "inline_style": 1
         },
         "app/modules/grades/views/structure/gradesStructure.php": {
             "bs2_btn": 4,
@@ -90,13 +69,6 @@
         },
         "js/enrollment/grades/functions.js": {
             "js_toplevel": 3
-        },
-        "js/enrollment/gradesRelease/_initialization.js": {
-            "js_toplevel": 4,
-            "route_literal": 4
-        },
-        "js/enrollment/reportCard/_initialization.js": {
-            "route_literal": 4
         }
     },
     "totals": {
@@ -108,11 +80,11 @@
         "bs2_widget": 2,
         "dialogs": 0,
         "inline_handler": 1,
-        "inline_script": 8,
+        "inline_script": 4,
         "inline_style": 19,
         "jquery_legacy": 3,
-        "js_toplevel": 26,
-        "register_script_file": 15,
-        "route_literal": 33
+        "js_toplevel": 16,
+        "register_script_file": 7,
+        "route_literal": 17
     }
 }
