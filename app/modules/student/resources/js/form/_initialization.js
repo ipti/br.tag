@@ -304,22 +304,8 @@ $(document).on("change", "#show-student-civil-name", function () {
         $("#show-student-civil-name-box").hide();
     }
 });
-$("#copy-gov-id").click(function () {
-    let govId = $("#StudentIdentification_gov_id").val();
-    navigator.clipboard.writeText(govId);
-    $("#copy-message").text("Copiado!").fadeIn().delay(1000).fadeOut();
-});
-
 $("#StudentEnrollment_public_transport").trigger("change");
 toggleIntegratedCourseHours();
-
-$(".update-student-from-sedsp").click(function () {
-    $("#importStudentFromSEDSP").modal("show");
-});
-
-$(".import-student-button").click(function () {
-    $("#importStudentFromSEDSP").find("form").submit();
-});
 
 $(document).on("change", "#StudentIdentification_color_race", function() {
     if ($(this).val() == "5") {

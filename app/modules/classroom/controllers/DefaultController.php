@@ -2,9 +2,6 @@
 
 class DefaultController extends Controller
 {
-    public const CREATE = 'create';
-    public const UPDATE = 'update';
-
     public $modelClassroom = 'Classroom';
     public $modelTeachingData = 'InstructorTeachingData';
     public $modelStudentEnrollment = 'StudentEnrollment';
@@ -41,8 +38,6 @@ class DefaultController extends Controller
                     'changeenrollments',
                     'batchupdatetransport',
                     'updateDisciplinesAndCalendars',
-                    'syncToSedsp',
-                    'syncUnsyncedStudents',
                     'getCalendars',
                     'GetGradesRulesClassroom'
                 ],
@@ -154,6 +149,8 @@ class DefaultController extends Controller
             }
         }
         $result['val'] = $classroom->assistance_type;
+        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($result);
     }
 
@@ -230,6 +227,8 @@ class DefaultController extends Controller
             $result['Stage'] .= CHtml::tag('option', ['value' => $value, $classroom->edcenso_stage_vs_modality_fk == $value ? 'selected' : 'deselected' => $classroom->edcenso_stage_vs_modality_fk == $value ? 'selected' : 'deselected'], CHtml::encode($name), true);
         }
 
+        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($result);
     }
 
@@ -416,7 +415,6 @@ class DefaultController extends Controller
 
             $modelClassroom->attributes = $_POST['Classroom'];
             $modelClassroom->calendar_fk = $_POST['calendar_fk'];
-            $modelClassroom->sedsp_sync = 0;
             $modelClassroom->assistance_type = $this->defineAssistanceType($modelClassroom);
 
             if ($modelClassroom->week_days_sunday || $modelClassroom->week_days_monday || $modelClassroom->week_days_tuesday || $modelClassroom->week_days_wednesday || $modelClassroom->week_days_thursday || $modelClassroom->week_days_friday || $modelClassroom->week_days_saturday) {
@@ -453,14 +451,7 @@ class DefaultController extends Controller
                             }
                         }
                         if ($saved) {
-                            if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                                $loginUseCase = new LoginUseCase();
-                                $loginUseCase->checkSEDToken();
-
-                                $result = $modelClassroom->syncToSEDSP('create', 'create');
-                            } else {
-                                $result = ['flash' => 'success', 'message' => 'Turma adicionada com sucesso!'];
-                            }
+                            $result = ['flash' => 'success', 'message' => 'Turma adicionada com sucesso!'];
 
                             Log::model()->saveAction('classroom', $modelClassroom->id, 'C', $modelClassroom->name);
                             Yii::app()->user->setFlash($result['flash'], $result['message']);
@@ -518,19 +509,10 @@ class DefaultController extends Controller
             $array['dailyOrder'] = $studentEnrollment->daily_order;
             $array['status'] = $studentEnrollment->getCurrentStatus();
 
-            if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                $array['synced'] = $studentEnrollment->studentFk->sedsp_sync && $studentEnrollment->sedsp_sync;
-            }
-
             array_push($modelEnrollments, $array);
         }
 
         $edcensoStageVsModalities = $this->getSchoolStagesModels();
-
-        $disableFieldsWhenItsUBATUBA = false;
-        if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP) && $modelClassroom->gov_id != null && !empty($modelClassroom->studentEnrollments)) {
-            $disableFieldsWhenItsUBATUBA = true;
-        }
 
         if (isset($_POST['Classroom']) && isset($_POST['teachingData']) && isset($_POST['disciplines'])) {
             foreach ($modelTeachingData as $key => $td) {
@@ -552,23 +534,6 @@ class DefaultController extends Controller
             $modelClassroom->attributes = $_POST['Classroom'];
             $modelClassroom->calendar_fk = $_POST['calendar_fk'];
             $modelClassroom->assistance_type = $this->defineAssistanceType($modelClassroom);
-
-            if ((Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP) && !$disableFieldsWhenItsUBATUBA) && ($beforeChangeClassroom->turn != $modelClassroom->turn ||
-                    $beforeChangeClassroom->sedsp_acronym != $modelClassroom->sedsp_acronym ||
-                    $beforeChangeClassroom->sedsp_classnumber != $modelClassroom->sedsp_classnumber ||
-                    $beforeChangeClassroom->sedsp_max_physical_capacity != $modelClassroom->sedsp_max_physical_capacity ||
-                    $beforeChangeClassroom->initial_hour != $modelClassroom->initial_hour ||
-                    $beforeChangeClassroom->initial_minute != $modelClassroom->initial_minute ||
-                    $beforeChangeClassroom->final_hour != $modelClassroom->final_hour ||
-                    $beforeChangeClassroom->final_minute != $modelClassroom->final_minute ||
-                    $beforeChangeClassroom->week_days_monday != $modelClassroom->week_days_monday ||
-                    $beforeChangeClassroom->week_days_tuesday != $modelClassroom->week_days_tuesday ||
-                    $beforeChangeClassroom->week_days_wednesday != $modelClassroom->week_days_wednesday ||
-                    $beforeChangeClassroom->week_days_thursday != $modelClassroom->week_days_thursday ||
-                    $beforeChangeClassroom->week_days_friday != $modelClassroom->week_days_friday ||
-                    $beforeChangeClassroom->week_days_saturday != $modelClassroom->week_days_saturday)) {
-                $modelClassroom->sedsp_sync = 0;
-            }
 
             $disciplines = json_decode($_POST['disciplines'], true);
             $this->setDisciplines($modelClassroom, $disciplines);
@@ -637,25 +602,7 @@ class DefaultController extends Controller
                         }
                     }
                     if ($saved) {
-                        if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP) && !$modelClassroom->sedsp_sync) {
-                            $loginUseCase = new LoginUseCase();
-                            $loginUseCase->checkSEDToken();
-
-                            $inConsultaTurmaClasse = new InConsultaTurmaClasse(
-                                Yii::app()->user->year,
-                                $modelClassroom->gov_id
-                            );
-                            $dataSource = new ClassroomSEDDataSource();
-                            $outConsultaTurmaClasse = $dataSource->getConsultClass($inConsultaTurmaClasse);
-
-                            if (!property_exists($outConsultaTurmaClasse, 'outErro')) {
-                                $result = $modelClassroom->syncToSEDSP('edit', $outConsultaTurmaClasse->outAnoLetivo != null ? 'edit' : 'create');
-                            } else {
-                                $result = ['flash' => 'error', 'message' => $outConsultaTurmaClasse->outErro];
-                            }
-                        } else {
-                            $result = ['flash' => 'success', 'message' => 'Turma atualizada com sucesso!'];
-                        }
+                        $result = ['flash' => 'success', 'message' => 'Turma atualizada com sucesso!'];
 
                         Log::model()->saveAction('classroom', $modelClassroom->id, 'U', $modelClassroom->name);
                         Yii::app()->user->setFlash($result['flash'], $result['message']);
@@ -691,7 +638,6 @@ class DefaultController extends Controller
             'modelTeachingData' => $modelTeachingData,
             'modelEnrollments' => $modelEnrollments,
             'edcensoStageVsModalities' => $edcensoStageVsModalities,
-            'disabledFields' => $disableFieldsWhenItsUBATUBA
         ]);
     }
 
@@ -737,87 +683,33 @@ class DefaultController extends Controller
         $classroom = $this->loadModel($id, $this->modelClassroom);
         $teachingDatas = $this->loadModel($id, $this->modelTeachingData);
         $transaction = Yii::app()->db->beginTransaction();
-        $ableToDelete = true;
-        if ((Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) && ($classroom->gov_id !== null)) {
-            $loginUseCase = new LoginUseCase();
-            $loginUseCase->checkSEDToken();
+        try {
+            $enrollments = StudentEnrollment::model()->findAllByAttributes(['classroom_fk' => $classroom->id]);
 
-            $inConsultaTurmaClasse = new InConsultaTurmaClasse(
-                Yii::app()->user->year,
-                $classroom->gov_id
-            );
-            $dataSource = new ClassroomSEDDataSource();
-            $outConsultaTurmaClasse = $dataSource->getConsultClass($inConsultaTurmaClasse);
+            if (count($enrollments) > 0) {
+                throw new Exception('Não foi possível excluir a turma porque existem alunos matriculados.');
+            }
 
-            if (!property_exists($outConsultaTurmaClasse, 'outErro')) {
-                $inExcluirTurmaClasse = new InExcluirTurmaClasse($classroom->gov_id);
-                $result = $dataSource->excluirTurmaClasse($inExcluirTurmaClasse);
-                if ($result->outErro !== null) {
-                    $ableToDelete = false;
-                    $erro = $result->outErro;
-                }
+            if (count($teachingDatas) > 0) {
+                throw new Exception('Não se pode remover turma com professores vinculados.');
+            }
+
+            StudentAeeRecord::model()->deleteAllByAttributes(['classroom_fk' => $classroom->id]);
+
+            if ($classroom->delete()) {
+                Log::model()->saveAction('classroom', $id, 'D', $classroom->name);
+                $transaction->commit();
+                echo json_encode(['valid' => true, 'message' => 'Turma excluída com sucesso!']);
             } else {
-                $ableToDelete = false;
-                $erro = $outConsultaTurmaClasse->outErro;
+                throw new Exception('Falha ao excluir a turma.');
             }
-        }
-        if ($ableToDelete) {
-            try {
-                $enrollments = StudentEnrollment::model()->findAllByAttributes(['classroom_fk' => $classroom->id]);
-
-                if (count($enrollments) > 0) {
-                    throw new Exception('Não foi possível excluir a turma porque existem alunos matriculados.');
-                }
-
-                if (count($teachingDatas) > 0) {
-                    throw new Exception('Não se pode remover turma com professores vinculados.');
-                }
-
-                StudentAeeRecord::model()->deleteAllByAttributes(['classroom_fk' => $classroom->id]);
-
-                if ($classroom->delete()) {
-                    Log::model()->saveAction('classroom', $id, 'D', $classroom->name);
-                    $transaction->commit();
-                    echo json_encode(['valid' => true, 'message' => 'Turma excluída com sucesso!']);
-                } else {
-                    throw new Exception('Falha ao excluir a turma.');
-                }
-            } catch (Exception $e) {
-                if (isset($transaction)) {
-                    $transaction->rollback();
-                }
-                Yii::log("Exception: {$e->getMessage()}", CLogger::LEVEL_ERROR, 'system.controllers.ClassroomController');
-                echo json_encode(['valid' => false, 'message' => $e->getMessage()]);
+        } catch (Exception $e) {
+            if (isset($transaction)) {
+                $transaction->rollback();
             }
-        } else {
-            $transaction->rollback();
-            Yii::log("Exception: {$erro}", CLogger::LEVEL_ERROR, 'system.controllers.ClassroomController');
-            echo json_encode(['valid' => false, 'message' => 'Não foi possível remover a turma no SEDSP.']);
+            Yii::log("Exception: {$e->getMessage()}", CLogger::LEVEL_ERROR, 'system.controllers.ClassroomController');
+            echo json_encode(['valid' => false, 'message' => $e->getMessage()]);
         }
-    }
-
-    public function actionSyncToSedsp($id)
-    {
-        $modelClassroom = Classroom::model()->findByPk($id);
-
-        $loginUseCase = new LoginUseCase();
-        $loginUseCase->checkSEDToken();
-
-        $inConsultaTurmaClasse = new InConsultaTurmaClasse(
-            Yii::app()->user->year,
-            $modelClassroom->gov_id
-        );
-        $dataSource = new ClassroomSEDDataSource();
-        $outConsultaTurmaClasse = $dataSource->getConsultClass($inConsultaTurmaClasse);
-
-        if (!property_exists($outConsultaTurmaClasse, 'outErro')) {
-            $result = $modelClassroom->syncToSEDSP('edit', $outConsultaTurmaClasse->outAnoLetivo != null ? 'edit' : 'create');
-        } else {
-            $result = ['flash' => 'error', 'message' => $outConsultaTurmaClasse->outErro];
-        }
-
-        Yii::app()->user->setFlash($result['flash'], $result['message']);
-        $this->redirect(['index']);
     }
 
     public function actionIndex()
@@ -929,6 +821,8 @@ class DefaultController extends Controller
                 where cs.stage_fk = :id and c.school_year = :year')
             ->bindParam(':id', $_POST['id'])->bindParam(':year', Yii::app()->user->year)->queryAll();
 
+        // Falso positivo que já existia: resposta JSON de consultas com bind; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode(['disciplines' => $disciplines, 'calendars' => $calendars]);
     }
 
@@ -963,6 +857,8 @@ class DefaultController extends Controller
             return $a['daily_order'] - $b['daily_order'];
         });
 
+        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($result);
     }
 
@@ -990,6 +886,8 @@ class DefaultController extends Controller
             ];
         }, $enrollments);
 
+        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($result);
     }
 
@@ -1004,35 +902,5 @@ class DefaultController extends Controller
         $criteriaStages->join = 'join school_stages ss on ss.edcenso_stage_vs_modality_fk = esvm.id';
         $criteriaStages->order = 'esvm.name';
         return EdcensoStageVsModality::model()->findAll($criteriaStages);
-    }
-
-    public function actionSyncUnsyncedStudents()
-    {
-        $loginUseCase = new LoginUseCase();
-        $loginUseCase->checkSEDToken();
-
-        $classroom = Classroom::model()->findByPk($_POST['classroomId']);
-        $result = [];
-        foreach ($classroom->studentEnrollments as $studentEnrollment) {
-            $studentIdentification = $studentEnrollment->studentFk;
-            if (!$studentIdentification->sedsp_sync || !$studentEnrollment->sedsp_sync) {
-                $response = $studentIdentification->syncStudentWithSED($studentIdentification->id, $studentEnrollment, self::UPDATE);
-                if ($response['identification']->outErro !== null || $response['enrollment']->outErro !== null) {
-                    array_push($result, [
-                        'enrollmentId' => $studentEnrollment->id,
-                        'valid' => false,
-                        'studentName' => $studentIdentification->name,
-                        'identificationMessage' => $response['identification'] != null ? $response['identification']->outErro : null,
-                        'enrollmentMessage' => $response['enrollment'] != null ? $response['enrollment']->outErro : null
-                    ]);
-                } else {
-                    array_push($result, [
-                        'enrollmentId' => $studentEnrollment->id,
-                        'valid' => true
-                    ]);
-                }
-            }
-        }
-        echo json_encode($result);
     }
 }

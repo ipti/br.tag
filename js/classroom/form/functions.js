@@ -497,46 +497,6 @@ $("#js-t-sortable").on("sortupdate", function (event, ui) {
     })
 });
 
-$(document).on("click", ".sync-enrollments", function (e) {
-    let button = this;
-    e.preventDefault();
-    $.ajax({
-        url: "?r=classroom/default/syncUnsyncedStudents",
-        type: "POST",
-        data: {
-            classroomId: classroomId
-        },
-        beforeSend: function () {
-            $(button).css("pointer-events", "none");
-            $(".loading-sync").show();
-        },
-    }).success(function (data) {
-        data = JSON.parse(data);
-        let errors = "";
-        $.each(data, function () {
-            if (this.valid) {
-                $("td[enrollmentid=" + this.enrollmentId + "]").closest("tr").find(".sync-column").html('<img src="' + baseURL + '/img/SyncTrue.png" style="width: 21px;" alt="synced">');
-            } else {
-                errors += "<b>" + this.studentName + "</b>";
-                if (this.identificationMessage != null) {
-                    errors += "<br>Ficha do Aluno: " + this.identificationMessage;
-                }
-                if (this.enrollmentMessage != null) {
-                    errors += "<br>Matrícula: " + this.enrollmentMessage;
-                }
-                errors += "<br><br>";
-            }
-        });
-        if (errors === "") {
-            $(".classroom-alert").removeClass("alert-error").addClass("alert-success").text("Matrículas sincronizadas com sucesso!").show();
-        } else {
-            $(".classroom-alert").addClass("alert-error").removeClass("alert-success").html("As seguintes matrículas não foram sincronizadas:<br><br>" + errors).show();
-        }
-        $(button).css("pointer-events", "auto");
-        $(".loading-sync").hide();
-    })
-});
-
 $(document).on('input', '.js-capacity', function () {
     let $el = $(this);
     let val = $el.val();

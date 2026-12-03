@@ -30,11 +30,6 @@ $cs->registerScriptFile($baseUrl . '/js/enrollment/form/_initialization.js?v=' .
 $cs->registerScriptFile($baseUrl . '/js/enrollment/form/validations.js?v=' . TAG_VERSION, CClientScript::POS_END);
 $cs->registerScriptFile($baseUrl . '/js/enrollment/form/functions.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
-$cs->registerScript('', '
-    var sedspEnable = ' . Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP) . '
-    sedspEnable = sedspEnable || false;
-', CClientScript::POS_HEAD);
-
 $form = $this->beginWidget(
     'CActiveForm',
     [
@@ -50,33 +45,6 @@ $form = $this->beginWidget(
 
 <div class="mobile-row ">
     <div class="column clearleft">
-        <?php
-        if (!$modelStudentIdentification->isNewRecord && Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)):
-            $sedspSync = StudentIdentification::model()->findByPk($modelStudentIdentification->id)->sedsp_sync;
-            ?>
-            <div style="display: flex;align-items: center;margin-right: 10px;margin-top: 13px;">
-                <?php if ($sedspSync): ?>
-                    <div style="font-weight: bold;margin-right: 20px;">
-                        <img alt="icone de sincronizado" src="<?php echo Yii::app()->theme->baseUrl; ?>/img/SyncTrue.png"
-                            style="width: 25px; margin-right: 2px;">Sincronizado
-                    </div>
-                    <?php
-                else: ?>
-                    <div style="font-weight: bold;margin-right: 20px;">
-                        <img alt="tag icon" src="<?php echo Yii::app()->theme->baseUrl; ?>/img/notSync.png"
-                            style="width: 25px;margin-right: 2px;">Não
-                        sincronizado
-                    </div>
-                    <?php
-                endif; ?>
-
-                <a class="update-student-from-sedsp"
-                    style="margin-right: 10px;background: #2e33b7;color: white;font-size: 13px;padding-left: 4px;padding-right: 4px;border-radius: 6px;cursor: pointer">
-                    Importar dados da SED
-                </a>
-            </div>
-            <?php
-        endif; ?>
         <h1>
             <?php echo $title; ?>
         </h1>
@@ -667,34 +635,6 @@ echo $form->dropDownList(
                         </div>
 
                     </div>
-                    <?php if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)): ?>
-                        <!--Gov ID-->
-                        <div class="row">
-                            <div class="column clearleft is-two-fifths">
-                                <div class="t-field-text js-hide-not-required">
-                                    <?php echo $form->label($modelStudentIdentification, 'gov_id', ['class' => 't-field-text__label']); ?>
-                                    <?php echo $form->textField(
-                                $modelStudentIdentification,
-                                'gov_id',
-                                [
-                                    'size' => 60,
-                                    'maxlength' => 12,
-                                    'class' => 't-field-text__input',
-                                    'placeholder' => 'Não possui',
-                                    'disabled' => 'disabled'
-                                ]
-                            ); ?>
-                                    <button type="button" id="copy-gov-id" class="t-button-icon">
-                                        <span class="t-icon-copy"></span>
-                                    </button>
-                                    <span id="copy-message" style="display:none;">
-                                    </span>
-                                    <?php echo $form->error($modelStudentIdentification, 'gov_id'); ?>
-                                </div>
-                            </div>
-                        </div>
-                        <?php
-                    endif; ?>
                 </div>
 
 
@@ -717,22 +657,12 @@ echo $form->dropDownList(
 
                             <div class="t-field-select" id="filiation-select">
                                 <?php echo $form->label($modelStudentIdentification, 'filiation', ['class' => 't-field-select__label--required']); ?>
-                                <?php
-                                if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                                    echo $form->DropDownList(
-                                        $modelStudentIdentification,
-                                        'filiation',
-                                        ['1' => 'Pai e/ou Mãe'],
-                                        ['class' => 'select-search-off t-field-select__input select2-container']
-                                    );
-                                } else {
-                                    echo $form->DropDownList(
-                                        $modelStudentIdentification,
-                                        'filiation',
-                                        [null => 'Selecione a filiação', '0' => 'Não declarado/Ignorado', '1' => 'Pai e/ou Mãe'],
-                                        ['class' => 'select-search-off t-field-select__input select2-container']
-                                    );
-                                }
+                                <?php echo $form->DropDownList(
+                                $modelStudentIdentification,
+                                'filiation',
+                                [null => 'Selecione a filiação', '0' => 'Não declarado/Ignorado', '1' => 'Pai e/ou Mãe'],
+                                ['class' => 'select-search-off t-field-select__input select2-container']
+                            );
 ?>
                                 <?php echo $form->error($modelStudentIdentification, 'filiation'); ?>
                             </div>
@@ -1847,35 +1777,12 @@ echo $form->dropDownList(
                     <div class="row">
                         <div class="column clearleft is-two-fifths">
                             <div class="t-buttons-container">
-                                <?php
-                                if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                                    $idStudent = isset($_GET['id']) ? $_GET['id'] : null;
-
-                                    if ($idStudent !== null) {
-                                        $sql = 'SELECT COUNT(*) FROM classroom
-                                                    WHERE id IN (SELECT classroom_fk FROM student_enrollment WHERE student_fk = :idStudent AND status = 1)
-                                                    AND school_year = :schoolYear';
-
-                                        $command = Yii::app()->db->createCommand($sql);
-                                        $command->bindValues([':idStudent' => $idStudent, ':schoolYear' => Yii::app()->user->year]);
-                                        $existEnrollment = (int) $command->queryScalar();
-
-                                        if ($existEnrollment === 0) {
-                                            echo '<a href="#" class="t-button-primary" id="new-enrollment-button">Adicionar Matrícula</a>';
-                                        }
-                                    } else {
-                                        echo '<a href="#" class="t-button-primary" id="new-enrollment-button">Adicionar Matrícula</a>';
-                                    }
-                                } else {
-                                    echo '<a href="#" class="t-button-primary" id="new-enrollment-button">Adicionar Matrícula</a>';
-                                }
-
-?>
+                                <a href="#" class="t-button-primary" id="new-enrollment-button">Adicionar Matrícula</a>
                                 <?php
 echo $modelStudentIdentification->isNewRecord ? '' : '<a href=' . @Yii::app()->createUrl(
-    'student/student/transfer',
-    ['id' => $modelStudentIdentification->id]
-) . ' class="t-button-secondary" id="transfer-student">Transferir Matrícula</a>'
+                                    'student/student/transfer',
+                                    ['id' => $modelStudentIdentification->id]
+                                ) . ' class="t-button-secondary" id="transfer-student">Transferir Matrícula</a>'
 ?>
                             </div>
                         </div>
@@ -2400,30 +2307,6 @@ endif; ?>
                                                     </div>
                                                 </div>
                                                 <div class="align-items--center">
-                                                    <?php
-                                                    if (!$modelStudentIdentification->isNewRecord && Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-                                                        $sedspSync = StudentEnrollment::model()->findByPk($me->id)->sedsp_sync; ?>
-                                                        <div
-                                                            style="display: flex;align-items: center;margin-right: 10px;margin-top: 13px;">
-                                                            <?php if ($sedspSync) { ?>
-                                                                <div style="font-weight: bold;margin-right: 20px;">
-                                                                    <img alt="tag icon sicronizado"
-                                                                        src="/themes/default/img/SyncTrue.png" title="Sincronizado"
-                                                                        style="width: 20px;margin-right: 20px;">
-                                                                </div>
-                                                                <?php
-                                                            } else { ?>
-                                                                <div style="font-weight: bold;margin-right: 20px;">
-                                                                    <img alt="tag icon não sincronizado"
-                                                                        src="<?php echo Yii::app()->theme->baseUrl; ?>/img/notSync.png"
-                                                                        title="Não Sincronizado"
-                                                                        style="width: 20px;margin-right: 20px;">
-                                                                </div>
-                                                                <?php
-                                                            } ?>
-                                                        </div>
-                                                        <?php
-                                                    } ?>
                                                     <span class="t-icon-down_arrow accordion-arrow-icon"></span>
                                                 </div>
                                             </div>
@@ -2765,36 +2648,6 @@ endif; ?>
         </div>
     </div>
 
-    <div class="modal fade modal-content" id="importStudentFromSEDSP" tabindex="-1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position:static;">
-                    <img src="<?php echo Yii::app()->theme->baseUrl; ?>/img/Close.svg" alt=""
-                        style="vertical-align: -webkit-baseline-middle">
-                </button>
-                <h4 class="modal-title" id="myModalLabel">Importar aluno da SEDSP</h4>
-            </div>
-            <form method="post"
-                action="<?php echo $this->createUrl('sedsp/default/UpdateStudentFromSedsp', ['id' => $modelStudentIdentification->id, 'gov_id' => $modelStudentIdentification->gov_id]); ?>">
-                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
-                <div class="centered-loading-gif">
-                    <i class="fa fa-spin fa-spinner"></i>
-                </div>
-                <div class="modal-body">
-                    <div class="alert alert-error no-show"></div>
-                    <div class="row-fluid">
-                        Você tem certeza?
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar
-                        </button>
-                        <button type="button" class="btn btn-primary import-student-button">Confirmar
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
 </div>
 <?php
 

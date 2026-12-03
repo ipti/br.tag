@@ -466,7 +466,7 @@
   },
   "app/modules/student/resources/js/form/_initialization.js": {
     "no-jquery/no-event-shorthand": {
-      "count": 7
+      "count": 3
     },
     "no-jquery/no-ready-shorthand": {
       "count": 1
@@ -571,7 +571,7 @@
   },
   "js/classroom/form/_initialization.js": {
     "no-jquery/no-event-shorthand": {
-      "count": 6
+      "count": 2
     },
     "no-jquery/no-ready-shorthand": {
       "count": 1
@@ -596,7 +596,7 @@
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 16
+      "count": 13
     }
   },
   "js/classroom/form/validations.js": {
@@ -607,17 +607,9 @@
       "count": 1
     }
   },
-  "js/classroom/index/functions.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 1
-    }
-  },
   "js/enrollment/form/_initialization.js": {
     "no-alert": {
       "count": 3
-    },
-    "no-jquery/no-event-shorthand": {
-      "count": 1
     },
     "no-restricted-syntax": {
       "count": 2

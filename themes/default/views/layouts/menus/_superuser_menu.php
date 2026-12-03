@@ -281,7 +281,7 @@ endif; ?>
     endif; ?>
     <li id="menu-integrations" class="t-menu-group <?=
         strpos($_SERVER['REQUEST_URI'], " ?r=censo/index") || strpos($_SERVER['REQUEST_URI'], "?r=sagres" ) ||
-        strpos($_SERVER['REQUEST_URI'], "?r=gestaopresente" ) || strpos($_SERVER['REQUEST_URI'], "?r=sedsp" ) ? 'active'
+        strpos($_SERVER['REQUEST_URI'], "?r=gestaopresente" ) ? 'active'
         : '' ?>">
         <i class="submenu-icon fa fa-chevron-right"></i>
         <iclass="submenu-icon fa fa-chevron-down"></i>
@@ -292,7 +292,7 @@ endif; ?>
             </a>
             <ul class="collapse <?=
         strpos($_SERVER['REQUEST_URI'], " ?r=censo/index") || strpos($_SERVER['REQUEST_URI'], "?r=sagres" ) ||
-                strpos($_SERVER['REQUEST_URI'], "?r=gestaopresente" ) || strpos($_SERVER['REQUEST_URI'], "?r=sedsp" )
+                strpos($_SERVER['REQUEST_URI'], "?r=gestaopresente" )
                 ? 'in' : '' ?>"
                 id="submenu-integrations">
                 <li class="t-menu-item <?= strpos($_SERVER['REQUEST_URI'], " ?r=censo/index") ? 'active' : '' ?>">
@@ -306,15 +306,6 @@ endif; ?>
                     <a class="t-menu-item__link" href="<?php echo Yii::app()->createUrl('sagres')?> ">
                         <span class="t-icon-sagres t-menu-item__icon"></span>
                         <span class="t-menu-item__text">Sagres</span>
-                    </a>
-                </li>
-                <?php
-    }?>
-                <?php if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) { ?>
-                <li class="t-menu-item <?= strpos($_SERVER['REQUEST_URI'], " ?r=sedsp") ? 'active' : '' ?>">
-                    <a class="t-menu-item__link" href="<?php echo Yii::app()->createUrl('sedsp')?>">
-                        <span class="t-icon-sp  t-menu-item__icon"></span>
-                        <span class="t-menu-item__text">SEDSP</span>
                     </a>
                 </li>
                 <?php

@@ -27,29 +27,6 @@ $form = $this->beginWidget(
 
 <div class="mobile-row ">
     <div class="column clearleft">
-        <?php
-        if (!$modelClassroom->isNewRecord && Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) {
-            $sedspSync = Classroom::model()->findByPk($modelClassroom->id)->sedsp_sync; ?>
-            <div style="display: flex;align-items: center;margin-right: 10px;margin-top: 13px;">
-                <?php if ($sedspSync) { ?>
-                    <div style="font-weight: bold;margin-right: 20px;">
-                        <img src="<?= Yii::app()->theme->baseUrl; ?>/img/SyncTrue.png"
-                            style="width: 25px; margin-right: 2px;">Sincronizado
-                    </div>
-                <?php } else { ?>
-                    <div style="font-weight: bold;margin-right: 20px;">
-                        <img src="<?= Yii::app()->theme->baseUrl; ?>/img/notSync.png" style="width: 25px;margin-right: 2px;">Não
-                        sincronizado
-                    </div>
-                <?php } ?>
-
-                <a class="update-classroom-from-sedsp"
-                    style="margin-right: 10px;background: #2e33b7;color: white;font-size: 13px;padding-left: 4px;padding-right: 4px;border-radius: 6px;">
-                    Importar dados da SED
-                </a>
-            </div>
-        <?php
-        } ?>
         <h1>
             <?= $title; ?>
         </h1>
@@ -72,11 +49,6 @@ $form = $this->beginWidget(
         <?php } elseif (Yii::app()->user->hasFlash('error') && (!$modelClassroom->isNewRecord)) { ?>
             <div class="alert classroom-alert alert-error">
                 <?= Yii::app()->user->getFlash('error') ?>
-            </div>
-        <?php } elseif (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP) && $disabledFields) { ?>
-            <div class="alert classroom-alert alert-warning">
-                Alguns campos foram desabilitados porque a turma possui alunos matriculados e o SEDSP não autoriza
-                realizar edições em tais campos.
             </div>
         <?php } else { ?>
             <div class="alert classroom-alert no-show"></div>
@@ -217,19 +189,6 @@ foreach ($professionalCourses as $professionalCourse) {
                                 ], ['prompt' => 'Selecione a Modalidade', 'class' => 'select-search-off t-field-select__input', 'style' => 'width: 100%']); ?>
                                 <?= $form->error($modelClassroom, 'modality'); ?>
                             </div>
-                            <?php if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)) { ?>
-                                <!--Gov ID-->
-                                <div class="t-field-text js-hide-not-required">
-                                    <?= $form->label($modelClassroom, 'gov_id', ['class' => 't-field-text__label']); ?>
-                                    <?= $form->textField($modelClassroom, 'gov_id', ['size' => 60, 'maxlength' => 12, 'class' => 't-field-text__input', 'placeholder' => 'Não possui', 'disabled' => 'disabled']); ?>
-                                    <button type="button" id="copy-gov-id" class="t-button-icon">
-                                        <span class="t-icon-copy"></span>
-                                    </button>
-                                    <span id="copy-message" style="display:none;">
-                                    </span>
-                                    <?= $form->error($modelClassroom, 'gov_id'); ?>
-                                </div>
-                            <?php } ?>
                         </div>
                         <div class="column">
                             <!-- Etapa de Ensino -->
@@ -244,7 +203,7 @@ foreach ($edcensoStageVsModalities as $stageVsModality) {
 ?>
                                 <?= $form->DropDownList($modelClassroom, 'edcenso_stage_vs_modality_fk', CHtml::listData($edcensoStageVsModalities, 'id', 'name'), [
                                     'prompt' => 'Selecione o estágio vs modalidade',
-                                    'class' => ($disabledFields ? 'select-search-off t-field-select__input disabled-field' : 'select-search-off t-field-select__input'),
+                                    'class' => 'select-search-off t-field-select__input',
                                     'style' => 'width: 80%',
                                     'options' => $stageOptionsDataAttributes
                                 ]); ?>
@@ -346,30 +305,6 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                                 ], ['class' => 'select-search-off t-field-select__input', 'style' => 'width: 100%']); ?>
                                 <?= $form->error($modelClassroom, 'is_alternance'); ?>
                             </div>
-
-                            <?php if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)): ?>
-                                <!-- Unidade Escolar -->
-                                <div class="t-field-select" id="sedsp_school_unity_fk">
-                                    <?= $form->label($modelClassroom, 'Unidade Escolar', ['class' => 't-field-select__label--required']); ?>
-                                    <?= $form->DropDownList($modelClassroom, 'sedsp_school_unity_fk', CHtml::listData(SedspSchoolUnities::model()->findAllByAttributes(['school_inep_id_fk' => yii::app()->user->school]), 'id', 'description'), ['prompt' => 'Selecione a unidade escolar', 'class' => 'select-search-off t-field-select__input', 'disabled' => $disabledFields, 'style' => 'width: 80%']); ?>
-                                    <?= $form->error($modelClassroom, 'sedsp_school_unity_fk'); ?>
-                                </div>
-                                <div class="t-field-text">
-                                    <?= $form->label($modelClassroom, 'Turma', ['class' => 't-field-text__label--required']); ?>
-                                    <?= $form->textField($modelClassroom, 'sedsp_acronym', ['size' => 2, 'maxlength' => 2, 'class' => 't-field-text__input', 'placeholder' => 'Ex: A, B, 1, A1, B1...', 'disabled' => $disabledFields]); ?>
-                                    <?= $form->error($modelClassroom, 'sedsp_acronym'); ?>
-                                </div>
-                                <div class="t-field-text">
-                                    <?= $form->label($modelClassroom, 'Sala de Aula', ['class' => 't-field-text__label--required']); ?>
-                                    <?= $form->numberField($modelClassroom, 'sedsp_classnumber', ['min' => 1, 'max' => 99, 'size' => 2, 'maxlength' => 2, 'class' => 't-field-text__input', 'disabled' => $disabledFields]); ?>
-                                    <?= $form->error($modelClassroom, 'sedsp_classnumber'); ?>
-                                </div>
-                                <div class="t-field-text">
-                                    <?= $form->label($modelClassroom, 'Capacidade Fisica Maxima', ['class' => 't-field-text__label--required']); ?>
-                                    <?= $form->numberField($modelClassroom, 'sedsp_max_physical_capacity', ['size' => 2, 'min' => 1, 'max' => 99, 'maxlength' => 2, 'class' => 't-field-text__input', 'disabled' => $disabledFields]); ?>
-                                    <?= $form->error($modelClassroom, 'sedsp_max_physical_capacity'); ?>
-                                </div>
-                            <?php endif; ?>
                         </div>
                     </div>
                     <div>
@@ -394,7 +329,6 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                                     [
                                         'class' => 'select-search-off t-field-select__input',
                                         'style' => 'width: 100%',
-                                        'disabled' => $disabledFields,
                                         'ajax' => [
                                             'type' => 'POST',
                                             'url' => Yii::app()->createUrl('classroom/default/updateTime'),
@@ -435,25 +369,25 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                                         </tr>
                                         <tr>
                                             <td>
-                                                <?= $form->checkBox($modelClassroom, 'week_days_monday', ['value' => 1, 'uncheckValue' => 0, 'disabled' => $disabledFields]); ?>
+                                                <?= $form->checkBox($modelClassroom, 'week_days_monday', ['value' => 1, 'uncheckValue' => 0]); ?>
                                             </td>
                                             <td>
-                                                <?= $form->checkBox($modelClassroom, 'week_days_tuesday', ['value' => 1, 'uncheckValue' => 0, 'disabled' => $disabledFields]); ?>
+                                                <?= $form->checkBox($modelClassroom, 'week_days_tuesday', ['value' => 1, 'uncheckValue' => 0]); ?>
                                             </td>
                                             <td>
-                                                <?= $form->checkBox($modelClassroom, 'week_days_wednesday', ['value' => 1, 'uncheckValue' => 0, 'disabled' => $disabledFields]); ?>
+                                                <?= $form->checkBox($modelClassroom, 'week_days_wednesday', ['value' => 1, 'uncheckValue' => 0]); ?>
                                             </td>
                                             <td>
-                                                <?= $form->checkBox($modelClassroom, 'week_days_thursday', ['value' => 1, 'uncheckValue' => 0, 'disabled' => $disabledFields]); ?>
+                                                <?= $form->checkBox($modelClassroom, 'week_days_thursday', ['value' => 1, 'uncheckValue' => 0]); ?>
                                             </td>
                                             <td>
-                                                <?= $form->checkBox($modelClassroom, 'week_days_friday', ['value' => 1, 'uncheckValue' => 0, 'disabled' => $disabledFields]); ?>
+                                                <?= $form->checkBox($modelClassroom, 'week_days_friday', ['value' => 1, 'uncheckValue' => 0]); ?>
                                             </td>
                                             <td>
-                                                <?= $form->checkBox($modelClassroom, 'week_days_saturday', ['value' => 1, 'uncheckValue' => 0, 'disabled' => $disabledFields]); ?>
+                                                <?= $form->checkBox($modelClassroom, 'week_days_saturday', ['value' => 1, 'uncheckValue' => 0]); ?>
                                             </td>
                                             <td>
-                                                <?= $form->checkBox($modelClassroom, 'week_days_sunday', ['value' => 1, 'uncheckValue' => 0, 'disabled' => $disabledFields]); ?>
+                                                <?= $form->checkBox($modelClassroom, 'week_days_sunday', ['value' => 1, 'uncheckValue' => 0]); ?>
                                             </td>
                                             <td></td>
                                         </tr>
@@ -469,7 +403,7 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                                 <?= $form->label($modelClassroom, 'initial_hour', ['class' => 't-field-text__label--required']); ?>
                                 <?= $form->hiddenField($modelClassroom, 'initial_hour', ['size' => 2, 'maxlength' => 2]); ?>
                                 <?= $form->hiddenField($modelClassroom, 'initial_minute', ['size' => 2, 'maxlength' => 2]); ?>
-                                <?= CHtml::textField('Classroom_initial_time', $modelClassroom->initial_hour . '' . $modelClassroom->initial_minute, ['size' => 5, 'maxlength' => 5, 'class' => 't-field-text__input', 'placeholder' => ' Somente números', 'disabled' => $disabledFields]); ?>
+                                <?= CHtml::textField('Classroom_initial_time', $modelClassroom->initial_hour . '' . $modelClassroom->initial_minute, ['size' => 5, 'maxlength' => 5, 'class' => 't-field-text__input', 'placeholder' => ' Somente números']); ?>
                                 <!-- <?= Yii::t('help', 'Time'); ?> -->
                                 <?= $form->error($modelClassroom, 'initial_hour'); ?>
                                 <?= $form->error($modelClassroom, 'initial_minute'); ?>
@@ -481,7 +415,7 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                                 <?= $form->label($modelClassroom, 'final_hour', ['class' => 't-field-text__label--required', 'placeholder' => 'Somente números']); ?>
                                 <?= $form->hiddenField($modelClassroom, 'final_hour', ['size' => 2, 'maxlength' => 2]); ?>
                                 <?= $form->hiddenField($modelClassroom, 'final_minute', ['size' => 2, 'maxlength' => 2]); ?>
-                                <?= CHtml::textField('Classroom_final_time', $modelClassroom->final_hour . '' . $modelClassroom->final_minute, ['size' => 5, 'maxlength' => 5, 'class' => 't-field-text__input', 'placeholder' => ' Somente números', 'disabled' => $disabledFields]); ?>
+                                <?= CHtml::textField('Classroom_final_time', $modelClassroom->final_hour . '' . $modelClassroom->final_minute, ['size' => 5, 'maxlength' => 5, 'class' => 't-field-text__input', 'placeholder' => ' Somente números']); ?>
                                 <!-- <?= Yii::t('help', 'Time'); ?> -->
                                 <?= $form->error($modelClassroom, 'final_hour'); ?>
                                 <?= $form->error($modelClassroom, 'final_minute'); ?>
@@ -900,17 +834,6 @@ echo $teachingDataList;
                                             <?= Yii::t('default', 'Ata de Notas') ?>
                                         </a>
                                     </div>
-                                    <?php if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP) && count($modelEnrollments) > 0): ?>
-                                        <div class="reports_cards">
-                                            <button class="t-button-primary sync-enrollments">
-                                                <span class="t-icon-export"></span>
-                                                Sincronizar Matrículas (SEDSP)
-                                            </button>
-                                            <img class="loading-sync" style="display:none;margin: 10px 20px;" height="30px"
-                                                width="30px" src="<?= Yii::app()->theme->baseUrl; ?>/img/loadingTag.gif"
-                                                alt="TAG Loading">
-                                        </div>
-                                    <?php endif ?>
                                 </div>
                             </row>
                         </container>
@@ -967,7 +890,7 @@ echo $teachingDataList;
                         </div>
                         <div id="widget-StudentsList" class="widget" style="margin-top: 8px;">
                             <?php
-$columnCount = Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP) ? 5 : 4;
+$columnCount = 4;
 ?>
                             <style type="text/css" media="print">
                                 a[href]:after {
@@ -989,7 +912,6 @@ $columnCount = Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)
                                         <th>
                                             <?= Yii::t('default', 'Status') ?>
                                         </th>
-                                        <?= Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP) ? '<th>Sincronizado</th>' : '' ?>
                                         <th>
                                             <?= Yii::t('default', 'Print') ?>
                                         </th>
@@ -1017,17 +939,6 @@ $columnCount = Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)
                                                 <td>
                                                     <?= $enrollment['status'] ?>
                                                 </td>
-                                                <?php if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)): ?>
-                                                    <td class="sync-column">
-                                                        <?php if ($enrollment['synced']) { ?>
-                                                            <img src="<?= Yii::app()->theme->baseUrl; ?>/img/SyncTrue.png"
-                                                                style="width: 21px;" alt="synced">
-                                                        <?php } else { ?>
-                                                            <img src="<?= Yii::app()->theme->baseUrl; ?>/img/notSync.png"
-                                                                style="width: 21px" alt="not synced">
-                                                        <?php } ?>
-                                                    </td>
-                                                <?php endif ?>
                                                 <td width="140">
                                                     <a href="<?= @Yii::app()->createUrl('schoolreport/forms/StudentFileForm', ['type' => $type, 'enrollment_id' => $enrollment['enrollmentId']]); ?>"
                                                         target="_blank" rel="noopener"> <i class="fa fa-eye"
@@ -1039,7 +950,7 @@ $columnCount = Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)
                                             <?php
                 $i++;
             endforeach;
-?>
+            ?>
                                     <?php else: ?>
                                         <tr>
                                             <td class="center" colspan="<?= $columnCount ?>">Não há alunos matriculados.
@@ -1049,7 +960,7 @@ $columnCount = Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)
                                 </tbody>
                                 <tfooter>
                                     <?php
-                                    echo "<tr><td>Total:</td><td colspan='" . ($columnCount - 1) . "'>" . count($modelEnrollments) . '</td></tr>';
+                                                echo "<tr><td>Total:</td><td colspan='" . ($columnCount - 1) . "'>" . count($modelEnrollments) . '</td></tr>';
 ?>
                                 </tfooter>
                             </table>
@@ -1143,36 +1054,6 @@ echo CHtml::DropDownList('ContractType', '', [
         </div>
     </div>
 
-    <div class="modal fade modal-content" id="importClassroomFromSEDSP" tabindex="-1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position:static;">
-                    <img src="<?= Yii::app()->theme->baseUrl; ?>/img/Close.svg" alt=""
-                        style="vertical-align: -webkit-baseline-middle">
-                </button>
-                <h4 class="modal-title" id="myModalLabel">Importar turma da SEDSP</h4>
-            </div>
-            <form method="post"
-                action="<?= $this->createUrl('sedsp/default/importClassroomFromSedsp', ['id' => $modelClassroom->id, 'gov_id' => $modelClassroom->gov_id]); ?>">
-                <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
-                <div class="centered-loading-gif">
-                    <i class="fa fa-spin fa-spinner"></i>
-                </div>
-                <div class="modal-body">
-                    <div class="alert alert-error no-show"></div>
-                    <div class="row-fluid">
-                        Você tem certeza?
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar
-                        </button>
-                        <button type="button" class="btn btn-primary import-classroom-button">Confirmar
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
 </div>
 
 <?php

@@ -589,7 +589,7 @@ public function actionCalculateFinalMedia(): void
 **Trazer o CSS solto para o SCSS**
 - O layout passa a emitir `<body class="tag-m-<módulo> tag-p-<módulo>-<controller>-<action>">`.
 - `notifications.css` vira `components/_notifications.scss`; `form.css` vira `legacy/_yii-form.scss`.
-- `grades`, `lunch`, `sagres`, `sedsp`, `reports` e `admin.css`, mais os `layout.css` dos módulos, vão para `pages/_<módulo>.scss`, escopados pela classe do body.
+- `grades`, `lunch`, `sagres`, `reports` e `admin.css` (o `sedsp` saiu: depreciado, [ADR 4](../adrs/4_DEPRECIACAO_DO_SEDSP.md)), mais os `layout.css` dos módulos, vão para `pages/_<módulo>.scss`, escopados pela classe do body.
   - O coordenador cria antes o índice `pages/_index.scss`, com uma linha por módulo, para que os cards só editem a parcial do próprio módulo.
 - `print-reports.css` e `electronic-diary.css` viram `styles/print.scss`.
 - A ordem da cascata muda, porque hoje o CSS da view entra antes do CSS do layout. Por isso a suíte visual é obrigatória.
@@ -753,7 +753,7 @@ Cada módulo recebe, nesta ordem:
 | 1 | classdiary, student, classroom | Mais PRs de correção; base do app mobile (frequência, turmas) |
 | 2 | school, instructor, timesheet, courseplan, enrollmentonline | |
 | 3 | inventory, schoolreport, calendar, curricularmatrix, farmer, lunch, quiz, professional, notifications e os demais | |
-| Alto risco (uma pessoa lidera, o agente apoia) | `CensoController` (3.120 linhas, regras do Educacenso), `AdministratorController`, systemadmin, sedsp, sagres | Integrações externas e dados em massa |
+| Alto risco (uma pessoa lidera, o agente apoia) | `CensoController` (3.120 linhas, regras do Educacenso), `AdministratorController`, systemadmin, ~~sedsp~~ (depreciado em 2026-12-02, [ADR 4](../adrs/4_DEPRECIACAO_DO_SEDSP.md): o card `R7-SEDSP` só reavalia a remoção do módulo), sagres | Integrações externas e dados em massa |
 
 ### 8.7 Agentes especialistas: guardião, refatorador e QA
 
@@ -907,7 +907,7 @@ card pronto → QA: caracterização / golden master → Refatorador: implementa
 |---|---|
 | Negar por padrão ou CSRF quebrarem fluxos não mapeados | Modo log, lista pública por módulo, rollback por env, suíte Playwright |
 | Correção do `checkAccess` mudar o comportamento do inventory | Nota de release e teste |
-| Saída das versões dev no Composer quebrar integrações | PR isolado; smoke do sedsp (Guzzle) e do sagres (JMS) |
+| Saída das versões dev no Composer quebrar integrações | PR isolado; smoke do sagres (JMS). O smoke do sedsp (Guzzle) saiu com a depreciação ([ADR 4](../adrs/4_DEPRECIACAO_DO_SEDSP.md)) |
 | Refactor de notas mudar quem é aprovado | Golden master, modo sombra e decisão de produto para cada bug |
 | Agentes divergirem do padrão ou entrarem em conflito | Fundação em série, pilotos de referência, skills, `write_scope` checado no CI, arquivos com dono, revisão cruzada |
 | Agente "corrigir" uma regra de negócio por conta própria | Golden master obrigatório; divergência exige uma pessoa |

@@ -16,7 +16,6 @@
                 'modelSchoolIdentification' => $modelSchoolIdentification,
                 'modelSchoolStructure' => $modelSchoolStructure,
                 'modelManagerIdentification' => $modelManagerIdentification,
-                'disabledFields' => $disabledFields,
                 'title' => $title,
             ]);
     ?>

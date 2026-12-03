@@ -40,31 +40,3 @@ $(document).on("click", "#delete-enrollment", function () {
     });
 });
 
-$('#statusDropdown').change(function () {
-    if ($(this).val() == '4') {
-        $('#reasonDropdown').show();
-        checkDropdownValue();
-    } else {
-        $('#reasonDropdown').hide();
-        $('#secondDropdown').hide();
-    }
-});
-$("#statusDropdown").trigger("change");
-
-$(document).on('change', '#secondDropdown select', function () {
-    checkSecondDropdownValue();
-});
-
-function checkDropdownValue() {
-    let selectedValue = $('#reasonDropdown select').val();
-    let secondDropdown = $('#secondDropdown');
-
-    secondDropdown.hide();
-    if (selectedValue === '1') {
-        secondDropdown.show();
-    }
-}
-
-function checkSecondDropdownValue() {
-    let selectedValue = $('#secondDropdown select').val();
-}

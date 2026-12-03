@@ -3,25 +3,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
 			identifier: property.notFound
-			count: 2
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$final_hour\.$#'
-			identifier: property.notFound
-			count: 8
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$final_minute\.$#'
-			identifier: property.notFound
-			count: 8
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$gov_id\.$#'
-			identifier: property.notFound
-			count: 3
+			count: 1
 			path: ../../app/models/Classroom.php
 
 		-
@@ -34,18 +16,6 @@ parameters:
 			message: '#^Access to an undefined property Classroom\:\:\$inep_id\.$#'
 			identifier: property.notFound
 			count: 1
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$initial_hour\.$#'
-			identifier: property.notFound
-			count: 8
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$initial_minute\.$#'
-			identifier: property.notFound
-			count: 8
 			path: ../../app/models/Classroom.php
 
 		-
@@ -73,81 +43,9 @@ parameters:
 			path: ../../app/models/Classroom.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$sedspSchoolUnityFk\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$sedsp_acronym\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$sedsp_classnumber\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$sedsp_max_physical_capacity\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$sedsp_sync\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/models/Classroom.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$total_course_hours\.$#'
 			identifier: property.notFound
 			count: 1
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$turn\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_friday\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_monday\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_saturday\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_thursday\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_tuesday\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/models/Classroom.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_wednesday\.$#'
-			identifier: property.notFound
-			count: 2
 			path: ../../app/models/Classroom.php
 
 		-
@@ -497,21 +395,3 @@ parameters:
 			identifier: parameter.requiredAfterOptional
 			count: 2
 			path: ../../app/models/StudentEnrollment.php
-
-		-
-			message: '#^Variable \$enrollmentResult might not be defined\.$#'
-			identifier: variable.undefined
-			count: 2
-			path: ../../app/models/StudentIdentification.php
-
-		-
-			message: '#^Variable \$result might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: ../../app/models/StudentIdentification.php
-
-		-
-			message: '#^Variable \$statusAdd might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: ../../app/models/StudentIdentification.php

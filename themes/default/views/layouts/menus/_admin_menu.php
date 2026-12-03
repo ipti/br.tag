@@ -348,13 +348,6 @@ $menuItems = [
                 'feature' => TFeature::FEAT_INTEGRATIONS_SAGRES,
             ],
             [
-                'label' => 'SEDSP',
-                'url' => ['sedsp'],
-                'icon' => 't-icon-sp',
-                'roles' => [TRole::ADMIN, TRole::MANAGER, TRole::READER],
-                'feature' => TFeature::FEAT_INTEGRATIONS_SEDSP,
-            ],
-            [
                 'label' => 'Gestão Presente',
                 'url' => ['gestaopresente'],
                 'icon' => 't-icon-educacenso',

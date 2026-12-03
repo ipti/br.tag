@@ -49,7 +49,6 @@ export const STUDENT_GETNOTARYOFFICE = 'student/student/getNotaryOffice';
 export const STUDENT_GETSTUDENTAJAX = 'student/student/getStudentAjax';
 export const STUDENT_GETTRANSFERCLASSROOMS = 'student/student/getTransferClassrooms';
 export const STUDENT_INDEX = 'student/student/index';
-export const STUDENT_SYNCTOSEDSP = 'student/student/syncToSedsp';
 export const STUDENT_TRANSFER = 'student/student/transfer';
 export const STUDENT_UPDATE = 'student/student/update';
 export const STUDENT_VIEW = 'student/student/view';

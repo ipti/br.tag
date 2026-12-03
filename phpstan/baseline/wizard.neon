@@ -31,12 +31,6 @@ parameters:
 			path: ../../app/modules/wizard/controllers/ConfigurationController.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/wizard/controllers/ConfigurationController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$room_fk\.$#'
 			identifier: property.notFound
 			count: 1
@@ -46,12 +40,6 @@ parameters:
 			message: '#^Access to an undefined property Classroom\:\:\$school_year\.$#'
 			identifier: property.notFound
 			count: 3
-			path: ../../app/modules/wizard/controllers/ConfigurationController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$sedsp_sync\.$#'
-			identifier: property.notFound
-			count: 1
 			path: ../../app/modules/wizard/controllers/ConfigurationController.php
 
 		-

@@ -70,10 +70,6 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Student Identifications'));
                                 <th>CPF</th>
                                 <th>ID INEP</th>
                                 <th style="width: 104px;text-align: center;">Ações</th>
-                                <?php if (Yii::app()->features->isEnable(TFeature::FEAT_INTEGRATIONS_SEDSP)): ?>
-                                <th style="width: 1px;text-align: center;">Sincronizado</th>
-                                <?php
-                                endif; ?>
                             </tr>
                         </thead>
                     </table>
@@ -82,39 +78,6 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Student Identifications'));
         </div>
     </div>
     <div class="columntwo">
-    </div>
-</div>
-
-<div class="modal fade modal-content" id="syncStudentToSEDSP" tabindex="-1" role="dialog">
-    <div class="modal-dialog" role="document">
-        <div class="modal-header">
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position:static;">
-                <img src="<?php echo Yii::app()->theme->baseUrl; ?>/img/Close.svg" alt=""
-                    style="vertical-align: -webkit-baseline-middle">
-            </button>
-            <h4 class="modal-title" id="myModalLabel">Sincronizar Aluno para o SEDSP</h4>
-        </div>
-        <form method="post" action="">
-            <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
-            <div class="centered-loading-gif">
-                <i class="fa fa-spin fa-spinner"></i>
-            </div>
-            <div class="modal-body">
-                <div class="alert alert-error no-show"></div>
-                <div class="row-fluid">
-                    Você tem certeza?
-                    <input type="hidden" name="sync-student-url" id="sync-student-url" value="">
-                </div>
-
-
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar
-                    </button>
-                    <button type="button" class="btn btn-primary sync-student-button">Confirmar
-                    </button>
-                </div>
-            </div>
-        </form>
     </div>
 </div>
 
@@ -134,17 +97,4 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Student Identifications'));
         }
     });
 
-    $(document).on("click", ".unsync", function (e) {
-        e.preventDefault();
-        $("#syncStudentToSEDSP").find("form").attr("action", $(this).attr("href"));
-        $('#syncStudentToSEDSP').modal("show");
-    });
-
-    $(document).on("click", ".sync", function (e) {
-        e.preventDefault();
-    });
-
-    $(document).on("click", ".sync-student-button", function () {
-        $(this).closest("form").submit();
-    });
 </script>

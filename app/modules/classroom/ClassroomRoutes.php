@@ -27,8 +27,6 @@ class ClassroomRoutes
     public const DEFAULT_GETASSISTANCETYPE = 'classroom/default/getAssistanceType';
     public const DEFAULT_GETGRADESRULESCLASSROOM = 'classroom/default/getGradesRulesClassroom';
     public const DEFAULT_INDEX = 'classroom/default/index';
-    public const DEFAULT_SYNCTOSEDSP = 'classroom/default/syncToSedsp';
-    public const DEFAULT_SYNCUNSYNCEDSTUDENTS = 'classroom/default/syncUnsyncedStudents';
     public const DEFAULT_UPDATE = 'classroom/default/update';
     public const DEFAULT_UPDATEASSISTANCETYPEDEPENDENCIES = 'classroom/default/updateAssistanceTypeDependencies';
     public const DEFAULT_UPDATECOMPLEMENTARYACTIVITY = 'classroom/default/updateComplementaryActivity';
