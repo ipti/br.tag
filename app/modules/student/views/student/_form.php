@@ -657,8 +657,7 @@ echo $form->dropDownList(
 
                             <div class="t-field-select" id="filiation-select">
                                 <?php echo $form->label($modelStudentIdentification, 'filiation', ['class' => 't-field-select__label--required']); ?>
-                                <?php
-                                                                                        echo $form->DropDownList(
+                                <?php echo $form->DropDownList(
                                 $modelStudentIdentification,
                                 'filiation',
                                 [null => 'Selecione a filiação', '0' => 'Não declarado/Ignorado', '1' => 'Pai e/ou Mãe'],
