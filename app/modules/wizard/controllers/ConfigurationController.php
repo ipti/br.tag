@@ -171,6 +171,8 @@ class ConfigurationController extends Controller
             $data = CHtml::listData(StudentIdentification::model()->findAll($criteria), 'id', 'name' . 'id');
 
             foreach ($data as $value => $name) {
+                // Falso positivo que já existia: o nome passa por CHtml::encode.
+                // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
                 echo CHtml::tag('option', ['value' => $value], CHtml::encode($name), true);
             }
         } else {

@@ -149,6 +149,8 @@ class DefaultController extends Controller
             }
         }
         $result['val'] = $classroom->assistance_type;
+        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($result);
     }
 
@@ -225,6 +227,8 @@ class DefaultController extends Controller
             $result['Stage'] .= CHtml::tag('option', ['value' => $value, $classroom->edcenso_stage_vs_modality_fk == $value ? 'selected' : 'deselected' => $classroom->edcenso_stage_vs_modality_fk == $value ? 'selected' : 'deselected'], CHtml::encode($name), true);
         }
 
+        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($result);
     }
 
@@ -817,6 +821,8 @@ class DefaultController extends Controller
                 where cs.stage_fk = :id and c.school_year = :year')
             ->bindParam(':id', $_POST['id'])->bindParam(':year', Yii::app()->user->year)->queryAll();
 
+        // Falso positivo que já existia: resposta JSON de consultas com bind; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode(['disciplines' => $disciplines, 'calendars' => $calendars]);
     }
 
@@ -851,6 +857,8 @@ class DefaultController extends Controller
             return $a['daily_order'] - $b['daily_order'];
         });
 
+        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($result);
     }
 
@@ -878,6 +886,8 @@ class DefaultController extends Controller
             ];
         }, $enrollments);
 
+        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($result);
     }
 

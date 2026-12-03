@@ -171,6 +171,8 @@ class SchoolController extends Controller
             $result .= CHtml::tag('option', ['value' => $value], CHtml::encode($name), true);
         }
 
+        // Falso positivo que já existia: cada opção sai de CHtml::tag com CHtml::encode no nome.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo $result;
     }
 
@@ -283,6 +285,8 @@ class SchoolController extends Controller
                 $file = CUploadedFile::getInstance($modelSchoolIdentification, 'logo_file_content');
                 $modelSchoolIdentification->logo_file_name = $file->name;
                 $modelSchoolIdentification->logo_file_type = $file->type;
+                // Falso positivo que já existia: tempName é o caminho do arquivo temporário que o PHP criou para o upload, não um valor do request.
+                // nosemgrep: php.lang.security.injection.tainted-filename.tainted-filename
                 $modelSchoolIdentification->logo_file_content = file_get_contents($file->tempName);
             } else {
                 $modelSchoolIdentification->logo_file_content = $fileContentTmp;

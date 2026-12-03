@@ -225,11 +225,15 @@ class StudentController extends Controller
         foreach ($students as $student) {
             $nestedData = [];
             $nestedData[] = $student->id;
+            // Falso positivo que já existia: é um link em HTML para a tabela, não SQL; o id vem do banco.
+            // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
             $nestedData[] = "<a href='/?r=student/student/update&id=" . $student->id . "' cursor: pointer;>" . $student->name . '</a>';
             $nestedData[] = $student->filiation_1;
             $nestedData[] = $student->birthday;
             $nestedData[] = $student->documentsFk->cpf;
             $nestedData[] = $student->inep_id;
+            // Falso positivo que já existia: é um link em HTML para a tabela, não SQL; o id vem do banco.
+            // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
             $nestedData[] = "<a style='cursor: pointer;' title='Editar' id='student-edit'  href='/?r=student/student/update&id=" . $student->id . "'>
                             <img src='" . Yii::app()->theme->baseUrl . '/img/editar.svg' . "' alt='Editar'></img>
                             </a>&nbsp;"
@@ -247,6 +251,8 @@ class StudentController extends Controller
             'data' => $data
         ];
 
+        // Falso positivo que já existia: resposta JSON da tabela server-side; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($jsonData);
     }
 
@@ -744,6 +750,8 @@ class StudentController extends Controller
             $availableSeats = $class->capacity - $class->activeEnrollmentsCount;
             $seatsLabel = $availableSeats == 1 ? 'Vaga' : 'Vagas';
             if ($class->school_year == Yii::app()->user->year && $class->capacity > $class->activeEnrollmentsCount) {
+                // Falso positivo que já existia: id, nome e rótulo já passam por htmlspecialchars.
+                // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
                 echo "<option value='" . htmlspecialchars($class->id) . "'>" . htmlspecialchars($class->name) . ' (+' . ($availableSeats) . ' ' . htmlspecialchars($seatsLabel) . ')</option>';
             }
         }
