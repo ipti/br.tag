@@ -203,7 +203,7 @@ Base: `php scripts/inventory-actions.php --module=classdiary` (2026-12-02), `met
 7. **Filtro por escola em `getclassrooms`:** `getClassroomsInstructor` e `getMinorSchoolingClassrooms` não filtram por escola. O correto é filtrar pela escola da sessão (cards 02 e 16)?
 8. **Semente de E2E compartilhada:** o card 05 mexe em `tests/e2e/seed/`, que o R4-STUDENT e o R4-CLASSROOM também alteram. Quem serializa os PRs e em que ordem (card 05)?
 9. **Remoção de código morto e de seus golden masters:** aprovar a remoção de `actionSaveFrequencies`, `actionSaveJustifications`, `actionGetDisciplines` e `actionRenderFrequencyElementDesktop`, **com** os cenários e bugs conhecidos de golden master que as cobrem (frequência e justificativa do "dia inteiro") e os campos de service que só elas usam? Sem essa aprovação, o card 26 fecha sem remover nada (§5.3 da skill `tag-golden-master`).
-10. **Defeitos de contrato pequenos:** (a) o campo `hasNewClassContent` chega como `"false"` (string): tratar como falso; (b) o limite da justificativa: 200 ou 500 caracteres; (c) o `var_dump` e o `exit` de `StudentService::saveStudentDiary`: remover (cards 13, 14, 20, 21, 22 e 23).
+10. **Defeitos de contrato pequenos:** (a) o campo `hasNewClassContent` chega como `"false"` (string): tratar como falso; (b) o limite da justificativa: 200 ou 500 caracteres; (c) o `var_dump` e o `exit` de `StudentService::saveStudentDiary`: trocar por exceção de validação (muda o status e o corpo da resposta de erro)? Sem decisão, o card 13 **preserva** o `var_dump`/`exit` na fachada legada e só o passo 8 do card 13 faz a troca, com a decisão registrada (o épico ligava a decisão aos cards 13, 14, 20, 21, 22 e 23).
 
 ## Handoff
 _Preenchido por quem executar._
