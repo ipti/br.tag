@@ -70,7 +70,7 @@ Criar e atualizar turma exige papel de escrita, grava sempre na escola da sessã
 - Transação e ordem das gravações (cards 10 e 11).
 - Mudar `school_year`, as regras de validação do `Classroom` ou o formato do POST.
 - Trocar os `<script>` do formulário por `jsonScript` e o JS (cards de JS).
-- Lotes, exclusão e sincronização (cards 03 e 04).
+- Lotes e exclusão (cards 03 e 04).
 
 ## Critérios de aceite
 - [ ] Instrutor, responsável e leitor recebem 403 em `create` e `update`; gerente, coordenador, admin e superuser passam da guarda (conforme a pergunta 1).

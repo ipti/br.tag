@@ -123,6 +123,8 @@ Base: `php scripts/inventory-actions.php --module=classdiary` (2026-12-02), `met
 
 ### 1. Divergências
 
+**Números do Contexto (JS de frequência):** o Contexto acima cita `frequency` e `frequency-instructor` com 453 e 430 linhas (e 302 e 285 nos outros dois arquivos); esses números vêm da branch da PR #1220, que mexe em `entry-lock-notice.js`. Na árvore atual são **445, 422, 299 e 278**. Os cards filhos usam os números da árvore atual.
+
 **Números do inventário (README × JSON de hoje):**
 - Iguais: 3 controllers, 30 actions, 1561 linhas (174 + 1013 + 374), 0 actions sem `accessControl`, 11 saídas JSON, 18 views, 9 arquivos JS (1790 linhas).
 - Superglobais: o README diz 102 (contagem no arquivo todo: 11 + 64 + 27); o JSON soma 90 porque só conta o corpo das actions.
@@ -142,7 +144,7 @@ Base: `php scripts/inventory-actions.php --module=classdiary` (2026-12-02), `met
 **JS e CSS** (baseline `metrics/baseline/classdiary.json`): `route_literal` 23, `js_toplevel` 21, `jquery_legacy` 4, `register_script_file` 10; `inline_style` 18 (15 `style=` e 3 blocos `<style>`), `bs2_btn` 2, `bs2_row_fluid` 4, `bs2_span` 6, `bs2_widget` 2. Há mais 7 opções `'style' =>` de `CHtml` que a catraca não conta. O módulo **não tem CSS próprio**: `sass/scss/pages/_classdiary.scss` só tem o cabeçalho.
 
 **O que outros cards já fizeram ou vão tocar:**
-- Os cards 10, 18 e 24 dependem do bloqueio de lançamentos (PR #1220), que **não está nesta árvore** (`EntryLockController`, `DiaryEntryLock`, `entry-lock-notice.js`, `views/entryLock/`, `views/shared/_entryLockNotice.php` e `components/_entry-lock.scss` existem só na branch `feat/bloqueio-lancamentos-ano-letivo`). Ficam `bloqueado` até a decisão 1.
+- Os cards 10, 18 e 24 dependem do bloqueio de lançamentos (PR #1220), que **não está nesta árvore** (`EntryLockController`, `DiaryEntryLock`, `entry-lock-notice.js`, `views/entryLock/`, `views/shared/_entryLockNotice.php` e `components/_entry-lock.scss` existem só na branch `feat/bloqueio-lancamentos-ano-letivo`). Ficam `bloqueado` até a decisão 1, e o 26 também (depende do 18).
 - O [R4-CLASSROOM-17](R4-CLASSROOM-17.md) depende do [R4-CLASSDIARY-05](R4-CLASSDIARY-05.md) (a semente de E2E).
 - `eslint-suppressions.json` e `frontend/types/plugins.d.ts` são editados também pelos cards de JS da turma: rebase antes de abrir o PR.
 - Os services de `app/src/ClassDiary` (cards 11 a 18) são reaproveitados pela API do R5 (R5-API-01); a frequência do instrutor do R5-INSTRUCTOR repete a de `frequencyInstructor`. **Conferir** os IDs ao renumerar os cards dos outros épicos.
@@ -176,7 +178,7 @@ Base: `php scripts/inventory-actions.php --module=classdiary` (2026-12-02), `met
 | [R4-CLASSDIARY-23](R4-CLASSDIARY-23.md) | JS | `class-contents` e `validate-class-contents` | 22 | pronto | obrigatoria |
 | [R4-CLASSDIARY-24](R4-CLASSDIARY-24.md) | JS | `entry-lock-notice` e a tela de administração do bloqueio | 25, 18 | bloqueado | obrigatoria |
 | [R4-CLASSDIARY-25](R4-CLASSDIARY-25.md) | CSS | `_classdiary.scss`: estilo das telas e troca do Bootstrap 2 | 23 | pronto | recomendada |
-| [R4-CLASSDIARY-26](R4-CLASSDIARY-26.md) | limpeza | Remover as actions sem chamador e, se aprovado, o CRUD de `ClassFaults` | 17, 18, 23 | pronto | obrigatoria |
+| [R4-CLASSDIARY-26](R4-CLASSDIARY-26.md) | limpeza | Remover as actions sem chamador e, se aprovado, o CRUD de `ClassFaults` | 17, 18, 23 | bloqueado | obrigatoria |
 
 (Dependências sem o prefixo `R4-CLASSDIARY-`; "n/d" = sem dependência.) Pacotes: SEC (segurança), GM (golden master), SVC (services em `app/src/ClassDiary`), JS (`frontend/pages/classdiary/`), CSS e limpeza. Não há pacote API: o diário não tem endpoint JSON próprio nesta onda (a API do R5 reaproveita os services). Os **cards 25 e 26 foram criados neste refinamento** (os cards 19 a 24 já os citavam). As decisões das perguntas abaixo **não** bloqueiam a partida dos cards `pronto`; as que travam um card estão citadas nele.
 
@@ -192,7 +194,7 @@ Base: `php scripts/inventory-actions.php --module=classdiary` (2026-12-02), `met
 - **Entre épicos:** o R4-API-02 cria `app/src/Classroom` (sem conflito de arquivo com `app/src/ClassDiary`); o R5-API-01 consome os services dos cards 11 a 17; o R5-INSTRUCTOR repete a tela de frequência do instrutor.
 
 ### 4. Perguntas para a pessoa que aprova
-1. **Bloqueio de lançamentos (PR #1220):** integrar a PR (que traz `EntryLockController`, `DiaryEntryLock`, `entry-lock-notice.js`, as views e o `_entry-lock.scss` com o `@use` em `main.scss`) antes ou depois deste épico? Enquanto não, os cards 10, 18 e 24 ficam `bloqueado`. Se a PR entrar depois do card 26, os cards 10 e 18 precisam ser revistos (ver a decisão 4).
+1. **Bloqueio de lançamentos (PR #1220):** integrar a PR (que traz `EntryLockController`, `DiaryEntryLock`, `entry-lock-notice.js`, as views e o `_entry-lock.scss` com o `@use` em `main.scss`) antes ou depois deste épico? Enquanto não, os cards 10, 18, 24 e 26 ficam `bloqueado` (o 26 espera o 18 porque os `write_scope` dos dois se cruzam). Se a decisão for **não** integrar a PR, o 10, o 18 e o 24 saem do épico e o 26 precisa ser refeito sem depender do 18 (ver a decisão 4).
 2. **Matriz de perfis** do `ClassesController` e do `DefaultController`: quais perfis podem **ler** e quais podem **gravar** cada action (cards 03 e 04). Em especial, a tela de validação de conteúdos tem o botão `#save-button-mobile` com o mesmo tratador que posta `saveClassContents`; a matriz proposta nega `saveClassContents` ao coordenador, então decida se o botão some, fica desligado ou a matriz muda (card 23).
 3. **Autorização por turma:** o acesso a uma turma exige escola e ano da sessão **e**, para professor, que ele lecione ali? Resposta negada: 403 ou 404? No mesmo critério, o plano de curso de outro professor deixa de aparecer no `renderAccordion` (cards 02 e 04).
 4. **CRUD de `ClassFaults`** (Gii, sem tela, sem menu): aprovar a remoção no card 26 (`ClassFaultsController` e `views/classFaults/**`; o modelo fica)? O card 01 só o fecha para administradores. Se aprovada, os cards 10 e 18 deixam de cobrir esse controller.

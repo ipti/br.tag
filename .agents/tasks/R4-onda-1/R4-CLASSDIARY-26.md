@@ -6,7 +6,7 @@ module: classdiary
 type: refactor
 skill: tag-module-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: bloqueado
 depends_on: [R4-CLASSDIARY-17, R4-CLASSDIARY-18, R4-CLASSDIARY-23]
 size: M
 risk: medio
@@ -120,3 +120,5 @@ Rollback: reverter o commit (a remoção é um commit só, com as rotas geradas,
 
 ## Handoff
 _Preenchido por quem executar._
+
+**Motivo do status `bloqueado` (R4-REFINE-01):** Bloqueado: depende do R4-CLASSDIARY-18, que depende da PR ipti/br.tag#1220 (decisão 1 do épico). Se a PR for recusada, esta limpeza só pode andar depois de o 18 ser reescrito ou de o card ser refeito sem ele (`write_scope` do 18 e do 26 se cruzam nos controllers e na baseline do PHPStan).

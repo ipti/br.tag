@@ -112,3 +112,5 @@ Rollback: reverter o PR. Sem migration nem mudança de dado.
 
 ## Handoff
 _Preenchido por quem executar._
+
+**Motivo do status `bloqueado` (R4-REFINE-01):** Bloqueado: depende da PR ipti/br.tag#1220 (trava de lançamentos: `entry-lock-notice` e a tela de administração) e do R4-CLASSDIARY-18. Destrava quando a decisão 1 do épico integrar a PR.

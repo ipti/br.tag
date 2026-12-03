@@ -109,3 +109,5 @@ git grep -nE "Yii::app\(\)|\\\$_POST|\\\$_GET|\\\$_SESSION" -- app/src/ClassDiar
 
 ## Handoff
 _Preenchido por quem executar._
+
+**Motivo do status `bloqueado` (R4-REFINE-01):** Bloqueado: depende da PR ipti/br.tag#1220 (trava de lançamentos), que não está na base. Destrava quando a decisão 1 do épico integrar a PR.

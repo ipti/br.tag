@@ -145,12 +145,12 @@ Base: `php scripts/inventory-actions.php --module=classroom` (2026-12-02) e leit
 | [R4-CLASSROOM-04](R4-CLASSROOM-04.md) | SEC-4 | Lotes de matrícula e ordem diária: turma da escola, papel e token no corpo | 03 | pronto | obrigatoria |
 | [R4-CLASSROOM-05](R4-CLASSROOM-05.md) | GM-1 | Golden master de criar turma e base de teste do módulo | 02 | pronto | recomendada |
 | [R4-CLASSROOM-06](R4-CLASSROOM-06.md) | GM-2 | Golden master de atualizar turma | 05, 02 | pronto | recomendada |
-| [R4-CLASSROOM-07](R4-CLASSROOM-07.md) | GM-3 | Golden master de excluir turma | 05, 03 | pronto | recomendada |
+| [R4-CLASSROOM-07](R4-CLASSROOM-07.md) | GM-3 | Golden master de excluir turma | 05, 03 | pronto | obrigatoria |
 | [R4-CLASSROOM-08](R4-CLASSROOM-08.md) | GM-4 | Golden master dos lotes de matrícula e da ordem diária | 05, 04 | pronto | obrigatoria |
 | [R4-CLASSROOM-09](R4-CLASSROOM-09.md) | GM-5 | Golden master das consultas do formulário | 05, 01 | pronto | recomendada |
 | [R4-CLASSROOM-10](R4-CLASSROOM-10.md) | SVC-1 | `CreateClassroomService` e regras de cadastro em `app/src/Classroom` | 04, 05, R4-API-02 | pronto | obrigatoria |
 | [R4-CLASSROOM-11](R4-CLASSROOM-11.md) | SVC-2 | `UpdateClassroomService` | 10, 06 | pronto | obrigatoria |
-| [R4-CLASSROOM-12](R4-CLASSROOM-12.md) | SVC-3 | `DeleteClassroomService` | 11, 07 | pronto | recomendada |
+| [R4-CLASSROOM-12](R4-CLASSROOM-12.md) | SVC-3 | `DeleteClassroomService` | 11, 07 | pronto | obrigatoria |
 | [R4-CLASSROOM-14](R4-CLASSROOM-14.md) | SVC-5 | Lotes de matrícula e views sem consulta | 12, 08 | pronto | obrigatoria |
 | [R4-CLASSROOM-15](R4-CLASSROOM-15.md) | SVC-6 | Ordem diária (`ReorderEnrollmentsService`) | 14, 08 | pronto | obrigatoria |
 | [R4-CLASSROOM-16](R4-CLASSROOM-16.md) | SVC-7 | Consultas do formulário (fecha o SQL cru do inventário) | 15, 09 | pronto | recomendada |
@@ -160,7 +160,7 @@ Base: `php scripts/inventory-actions.php --module=classroom` (2026-12-02) e leit
 | [R4-CLASSROOM-21](R4-CLASSROOM-21.md) | CSS-1 | Lista e telas de lote para `_classroom.scss` | 14, 20 | pronto | recomendada |
 | [R4-CLASSROOM-22](R4-CLASSROOM-22.md) | CSS-2 | Formulário da turma para `_classroom.scss` | 21 | pronto | recomendada |
 
-Pacote API: nenhum. Todos `status: pronto` (as dependências existem como cards e entram na ordem); nenhum `bloqueado`. As decisões das perguntas abaixo **não** bloqueiam a partida: cada card diz o que fazer sem decisão. Os cards 01 a 04, 08, 10, 11, 14 e 15 têm `risk: alto` e `human_review: obrigatoria` (segurança e matrícula); o 07 e o 12 (exclusão local, sem chamada externa) são `medio` e `recomendada`.
+Pacote API: nenhum. Todos `status: pronto` (as dependências existem como cards e entram na ordem); nenhum `bloqueado`. As decisões das perguntas abaixo **não** bloqueiam a partida: cada card diz o que fazer sem decisão. Os cards 01 a 04, 08, 10, 11, 14 e 15 têm `risk: alto` e `human_review: obrigatoria` (segurança e matrícula); o 07 e o 12 (exclusão local, sem chamada externa) são `medio`, mas também `obrigatoria` (a exclusão checa e protege matrículas).
 
 ### 3. Ordem e paralelismo
 - **Uma só cadeia no controller.** O módulo tem um `DefaultController` e uma baseline do PHPStan: os cards **01 → 02 → 03 → 04 → 10 → 11 → 12 → 14 → 15 → 16** nunca rodam juntos (cada um depende do anterior). O 14 também edita as quatro telas de lote e o 02 o `_form.php`, e ambos já estão na cadeia.

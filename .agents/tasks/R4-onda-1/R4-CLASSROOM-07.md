@@ -10,7 +10,7 @@ status: pronto
 depends_on: [R4-CLASSROOM-05, R4-CLASSROOM-03]
 size: P
 risk: medio
-human_review: recomendada
+human_review: obrigatoria
 jira: ""
 plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 4 (golden master antes de refatorar) e seção 8.6 (onda 1, pacote GM)"
 write_scope:

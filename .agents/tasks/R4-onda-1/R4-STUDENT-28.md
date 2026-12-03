@@ -29,7 +29,6 @@ read_only:
   - sass/scss/components/**
   - frontend/pages/student/**
   - frontend/ui/**
-  - js/datatables/**
   - app/modules/student/views/studentimc/studentIndex.php
   - tests/e2e/specs/student-list-flows.spec.ts
   - tests/e2e/specs/student-imc-flows.spec.ts

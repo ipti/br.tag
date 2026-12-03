@@ -10,7 +10,7 @@ status: pronto
 depends_on: [R4-CLASSROOM-11, R4-CLASSROOM-07]
 size: P
 risk: medio
-human_review: recomendada
+human_review: obrigatoria
 jira: ""
 plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 3 (anel app/src), seção 6 (B3, services) e seção 8.6 (onda 1, SVC-n)"
 write_scope:
