@@ -7,7 +7,7 @@ type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
-depends_on: [R2-SEC-02]
+depends_on: [R2-SEC-02, R4-REFINE-01]
 size: P
 risk: alto
 human_review: obrigatoria
@@ -46,6 +46,8 @@ acceptance:
 # R4-STUDENT-01: student: fechar o StudentIMCController a visitante, restringir por perfil e escola e usar bind
 
 ## Contexto
+**Pré-condição:** o PR ipti/br.tag#1354 (SEDSP depreciado) precisa estar mesclado e o R4-REFINE-01 aprovado (ver o épico, seção "Refinamento"). As linhas deste card valem para a árvore depois do #1354.
+
 É o pior ponto de segurança do módulo e por isso abre o épico. `app/modules/student/controllers/StudentimcController.php` (a classe se chama `StudentIMCController`; o arquivo, `StudentimcController`; a rota, `student/studentimc/*`) guarda altura, peso, IMC e alergias alimentares de crianças.
 
 Fatos conferidos em 2026-12-02:

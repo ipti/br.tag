@@ -34,7 +34,7 @@ forbidden:
   - app/models/**
 acceptance:
   - "composer analyse (app/src/ClassDiary no nível máximo, sem baseline)"
-  - "scripts/inventory-actions.php classdiary mostra zero actions críticas com SQL cru ou superglobal"
+  - "scripts/inventory-actions.php --module=classdiary mostra zero actions críticas com SQL cru ou superglobal"
   - "Golden master e testes unitários de ClassDiary verdes, com cobertura de pelo menos 80% no código novo"
   - "Catraca do módulo classdiary: zero ?r= literais, zero globais novos e Bootstrap 2 em queda"
 ---
@@ -98,7 +98,7 @@ Frequência, conteúdo e justificativa passam a ter regra em `app/src/ClassDiary
 
 ## Como verificar
 ```bash
-php scripts/inventory-actions.php classdiary       # actions críticas sem SQL cru nem superglobal
+php scripts/inventory-actions.php --module=classdiary       # actions críticas sem SQL cru nem superglobal
 composer analyse && composer lint
 composer test:unit -- --filter ClassDiary          # confirmar os nomes dos scripts no R1-TEST-01
 composer test:integration -- --filter ClassDiary
@@ -153,11 +153,11 @@ Base: `php scripts/inventory-actions.php --module=classdiary` (2026-12-02), `met
 
 | ID | Pacote | Título curto | Depende de | Status | human_review |
 |---|---|---|---|---|---|
-| [R4-CLASSDIARY-01](R4-CLASSDIARY-01.md) | SEC | Fechar o `ClassFaultsController` (CRUD do Gii, sem uso) para administradores | n/d | pronto | obrigatoria |
-| [R4-CLASSDIARY-02](R4-CLASSDIARY-02.md) | SEC | Criar o `AuthorizeClassroomAccessService` (autorização por turma) em `app/src/ClassDiary` | n/d | pronto | obrigatoria |
+| [R4-CLASSDIARY-01](R4-CLASSDIARY-01.md) | SEC | Fechar o `ClassFaultsController` (CRUD do Gii, sem uso) para administradores | R4-REFINE-01 | pronto | obrigatoria |
+| [R4-CLASSDIARY-02](R4-CLASSDIARY-02.md) | SEC | Criar o `AuthorizeClassroomAccessService` (autorização por turma) em `app/src/ClassDiary` | R4-REFINE-01 | pronto | obrigatoria |
 | [R4-CLASSDIARY-03](R4-CLASSDIARY-03.md) | SEC | Proteger o `ClassesController` (perfis, turma, SQL ligado, saída escapada) | 02 | pronto | obrigatoria |
 | [R4-CLASSDIARY-04](R4-CLASSDIARY-04.md) | SEC | Proteger o `DefaultController` (perfis, turma, plano de curso, XSS) | 03 | pronto | obrigatoria |
-| [R4-CLASSDIARY-05](R4-CLASSDIARY-05.md) | testes | Ampliar a semente de E2E (calendário, quadro de horários, vínculo do professor) | n/d | pronto | obrigatoria |
+| [R4-CLASSDIARY-05](R4-CLASSDIARY-05.md) | testes | Ampliar a semente de E2E (calendário, quadro de horários, vínculo do professor) | R4-REFINE-01 | pronto | obrigatoria |
 | [R4-CLASSDIARY-06](R4-CLASSDIARY-06.md) | GM | Golden master do salvar frequência (3 entradas) e base dos testes | 01, 04 | pronto | obrigatoria |
 | [R4-CLASSDIARY-07](R4-CLASSDIARY-07.md) | GM | Golden master da consulta de frequência e da regra de elegibilidade por status | 06 | pronto | obrigatoria |
 | [R4-CLASSDIARY-08](R4-CLASSDIARY-08.md) | GM | Golden master da justificativa e da observação do aluno | 06 | pronto | obrigatoria |

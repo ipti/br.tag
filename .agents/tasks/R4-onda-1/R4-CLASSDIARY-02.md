@@ -7,7 +7,7 @@ type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
-depends_on: []
+depends_on: [R4-REFINE-01]
 size: P
 risk: alto
 human_review: obrigatoria

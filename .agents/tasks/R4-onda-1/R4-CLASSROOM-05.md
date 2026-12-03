@@ -7,7 +7,7 @@ type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
-depends_on: [R4-CLASSROOM-02]
+depends_on: [R4-CLASSROOM-02, R4-API-02]
 size: M
 risk: medio
 human_review: recomendada

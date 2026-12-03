@@ -35,7 +35,7 @@ forbidden:
   - app/models/**
 acceptance:
   - "composer analyse (app/src/Classroom no nível máximo, sem baseline)"
-  - "scripts/inventory-actions.php classroom mostra zero actions críticas com SQL cru ou superglobal"
+  - "scripts/inventory-actions.php --module=classroom mostra zero actions críticas com SQL cru ou superglobal"
   - "Golden master de criar, atualizar e excluir turma verde, com cobertura de pelo menos 80% no código novo"
   - "Catraca do módulo classroom: zero ?r= literais, zero globais novos e Bootstrap 2 em queda"
 ---
@@ -101,7 +101,7 @@ Criar, atualizar, excluir e operar em lote sobre turmas passa a ter regra em `ap
 
 ## Como verificar
 ```bash
-php scripts/inventory-actions.php classroom
+php scripts/inventory-actions.php --module=classroom
 composer analyse && composer lint
 composer test:unit -- --filter Classroom          # confirmar os nomes dos scripts no R1-TEST-01
 composer test:integration -- --filter Classroom
@@ -110,6 +110,8 @@ npx playwright test tests/e2e/classroom
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
 
 ## Refinamento (R4-REFINE-01, 2026-12-02)
+**Pré-condição de entrada (revisão cruzada do Codex, 2026-12-03):** as linhas, as contagens e os escopos dos filhos de `classroom` valem para a árvore **depois** do PR ipti/br.tag#1354 (SEDSP depreciado), que ainda está aberto. A base atual (`docs/plano-modernizacao`) ainda tem as actions de sincronização (20 actions no inventário de hoje, 18 depois do PR). **Nenhum filho de `classroom` começa antes de o #1354 ser mesclado** e de o executor refazer `php scripts/inventory-actions.php --module=classroom` e conferir os números do card; se o #1354 mudar ou for recusado, os cards precisam ser refeitos.
+
 Base: `php scripts/inventory-actions.php --module=classroom` (2026-12-02) e leitura do código da árvore **depois da depreciação do SEDSP** (PR #1354), mais os cards já concluídos. O épico continua `rascunho`; a execução é nos 20 filhos `R4-CLASSROOM-01` a `-12`, `-14` a `-17` e `-19` a `-22` (os números 13 e 18 não foram reaproveitados). O que está na seção "Contexto" acima já está nos números de hoje.
 
 ### 1. Divergências
@@ -139,11 +141,11 @@ Base: `php scripts/inventory-actions.php --module=classroom` (2026-12-02) e leit
 ### 2. Cards filhos
 | ID | Pacote | Título curto | Depende de | Status | human_review |
 |---|---|---|---|---|---|
-| [R4-CLASSROOM-01](R4-CLASSROOM-01.md) | SEC-1 | Papel, `loadModel` sem SQL concatenado, escola da sessão e consultas do formulário | R0-SQL-08, R2-SEC-01, R2-SEC-02 | pronto | obrigatoria |
+| [R4-CLASSROOM-01](R4-CLASSROOM-01.md) | SEC-1 | Papel, `loadModel` sem SQL concatenado, escola da sessão e consultas do formulário | R0-SQL-08, R2-SEC-01, R2-SEC-02, R4-REFINE-01 | pronto | obrigatoria |
 | [R4-CLASSROOM-02](R4-CLASSROOM-02.md) | SEC-2 | Criar e atualizar turma: escola da sessão, papel e escape do formulário | 01 | pronto | obrigatoria |
 | [R4-CLASSROOM-03](R4-CLASSROOM-03.md) | SEC-3 | Excluir turma só por POST, com papel e escola | 02 | pronto | obrigatoria |
 | [R4-CLASSROOM-04](R4-CLASSROOM-04.md) | SEC-4 | Lotes de matrícula e ordem diária: turma da escola, papel e token no corpo | 03 | pronto | obrigatoria |
-| [R4-CLASSROOM-05](R4-CLASSROOM-05.md) | GM-1 | Golden master de criar turma e base de teste do módulo | 02 | pronto | recomendada |
+| [R4-CLASSROOM-05](R4-CLASSROOM-05.md) | GM-1 | Golden master de criar turma e base de teste do módulo | 02, R4-API-02 | pronto | recomendada |
 | [R4-CLASSROOM-06](R4-CLASSROOM-06.md) | GM-2 | Golden master de atualizar turma | 05, 02 | pronto | recomendada |
 | [R4-CLASSROOM-07](R4-CLASSROOM-07.md) | GM-3 | Golden master de excluir turma | 05, 03 | pronto | obrigatoria |
 | [R4-CLASSROOM-08](R4-CLASSROOM-08.md) | GM-4 | Golden master dos lotes de matrícula e da ordem diária | 05, 04 | pronto | obrigatoria |
@@ -167,7 +169,7 @@ Pacote API: nenhum. Todos `status: pronto` (as dependências existem como cards 
 - **Golden masters (05 a 09):** só tocam `tests/`. O **05 abre** a base (caso de teste e construtor do dataset) depois do 02; **06, 07, 08 e 09 rodam em paralelo entre si** depois do 05 e do SEC correspondente, e em paralelo com os SEC seguintes e com a cadeia SVC até o card que os consome (11 usa o 06; 12, o 07; 14 e 15, o 08; 16, o 09).
 - **E2E (17):** depois do 04 (as telas de lote só passam com o SEC-4) e do R4-CLASSDIARY-05 (seed e `classroom-form.png`); roda em paralelo com os GM e com os SVC (escopos disjuntos).
 - **JS (19 → 20)** e **CSS (21 → 22)** são uma cadeia só (mesmas views, `metrics/baseline/classroom.json` e parcial): o 19 espera o 17 e o R3-MACETE-01, o 21 espera o 14 e o 20, o 22 espera o 21. A cadeia JS/CSS roda **em paralelo** com a cadeia SVC (arquivos diferentes: o SVC não toca views, exceto as telas de lote no 14, que o 21 já espera).
-- **Com outros épicos:** o 10 espera o R4-API-02 (escopo `app/src/Classroom/**`); os cards 01 a 09 declaram só arquivos próprios, mas o R4-API-02 declara `tests/*/Classroom/**` inteiro (pergunta 5). `eslint-suppressions.json` e `frontend/types/plugins.d.ts` (cards 19 e 20) também são editados pelos cards de JS do R4-CLASSDIARY: rebase antes do PR.
+- **Com outros épicos:** o 10 espera o R4-API-02 (escopo `app/src/Classroom/**`). O R4-API-02 também declara `tests/Integration/Classroom/**` e `tests/Unit/Classroom/**` inteiros, que cruzam com os golden masters: por isso o **05 (que abre a base de testes e é a raiz dos GM 06 a 09) também espera o R4-API-02**, e os GM não rodam em paralelo com ele (revisão cruzada do Codex, 2026-12-03). Estreitar o escopo do R4-API-02 (pergunta 5) tiraria essa dependência. `eslint-suppressions.json` e `frontend/types/plugins.d.ts` (cards 19 e 20) também são editados pelos cards de JS do R4-CLASSDIARY: rebase antes do PR.
 - **Caminho crítico:** SEC 01–04 → SVC 10–12, 14–16, 10 cards em série; os GM e a cadeia JS/CSS cabem dentro dele.
 
 ### 4. Perguntas para a pessoa que aprova
@@ -175,7 +177,7 @@ Pacote API: nenhum. Todos `status: pronto` (as dependências existem como cards 
 2. **Escola e ano.** A turma é sempre da escola da sessão, **inclusive para admin e superuser** (a listagem já é assim)? Turma de outra escola responde 404 (proposta) ou 403? O `school_year` continua editável pelo usuário no formulário?
 3. **Atomicidade.** Criar, atualizar, lotes e ordem diária passam a gravar numa transação, e `actionUpdate` passa a validar **antes** de apagar os vínculos de professor? Isso corrige defeitos de integridade, mas muda o resultado dos cenários de falha do golden master (as divergências vão para um arquivo `*.accepted-divergences.json`, nunca para o snapshot). Sem decisão, os cards 10, 11, 14 e 15 preservam o comportamento atual. (A exclusão já é atômica e não entra aqui.)
 4. **Actions e JS mortos.** Remover `view`, `admin` (sem view, 500), `batchupdate` (sem link), `getAssistanceType`, `updateAssistanceTypeDependencies`, `updateComplementaryActivity` (sem chamador) e o `pagination.js` (só comentário)? Remover encolhe os cards 09 e 16 e regera as rotas. Sem decisão, elas ficam como estão (e `view` e `admin` seguem em 500).
-5. **R4-API-02.** Estreitar o `write_scope` dele para os arquivos que ele cria (`app/src/Classroom/Application/ListMyClassroomsService.php` e afins, `tests/Integration/Classroom/ListMyClassrooms*`, `tests/Unit/Classroom/...`), para não cruzar com os golden masters e os services deste épico?
+5. **R4-API-02.** Hoje o 05 espera o R4-API-02 para não haver escrita concorrente. Estreitar o `write_scope` dele para os arquivos que ele cria (`app/src/Classroom/Application/ListMyClassroomsService.php` e afins, `tests/Integration/Classroom/ListMyClassrooms*`, `tests/Unit/Classroom/...`), para não cruzar com os golden masters e os services deste épico?
 6. **Lotes tudo-ou-nada.** Se uma só matrícula do POST for de outra turma ou escola, o lote inteiro é rejeitado com 403 sem gravar nada (proposta), ou as de fora são ignoradas e as demais gravadas?
 7. **Telas de lote hoje.** Alguém pode confirmar em homologação se salvar um lote (admissão, transporte, etapa e situação, rematrícula) **já está quebrado** desde o CSRF? Se estiver, o card 04 vira correção urgente e pode passar na frente do 02 e do 03 (precisa só do `loadClassroomOfSession` do card 01).
 8. **Mensagens de campo no formulário.** Migrar com `ui/form-errors` (texto, `role="alert"`) muda o marcado das mensagens de validação (hoje `span.error` com HTML). Aprovado como diferença visual no card 19?

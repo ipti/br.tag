@@ -7,7 +7,7 @@ type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
-depends_on: [R0-SQL-08, R2-SEC-01, R2-SEC-02]
+depends_on: [R0-SQL-08, R2-SEC-01, R2-SEC-02, R4-REFINE-01]
 size: M
 risk: alto
 human_review: obrigatoria
@@ -47,6 +47,8 @@ acceptance:
 # R4-CLASSROOM-01: classroom (SEC-1): fechar o acesso por papel, o SQL do loadModel e a leitura de turma de outra escola
 
 ## Contexto
+**Pré-condição:** o PR ipti/br.tag#1354 (SEDSP depreciado) precisa estar mesclado e o R4-REFINE-01 aprovado (ver o épico, seção "Refinamento"). As linhas deste card valem para a árvore depois do #1354.
+
 Primeiro card do pacote SEC do [R4-CLASSROOM](R4-CLASSROOM.md). O módulo tem **um controller** (`app/modules/classroom/controllers/DefaultController.php`, 896 linhas, 18 actions, na árvore sem a integração com o SEDSP, depreciada no PR #1354) e todo o acesso é decidido nele. Os quatro cards SEC (01 a 04) editam esse arquivo em série; este fecha a base que os outros reutilizam.
 
 **O que já está fechado (não repetir):**

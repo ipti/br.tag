@@ -34,7 +34,7 @@ forbidden:
   - app/models/**
 acceptance:
   - "composer analyse (app/src/Student no nível máximo, sem baseline)"
-  - "scripts/inventory-actions.php student mostra zero actions críticas com SQL cru ou superglobal"
+  - "scripts/inventory-actions.php --module=student mostra zero actions críticas com SQL cru ou superglobal"
   - "Golden master do cadastro, da matrícula e da transferência verde, com cobertura de pelo menos 80% no código novo"
   - "Catraca do módulo student: zero ?r= literais, zero globais novos e Bootstrap 2 em queda"
 ---
@@ -44,7 +44,7 @@ acceptance:
 ## Contexto
 O `student` cuida da ficha do aluno (identificação, documentos e endereço, restrições, transtornos, vacinas), da **matrícula** em turma, da **transferência**, da exclusão e do IMC/saúde (`Studentimc`). **O SEDSP foi depreciado** (PR ipti/br.tag#1354, branch `refactor/sedsp-deprecado`): o módulo deixou de sincronizar com o sistema estadual e de mostrar botões, modais, colunas e campos da integração. Os números e as linhas abaixo valem para a árvore **depois** desse PR (conferidos em 2026-12-02). Não há `docs/modules/student.md`; a descrição vem do código.
 
-**Inventário do README (2026-11-27, antes do PR do SEDSP):** 3 controllers, 1919 LOC, 34 actions, 0 sem `accessControl`, 88 superglobais, 2 `createCommand`, 11 JSON, 15 views, 3 `<script>`, 63 `style=`, 13 Bootstrap 2, 9 JS (1915 LOC), 0 CSS, 3 models, 0 services/usecases. **Depois do PR:** 3 controllers, 1700 LOC, 33 actions, 3 `<script>`; superglobais, `createCommand`, JSON e Bootstrap 2: conferir com `php scripts/inventory-actions.php student` e a catraca.
+**Inventário do README (2026-11-27, antes do PR do SEDSP):** 3 controllers, 1919 LOC, 34 actions, 0 sem `accessControl`, 88 superglobais, 2 `createCommand`, 11 JSON, 15 views, 3 `<script>`, 63 `style=`, 13 Bootstrap 2, 9 JS (1915 LOC), 0 CSS, 3 models, 0 services/usecases. **Depois do PR:** 3 controllers, 1700 LOC, 33 actions, 3 `<script>`; superglobais, `createCommand`, JSON e Bootstrap 2: conferir com `php scripts/inventory-actions.php --module=student` e a catraca.
 
 **Controllers (LOC; actions):** `StudentController` (949; 16), `StudentimcController` (422; 9), `EnrollmentController` (329; 8).
 - **`StudentController::actionCreate` (≈L372–491)** salva 6 tipos de model (`StudentIdentification`, `StudentDocumentsAndAddress`, `StudentRestrictions`, `StudentDisorder`, `StudentEnrollment` e `StudentVaccine`) em sequência, **sem transação**. O `actionUpdate` (≈L501–634) repete o padrão.
@@ -94,7 +94,7 @@ Cadastro, matrícula, transferência e exclusão de aluno passam a ter regra em 
 
 ## Como verificar
 ```bash
-php scripts/inventory-actions.php student
+php scripts/inventory-actions.php --module=student
 composer analyse && composer lint
 composer test:unit -- --filter Student && composer test:integration -- --filter Student   # nomes dos scripts: confirmar no R1-TEST-01
 npx playwright test tests/e2e/student
@@ -102,7 +102,9 @@ npx playwright test tests/e2e/student
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
 
 ## Refinamento (R4-REFINE-01, 2026-12-02)
-Base: `php scripts/inventory-actions.php student`, a catraca (`metrics/baseline/student.json`) e a leitura do código da árvore **depois da depreciação do SEDSP** (PR #1354). O épico continua `rascunho`; a execução é nos 29 filhos `R4-STUDENT-01` a `-09` e `-12` a `-31`. **Os números 10 e 11 não existem** (eram o gateway da SED e o registro dele no `ContainerFactory`, apagados com a depreciação); os IDs não foram renumerados para não quebrar as referências cruzadas. A seção "Contexto" já traz os números de hoje.
+**Pré-condição de entrada (revisão cruzada do Codex, 2026-12-03):** as linhas, as contagens e os escopos dos filhos de `student` valem para a árvore **depois** do PR ipti/br.tag#1354 (SEDSP depreciado), que ainda está aberto. A base atual (`docs/plano-modernizacao`) ainda tem as actions de sincronização (34 actions no inventário de hoje, 33 depois do PR). **Nenhum filho de `student` começa antes de o #1354 ser mesclado** e de o executor refazer `php scripts/inventory-actions.php --module=student` e conferir os números do card; se o #1354 mudar ou for recusado, os cards precisam ser refeitos.
+
+Base: `php scripts/inventory-actions.php --module=student`, a catraca (`metrics/baseline/student.json`) e a leitura do código da árvore **depois da depreciação do SEDSP** (PR #1354). O épico continua `rascunho`; a execução é nos 29 filhos `R4-STUDENT-01` a `-09` e `-12` a `-31`. **Os números 10 e 11 não existem** (eram o gateway da SED e o registro dele no `ContainerFactory`, apagados com a depreciação); os IDs não foram renumerados para não quebrar as referências cruzadas. A seção "Contexto" já traz os números de hoje.
 
 ### 1. Divergências
 **Premissa nova: SEDSP depreciado (PR #1354).** O refinamento original previa cards para o gateway da SED, a sincronização, os modais de sincronizar e desincronizar e a exclusão na SED. Tudo isso saiu: dois cards foram **apagados** (10 e 11), sete **reescritos** (02, 13, 14, 15, 17, 19 e 26) e os demais perderam o que citavam do SEDSP. A pergunta 8 (resposta `Unauthorized` da SED) deixou de existir; as outras mantêm o número que os cards já citam.
@@ -124,7 +126,7 @@ Base: `php scripts/inventory-actions.php student`, a catraca (`metrics/baseline/
 ### 2. Cards filhos
 | ID | Pacote | Título curto | Depende de | Status | human_review |
 |---|---|---|---|---|---|
-| [R4-STUDENT-01](R4-STUDENT-01.md) | SEC-1 | Fechar o `StudentimcController` (perfil, escola, bind) | R2-SEC-02 | pronto | obrigatoria |
+| [R4-STUDENT-01](R4-STUDENT-01.md) | SEC-1 | Fechar o `StudentimcController` (perfil, escola, bind) | R2-SEC-02, R4-REFINE-01 | pronto | obrigatoria |
 | [R4-STUDENT-02](R4-STUDENT-02.md) | SEC-2 | Proteger o `StudentController` (papel, escopo, bind, POST) | 01 | pronto | obrigatoria |
 | [R4-STUDENT-03](R4-STUDENT-03.md) | SEC-3 | Proteger o `EnrollmentController` | 02 | pronto | obrigatoria |
 | [R4-STUDENT-04](R4-STUDENT-04.md) | GM-1 | Golden master do cadastro e base de testes do módulo | 02, R1-TEST-01 | pronto | obrigatoria |
