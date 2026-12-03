@@ -1,0 +1,115 @@
+---
+id: R4-CLASSDIARY-13
+title: "SVC: extrair o SaveJustificationService e os serviços da observação do aluno (diário individual)"
+release: R4
+module: classdiary
+type: refactor
+skill: tag-extract-service
+agents: [tag-qa, tag-refactorer, tag-plan-guardian]
+status: pronto
+depends_on: [R4-CLASSDIARY-12, R4-CLASSDIARY-08]
+size: M
+risk: alto
+human_review: obrigatoria
+jira: ""
+plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 6 (B3, próximas ondas), seção 8.6 (pacote SVC) e seção 8.5 (sempre com uma pessoa: frequência)"
+write_scope:
+  - app/src/ClassDiary/Application/SaveJustificationInput.php
+  - app/src/ClassDiary/Application/SaveJustificationResult.php
+  - app/src/ClassDiary/Application/SaveJustificationService.php
+  - app/src/ClassDiary/Application/SaveStudentObservationInput.php
+  - app/src/ClassDiary/Application/SaveStudentObservationService.php
+  - app/src/ClassDiary/Application/GetStudentDiaryInput.php
+  - app/src/ClassDiary/Application/GetStudentDiaryResult.php
+  - app/src/ClassDiary/Application/GetStudentDiaryService.php
+  - app/src/ClassDiary/Infrastructure/Yii/JustificationRepository.php
+  - app/src/ClassDiary/Infrastructure/Yii/StudentDiaryRepository.php
+  - app/src/ClassDiary/Infrastructure/Yii/FrequencyRepository.php
+  - app/modules/classdiary/controllers/ClassesController.php
+  - app/modules/classdiary/controllers/DefaultController.php
+  - app/modules/classdiary/usecases/SaveJustification.php
+  - app/modules/classdiary/usecases/SaveStudentDiary.php
+  - app/modules/classdiary/usecases/GetStudentFault.php
+  - app/modules/classdiary/usecases/GetStudentDiary.php
+  - app/modules/classdiary/usecases/GetStudent.php
+  - app/modules/classdiary/services/StudentService.php
+  - phpstan/baseline/classdiary.neon
+  - tests/Unit/ClassDiary/**
+  - tests/Integration/ClassDiary/Infrastructure/**
+  - tests/_data/classdiary-golden-master/justification-diagnostics.json
+read_only:
+  - tests/Integration/ClassDiary/GoldenMaster/**
+  - tests/_data/classdiary-golden-master/justification.json
+  - tests/Support/ClassDiary/**
+  - app/src/Shared/**
+  - app/models/Log.php
+forbidden:
+  - composer.json
+  - app/config/main.php
+  - themes/default/views/layouts/**
+  - sass/scss/main.scss
+  - .github/workflows/**
+  - app/models/**
+  - tests/Integration/ClassDiary/GoldenMaster/**
+  - tests/_data/classdiary-golden-master/justification.json
+acceptance:
+  - "composer lint"
+  - "composer analyse (app/src/ClassDiary no nível máximo, sem baseline; legado sem erro novo)"
+  - "composer test:integration -- --filter JustificationGoldenMaster: verde sem alterar o teste nem o snapshot de comportamento"
+  - "composer test:unit -- --filter ClassDiary: verde, com cobertura de pelo menos 80% do código novo"
+  - "git grep -nE 'Yii::app\\(\\)|\\$_POST|\\$_GET|\\$_SESSION|var_dump|exit' -- app/src/ClassDiary/Domain app/src/ClassDiary/Application   (sem resultados)"
+  - "git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/GoldenMaster tests/_data/classdiary-golden-master ':!*-diagnostics.json'   (vazio)"
+  - "php scripts/check-task-scope --branch=task/R4-CLASSDIARY-13 --base=origin/docs/plano-modernizacao"
+---
+
+# R4-CLASSDIARY-13: SVC: extrair o SaveJustificationService e os serviços da observação do aluno (diário individual)
+
+## Contexto
+A justificativa de falta e a observação do aluno (golden master R4-CLASSDIARY-08) estão em duas entradas e em quatro usecases quase vazios:
+- **`ClassesController::actionSaveJustification`** (`app/modules/classdiary/controllers/ClassesController.php` ≈L912–L931) e **`actionSaveJustifications`** (≈L899–L910, sem chamador): lógica inline, uma consulta de `ClassFaults` por aula, `justification = '' ? null : texto`, `save()` e `logFrequency(..., 'U')`.
+- **`DefaultController::actionStudentClassDiary`** (`controllers/DefaultController.php` ≈L323–L353): mistura **ler** (`GetStudent`, `GetStudentFault`, `GetStudentDiary`), **gravar** a justificativa (`SaveJustification` → `StudentService::saveJustification`, `services/StudentService.php` ≈L170–L197), **gravar** a observação (`SaveStudentDiary` → `StudentService::saveStudentDiary`, ≈L268–L307), registrar o log (`logFrequency`, ≈L338) e redirecionar para `classDiary` (≈L349) ou renderizar `studentClassDiary` (≈L352).
+- **Falta inexistente:** a leitura de `ClassFaults::find(...)` em `null` seguida de `$classFault->justification = ...` lança `Error` (500) nas três variantes (`ClassesController` ≈L904, ≈L919 e ≈L925; `StudentService` ≈L183 e ≈L194). O service novo lança uma **exceção de negócio** (o desfecho continua "erro interno" no golden master; a diferença vai para o arquivo de diagnósticos).
+- **Limite silencioso:** `ClassFaults::rules()` limita `justification` a 200 caracteres (`app/models/ClassFaults.php` ≈L64) e a tela aceita 500 (`views/default/studentClassDiary.php` ≈L27): `save()` falha em silêncio. **Preserve** (não lance exceção; o repositório devolve "não gravou" e o service segue, como hoje) e registre no Handoff. Decisão de produto: pergunta 10 do épico.
+- **`saveStudentDiary` com `var_dump($errors); exit();`** quando o `save()` falha (≈L296–L303): despeja os erros na resposta e encerra. O R4-CLASSDIARY-08 registrou que não dá para testar `exit()`. O service lança `ValidationFailedException` (a action mapeia pelo `ExceptionMapper`); **é a única mudança de comportamento deste card, no caminho de erro**, e vai explícita no Handoff (padrão proposto na pergunta 10; se a pessoa preferir manter o `exit`, mantenha o legado dentro da fachada, sem `exit` em `app/src`).
+- **Etapa:** menor altera todas as aulas do dia (sem `unavailable`), maior a aula de `schedule` (golden master). A entrada de `DefaultController` não filtra o ano; a de `ClassesController` filtra.
+- **Auditoria** (`Log::saveAction('frequency', ..., 'U', ...)`): o `FrequencyAuditLogger` do R4-CLASSDIARY-11 já a faz.
+- Os cinco usecases (`SaveJustification`, `SaveStudentDiary`, `GetStudentFault`, `GetStudentDiary`, `GetStudent`) têm cerca de 22 linhas e só delegam a `StudentService`.
+
+## Objetivo
+A justificativa e a observação do aluno são services com testes, as três actions ficam magras e os usecases antigos viram fachadas, sem mudar nenhum resultado do golden master (a não ser o `var_dump`/`exit`, que passa a ser exceção).
+
+## Passos
+1. Confirme o golden master R4-CLASSDIARY-08 verde no código atual; se divergir, **pare**.
+2. **Application:**
+   - `SaveJustificationInput` com `fromClassesRequest(array $post)` (`classroomId`, `day`, `month`, `year`, `schedule`, `studentId`, `justification`, mais o indicador da variante "dia inteiro" de `actionSaveJustifications`) e `fromDiaryRequest(array $get)` (`studentId`, `classroomId`, `schedule`, `date` `d/m/Y`, `justification`; `stageFk` é ignorado como hoje); `SaveJustificationService::handle(...)`: seleciona a(s) aula(s) como o legado, procura a falta (`NotFoundException`/`BusinessRuleException` se não existir), grava a justificativa (`''` vira `null`) e audita `U`.
+   - `SaveStudentObservationInput`/`Service`: observação diferente de `''` cria ou atualiza `class_diaries`; `''` apaga (as duas variantes de seleção de aula do legado: menor sem `group by` por `schedule`, maior por disciplina).
+   - `GetStudentDiaryInput`/`Service`/`Result`: aluno, se há falta na aula (`studentFault`) e a observação, para a página.
+3. **Infrastructure:** `JustificationRepository` (achar falta por aula e aluno; gravar justificativa, devolvendo se gravou) e `StudentDiaryRepository` (achar, criar, atualizar e apagar o diário por aula e aluno). Reuse `FrequencyRepository` para escolher as aulas; estenda-o se faltar. Concretos, não-`final`, DTOs `readonly`.
+4. **Actions magras:** `actionSaveJustification` e `actionSaveJustifications` = guard do R4-CLASSDIARY-03, `Input::fromClassesRequest($_POST)`, service, resposta vazia como hoje. `actionStudentClassDiary` mantém a ordem de hoje (primeiro grava justificativa e observação do POST, depois redireciona ou renderiza) chamando os três services; a assinatura com 7 argumentos de GET e o `redirect` ficam.
+5. **Fachadas:** os cinco usecases mantêm nome, construtor e `exec(...)`, e delegam aos services (resolva o `UserContext` pelo container); os métodos correspondentes de `StudentService` delegam ou saem se nada mais os chama (`git grep`).
+6. **Testes** (`tag-write-tests`): unitários dos três services com repositórios em memória (menor e maior; falta inexistente; texto de 201 caracteres preservado como "não gravou"; observação criar, atualizar e apagar; entradas inválidas) e de integração dos dois repositórios.
+7. Rode os gates. Os arquivos de **comportamento** do golden master não mudam. O `justification-diagnostics.json` muda onde o legado lançava `Error` (agora exceção de negócio): regrave só esse arquivo, num commit à parte, e liste cada diferença no Handoff.
+
+## Fora de escopo
+- Mudar o limite de 200 para 500, o texto de erro ou o contrato da tela (pergunta 10 do épico).
+- Bloqueio de lançamento (R4-CLASSDIARY-18).
+- Frequência (R4-CLASSDIARY-11 e 12) e conteúdo (R4-CLASSDIARY-14 e 15).
+- O HTML da página `studentClassDiary.php` (CSS e escape já tratados nos cards SEC e CSS).
+
+## Critérios de aceite
+- [ ] `actionSaveJustification`, `actionSaveJustifications` e `actionStudentClassDiary` só leem a requisição, chamam services e respondem; `StudentService` e os cinco usecases só delegam.
+- [ ] O golden master R4-CLASSDIARY-08 passa **sem alteração** do teste e do snapshot de comportamento; o de diagnósticos só muda como descrito, com cada diferença no Handoff.
+- [ ] Nenhum `var_dump`, `exit`, `Yii::app()` nem superglobal em `Domain` e `Application`; PHPStan nível máximo sem baseline; cobertura do código novo de pelo menos 80%.
+- [ ] O Handoff registra o limite de 200 caracteres preservado, a falta inexistente como exceção de negócio e a troca do `var_dump`/`exit`.
+
+## Como verificar
+```bash
+composer lint && composer analyse
+composer test:integration -- --filter JustificationGoldenMaster   # esperado: verde, sem alterar o snapshot de comportamento
+composer test:unit -- --filter ClassDiary                         # esperado: verde
+git grep -nE "Yii::app\(\)|\\\$_POST|\\\$_GET|\\\$_SESSION|var_dump|exit" -- app/src/ClassDiary/Domain app/src/ClassDiary/Application   # esperado: sem resultados
+git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/GoldenMaster tests/_data/classdiary-golden-master ':!*-diagnostics.json'   # esperado: vazio
+```
+
+## Handoff
+_Preenchido por quem executar._

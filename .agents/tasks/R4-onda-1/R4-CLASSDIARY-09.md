@@ -1,0 +1,99 @@
+---
+id: R4-CLASSDIARY-09
+title: "GM: golden master do conteúdo ministrado (consultar e salvar, nas duas telas) e do plano de curso do diário"
+release: R4
+module: classdiary
+type: testes
+skill: tag-golden-master
+agents: [tag-qa, tag-refactorer, tag-plan-guardian]
+status: pronto
+depends_on: [R4-CLASSDIARY-06]
+size: M
+risk: alto
+human_review: obrigatoria
+jira: ""
+plan_ref: "docs/arquitetura/plano-modernizacao.md, seção 4 (golden master antes de refatorar regra crítica) e seção 8.6 (pacote GM)"
+write_scope:
+  - tests/Support/ClassDiary/ContentDataset.php
+  - tests/Integration/ClassDiary/GoldenMaster/ClassContentsGoldenMasterTest.php
+  - tests/Integration/ClassDiary/GoldenMaster/ClassContentsKnownBugsTest.php
+  - tests/_data/classdiary-golden-master/class-contents.json
+  - tests/_data/classdiary-golden-master/class-contents-diagnostics.json
+read_only:
+  - app/modules/classdiary/**
+  - app/src/ClassDiary/**
+  - app/models/**
+  - tests/Support/ClassDiary/ClassDiaryWebHarness.php
+  - tests/Support/ClassDiary/LegacyClassDiaryRunner.php
+  - tests/Support/ClassDiary/CapturedAction.php
+  - tests/Support/ClassDiary/ClassDiaryDatasetBuilder.php
+forbidden:
+  - composer.json
+  - app/config/main.php
+  - themes/default/views/layouts/**
+  - sass/scss/main.scss
+  - .github/workflows/**
+  - app/models/**
+  - app/modules/classdiary/**
+  - app/src/**
+acceptance:
+  - "composer test:integration -- --filter ClassContentsGoldenMaster: verde no código atual, duas vezes seguidas, sem alterar o snapshot (git status --short tests/_data)"
+  - "composer test:integration -- --filter ClassContentsKnownBugs: os testes de comportamento esperado ficam incompletos"
+  - "composer lint"
+  - "git diff --stat origin/docs/plano-modernizacao -- app themes   (vazio)"
+  - "php scripts/check-task-scope --branch=task/R4-CLASSDIARY-09 --base=origin/docs/plano-modernizacao"
+---
+
+# R4-CLASSDIARY-09: GM: golden master do conteúdo ministrado (consultar e salvar, nas duas telas) e do plano de curso do diário
+
+## Contexto
+O conteúdo ministrado liga cada aula do quadro de horário (`schedule`) a aulas do plano de curso (`class_contents` → `course_class`), com o diário geral do dia (`schedule.diary`) e o diário por aluno (`class_diaries`). Há **duas telas** que gravam e leem isso com formatos de dados diferentes. Conferido em 2026-12-02:
+- **Tela do gestor, coordenador e professor** (`classes/classContents` e `classes/validateClassContents`, JS `legacy/classes/class-contents/_initialization.js`):
+  - **`ClassesController::actionGetClassContents`** (`app/modules/classdiary/controllers/ClassesController.php` ≈L156–L282, 127 linhas e 6 consultas SQL cruas com `bindParam`): lê `classroom`, `month`, `year`, `discipline` de `getPost`; devolve por dia `available`, `diary`, `students` (id, nome, diário) e `contents` (ids das aulas do plano), mais as aulas do plano de curso (`courseClasses`), `isMinorEducation`, `totalClasses` e `totalClassContents` (≈L271–L278). Para **professor** (`TagUtils::isInstructor()`, ≈L178) as aulas do plano só vêm dos planos dele (`cp.users_fk`); para os demais, de qualquer plano da escola. Etapa menor soma planos sem disciplina (`discipline_fk IS NULL`, ≈L209–L221). Sem aula no mês: `{valid: false, error}` (≈L280).
+  - **`ClassesController::actionSaveClassContents`** (≈L460–L490): recebe `classContents` (lista de `{day, diary, contents[], students[{id, diary}]}`), `classroom`, `month`, `year`, `discipline` de `$_POST`. Por dia: grava `schedule.diary` (`''` vira `NULL`), grava ou apaga o diário de cada aluno (`saveClassDiary`, ≈L610–L624: `diary != ''` cria ou atualiza, senão apaga), **apaga as aulas do dia dos planos do usuário logado** (`deleteAll('id IN (...)')`, ≈L571–L581) e insere as que ainda não existem (≈L583–L594, a conferência de "já existe" não olha o dono do plano). Fecha com `Log::saveBatchAction('class', ...)` (≈L483–L489), que decide C, U ou D pela contagem antes e depois.
+- **Tela do professor** (`default/classDiary`, JS `resources/classDiary/functions.js`):
+  - **`DefaultController::actionGetClassesContents`** (`controllers/DefaultController.php` ≈L186–L192, usecase `GetClassContents` → `ClassesService::getClassContents`, `services/ClassesService.php` ≈L85–L158): recebe `classroomFk`, `stageFk`, `date` (`d/m/Y`), `disciplineFk`. **`$courseClasses` só é definido dentro do ramo do professor** (≈L101–L143) e é lido fora dele (≈L152): para quem não é professor sai um aviso `Undefined variable` e `courseClasses` nulo (o PHPStan legado já registra: `phpstan/baseline/classdiary.neon`, "Variable $courseClasses might not be defined").
+  - **`DefaultController::actionSaveClassContents`** (≈L194–L230): lê `getPost` de `stageFk`, `date`, `disciplineFk`, `classroomFk`, `classContent`, `hasNewClassContent`, `content`, `methodology`, `coursePlanId`, `abilities`. Se `hasNewClassContent` é verdadeiro, cria uma aula no plano (`SaveNewClassContent` → `ClassesService::saveNewClassContent`, ≈L215–L242: próxima ordem = `MAX(order)+1`, grava as habilidades) e acrescenta o id novo à lista; depois chama `SaveClassContents` → `ClassesService::saveClassContents` (≈L169–L213: apaga as aulas do professor no dia e insere **todas** as da lista, sem conferir duplicata) e registra o lote no log (≈L216–L229).
+  - **Atenção:** o JS manda `hasNewClassContent` como booleano; o jQuery serializa `false` como a **string `"false"`**, que no PHP é verdadeira. Toda gravação normal passa por `saveNewClassContent` com campos vazios (a validação do `CourseClass` exige `order`, `content` e `course_plan_fk`, então o `save()` falha em silêncio) e depois itera `foreach ($abilities)` com `null` (aviso). Caracterize com `"false"`, `"true"` e a chave ausente.
+  - **`DefaultController::actionClassDiary`** (≈L73–L88) e **`actionRenderAccordion`** (≈L276–L283): `GetCoursePlans` e `GetAbilities` (`services/CourseClassService.php` ≈L39 e ≈L71) e `GetCourseClasses` (`≈L5–L37`, que **imprime** `json_encode(['data' => ...])` com índice `order - 1`: com ordens não consecutivas o JSON vira objeto em vez de lista).
+- Reuse a base do R4-CLASSDIARY-06 (harness, runner, builder); aqui entra o dataset de planos de curso e conteúdo.
+- Datas determinísticas: use 2020 (passado) e 2099 (futuro); nada de "hoje".
+
+## Objetivo
+Um golden master grava o que as duas telas de conteúdo ministrado leem e gravam hoje (inclusive o `"false"` do `hasNewClassContent` e as variáveis indefinidas), e passa no código atual.
+
+## Passos
+1. `ContentDataset` (em `tests/Support/ClassDiary/`): dois professores (`users` + `instructor_identification` + `instructor_teaching_data`), planos de curso (`course_plan`) de cada um (com `school_inep_fk`, `modality_fk` = etapa da turma, `discipline_fk`, `start_date` de 2020) e um plano da etapa menor **sem disciplina**; aulas do plano (`course_class`, ordens 1, 2, 3 e uma com salto 1, 3); habilidades (`course_class_abilities`); conteúdos já gravados (`class_contents`) de cada professor no mesmo dia; diários por aluno e `schedule.diary` preenchidos.
+2. **Leitura** (`class-contents.json` grava entrada, saída e desfecho; `class-contents-diagnostics.json` grava os avisos do PHP e a classe da exceção interna, com a separação e a normalização de desfecho do R4-CLASSDIARY-06):
+   - `ClassesController::actionGetClassContents`: menor e maior; professor e não professor; mês sem aula; com e sem `discipline` (soma de `totalClasses` e `totalClassContents`); datas de 2020 e 2099 (`available`); turma de outra escola (403 do guard);
+   - `DefaultController::actionGetClassesContents` (e `GetClassContents::exec`): menor e maior, professor e não professor (aviso e `courseClasses` nulo), data sem aula;
+   - `GetCoursePlans::exec` e `GetAbilities::exec` para menor e maior; `actionRenderAccordion` com plano de ordens consecutivas e com salto (lista × objeto no JSON).
+3. **Escrita**, para cada cenário o que ficou em `class_contents`, `class_diaries`, `schedule.diary`, `course_class` e `course_class_has_class_ability` (chave natural, sem ids) e as linhas novas de `log`:
+   - `ClassesController::actionSaveClassContents`: menor e maior; dia com aulas, com diário geral e com diário de dois alunos (um cria, um atualiza, um apaga com `''`); dia **sem** `contents` (aviso); dia que não existe no quadro de horário (ignorado); o professor B salva e as aulas do professor A no mesmo dia **permanecem**; o professor A salva e só as dele são substituídas; log C (antes zero), U e D (depois zero);
+   - `DefaultController::actionSaveClassContents`: `hasNewClassContent` = `"false"`, `"true"` e ausente; com aula nova válida (plano, conteúdo, metodologia e duas habilidades: nova `course_class` com a próxima ordem) e inválida (campos vazios); `classContent` nulo (aviso) e com a lista; menor e maior; data em formato inválido (erro); log.
+4. Bugs conhecidos (`ClassContentsKnownBugsTest`, `markTestIncomplete('Bug: ...')`, com issue sugerida): (a) `hasNewClassContent = "false"` aciona o salvar de aula nova; (b) `$courseClasses` indefinido para quem não é professor; (c) as duas telas gravam o mesmo dado com regras diferentes (a de `ClassesController` não duplica, a de `ClassesService` insere tudo); (d) o diário geral do dia é gravado por `Classes` e **não** por `Default`; (e) `GetCourseClasses` imprime em vez de devolver (índice esparso vira objeto); (f) `ClassContents` apagado só pelo dono do plano, mas a conferência de duplicata olha todos.
+5. Grave o snapshot **uma vez** com `GM_UPDATE=1` e aprovação humana; rode duas vezes sem a variável e confirme que não muda.
+
+## Fora de escopo
+- Alterar produção ou decidir qual tela "vence" (o R4-CLASSDIARY-14 unifica o núcleo comum e preserva as diferenças, com nome).
+- O CRUD do plano de curso (`courseplan`, épico R5-COURSEPLAN).
+- Frequência, justificativa e bloqueio (R4-CLASSDIARY-06 a 10).
+
+## Critérios de aceite
+- [ ] Os dois snapshots (comportamento e diagnósticos) passam no código atual, duas vezes seguidas, sem mudar.
+- [ ] As duas telas estão cobertas na leitura e na escrita, para professor e não professor, etapa menor e maior, com o `"false"` do `hasNewClassContent`.
+- [ ] O professor B não apaga as aulas do professor A (e vice-versa), provado pelo snapshot.
+- [ ] Os seis bugs do passo 4 têm teste incompleto e issue sugerida.
+- [ ] Nenhum arquivo de produção mudou; nenhum dado real; nenhuma dependência do relógio.
+
+## Como verificar
+```bash
+composer lint
+composer test:integration -- --filter ClassContentsGoldenMaster   # esperado: verde, duas vezes
+git status --short tests/_data                                    # esperado: limpo depois das duas execuções
+composer test:integration -- --filter ClassContentsKnownBugs      # esperado: incompletos
+git diff --stat origin/docs/plano-modernizacao -- app themes       # esperado: vazio
+```
+
+## Handoff
+_Preenchido por quem executar._
