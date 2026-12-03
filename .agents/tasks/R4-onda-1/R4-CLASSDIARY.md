@@ -6,7 +6,7 @@ module: classdiary
 type: epico
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: rascunho
+status: pronto
 depends_on: [R4-REFINE-01]
 size: G
 risk: alto

@@ -6,7 +6,7 @@ module: plataforma
 type: refinamento
 skill: tag-task-runner
 agents: [tag-plan-guardian, tag-qa]
-status: em-revisao
+status: concluido
 depends_on: [R1-AGT-03, R3-FRONT-04]
 size: P
 risk: baixo
@@ -90,7 +90,7 @@ Confira à mão que os IDs citados em `depends_on` existem como arquivos em `.ag
 
 ## Handoff
 ### Feito
-- **Quebra dos três épicos da onda 1 em 75 cards filhos**, todos no formato do `_TEMPLATE.md`: `R4-CLASSDIARY-01` a `-26` (26), `R4-CLASSROOM-01` a `-12`, `-14` a `-17` e `-19` a `-22` (20) e `R4-STUDENT-01` a `-09` e `-12` a `-31` (29). Cada épico ganhou a seção "Refinamento (R4-REFINE-01, 2026-12-02)": divergências do README, tabela dos filhos, ordem e paralelismo e perguntas para a pessoa que aprova. Os três épicos continuam `rascunho`.
+- **Quebra dos três épicos da onda 1 em 75 cards filhos**, todos no formato do `_TEMPLATE.md`: `R4-CLASSDIARY-01` a `-26` (26), `R4-CLASSROOM-01` a `-12`, `-14` a `-17` e `-19` a `-22` (20) e `R4-STUDENT-01` a `-09` e `-12` a `-31` (29). Cada épico ganhou a seção "Refinamento (R4-REFINE-01, 2026-12-02)": divergências do README, tabela dos filhos, ordem e paralelismo e perguntas para a pessoa que aprova. Os três épicos passaram a `pronto` com a aprovação (2026-12-03).
 - **Premissa do SEDSP depreciado (PR ipti/br.tag#1354, ainda não mesclado).** A primeira quebra tinha cards para sincronização, exclusão na SED, importação e gateway. Depois da instrução de que o SEDSP foi depreciado, esses cards foram apagados (`R4-CLASSROOM-13` e `-18`, `R4-STUDENT-10` e `-11`) ou reescritos, e os demais perderam o que citavam da SED. As linhas e as contagens dos cards de `classroom` e `student` foram conferidas na árvore do branch `refactor/sedsp-deprecado`. **Os IDs não foram renumerados** (buracos em CLASSROOM 13 e 18 e em STUDENT 10 e 11) para não quebrar as referências cruzadas.
 - **Cards novos que o refinamento exigiu:** `R4-STUDENT-31` (contrato: o `frontend/components/mask.test.js` lê o `validations.js` do formulário por `?raw` e deixaria o `npm test` vermelho no card 23; o 31 congela o trecho antes, e o 23 passou a depender dele); `R4-STUDENT-27` (o resto do JS do formulário e o legado); `R4-CLASSDIARY-25` (CSS) e `-26` (limpeza das actions sem chamador).
 - **Ajustes de coerência:** o dono do handler `#new-enrollment-button` ficou no card 26 (antes o 26 o apagava sem dizer onde ele ia), e a linha do `change` de turma e etapa ficou com o 26 (o 25 não a apaga); o `R4-CLASSDIARY-26` passou a depender do 18 (os `write_scope` se cruzavam).
@@ -111,8 +111,8 @@ Confira à mão que os IDs citados em `depends_on` existem como arquivos em `.ag
 - **Ressalvas não aplicadas (para a pessoa decidir):** (a) *(resolvida na revisão do Codex: o CLASSROOM-05 agora depende do R4-API-02)*; (b) `eslint-suppressions.json`, `frontend/types/plugins.d.ts` e `tests/_data/access-baseline.json` são editados por cards de módulos diferentes sem ordem entre si (os cards dizem para fazer merge de `docs/plano-modernizacao` antes do PR); (c) `R4-CLASSDIARY-25` cita `views/entryLock/index.php`, que só existe depois da PR #1220 (o passo é condicional).
 
 ### Para a aprovação humana (critério de aceite do card)
-- **Aprovar a quebra** e registrar aqui quem aprovou e quando: [pendente]. Enquanto isso, nenhum filho pode ser executado: as raízes dependem deste card, que só passa a `concluido` com a aprovação.
-- Os épicos passam a `pronto` quando a quebra for aprovada (o passo 7 do card manda virar `pronto` quando os filhos existem; mantive `rascunho` até a aprovação).
+- **Aprovar a quebra** e registrar aqui quem aprovou e quando: **aprovada pela pessoa responsável pela sessão, em chat, em 2026-12-03** ("Aprovo, abrir PR"), depois da revisão do Guardião e da revisão cruzada do Codex. Com a aprovação, o card entra no PR como `concluido` e os três épicos passam a `pronto`. Os filhos continuam sujeitos às pré-condições abaixo (PR #1354 para `classroom` e `student`).
+- Os épicos ficaram `rascunho` até a aprovação e passaram a `pronto` junto com ela (passo 7 do card).
 - Perguntas abertas: CLASSDIARY 1 a 10 (a 1 decide a PR #1220 e libera os cards 10, 18, 24 e 26), CLASSROOM 1 a 9 e STUDENT 1 a 7, 9, 10 e 12. Nenhuma bloqueia a partida; cada card diz o que fazer sem decisão.
 - **Mesclar o PR #1354 antes de executar os filhos de `classroom` e `student`** (pré-condição registrada nos épicos e nos cards `R4-CLASSROOM-01` e `R4-STUDENT-01`). Se a pessoa preferir executar antes, os escopos e as contagens desses cards precisam ser refeitos para a base atual.
 

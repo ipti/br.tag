@@ -6,7 +6,7 @@ module: classroom
 type: epico
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: rascunho
+status: pronto
 depends_on: [R4-REFINE-01]
 size: G
 risk: medio
@@ -112,7 +112,7 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 ## Refinamento (R4-REFINE-01, 2026-12-02)
 **Pré-condição de entrada (revisão cruzada do Codex, 2026-12-03):** as linhas, as contagens e os escopos dos filhos de `classroom` valem para a árvore **depois** do PR ipti/br.tag#1354 (SEDSP depreciado), que ainda está aberto. A base atual (`docs/plano-modernizacao`) ainda tem as actions de sincronização (20 actions no inventário de hoje, 18 depois do PR). **Nenhum filho de `classroom` começa antes de o #1354 ser mesclado** e de o executor refazer `php scripts/inventory-actions.php --module=classroom` e conferir os números do card; se o #1354 mudar ou for recusado, os cards precisam ser refeitos.
 
-Base: `php scripts/inventory-actions.php --module=classroom` (2026-12-02) e leitura do código da árvore **depois da depreciação do SEDSP** (PR #1354), mais os cards já concluídos. O épico continua `rascunho`; a execução é nos 20 filhos `R4-CLASSROOM-01` a `-12`, `-14` a `-17` e `-19` a `-22` (os números 13 e 18 não foram reaproveitados). O que está na seção "Contexto" acima já está nos números de hoje.
+Base: `php scripts/inventory-actions.php --module=classroom` (2026-12-02) e leitura do código da árvore **depois da depreciação do SEDSP** (PR #1354), mais os cards já concluídos. O épico passou a `pronto` com a aprovação da quebra (2026-12-03); a execução é nos 20 filhos `R4-CLASSROOM-01` a `-12`, `-14` a `-17` e `-19` a `-22` (os números 13 e 18 não foram reaproveitados). O que está na seção "Contexto" acima já está nos números de hoje.
 
 ### 1. Divergências
 **Premissa nova: SEDSP depreciado (PR #1354).** O refinamento original previa cards só para a integração (as sincronizações da turma e dos alunos, um gateway com compensação, a lista de turmas com o botão de sincronizar) e regras de exclusão em torno dela. Tudo isso saiu: dois cards foram **apagados**, três foram **reescritos** (exclusão: card 03 de SEC, o golden master e o service de exclusão) e os demais perderam o que citavam do SEDSP. A exclusão ficou uma regra local e já atômica, então o card do service não muda comportamento e a pergunta que existia sobre "SED dentro ou fora da transação" deixou de existir. A numeração dos pacotes não foi refeita: não há SVC-4 nem JS-1.

@@ -6,7 +6,7 @@ module: student
 type: epico
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: rascunho
+status: pronto
 depends_on: [R4-REFINE-01]
 size: G
 risk: alto
@@ -104,7 +104,7 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
 ## Refinamento (R4-REFINE-01, 2026-12-02)
 **Pré-condição de entrada (revisão cruzada do Codex, 2026-12-03):** as linhas, as contagens e os escopos dos filhos de `student` valem para a árvore **depois** do PR ipti/br.tag#1354 (SEDSP depreciado), que ainda está aberto. A base atual (`docs/plano-modernizacao`) ainda tem as actions de sincronização (34 actions no inventário de hoje, 33 depois do PR). **Nenhum filho de `student` começa antes de o #1354 ser mesclado** e de o executor refazer `php scripts/inventory-actions.php --module=student` e conferir os números do card; se o #1354 mudar ou for recusado, os cards precisam ser refeitos.
 
-Base: `php scripts/inventory-actions.php --module=student`, a catraca (`metrics/baseline/student.json`) e a leitura do código da árvore **depois da depreciação do SEDSP** (PR #1354). O épico continua `rascunho`; a execução é nos 29 filhos `R4-STUDENT-01` a `-09` e `-12` a `-31`. **Os números 10 e 11 não existem** (eram o gateway da SED e o registro dele no `ContainerFactory`, apagados com a depreciação); os IDs não foram renumerados para não quebrar as referências cruzadas. A seção "Contexto" já traz os números de hoje.
+Base: `php scripts/inventory-actions.php --module=student`, a catraca (`metrics/baseline/student.json`) e a leitura do código da árvore **depois da depreciação do SEDSP** (PR #1354). O épico passou a `pronto` com a aprovação da quebra (2026-12-03); a execução é nos 29 filhos `R4-STUDENT-01` a `-09` e `-12` a `-31`. **Os números 10 e 11 não existem** (eram o gateway da SED e o registro dele no `ContainerFactory`, apagados com a depreciação); os IDs não foram renumerados para não quebrar as referências cruzadas. A seção "Contexto" já traz os números de hoje.
 
 ### 1. Divergências
 **Premissa nova: SEDSP depreciado (PR #1354).** O refinamento original previa cards para o gateway da SED, a sincronização, os modais de sincronizar e desincronizar e a exclusão na SED. Tudo isso saiu: dois cards foram **apagados** (10 e 11), sete **reescritos** (02, 13, 14, 15, 17, 19 e 26) e os demais perderam o que citavam do SEDSP. A pergunta 8 (resposta `Unauthorized` da SED) deixou de existir; as outras mantêm o número que os cards já citam.
