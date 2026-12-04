@@ -29,8 +29,8 @@ class ClassroomAccessRepository
             return null;
         }
 
-        $schoolInep = (string) $classroom->getAttribute('school_inep_fk');
-        $year = (int) $classroom->getAttribute('school_year');
+        $schoolInep = ModelValue::string($classroom->getAttribute('school_inep_fk'));
+        $year = ModelValue::int($classroom->getAttribute('school_year'));
 
         $userTeachesInClassroom = $this->userTeachesInClassroom($classroomId, $userId);
 
