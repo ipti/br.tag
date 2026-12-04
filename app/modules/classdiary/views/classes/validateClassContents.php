@@ -38,15 +38,15 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
            summary="Tabela relacionada a informações da escola">
         <tr>
             <th scope="school">Escola:</th>
-            <td colspan="7"><?php echo $school->inep_id . " - " . $school->name ?></td>
+            <td colspan="7"><?php echo CHtml::encode($school->inep_id . " - " . $school->name) ?></td>
         <tr>
         <tr>
             <th scope="uf">Estado:</th>
-            <td colspan="1"><?php echo $school->edcensoUfFk->name . " - " . $school->edcensoUfFk->acronym ?></td>
+            <td colspan="1"><?php echo CHtml::encode($school->edcensoUfFk->name . " - " . $school->edcensoUfFk->acronym) ?></td>
             <th scope="city">Municipio:</th>
-            <td colspan="1"><?php echo $school->edcensoCityFk->name ?></td>
+            <td colspan="1"><?php echo CHtml::encode($school->edcensoCityFk->name) ?></td>
             <th scope="address">Endereço:</th>
-            <td colspan="1"><?php echo $school->address ?></td>
+            <td colspan="1"><?php echo CHtml::encode($school->address) ?></td>
         <tr>
         <tr>
             <th scope="location">Localização:</th>
@@ -107,7 +107,7 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
                             <option value="">Selecione a turma</option>
                             <?php foreach ($classrooms as $classroom) : ?>
                                 <option value="<?= $classroom->id ?>"
-                                        fundamentalmaior="<?= !TagUtils::isStageMinorEducation($classroom->edcenso_stage_vs_modality_fk) ? "1" : "0" ?>"><?= $classroom->name ?></option>
+                                        fundamentalmaior="<?= !TagUtils::isStageMinorEducation($classroom->edcenso_stage_vs_modality_fk) ? "1" : "0" ?>"><?= CHtml::encode($classroom->name) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
