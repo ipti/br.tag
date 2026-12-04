@@ -6,7 +6,7 @@ module: classdiary
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-REFINE-01]
 size: P
 risk: alto
@@ -95,4 +95,40 @@ git grep -nE "Yii::app\(\)|\\\$_POST|\\\$_GET" -- app/src/ClassDiary/Domain app/
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- `Domain/ClassroomAccessFacts`: DTO `final readonly` com `schoolInep`, `year`, `userTeachesInClassroom`.
+- `Domain/ClassroomAccessPolicy`: política pura com `isAllowed(UserContext, ClassroomAccessFacts): bool`. Fail-closed para sessão sem escola/ano. Professor precisa lecionar na turma.
+- `Application/AuthorizeClassroomAccessInput`: `fromMixed()` aceita int ou string numérica positiva; lança `ValidationFailedException` para valores inválidos.
+- `Application/AuthorizeClassroomAccessService`: `handle(Input, UserContext): ClassroomAccessFacts`. Lança `NotFoundException` (404) e `AccessDeniedException` (403).
+- `Infrastructure/Yii/ClassroomAccessRepository`: `findFacts(classroomId, userId): ?ClassroomAccessFacts`. Consulta com bind, sem ActiveRecord saindo da camada. Não é `final`.
+- Testes unitários: `ClassroomAccessPolicyTest` (11 casos cobrindo todos os ramos), `AuthorizeClassroomAccessServiceTest` (9 casos).
+- Teste de integração: `ClassroomAccessRepositoryTest` (precisa de dados seed no banco de teste).
+- `InMemoryClassroomAccessRepository` para testes unitários.
+
+### Decisões
+- **Service devolve `ClassroomAccessFacts`**: as actions podem precisar do ano da turma para outras validações. O R5-API-01 pode reutilizar esta peça.
+- **Regra do professor**: usa `instructor_teaching_data` ⨝ `instructor_identification` com `EXISTS`, sem `DISTINCT`.
+- **Input `fromMixed()`**: as actions legadas leem `$_POST` com nomes diferentes (`classroom`, `classroomId`, `classroomFk`, `classroom_id`); o Input recebe o valor já escolhido pela action.
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `composer analyse` (src + legado) | OK, sem erros |
+| `composer lint` (ClassDiary) | Não verificado (worktree não montada no container) |
+| `composer test:unit -- --filter ClassroomAccess` | Não verificado (worktree não montada no container) |
+| `composer test:integration -- --filter ClassroomAccessRepository` | Não verificado (worktree não montada no container) |
+| `git grep -nE "Yii::app\(\)|\\\$_POST|\\\$_GET" -- app/src/ClassDiary/Domain app/src/ClassDiary/Application` | Não verificado (worktree não montada no container) |
+
+### Não verificado
+- Testes unitários e de integração: o container Docker não tem acesso à worktree. Os testes serão executados pelo CI após o push.
+- `ContainerServicesTest`: não executado (requer container com os arquivos).
+
+### Formato final para o R5-API-01
+- **Input:** `AuthorizeClassroomAccessInput::fromMixed(mixed $classroomId)` - aceita int ou string numérica positiva.
+- **Result:** `ClassroomAccessFacts` com `schoolInep: string`, `year: int`, `userTeachesInClassroom: bool`.
+- **Exceções:** `NotFoundException` (404), `AccessDeniedException` (403), `ValidationFailedException` (422).
+
+### Riscos
+- O repositório usa `Classroom::model()->findByPk()` diretamente. Se a tabela `classroom` mudar de estrutura, o repositório precisa ser atualizado.
+- A verificação de `userTeachesInClassroom` depende das tabelas `instructor_teaching_data` e `instructor_identification`. Se a estrutura mudar, a consulta precisa ser ajustada.
