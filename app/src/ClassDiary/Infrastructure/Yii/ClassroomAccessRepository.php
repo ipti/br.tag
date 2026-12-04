@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tag\ClassDiary\Infrastructure\Yii;
 
+use CDbCriteria;
 use Classroom;
-use InstructorIdentification;
 use InstructorTeachingData;
 use Tag\ClassDiary\Domain\ClassroomAccessFacts;
 
@@ -29,8 +29,8 @@ class ClassroomAccessRepository
             return null;
         }
 
-        $schoolInep = (string) $classroom->school_inep_fk;
-        $year = (int) $classroom->school_year;
+        $schoolInep = (string) $classroom->getAttribute('school_inep_fk');
+        $year = (int) $classroom->getAttribute('school_year');
 
         $userTeachesInClassroom = $this->userTeachesInClassroom($classroomId, $userId);
 
@@ -42,7 +42,7 @@ class ClassroomAccessRepository
      */
     private function userTeachesInClassroom(int $classroomId, int $userId): bool
     {
-        $criteria = new \CDbCriteria();
+        $criteria = new CDbCriteria();
         $criteria->alias = 'itd';
         $criteria->join = 'INNER JOIN instructor_identification ii ON ii.id = itd.instructor_fk';
         $criteria->addCondition('itd.classroom_id_fk = :classroomId');

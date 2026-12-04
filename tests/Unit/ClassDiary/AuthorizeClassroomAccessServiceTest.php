@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\ClassDiary;
+namespace Tag\Tests\Unit\ClassDiary;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -14,7 +14,7 @@ use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\AccessDeniedException;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
-use Tests\Unit\ClassDiary\Support\InMemoryClassroomAccessRepository;
+use Tag\Tests\Unit\ClassDiary\Support\InMemoryClassroomAccessRepository;
 
 #[CoversClass(AuthorizeClassroomAccessService::class)]
 #[CoversClass(AuthorizeClassroomAccessInput::class)]

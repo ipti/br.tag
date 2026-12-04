@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Integration\ClassDiary\Infrastructure;
+namespace Tag\Tests\Integration\ClassDiary\Infrastructure;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

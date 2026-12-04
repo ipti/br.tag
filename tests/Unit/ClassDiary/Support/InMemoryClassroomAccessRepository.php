@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\ClassDiary\Support;
+namespace Tag\Tests\Unit\ClassDiary\Support;
 
 use Tag\ClassDiary\Domain\ClassroomAccessFacts;
 use Tag\ClassDiary\Infrastructure\Yii\ClassroomAccessRepository;
