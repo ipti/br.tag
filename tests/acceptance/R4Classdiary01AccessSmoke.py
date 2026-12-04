@@ -14,6 +14,7 @@ Variavel opcional: TAG_HOST_HEADER (padrao localhost; o tenant sai do host).
 """
 import http.cookiejar
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -59,15 +60,36 @@ def request(opener, path, data=None):
     body = urllib.parse.urlencode(data).encode() if data is not None else None
     try:
         response = opener.open(urllib.request.Request(BASE + path, data=body, headers={"Host": HOST}), timeout=120)
-        return response.status, response.headers.get("Location", "")
+        content = response.read().decode("utf-8", errors="replace")
+        return response.status, response.headers.get("Location", ""), content
     except urllib.error.HTTPError as error:
-        return error.code, error.headers.get("Location", "")
+        content = error.read().decode("utf-8", errors="replace")
+        return error.code, error.headers.get("Location", ""), content
+
+
+def extract_csrf_token(html):
+    """Extrai o token CSRF do HTML da pagina de login."""
+    match = re.search(r'name="YII_CSRF_TOKEN"\s+value="([^"]*)"', html)
+    if match:
+        return match.group(1)
+    match = re.search(r'value="([^"]*)"\s+name="YII_CSRF_TOKEN"', html)
+    if match:
+        return match.group(1)
+    return None
 
 
 def login(username):
     opener = session()
-    request(opener, "/?r=site/login")
-    status, _ = request(opener, "/?r=site/login", {"LoginForm[username]": username, "LoginForm[password]": PASSWORD, "LoginForm[year]": str(date.today().year)})
+    status, _, content = request(opener, "/?r=site/login")
+    csrf_token = extract_csrf_token(content)
+    post_data = {
+        "LoginForm[username]": username,
+        "LoginForm[password]": PASSWORD,
+        "LoginForm[year]": str(date.today().year),
+    }
+    if csrf_token:
+        post_data["YII_CSRF_TOKEN"] = csrf_token
+    status, _, _ = request(opener, "/?r=site/login", post_data)
     return opener if status == 302 else None
 
 
@@ -82,7 +104,7 @@ def check(label, ok, detail):
 
 # Visitante: todas as actions devem redirecionar para login
 for action in ACTIONS:
-    status, location = request(session(), "/?r=classdiary/classFaults/" + action)
+    status, location, _ = request(session(), "/?r=classdiary/classFaults/" + action)
     check("visitante %s -> login" % action, status == 302 and "login" in location.lower(), "%s %s" % (status, location[:50]))
 
 # Perfis autenticados
@@ -96,12 +118,12 @@ for username, rank in ROLES:
             # Perfil tem permissao
             if action not in SAFE_WHEN_ALLOWED:
                 continue  # Nao executa actions com efeito
-            status, _ = request(opener, "/?r=classdiary/classFaults/" + action)
+            status, _, _ = request(opener, "/?r=classdiary/classFaults/" + action)
             # view e update com id=1 podem dar 404 se o registro nao existir, mas nao devem dar 302 nem 403
             check("%s %s passa da guarda" % (username, action), status not in (302, 403), "status %s" % status)
         else:
             # Perfil nao tem permissao
-            status, _ = request(opener, "/?r=classdiary/classFaults/" + action)
+            status, _, _ = request(opener, "/?r=classdiary/classFaults/" + action)
             check("%s %s nega (admin/superuser)" % (username, action), status == 403, "status %s" % status)
 
 print("\n%s: %d falha(s)" % ("REPROVADO" if failures else "APROVADO", failures))
