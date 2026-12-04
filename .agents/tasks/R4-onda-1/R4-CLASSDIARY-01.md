@@ -6,7 +6,7 @@ module: classdiary
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-REFINE-01]
 size: P
 risk: alto
@@ -86,4 +86,32 @@ curl -i "http://localhost/?r=classdiary/classFaults/index"      # visitante: 302
 Pré-requisito: usuários `teste_*` semeados (`docs/seed_usuarios_teste.md`). Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- `accessRules()` do `ClassFaultsController` substituído: uma única regra `allow` com `'users' => ['@']` e `'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN])'`, mais o `deny` final. Visitante redireciona ao login; instrutor e gerente recebem 403; admin e superuser passam.
+- `tests/_data/access-baseline.json`: removidas as rotas `classdiary/classfaults/index` e `classdiary/classfaults/view`.
+- `tests/acceptance/R4Classdiary01AccessSmoke.py`: smoke HTTP que testa visitante, `teste_instructor`, `teste_manager`, `teste_admin` e `teste_superuser` contra as seis rotas.
+
+### Decisões
+- Nenhuma rota do controller é pública; `app/config/public-routes/classdiary.php` não criado (conforme card).
+- Views não precisaram de correção: `_form.php` usa `CActiveForm` (CSRF automático), `view.php` usa `CDetailView` (escapa), `_view.php` usa `CHtml::encode`, `admin.php` usa `CGridView` (escapa).
+
+### Atribuição em massa do model (registrado conforme card)
+`ClassFaults::rules()` permite atribuição em massa apenas para `schedule_fk` e `student_fk` (ambos `required` e `numerical, integerOnly`). O campo `justification` tem regra `length, max => 200` mas **não está marcado `safe`**, portanto **não é atribuído** por `$model->attributes = $_POST['ClassFaults']`. Na prática, o formulário envia os três campos, mas apenas `schedule_fk` e `student_fk` são gravados via atribuição em massa; `justification` seria ignorada. Como o controller não tem uso real no produto, isso não é um bug ativo, mas é um defeito latente a ser tratado na remoção do CRUD (R4-CLASSDIARY-26).
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `composer lint` (ClassFaultsController.php) | OK |
+| `composer analyse` (src + legado) | OK, sem erros |
+| `composer test:integration -- --filter AccessPolicyCoverage` | OK (6 tests, 12 assertions) |
+| `git grep -n "classfaults" -- tests/_data/access-baseline.json` | Sem resultados (confirmado) |
+| Smoke HTTP (`R4Classdiary01AccessSmoke.py`) | Não executado: requer ambiente com `seedtestusers` (URL e credenciais não fornecidos) |
+| `scripts/check-task-scope` | Branch `worktree-R4-CLASSDIARY-01` não segue padrão `task/<ID>`; verificação manual confirmou escopo correto |
+
+### Não verificado
+- Smoke HTTP por navegador: requer URL base, credenciais dos usuários `teste_*` e aprovação prévia (`.agents/rules/e2e-testing.md`).
+
+### Pendências e riscos
+- O CRUD do `ClassFaults` continua existindo (sem uso). A remoção fica para o R4-CLASSDIARY-26, com aprovação humana (pergunta 4 do épico).
+- O campo `justification` não é gravado via atribuição em massa (defeito latente). **Issue aberta:** https://github.com/ipti/br.tag/issues/1356

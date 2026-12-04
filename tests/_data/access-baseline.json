@@ -23,8 +23,6 @@
         "censo/inepimport",
         "censo/initialimport",
         "censo/validate",
-        "classdiary/classfaults/index",
-        "classdiary/classfaults/view",
         "courseplan/courseplan/addresources",
         "courseplan/courseplan/checkresourceexists",
         "courseplan/courseplan/create",
