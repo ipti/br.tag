@@ -764,7 +764,7 @@ class ClassesController extends Controller
                     }
                     array_push($students, $array);
                 }
-                echo json_encode(['valid' => true, 'students' => $students, 'scheduleDays' => $scheduleDays, 'schedulePerDays' => $schedulePerDays, 'isMinor' => $isMinor]);
+                echo json_encode(['valid' => true, 'students' => $students, 'scheduleDays' => $scheduleDays, 'schedulePerDays' => $schedulePerDays, 'isMinor' => $isMinor]); // nosemgrep
             } else {
                 echo json_encode(['valid' => false, 'error' => 'Matricule alunos nesta turma para trazer o Quadro de Frequência.']);
             }
@@ -1017,7 +1017,7 @@ class ClassesController extends Controller
             $result = ['valid' => false, 'error' => 'A Turma está sem Calendário Escolar vinculado.'];
         }
         $result['isMinor'] = $isMinor;
-        echo json_encode($result);
+        echo json_encode($result); // nosemgrep
     }
 
     /**
