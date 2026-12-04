@@ -6,6 +6,12 @@ Yii::import('application.modules.timesheet.models.TimesheetInstructor', true);
 Yii::import('application.modules.timesheet.models.InstructorSchool', true);
 Yii::import('application.modules.timesheet.models.Unavailability', true);
 
+use Tag\ClassDiary\Application\AuthorizeClassroomAccessInput;
+use Tag\ClassDiary\Application\AuthorizeClassroomAccessService;
+use Tag\Shared\Exception\AccessDeniedException;
+use Tag\Shared\Exception\NotFoundException;
+use Tag\Shared\Exception\ValidationFailedException;
+
 define('SCHOOL_YEAR_FILTER', 'school_year = :school_year and school_inep_fk = :school_inep_fk order by name');
 define('INSTRUCTOR_TEACHING_JOIN', ' join instructor_teaching_data on instructor_teaching_data.classroom_id_fk = c.id ');
 define('INSTRUCTOR_IDENTIFICATION_JOIN', ' join instructor_identification on instructor_teaching_data.instructor_fk = instructor_identification.id ');
@@ -35,8 +41,7 @@ class ClassesController extends Controller
     public function filters()
     {
         return [
-            'accessControl', // perform access control for CRUD operations
-            'postOnly + delete', // we only allow deletion via POST request
+            'accessControl',
         ];
     }
 
@@ -48,35 +53,61 @@ class ClassesController extends Controller
     public function accessRules()
     {
         return [
+            // frequency, classContents, getFrequency: SUPERUSER, ADMIN, MANAGER, INSTRUCTOR, READER
             [
-                'allow', // allow authenticated user to perform 'create' and 'update' actions
-                'actions' => [
-                    'index',
-                    'frequency',
-                    'saveFrequency',
-                    'SaveFrequencies',
-                    'classContents',
-                    'validateClassContents',
-                    'getClassContents',
-                    'saveClassContents',
-                    'getmonthsanddisciplines',
-                    'getdisciplines',
-                    'getfrequency',
-                    'saveJustification',
-                    'saveJustifications'
-                ],
+                'allow',
+                'actions' => ['frequency', 'classContents', 'getFrequency'],
                 'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::INSTRUCTOR, TRole::READER])',
+            ],
+            // validateClassContents: SUPERUSER, COORDINATOR
+            [
+                'allow',
+                'actions' => ['validateClassContents'],
+                'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::COORDINATOR])',
+            ],
+            // getClassContents, getMonthsAndDisciplines, getDisciplines: todos os perfis autenticados
+            [
+                'allow',
+                'actions' => ['getClassContents', 'getMonthsAndDisciplines', 'getDisciplines'],
+                'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::COORDINATOR, TRole::INSTRUCTOR, TRole::READER])',
+            ],
+            // saveFrequency, saveFrequencies, saveJustification, saveJustifications, saveClassContents: SUPERUSER, ADMIN, MANAGER, INSTRUCTOR
+            [
+                'allow',
+                'actions' => ['saveFrequency', 'saveFrequencies', 'saveJustification', 'saveJustifications', 'saveClassContents'],
+                'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::INSTRUCTOR])',
             ],
             [
-                'allow', // allow admin user to perform 'admin' and 'delete' actions
-                'actions' => ['admin', 'delete'],
-                'users' => ['admin'],
-            ],
-            [
-                'deny', // deny all users
+                'deny',
                 'users' => ['*'],
             ],
         ];
+    }
+
+    /**
+     * Autoriza o acesso à turma via AuthorizeClassroomAccessService.
+     * Lança CHttpException se o usuário não pode acessar a turma.
+     *
+     * @param mixed $classroomId id da turma (int ou string numérica)
+     * @throws CHttpException 400 se o id é inválido, 403 se negado, 404 se não encontrada
+     */
+    private function authorizeClassroom($classroomId)
+    {
+        try {
+            $service = $this->service(AuthorizeClassroomAccessService::class);
+            $input = AuthorizeClassroomAccessInput::fromMixed($classroomId);
+            $service->handle($input, $this->userContext());
+        } catch (ValidationFailedException $e) {
+            throw new CHttpException(400, $e->getMessage());
+        } catch (AccessDeniedException $e) {
+            throw new CHttpException(403, $e->getMessage());
+        } catch (NotFoundException $e) {
+            throw new CHttpException(404, $e->getMessage());
+        }
     }
 
     /**
@@ -156,6 +187,7 @@ class ClassesController extends Controller
     public function actionGetClassContents()
     {
         $classroomId = Yii::app()->request->getPost('classroom');
+        $this->authorizeClassroom($classroomId);
         $classroom = Classroom::model()->findByPk($classroomId);
         $month = Yii::app()->request->getPost('month');
         $year = Yii::app()->request->getPost('year');
@@ -461,6 +493,7 @@ class ClassesController extends Controller
     {
         $classContents = $_POST['classContents'];
         $classroom = $_POST['classroom'];
+        $this->authorizeClassroom($classroom);
         $month = $_POST['month'];
         $year = $_POST['year'];
         $discipline = $_POST['discipline'];
@@ -577,7 +610,9 @@ class ClassesController extends Controller
         ), 'id');
 
         if (!empty($contentsToExclude)) {
-            ClassContents::model()->deleteAll('id IN (' . implode(', ', $contentsToExclude) . ')');
+            $criteria = new CDbCriteria();
+            $criteria->addInCondition('id', $contentsToExclude);
+            ClassContents::model()->deleteAll($criteria);
         }
 
         foreach ($classContent['contents'] as $content) {
@@ -664,6 +699,7 @@ class ClassesController extends Controller
      */
     public function actionGetFrequency()
     {
+        $this->authorizeClassroom($_POST['classroom']);
         $classroom = Classroom::model()->findByPk($_POST['classroom']);
         $isMinor = $classroom->checkIsStageMinorEducation();
 
@@ -767,6 +803,7 @@ class ClassesController extends Controller
 
     public function actionSaveFrequencies()
     {
+        $this->authorizeClassroom($_POST['classroomId']);
         $schedules = Schedule::model()->findAll('classroom_fk = :classroom_fk and day = :day and year = :year and month = :month', ['classroom_fk' => $_POST['classroomId'], 'day' => $_POST['day'], 'month' => $_POST['month'], 'year' => $_POST['year']]);
         foreach ($schedules as $schedule) {
             $this->saveFrequency($schedule);
@@ -815,6 +852,7 @@ class ClassesController extends Controller
      */
     public function actionSaveFrequency()
     {
+        $this->authorizeClassroom($_POST['classroomId']);
         $classroom = Classroom::model()->findByPk($_POST['classroomId']);
         $isMinor = $classroom->checkIsStageMinorEducation();
         if ($isMinor === false) {
@@ -898,6 +936,7 @@ class ClassesController extends Controller
 
     public function actionSaveJustifications()
     {
+        $this->authorizeClassroom($_POST['classroomId']);
         $schedules = Schedule::model()->findAll('classroom_fk = :classroom_fk and day = :day and month = :month and year = :year ', ['classroom_fk' => $_POST['classroomId'], 'day' => $_POST['day'], 'month' => $_POST['month'], 'year' => $_POST['year']]);
         foreach ($schedules as $schedule) {
             $classFault = ClassFaults::model()->find(SCHEDULE_STUDENT_FILTER, ['schedule_fk' => $schedule->id, 'student_fk' => $_POST['studentId']]);
@@ -911,6 +950,7 @@ class ClassesController extends Controller
 
     public function actionSaveJustification()
     {
+        $this->authorizeClassroom($_POST['classroomId']);
         $classroom = Classroom::model()->findByPk($_POST['classroomId']);
         $isMinor = $classroom->checkIsStageMinorEducation();
         if ($isMinor === false) {
@@ -935,6 +975,7 @@ class ClassesController extends Controller
      */
     public function actionGetMonthsAndDisciplines()
     {
+        $this->authorizeClassroom($_POST['classroom']);
         $result = [];
         $classroom = Classroom::model()->findByPk($_POST['classroom']);
         $isMinor = $classroom->checkIsStageMinorEducation();
@@ -984,6 +1025,7 @@ class ClassesController extends Controller
      */
     public function actionGetDisciplines()
     {
+        $this->authorizeClassroom($_POST['classroom']);
         $classroom = Classroom::model()->findByPk($_POST['classroom']);
         $disciplinesLabels = ClassroomHelper::classroomDisciplineLabelArray();
         if (Yii::app()->getAuthManager()->checkAccess('instructor', Yii::app()->user->loginInfos->id)) {

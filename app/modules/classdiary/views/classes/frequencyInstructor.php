@@ -55,7 +55,7 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
                                         fundamentalMaior="<?= (int)(!TagUtils::isStageMinorEducation(
                             $classroom->edcenso_stage_vs_modality_fk
                         )) . '' ?>">
-                                    <?= $classroom->name ?>
+                                    <?= CHtml::encode($classroom->name) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
