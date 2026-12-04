@@ -27,19 +27,12 @@ class ClassFaultsController extends Controller
     public function accessRules()
     {
         return [
-            ['allow',  // allow all users to perform 'index' and 'view' actions
-                'actions' => ['index', 'view'],
-                'users' => ['*'],
-            ],
-            ['allow', // allow authenticated user to perform 'create' and 'update' actions
-                'actions' => ['create', 'update'],
+            ['allow',
+                'actions' => ['index', 'view', 'create', 'update', 'admin', 'delete'],
                 'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN])',
             ],
-            ['allow', // allow admin user to perform 'admin' and 'delete' actions
-                'actions' => ['admin', 'delete'],
-                'users' => ['admin'],
-            ],
-            ['deny',  // deny all users
+            ['deny',
                 'users' => ['*'],
             ],
         ];
