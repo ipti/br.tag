@@ -25,35 +25,31 @@ HOST = os.environ.get("TAG_HOST_HEADER", "localhost")
 if not BASE or not PASSWORD:
     sys.exit("Defina TAG_BASE_URL e TAG_TEST_PASSWORD.")
 
-# Matriz de acesso (action -> nivel minimo: 0=nobody, 1=instructor/reader, 2=coordinator/manager, 3=admin, 4=superuser)
+# Matriz de acesso: action -> set de roles permitidos
 # frequency, classContents, getFrequency: SUPERUSER, ADMIN, MANAGER, INSTRUCTOR, READER
 # validateClassContents: SUPERUSER, COORDINATOR
-# getClassContents, getMonthsAndDisciplines, getDisciplines: todos
+# getClassContents, getMonthsAndDisciplines, getDisciplines: todos os perfis autenticados
 # saveFrequency, saveFrequencies, saveJustification, saveJustifications, saveClassContents: SUPERUSER, ADMIN, MANAGER, INSTRUCTOR
-LEVEL = {"instructor": 1, "reader": 1, "coordinator": 2, "manager": 2, "admin": 3, "superuser": 4}
-
-# Actions de leitura (GET) - todas as paginas e GETs de dados
-READ_ACTIONS = {
-    "classContents": 1,       # instructor+
-    "frequency": 1,           # instructor+
-    "validateClassContents": 2,  # coordinator+
+PAGE_ACTIONS = {
+    "classContents": {"superuser", "admin", "manager", "instructor", "reader"},
+    "frequency": {"superuser", "admin", "manager", "instructor", "reader"},
+    "validateClassContents": {"superuser", "coordinator"},
 }
 
-# Actions GET de dados (leitura via POST mas sem efeito)
 DATA_ACTIONS = {
-    "getClassContents": 1,
-    "getMonthsAndDisciplines": 1,
-    "getDisciplines": 1,
-    "getFrequency": 1,
+    "getClassContents": {"superuser", "admin", "manager", "coordinator", "instructor", "reader"},
+    "getMonthsAndDisciplines": {"superuser", "admin", "manager", "coordinator", "instructor", "reader"},
+    "getDisciplines": {"superuser", "admin", "manager", "coordinator", "instructor", "reader"},
+    "getFrequency": {"superuser", "admin", "manager", "instructor", "reader"},
 }
 
 ROLES = [
-    ("teste_instructor", 1),
-    ("teste_reader", 1),
-    ("teste_coordinator", 2),
-    ("teste_manager", 2),
-    ("teste_admin", 3),
-    ("teste_superuser", 4),
+    ("teste_instructor", "instructor"),
+    ("teste_reader", "reader"),
+    ("teste_coordinator", "coordinator"),
+    ("teste_manager", "manager"),
+    ("teste_admin", "admin"),
+    ("teste_superuser", "superuser"),
 ]
 
 
@@ -112,22 +108,43 @@ def check(label, ok, detail):
 
 
 # Visitante: todas as actions devem redirecionar para login
-for action in list(READ_ACTIONS.keys()) + list(DATA_ACTIONS.keys()):
+for action in list(PAGE_ACTIONS.keys()) + list(DATA_ACTIONS.keys()):
     status, location, _ = request(session(), "/?r=classdiary/classes/" + action)
     check("visitante %s -> login" % action, status == 302 and "login" in location.lower(), "%s %s" % (status, location[:50]))
 
 # Perfis autenticados - actions de pagina (GET)
-for username, rank in ROLES:
+for username, role in ROLES:
     opener = login(username)
     if opener is None:
         check("login de %s" % username, False, "falhou (rode seedtestusers?)")
         continue
-    for action, min_level in READ_ACTIONS.items():
-        if rank >= min_level:
+    for action, allowed_roles in PAGE_ACTIONS.items():
+        if role in allowed_roles:
             status, _, _ = request(opener, "/?r=classdiary/classes/" + action)
             check("%s %s passa da guarda" % (username, action), status not in (302, 403), "status %s" % status)
         else:
             status, _, _ = request(opener, "/?r=classdiary/classes/" + action)
+            check("%s %s nega" % (username, action), status == 403, "status %s" % status)
+
+# Perfis autenticados - actions de dados (POST com CSRF)
+for username, role in ROLES:
+    opener = login(username)
+    if opener is None:
+        continue
+    for action, allowed_roles in DATA_ACTIONS.items():
+        # POST com dados minimos (classroom=1, month=1, year=2026)
+        post_data = {"classroom": "1", "month": "1", "year": "2026"}
+        # Obter CSRF token da pagina de login (reutiliza sessao)
+        status, _, content = request(opener, "/?r=classdiary/classes/classContents")
+        csrf_token = extract_csrf_token(content)
+        if csrf_token:
+            post_data["YII_CSRF_TOKEN"] = csrf_token
+        if role in allowed_roles:
+            status, _, _ = request(opener, "/?r=classdiary/classes/" + action, post_data)
+            # Pode ser 200, 404 (turma nao existe), mas nao 302 ou 403
+            check("%s %s passa da guarda" % (username, action), status not in (302, 403), "status %s" % status)
+        else:
+            status, _, _ = request(opener, "/?r=classdiary/classes/" + action, post_data)
             check("%s %s nega" % (username, action), status == 403, "status %s" % status)
 
 print("\n%s: %d falha(s)" % ("REPROVADO" if failures else "APROVADO", failures))
