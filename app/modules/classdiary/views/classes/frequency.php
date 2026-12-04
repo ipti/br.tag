@@ -32,15 +32,15 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
     <table class="table table-bordered table-striped visible-print">
         <tr>
             <th>Escola:</th>
-            <td colspan="7"><?php echo $school->inep_id . ' - ' . $school->name ?></td>
+            <td colspan="7"><?php echo CHtml::encode($school->inep_id . ' - ' . $school->name) ?></td>
         <tr>
         <tr>
             <th>Estado:</th>
-            <td colspan="2"><?php echo $school->edcensoUfFk->name . ' - ' . $school->edcensoUfFk->acronym ?></td>
+            <td colspan="2"><?php echo CHtml::encode($school->edcensoUfFk->name . ' - ' . $school->edcensoUfFk->acronym) ?></td>
             <th>Municipio:</th>
-            <td colspan="2"><?php echo $school->edcensoCityFk->name ?></td>
+            <td colspan="2"><?php echo CHtml::encode($school->edcensoCityFk->name) ?></td>
             <th>Endereço:</th>
-            <td colspan="2"><?php echo $school->address ?></td>
+            <td colspan="2"><?php echo CHtml::encode($school->address) ?></td>
         <tr>
         <tr>
             <th>Localização:</th>
@@ -80,7 +80,7 @@ echo($ad == 1 ? 'FEDERAL' : ($ad == 2 ? 'ESTADUAL' : ($ad == 3 ? 'MUNICIPAL' :
                                         fundamentalMaior="<?= (int)(!TagUtils::isStageMinorEducation(
                             $classroom->edcenso_stage_vs_modality_fk
                         )) . '' ?>">
-                                    <?= $classroom->name ?>
+                                    <?= CHtml::encode($classroom->name) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
