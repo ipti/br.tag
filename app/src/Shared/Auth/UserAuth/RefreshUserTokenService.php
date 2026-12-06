@@ -59,6 +59,8 @@ final class RefreshUserTokenService
         }
 
         if ($record->school !== null && !$user->allowsSchool($record->school)) {
+            $this->refreshTokens->revokeFamily($record->familyId);
+
             throw new AccessDeniedException('Escola da sessão não é mais permitida para este usuário.', 403);
         }
 

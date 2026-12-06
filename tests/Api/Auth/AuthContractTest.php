@@ -27,6 +27,7 @@ use function base64_encode;
 use function dirname;
 use function gmdate;
 use function hash;
+use function intdiv;
 use function json_decode;
 use function md5;
 use function password_hash;
@@ -34,6 +35,7 @@ use function password_verify;
 use function preg_match;
 use function sprintf;
 use function str_starts_with;
+use function time;
 
 use const JSON_THROW_ON_ERROR;
 use const PASSWORD_BCRYPT;
@@ -327,9 +329,16 @@ final class AuthContractTest extends TestCase
         $ip = self::nextTestIp();
         $year = (int) gmdate('Y');
         $limited = null;
+        $windowBefore = intdiv(time(), 60);
         $attemptsInWindow = 0;
 
         for ($i = 1; $i <= 24; $i++) {
+            $nowWindow = intdiv(time(), 60);
+            if ($nowWindow !== $windowBefore) {
+                $windowBefore = $nowWindow;
+                $attemptsInWindow = 0;
+            }
+
             $response = $this->post('/api/v1/auth/login', 'login', ['username' => 'r4_api_rate', 'password' => 'x', 'year' => $year], null, $ip);
             ++$attemptsInWindow;
             if ($response->getStatusCode() === 429) {

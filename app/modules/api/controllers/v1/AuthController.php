@@ -33,7 +33,7 @@ use function trim;
 /**
  * Endpoints de autenticação de pessoa da API v1 (`/api/v1/auth/{login,refresh,logout,context}`).
  *
- * Controller magro: lê o JSON, monta o `Input` e delega aos casos de uso de `app/src/Shared/Auth/Application/`.
+ * Controller magro: lê o JSON, monta o `Input` e delega aos casos de uso de `app/src/Shared/Auth/UserAuth/`.
  * `login` e `refresh` são públicos (credenciais no corpo); `logout` e `context` exigem Bearer de pessoa com o
  * escopo `app:user`. Respostas que carregam tokens saem com `Cache-Control: no-store`.
  */
@@ -46,11 +46,19 @@ final class AuthController extends ApiController
 
     private const array AUTHENTICATED_ACTIONS = ['logout', 'context'];
 
+    private ?ApiResponse $localResponse = null;
+
+    public function pendingApiResponse(): ?ApiResponse
+    {
+        return $this->localResponse ?? parent::pendingApiResponse();
+    }
+
     /**
      * @param CAction $action
      */
     protected function beforeAction($action): bool
     {
+        $this->localResponse = null;
         $this->requireAuth = in_array($action->getId(), self::AUTHENTICATED_ACTIONS, true);
 
         return parent::beforeAction($action);
@@ -98,9 +106,7 @@ final class AuthController extends ApiController
 
         (new UserAuthServiceFactory())->logout()->handle(new LogoutSessionInput($claims->sessionId), $this->actor($claims));
 
-        $this->storePending(ApiResponse::noContent(self::NO_STORE_HEADERS));
-
-        return ApiResponse::noContent(self::NO_STORE_HEADERS);
+        return $this->renderNoContent(self::NO_STORE_HEADERS);
     }
 
     public function actionContext(): ApiResponse
@@ -174,12 +180,20 @@ final class AuthController extends ApiController
         );
     }
 
-    private function storePending(ApiResponse $response): void
+    /**
+     * @param array<string, string> $headers
+     */
+    private function renderNoContent(array $headers = []): ApiResponse
     {
+        $response = ApiResponse::noContent($headers);
+        $this->localResponse = $response;
+
         $app = Yii::app();
         if ($app instanceof ApiWebApplication) {
             $app->setApiResponse($response);
         }
+
+        return $response;
     }
 
     private function clientIp(): string

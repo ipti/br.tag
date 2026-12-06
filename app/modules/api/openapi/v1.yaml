@@ -274,6 +274,21 @@ paths:
       responses:
         '204':
           description: Familia de refresh tokens da sessao revogada com sucesso.
+          headers:
+            Cache-Control:
+              description: Impede cache da resposta de logout.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+            Pragma:
+              description: Compatibilidade HTTP/1.0 para impedir cache.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-cache
         '401':
           $ref: '#/components/responses/ProblemUnauthorized'
         '403':

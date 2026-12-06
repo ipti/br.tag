@@ -111,7 +111,7 @@ Confira no banco de teste que o usuário com hash MD5 passou a ter bcrypt. Teste
 - **Login web (`app/components/UserIdentity.php`):** `authenticate()` delega integralmente ao `PasswordAuthenticator`, preservando `isMd5()`, `errorCode` e os mesmos estados de sessão (`hardfoot`, `version`, `loginInfos`, `usersSchools`, `school`).
 - **Controller e rotas (`app/modules/api/controllers/v1/AuthController.php`, `app/config/api.php`, `tests/Integration/Api/ApiConfigTest.php`):** controller magro estendendo `ApiController` (`login` e `refresh` públicos; `logout` e `context` autenticados com `requireScope('app:user')` e rejeição 403 para tokens M2M), regras explícitas `POST` + `405` para os 4 endpoints em `app/config/api.php` e asserções correspondentes em `ApiConfigTest.php`.
 - **Testes:**
-  - Unitários (`tests/Unit/Shared/Auth/`): `PasswordAuthenticatorTest` (usuário inexistente, vazio, inativo sem upgrade MD5, senha errada bcrypt/MD5, bcrypt válido, upgrade MD5 ativo, perfis restritos e os 5 papéis irrestritos, usuário sem escola, `resolveActiveUser`), `UserAuthInputsTest` (`AcademicYearPolicy` out/nov e validação por campo) e `RefreshTokenServiceTest` (`revokeSession` e `updateSessionContext`).
+  - Unitários (`tests/Unit/Shared/Auth/`): `PasswordAuthenticatorTest` (usuário inexistente, vazio, inativo sem upgrade MD5, senha errada bcrypt/MD5, bcrypt válido, upgrade MD5 ativo, perfis restritos e os 5 papéis irrestritos, usuário sem escola, `resolveActiveUser`), `UserAuthInputsTest` (`AcademicYearPolicy` out/nov e validação por campo), `UserAuthServicesTest` (`LoginWithPasswordService`, `RefreshUserTokenService` incluindo revogação da família no 403 por escola removida e 429, `LogoutSessionService` e `SwitchUserContextService`) e `RefreshTokenServiceTest` (`revokeSession` e `updateSessionContext`).
   - Integração (`tests/Integration/Shared/Auth/UserIdentityPasswordTest.php`): upgrade MD5 → bcrypt no MySQL de teste em transação desfeita, garantia de não-upgrade para inativo, herança RBAC (`auth_item_child`) e estados de sessão do `UserIdentity`.
   - Contrato OpenAPI PSR-7 (`tests/Api/Auth/AuthContractTest.php`): ciclo completo login → `/ping` → `/auth/context` (escola válida, 403 escola inválida, 422 ano/campos) → `/auth/refresh` (rotação preservando contexto atualizado) → reuso de refresh revogando toda a família (401) → `/auth/logout` (204 idempotente revogando refresh), upgrade MD5 no login, erros 401 indistinguíveis, 400/415/422, 429 com `Retry-After` e 403 para token M2M / 405 para `GET`.
 
@@ -129,7 +129,7 @@ Confira no banco de teste que o usuário com hash MD5 passou a ter bcrypt. Teste
 - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` nos arquivos alterados) → 0 diffs.
 - `phpstan/run-src.sh` (`max`, baseline zero) → `[OK] No errors`.
 - `phpstan.legacy.neon` (`AuthController.php`, `UserIdentity.php`, `app/config/api.php`) → `[OK] No errors`.
-- `phpunit --testsuite Unit --filter Auth` → **51 tests, 310 assertions OK** (e suíte `Unit` completa: 513 tests, 0 falhas).
+- `phpunit --testsuite Unit --filter Auth` → **55 tests, 346 assertions OK** (e suíte `Unit` completa: 517 tests, 0 falhas).
 - `phpunit -c tests/Api/phpunit.xml` (OAuth + Foods + Auth) → **14 tests, 612 assertions OK**.
 - `phpunit --testsuite Integration --filter "ContainerServicesTest|UserIdentity|ApiConfigTest|ApiAuth"` → **15 tests, 184 assertions OK**.
 
