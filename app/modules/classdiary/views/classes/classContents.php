@@ -51,22 +51,22 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
         <tr>
         <tr>
             <th scope="location">Localização:</th>
-            <td colspan="1"><?php echo $school->location == 1 ? "URBANA" : "RURAL" ?></td>
+            <td colspan="1"><?php echo $school->location == 1 ? 'URBANA' : 'RURAL' ?></td>
             <th scope="Administrative Dependence">Dependência Administrativa:</th>
             <td colspan="3"><?php
                 $ad = $school->administrative_dependence;
                 switch ($ad) {
                     case 1:
-                        echo "FEDERAL";
+                        echo 'FEDERAL';
                         break;
                     case 2:
-                        echo "ESTADUAL";
+                        echo 'ESTADUAL';
                         break;
                     case 3:
-                        echo "MUNICIPAL";
+                        echo 'MUNICIPAL';
                         break;
                     default:
-                        echo "PRIVADA";
+                        echo 'PRIVADA';
                         break;
                 }
                 ?></td>
