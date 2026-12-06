@@ -9,6 +9,8 @@ $cs->registerScriptFile($baseUrl . '/js/reports/AtaSchoolPerformance/_initializa
 
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Reports'));
 $stage = EdcensoStageVsModality::model()->findByPk($classroom->edcenso_stage_vs_modality_fk)->name;
+// Nome do Educacenso vem como "Ensino Fundamental de 9 anos - 1º Ano": a série é o trecho depois do último " - "
+$serie = trim(strpos($stage, ' - ') !== false ? substr($stage, strrpos($stage, ' - ') + 3) : $stage);
 
     function valorPorExtenso( $valor = 0){
         $old = $valor;
@@ -206,7 +208,7 @@ $turno = match ($turnoSelect) {
         <br>
         <br>
         <p style="text-align: justify;"><?php echo $actualDay?> do mês de <b><?php echo Yii::t('default', $actualMounth) ?></b> do ano de <b><?php echo $actualYear?></b>.
-            Realizou-se o processo de apuração do rendimento escolar dos alunos da série de <b><?php echo $report["serie"]?></b>, turma <b><?php echo $classroom->name?></b>,
+            Realizou-se o processo de apuração do rendimento escolar dos alunos da série de <b><?php echo CHtml::encode($serie)?></b>, turma <b><?php echo $classroom->name?></b>,
             turno <b><?php echo $turno?></b> do <b><?php echo $classroom->edcensoStageVsModalityFk->name?></b> deste estabelecimento, com a Carga Horária anual de _________ horas
         e um total de _________ dias letivos, conforme os resultados abaixo.</p>
 
@@ -298,7 +300,7 @@ $turno = match ($turnoSelect) {
         </div>
         <p style="text-align: justify;">
             E, para contar, eu ___________________________________________________________________ lavrei a presente ata que vai por mim
-            assinada e pelo(a) do estabelecimento.
+            assinada e pelo(a) Diretor(a) do estabelecimento.
         </p>
         <p style="text-align: right;">
             __________________,____ de ______________________ de ________
