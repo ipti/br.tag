@@ -6,7 +6,7 @@ module: classdiary
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-CLASSDIARY-02]
 size: M
 risk: alto
