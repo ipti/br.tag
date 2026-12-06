@@ -13,11 +13,11 @@ $cs->registerScriptFile($baseScriptUrl . '/legacy/classes/class-contents/functio
 
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Classes Contents'));
 
-$form = $this->beginWidget('CActiveForm', array(
+$form = $this->beginWidget('CActiveForm', [
     'id' => 'classes-form',
     'enableAjaxValidation' => false,
-    'action' => CHtml::normalizeUrl(array('/classdiary/classes/saveClassContents')),
-));
+    'action' => CHtml::normalizeUrl(['/classdiary/classes/saveClassContents']),
+]);
 
 $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
 
@@ -39,11 +39,11 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
            summary="Tabela relacionada a informações da escola">
         <tr>
             <th scope="school">Escola:</th>
-            <td colspan="7"><?php echo CHtml::encode($school->inep_id . " - " . $school->name) ?></td>
+            <td colspan="7"><?php echo CHtml::encode($school->inep_id . ' - ' . $school->name) ?></td>
         <tr>
         <tr>
             <th scope="uf">Estado:</th>
-            <td colspan="1"><?php echo CHtml::encode($school->edcensoUfFk->name . " - " . $school->edcensoUfFk->acronym) ?></td>
+            <td colspan="1"><?php echo CHtml::encode($school->edcensoUfFk->name . ' - ' . $school->edcensoUfFk->acronym) ?></td>
             <th scope="city">Municipio:</th>
             <td colspan="1"><?php echo CHtml::encode($school->edcensoCityFk->name) ?></td>
             <th scope="address">Endereço:</th>
@@ -108,19 +108,19 @@ switch ($ad) {
             <div class="mobile-row">
                 <div class="column clearleft">
                     <div class="t-field-select">
-                        <?php echo CHtml::label(yii::t('default', 'Classroom'), 'classroom', array('class' => 'control-label t-field-select__label--required', 'style' => 'width: 53px;')); ?>
+                        <?php echo CHtml::label(yii::t('default', 'Classroom'), 'classroom', ['class' => 'control-label t-field-select__label--required', 'style' => 'width: 53px;']); ?>
                         <select class="select-search-on t-field-select__input " id="classroom" name="classroom">
                             <option value="">Selecione a turma</option>
                             <?php foreach ($classrooms as $classroom) : ?>
                                 <option value="<?= $classroom->id ?>"
-                                        fundamentalmaior="<?= !TagUtils::isStageMinorEducation($classroom->edcenso_stage_vs_modality_fk) ? "1" : "0" ?>"><?= CHtml::encode($classroom->name) ?></option>
+                                        fundamentalmaior="<?= !TagUtils::isStageMinorEducation($classroom->edcenso_stage_vs_modality_fk) ? '1' : '0' ?>"><?= CHtml::encode($classroom->name) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                 </div>
                 <div class="column month-container">
                     <div class="t-field-select">
-                        <?php echo CHtml::label(yii::t('default', 'Month') . "/Ano", 'month', array('class' => 'control-label t-field-select__label--required', 'style' => 'width: 80px;')); ?>
+                        <?php echo CHtml::label(yii::t('default', 'Month') . '/Ano', 'month', ['class' => 'control-label t-field-select__label--required', 'style' => 'width: 80px;']); ?>
                         <select class="select-search-on t-field-select__input" id="month"
                                 style="min-width: 185px;"></select>
                     </div>
