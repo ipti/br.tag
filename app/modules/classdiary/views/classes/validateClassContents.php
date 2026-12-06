@@ -124,12 +124,12 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
                 <div class="column clearleft on-tablet disciplines-container" style="display: none;">
                     <div class="t-field-select">
                         <?php echo CHtml::label(yii::t('default', 'Discipline'), 'disciplines', ['class' => 'control-label t-field-select__label--required']); ?>
-                        <?php
-                        echo CHtml::dropDownList('disciplines', '', [], [
-                            'key' => 'id',
-                            'class' => 'select-search-on t-field-select__input '
-                        ]);
-                        ?>
+<?php
+echo CHtml::dropDownList('disciplines', '', [], [
+    'key' => 'id',
+    'class' => 'select-search-on t-field-select__input '
+]);
+?>
                     </div>
                 </div>
             </div>
