@@ -19,7 +19,9 @@ servers:
         description: Subdominio do municipio/tenant no TAG
 tags:
   - name: Auth
-    description: Emissao de tokens de acesso da API v1
+    description: >-
+      Autenticacao e gestao de tokens da API v1: M2M (`POST /oauth/token`) e sessao de pessoa
+      (`POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/context`, escopo `app:user`).
   - name: Foods
     description: Integracao M2M de solicitacoes de alimentos (piloto br-nham)
   - name: System
@@ -148,6 +150,193 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
+  /auth/login:
+    post:
+      operationId: authLogin
+      summary: Autenticar usuario com senha e emitir JWT + refresh token rotativo
+      description: >-
+        Autentica um usuario ativo do TAG por `username`, `password` e `year` (faixa de 2014 ate o ano corrente,
+        ou ano seguinte a partir de novembro), realiza upgrade transparente de hash MD5 para bcrypt em usuarios ativos
+        e emite um access token JWT HS256 de 15 minutos (escopo `app:user`, sem papeis RBAC) acompanhado de um
+        refresh token opaco de 256 bits (persistido apenas como SHA-256).
+      tags:
+        - Auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthLoginRequest'
+      responses:
+        '200':
+          description: Autenticacao concluida com emissao de access token e refresh token.
+          headers:
+            Cache-Control:
+              description: Impede cache dos tokens emitidos.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+            Pragma:
+              description: Compatibilidade HTTP/1.0 para impedir cache.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-cache
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserTokenResponse'
+        '400':
+          $ref: '#/components/responses/ProblemBadRequest'
+        '401':
+          $ref: '#/components/responses/ProblemUnauthorized'
+        '405':
+          $ref: '#/components/responses/ProblemMethodNotAllowed'
+        '415':
+          $ref: '#/components/responses/ProblemUnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ProblemUnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/ProblemTooManyRequestsWithRetry'
+        '500':
+          $ref: '#/components/responses/ProblemInternalServerError'
+  /auth/refresh:
+    post:
+      operationId: authRefresh
+      summary: Rotacionar refresh token e emitir novo par de tokens
+      description: >-
+        Valida e rotaciona o refresh token opaco recebido no corpo JSON, emitindo novo access token JWT
+        (15 minutos, escopo `app:user`) e novo refresh token na mesma familia (`sid`). Reuso de token ja
+        trocado revoga toda a familia e responde 401.
+      tags:
+        - Auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRefreshRequest'
+      responses:
+        '200':
+          description: Refresh token rotacionado e novo access token emitido.
+          headers:
+            Cache-Control:
+              description: Impede cache dos tokens emitidos.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+            Pragma:
+              description: Compatibilidade HTTP/1.0 para impedir cache.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-cache
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserTokenResponse'
+        '400':
+          $ref: '#/components/responses/ProblemBadRequest'
+        '401':
+          $ref: '#/components/responses/ProblemUnauthorized'
+        '403':
+          $ref: '#/components/responses/ProblemForbidden'
+        '405':
+          $ref: '#/components/responses/ProblemMethodNotAllowed'
+        '415':
+          $ref: '#/components/responses/ProblemUnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ProblemUnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/ProblemTooManyRequestsWithRetry'
+        '500':
+          $ref: '#/components/responses/ProblemInternalServerError'
+  /auth/logout:
+    post:
+      operationId: authLogout
+      summary: Encerrar sessao da API revogando a familia de refresh tokens do sid
+      description: >-
+        Exige token Bearer de pessoa (escopo `app:user`) e revoga toda a familia de refresh tokens
+        associada ao `sid` da sessao atual. Operacao idempotente: responde 204 mesmo se a familia ja
+        estiver revogada.
+      tags:
+        - Auth
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Familia de refresh tokens da sessao revogada com sucesso.
+        '401':
+          $ref: '#/components/responses/ProblemUnauthorized'
+        '403':
+          $ref: '#/components/responses/ProblemForbidden'
+        '405':
+          $ref: '#/components/responses/ProblemMethodNotAllowed'
+        '500':
+          $ref: '#/components/responses/ProblemInternalServerError'
+  /auth/context:
+    post:
+      operationId: authSwitchContext
+      summary: Trocar escola e ano letivo da sessao e reemitir access token
+      description: >-
+        Exige token Bearer de pessoa (escopo `app:user`), valida se `school` pertence ao conjunto de
+        escolas permitidas ao usuario pelo mesmo criterio do login (senao 403) e se `year` esta na faixa
+        letiva valida (senao 422), atualiza o contexto da familia ativa de refresh e reemite o access token
+        mantendo o mesmo `sid`.
+      tags:
+        - Auth
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthContextRequest'
+      responses:
+        '200':
+          description: Contexto atualizado e novo access token emitido mantendo a familia do refresh.
+          headers:
+            Cache-Control:
+              description: Impede cache do token emitido.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-store
+            Pragma:
+              description: Compatibilidade HTTP/1.0 para impedir cache.
+              required: true
+              schema:
+                type: string
+                enum:
+                  - no-cache
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserContextTokenResponse'
+        '400':
+          $ref: '#/components/responses/ProblemBadRequest'
+        '401':
+          $ref: '#/components/responses/ProblemUnauthorized'
+        '403':
+          $ref: '#/components/responses/ProblemForbidden'
+        '405':
+          $ref: '#/components/responses/ProblemMethodNotAllowed'
+        '415':
+          $ref: '#/components/responses/ProblemUnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/ProblemUnprocessableEntity'
+        '500':
+          $ref: '#/components/responses/ProblemInternalServerError'
   /ping:
     get:
       operationId: getApiPing
@@ -292,13 +481,26 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
     ProblemForbidden:
-      description: Escopo insuficiente (`foods.requests:write`) ou escola da solicitacao fora de `allowed_schools`.
+      description: Escopo insuficiente, tipo de sujeito nao permitido ou recurso/escola fora do escopo autorizado.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
     ProblemNotFound:
-      description: Solicitacao de alimentos nao encontrada para o `reference_id` informado.
+      description: Recurso nao encontrado.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemMethodNotAllowed:
+      description: Metodo HTTP nao permitido para este endpoint.
+      headers:
+        Allow:
+          description: Metodos HTTP aceitos pelo recurso.
+          required: true
+          schema:
+            type: string
+            example: POST
       content:
         application/problem+json:
           schema:
@@ -310,13 +512,40 @@ components:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
     ProblemUnprocessableEntity:
-      description: Erro de validacao por campo (inclusive CPF sem agricultor, alimento inexistente ou quantidade <= 0).
+      description: Erro de validacao por campo.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/ProblemDetails'
     ProblemTooManyRequests:
       description: Limite de requisicoes excedido.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemTooManyRequestsWithRetry:
+      description: Limite de tentativas excedido na janela de 60 segundos.
+      headers:
+        Retry-After:
+          description: Tempo em segundos ate a liberacao da proxima janela.
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+        Cache-Control:
+          description: Impede cache da resposta de rate limit.
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-store
+        Pragma:
+          description: Compatibilidade HTTP/1.0 para impedir cache.
+          required: true
+          schema:
+            type: string
+            enum:
+              - no-cache
       content:
         application/problem+json:
           schema:
@@ -336,7 +565,9 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Access token JWT HS256 emitido por `POST /oauth/token` (ou login de usuario no R4).
+      description: >-
+        Access token JWT HS256 emitido por `POST /oauth/token` (M2M, ex.: `foods.requests:write`)
+        ou por `POST /auth/login` / `POST /auth/refresh` / `POST /auth/context` (pessoa, escopo `app:user`).
   schemas:
     ClientCredentialsRequest:
       type: object
@@ -499,6 +730,129 @@ components:
           type: boolean
           description: Indica se este recebimento completou todos os itens pedidos e finalizou a solicitacao.
           example: true
+    AuthLoginRequest:
+      type: object
+      required:
+        - username
+        - password
+        - year
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Nome de usuario cadastrado em `users.username`.
+          example: maria.silva
+        password:
+          type: string
+          minLength: 1
+          format: password
+          description: Senha da conta (nunca gravada em log nem retornada).
+        year:
+          type: integer
+          minimum: 2014
+          description: Ano letivo inicial (de 2014 ate o ano corrente, ou ano seguinte a partir de novembro).
+          example: 2026
+    AuthRefreshRequest:
+      type: object
+      required:
+        - refresh_token
+      properties:
+        refresh_token:
+          type: string
+          minLength: 1
+          description: Refresh token opaco obtido em `POST /auth/login` ou no `POST /auth/refresh` anterior.
+    AuthContextRequest:
+      type: object
+      required:
+        - school
+        - year
+      properties:
+        school:
+          type: string
+          minLength: 1
+          maxLength: 8
+          description: Codigo INEP da escola (deve constar entre as escolas permitidas ao usuario).
+          example: '28000001'
+        year:
+          type: integer
+          minimum: 2014
+          description: Ano letivo alvo na faixa permitida pelo login.
+          example: 2026
+    AuthSessionContext:
+      type: object
+      required:
+        - school
+        - year
+      additionalProperties: false
+      properties:
+        school:
+          type: string
+          nullable: true
+          description: Codigo INEP da escola ativa no token (nulo se o usuario nao possuir escola vinculada).
+          example: '28000001'
+        year:
+          type: integer
+          nullable: true
+          description: Ano letivo ativo no token.
+          example: 2026
+    UserTokenResponse:
+      type: object
+      required:
+        - access_token
+        - token_type
+        - expires_in
+        - scope
+        - refresh_token
+        - context
+      additionalProperties: false
+      properties:
+        access_token:
+          type: string
+          description: Access token JWT HS256 de pessoa (15 minutos, sem papeis RBAC).
+        token_type:
+          type: string
+          enum:
+            - Bearer
+        expires_in:
+          type: integer
+          minimum: 1
+          example: 900
+        scope:
+          type: string
+          description: Escopo concedido ao token de pessoa (`app:user`).
+          example: app:user
+        refresh_token:
+          type: string
+          description: Refresh token opaco de 256 bits (rotacionado a cada uso; persistido como SHA-256).
+        context:
+          $ref: '#/components/schemas/AuthSessionContext'
+    UserContextTokenResponse:
+      type: object
+      required:
+        - access_token
+        - token_type
+        - expires_in
+        - scope
+        - context
+      additionalProperties: false
+      properties:
+        access_token:
+          type: string
+          description: Novo access token JWT HS256 com o contexto atualizado e o mesmo `sid`.
+        token_type:
+          type: string
+          enum:
+            - Bearer
+        expires_in:
+          type: integer
+          minimum: 1
+          example: 900
+        scope:
+          type: string
+          description: Escopo concedido ao token de pessoa (`app:user`).
+          example: app:user
+        context:
+          $ref: '#/components/schemas/AuthSessionContext'
     ProblemDetails:
       type: object
       required:

@@ -1,61 +1,41 @@
 <?php
 
-use Tag\Shared\Infrastructure\Yii\LoginInfoFactory;
-use Tag\Shared\Infrastructure\Yii\SchoolRefFactory;
+use Tag\Shared\Auth\Application\PasswordAuthenticator;
+use Tag\Shared\Auth\Infrastructure\Yii\YiiUserAccountRepository;
+use Tag\Shared\Auth\LoginInfo;
 
 class UserIdentity extends CUserIdentity
 {
     public function isMd5($string)
     {
-        $md5Pattern = '/^[a-fA-F0-9]{32}$/';
-        return preg_match($md5Pattern, $string);
+        return PasswordAuthenticator::isMd5Hash((string) $string);
     }
 
+    /**
+     * Delega a regra de senha (guarda de usuário inexistente/inativo, upgrade MD5 -> bcrypt, papéis e escolas
+     * permitidas) ao `PasswordAuthenticator`, o mesmo usado pelo `auth/login` da API (R4-API-01), e só grava
+     * na sessão os mesmos estados de antes.
+     */
     public function authenticate()
     {
-        $record = Users::model()->findByAttributes(['username' => $this->username]);
+        $authenticator = new PasswordAuthenticator(new YiiUserAccountRepository());
+        $user = $authenticator->authenticate((string) $this->username, (string) $this->password);
 
-        // Usuário que não existe: antes o `$record->password` abaixo era lido com `$record` nulo (aviso do PHP no login).
-        if ($record === null) {
+        if ($user === null) {
             $this->errorCode = self::ERROR_USERNAME_INVALID;
 
             return false;
         }
 
-        if ($this->isMd5($record->password)) {
-            if ($record->password === md5($this->password)) {
-                $passwordHasher = new PasswordHasher();
-                $record->password = $passwordHasher->bcriptHash($this->password);
-                $record->save();
-            } else {
-                $this->errorCode = self::ERROR_PASSWORD_INVALID;
-            }
-        }
+        $this->setState('hardfoot', $user->hardfoot);
+        $this->setState('version', '2.10.1');
+        // Só id, username e name: o hash da senha nunca entra na sessão.
+        $this->setState('loginInfos', new LoginInfo($user->id, $user->username, $user->name));
+        // Só INEP e nome de cada escola: os registros do ActiveRecord ficariam serializados na sessão.
+        $this->setState('usersSchools', $user->allowedSchools);
+        $this->setState('school', $user->initialSchool ?? ($user->hardfoot ? null : ''));
+        $this->errorCode = self::ERROR_NONE;
 
-        if (!$record->active) {
-            $this->errorCode = self::ERROR_USERNAME_INVALID;
-        } elseif (!password_verify($this->password, $record->password)) {
-            $this->errorCode = self::ERROR_PASSWORD_INVALID;
-        } else {
-            if (TagUtils::checkAccess(['admin', 'nutritionist', 'reader', 'guardian', 'superuser'], $record)) {
-                $this->setState('hardfoot', false);
-                //@done s2 - mostrar apenas escolas ativas
-                $schools = SchoolIdentification::model()->findAllByAttributes(['situation' => '1'], ['select' => 'inep_id, name', 'order' => 'name']);
-                $userSchools = SchoolRefFactory::fromSchools($schools);
-                $school = isset($userSchools[0]) ? $userSchools[0]->inep : '';
-            } else {
-                $this->setState('hardfoot', true);
-                $userSchools = SchoolRefFactory::fromLinks($record->usersSchools);
-                $school = isset($record->usersSchools[0]->school_fk) ? $record->usersSchools[0]->school_fk : null;
-            }
-            $this->setState('version', '2.10.1');
-            // Só id, username e name: o registro Users inteiro levaria o hash da senha para dentro da sessão.
-            $this->setState('loginInfos', LoginInfoFactory::fromRecord($record));
-            // Só INEP e nome de cada escola: os registros do ActiveRecord ficariam serializados na sessão.
-            $this->setState('usersSchools', $userSchools);
-            $this->setState('school', $school);
-            $this->errorCode = self::ERROR_NONE;
-        }
-        return !$this->errorCode;
+        return true;
     }
 }

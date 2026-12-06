@@ -87,14 +87,19 @@ final class YiiPrincipalResolver implements PrincipalResolver
             return null;
         }
 
-        $schoolRows = $db
-            ->createCommand(
-                'SELECT s.inep_id, s.name '
-                . 'FROM users_school us '
-                . 'INNER JOIN school_identification s ON s.inep_id = us.school_fk '
-                . 'WHERE us.user_fk = :id ORDER BY s.name ASC',
-            )
-            ->queryAll(true, [':id' => $userId]);
+        $hardfoot = !$this->hasUnrestrictedRole($db, $userId);
+        $schoolRows = $hardfoot
+            ? $db
+                ->createCommand(
+                    'SELECT s.inep_id, s.name '
+                    . 'FROM users_school us '
+                    . 'INNER JOIN school_identification s ON s.inep_id = us.school_fk '
+                    . 'WHERE us.user_fk = :id ORDER BY us.id ASC',
+                )
+                ->queryAll(true, [':id' => $userId])
+            : $db
+                ->createCommand("SELECT inep_id, name FROM school_identification WHERE situation = '1' ORDER BY name ASC")
+                ->queryAll(true);
 
         $schools = [];
         foreach ($schoolRows as $schoolRow) {
@@ -114,7 +119,7 @@ final class YiiPrincipalResolver implements PrincipalResolver
                 name: SqlRowMapper::asString($row['name'] ?? null),
             ),
             usersSchools: $schools,
-            hardfoot: !$this->hasUnrestrictedRole($db, $userId),
+            hardfoot: $hardfoot,
         );
     }
 

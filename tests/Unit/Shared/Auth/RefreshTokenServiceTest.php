@@ -186,6 +186,33 @@ final class RefreshTokenServiceTest extends TestCase
         $service->rotate($issued->rawToken, 'DEMO');
     }
 
+    public function testRevokeSessionRevokesTheWholeFamilyOfTheSidAndUpdateSessionContextChangesOnlyTheActiveToken(): void
+    {
+        $clock = new FixedClock('2026-12-01T12:00:00+00:00');
+        $ring = new KeyRing(['k1' => str_repeat('s', 32)], 'k1');
+        $users = [7 => new UserCredentialState(7, true, '$2y$10$hash-s')];
+        $service = new RefreshTokenService($this->createInMemoryRepository($users), new FakeTransactionManager(), $ring, $clock);
+
+        $issued = $service->issue(7, '$2y$10$hash-s', 'DEMO', '28000001', 2026);
+        $service->updateSessionContext(7, $issued->record->sessionId, '28000002', 2025);
+
+        $rotated = $service->rotate($issued->rawToken, 'DEMO');
+        self::assertSame('28000002', $rotated->record->school);
+        self::assertSame(2025, $rotated->record->year);
+
+        // Sessão de outro usuário ou sid vazio são ignorados (idempotente).
+        $service->revokeSession(8, $issued->record->sessionId);
+        $service->revokeSession(7, '');
+        $service->updateSessionContext(7, '', '28000001', 2026);
+
+        $service->revokeSession(7, $issued->record->sessionId);
+        $service->revokeSession(7, $issued->record->sessionId);
+
+        $this->expectException(AccessDeniedException::class);
+        $this->expectExceptionCode(401);
+        $service->rotate($rotated->rawToken, 'DEMO');
+    }
+
     /**
      * @param array<int, UserCredentialState> $users
      */
@@ -280,6 +307,40 @@ final class RefreshTokenServiceTest extends TestCase
                             absoluteExpiresAt: $record->absoluteExpiresAt,
                             usedAt: $record->usedAt,
                             revokedAt: $revokedAt,
+                            replacedById: $record->replacedById,
+                            credentialFingerprint: $record->credentialFingerprint,
+                        );
+                    }
+                }
+            }
+
+            public function revokeBySessionId(int $userId, string $sessionId, DateTimeImmutable $revokedAt): void
+            {
+                foreach ($this->records as $record) {
+                    if ($record->userId === $userId && $record->sessionId === $sessionId) {
+                        $this->revokeFamily($record->familyId, $revokedAt);
+                    }
+                }
+            }
+
+            public function updateActiveSessionContext(int $userId, string $sessionId, ?string $school, int $year): void
+            {
+                foreach ($this->records as $id => $record) {
+                    if ($record->userId === $userId && $record->sessionId === $sessionId && $record->usedAt === null && $record->revokedAt === null) {
+                        $this->records[$id] = new RefreshTokenRecord(
+                            id: $record->id,
+                            tokenHash: $record->tokenHash,
+                            familyId: $record->familyId,
+                            userId: $record->userId,
+                            sessionId: $record->sessionId,
+                            school: $school,
+                            year: $year,
+                            createdAt: $record->createdAt,
+                            lastUsedAt: $record->lastUsedAt,
+                            idleExpiresAt: $record->idleExpiresAt,
+                            absoluteExpiresAt: $record->absoluteExpiresAt,
+                            usedAt: $record->usedAt,
+                            revokedAt: $record->revokedAt,
                             replacedById: $record->replacedById,
                             credentialFingerprint: $record->credentialFingerprint,
                         );

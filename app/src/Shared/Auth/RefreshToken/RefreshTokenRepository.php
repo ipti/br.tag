@@ -22,6 +22,10 @@ interface RefreshTokenRepository
 
     public function revokeFamily(string $familyId, DateTimeImmutable $revokedAt): void;
 
+    public function revokeBySessionId(int $userId, string $sessionId, DateTimeImmutable $revokedAt): void;
+
+    public function updateActiveSessionContext(int $userId, string $sessionId, ?string $school, int $year): void;
+
     public function findUserCredentialState(int $userId): ?UserCredentialState;
 
     /**
