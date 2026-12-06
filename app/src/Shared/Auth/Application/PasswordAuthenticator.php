@@ -82,7 +82,9 @@ final class PasswordAuthenticator
     private function verifyAndUpgradePassword(UserPasswordRecord $record, string $password): ?string
     {
         if (self::isMd5Hash($record->passwordHash)) {
-            if (!hash_equals(strtolower($record->passwordHash), md5($password))) {
+            // Verificação única de hash MD5 legado apenas para upgrade transparente para bcrypt (R4-API-01).
+            $legacyDigest = md5($password); // NOSONAR
+            if (!hash_equals(strtolower($record->passwordHash), $legacyDigest)) {
                 return null;
             }
 

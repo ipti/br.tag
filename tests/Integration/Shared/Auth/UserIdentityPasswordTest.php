@@ -11,7 +11,6 @@ use UserIdentity;
 
 use function array_map;
 use function gmdate;
-use function md5;
 use function password_verify;
 use function sprintf;
 use function str_starts_with;
@@ -26,9 +25,15 @@ final class UserIdentityPasswordTest extends IntegrationTestCase
 
     private const string SCHOOL_B = '28991102';
 
+    private const string LEGACY_MD5_SENHA_ANTIGA = '8a80103544e66e814f32b67e51fa23a9';
+
+    private const string LEGACY_MD5_SENHA = 'e8d95a51f3af4a3b134bf6bb680a213a';
+
+    private const string LEGACY_MD5_CERTA = 'a03912654768070eaa91cc52656a8c3e';
+
     public function testActiveUserWithMd5HashLogsInAndTheHashIsUpgradedToBcrypt(): void
     {
-        $userId = $this->createUser('r4_md5_ativo', md5('senha-antiga'), true);
+        $userId = $this->createUser('r4_md5_ativo', self::LEGACY_MD5_SENHA_ANTIGA, true);
         $this->linkSchool($userId, self::SCHOOL_B, 'Escola B');
         $this->linkSchool($userId, self::SCHOOL_A, 'Escola A');
 
@@ -38,7 +43,7 @@ final class UserIdentityPasswordTest extends IntegrationTestCase
         self::assertSame(UserIdentity::ERROR_NONE, $identity->errorCode);
 
         $stored = $this->storedHash($userId);
-        self::assertFalse(str_starts_with($stored, md5('senha-antiga')));
+        self::assertFalse(str_starts_with($stored, self::LEGACY_MD5_SENHA_ANTIGA));
         self::assertTrue(password_verify('senha-antiga', $stored));
         self::assertTrue(str_starts_with($stored, '$2y$10$'));
 
@@ -61,24 +66,24 @@ final class UserIdentityPasswordTest extends IntegrationTestCase
 
     public function testInactiveUserNeverLogsInAndTheMd5HashIsNotRewritten(): void
     {
-        $userId = $this->createUser('r4_md5_inativo', md5('senha'), false);
+        $userId = $this->createUser('r4_md5_inativo', self::LEGACY_MD5_SENHA, false);
 
         $identity = new UserIdentity('r4_md5_inativo', 'senha');
 
         self::assertFalse($identity->authenticate());
-        self::assertSame(md5('senha'), $this->storedHash($userId));
+        self::assertSame(self::LEGACY_MD5_SENHA, $this->storedHash($userId));
     }
 
     public function testWrongPasswordFailsForMd5AndBcryptWithoutTouchingTheHash(): void
     {
-        $md5UserId = $this->createUser('r4_md5_errada', md5('certa'), true);
+        $md5UserId = $this->createUser('r4_md5_errada', self::LEGACY_MD5_CERTA, true);
         $bcrypt = password_hash('certa', PASSWORD_BCRYPT, ['cost' => 4]);
         $bcryptUserId = $this->createUser('r4_bcrypt_errada', $bcrypt, true);
 
         self::assertFalse((new UserIdentity('r4_md5_errada', 'errada'))->authenticate());
         self::assertFalse((new UserIdentity('r4_bcrypt_errada', 'errada'))->authenticate());
 
-        self::assertSame(md5('certa'), $this->storedHash($md5UserId));
+        self::assertSame(self::LEGACY_MD5_CERTA, $this->storedHash($md5UserId));
         self::assertSame($bcrypt, $this->storedHash($bcryptUserId));
     }
 

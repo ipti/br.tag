@@ -29,7 +29,6 @@ use function gmdate;
 use function hash;
 use function intdiv;
 use function json_decode;
-use function md5;
 use function password_hash;
 use function password_verify;
 use function preg_match;
@@ -50,6 +49,8 @@ final class AuthContractTest extends TestCase
     private const string SCHOOL_B = '28991202';
 
     private const string SCHOOL_OTHER = '28991203';
+
+    private const string LEGACY_MD5_ANTIGA = '62e7fe3ef11ff30de5be9c4081a393db';
 
     private static ?ResponseValidator $responseValidator = null;
 
@@ -257,8 +258,8 @@ final class AuthContractTest extends TestCase
 
     public function testMd5PasswordIsUpgradedToBcryptOnLoginOnlyForActiveUsers(): void
     {
-        $activeId = $this->createUser('r4_api_md5', md5('antiga'), true);
-        $inactiveId = $this->createUser('r4_api_md5_off', md5('antiga'), false);
+        $activeId = $this->createUser('r4_api_md5', self::LEGACY_MD5_ANTIGA, true);
+        $inactiveId = $this->createUser('r4_api_md5_off', self::LEGACY_MD5_ANTIGA, false);
         $year = (int) gmdate('Y');
 
         $ok = $this->post('/api/v1/auth/login', 'login', ['username' => 'r4_api_md5', 'password' => 'antiga', 'year' => $year], null, self::nextTestIp());
@@ -271,7 +272,7 @@ final class AuthContractTest extends TestCase
 
         $off = $this->post('/api/v1/auth/login', 'login', ['username' => 'r4_api_md5_off', 'password' => 'antiga', 'year' => $year], null, self::nextTestIp());
         self::assertSame(401, $off->getStatusCode());
-        self::assertSame(md5('antiga'), (string) $this->db()->createCommand('SELECT password FROM users WHERE id = :id')->queryScalar([':id' => $inactiveId]));
+        self::assertSame(self::LEGACY_MD5_ANTIGA, (string) $this->db()->createCommand('SELECT password FROM users WHERE id = :id')->queryScalar([':id' => $inactiveId]));
     }
 
     public function testLoginFailuresAreIndistinguishableAndValidationErrorsAreReportedPerField(): void

@@ -9,7 +9,6 @@ use Tag\Shared\Auth\Application\PasswordAuthenticator;
 use Tag\Shared\Auth\Domain\UserPasswordRecord;
 use Tag\Shared\Auth\SchoolRef;
 
-use function md5;
 use function password_hash;
 use function password_verify;
 use function strtoupper;
@@ -18,6 +17,14 @@ use const PASSWORD_BCRYPT;
 
 final class PasswordAuthenticatorTest extends TestCase
 {
+    private const string LEGACY_MD5_SEGREDO = '40847951488f9395f242f30ed27cdc47';
+
+    private const string LEGACY_MD5_CERTA = 'a03912654768070eaa91cc52656a8c3e';
+
+    private const string LEGACY_MD5_ANTIGA = '62e7fe3ef11ff30de5be9c4081a393db';
+
+    private const string LEGACY_MD5_X = '9dd4e461268c8034f5c8564e155c67a6';
+
     public function testAnUnknownUsernameAndAnEmptyOneAreRejectedWithoutError(): void
     {
         $repo = new FakeUserAccounts();
@@ -30,11 +37,11 @@ final class PasswordAuthenticatorTest extends TestCase
     public function testAnInactiveUserIsRejectedAndTheMd5HashIsNeverUpgraded(): void
     {
         $repo = new FakeUserAccounts();
-        $repo->addUser(new UserPasswordRecord(1, 'inativo', 'Inativo', md5('segredo'), false));
+        $repo->addUser(new UserPasswordRecord(1, 'inativo', 'Inativo', self::LEGACY_MD5_SEGREDO, false));
         $authenticator = new PasswordAuthenticator($repo, new FakeHasher());
 
         self::assertNull($authenticator->authenticate('inativo', 'segredo'));
-        self::assertSame(md5('segredo'), $repo->hashOf(1));
+        self::assertSame(self::LEGACY_MD5_SEGREDO, $repo->hashOf(1));
         self::assertSame(0, $repo->updates);
     }
 
@@ -42,12 +49,12 @@ final class PasswordAuthenticatorTest extends TestCase
     {
         $repo = new FakeUserAccounts();
         $repo->addUser(new UserPasswordRecord(1, 'bcrypt', 'B', password_hash('certa', PASSWORD_BCRYPT, ['cost' => 4]), true));
-        $repo->addUser(new UserPasswordRecord(2, 'md5', 'M', md5('certa'), true));
+        $repo->addUser(new UserPasswordRecord(2, 'md5', 'M', self::LEGACY_MD5_CERTA, true));
         $authenticator = new PasswordAuthenticator($repo, new FakeHasher());
 
         self::assertNull($authenticator->authenticate('bcrypt', 'errada'));
         self::assertNull($authenticator->authenticate('md5', 'errada'));
-        self::assertSame(md5('certa'), $repo->hashOf(2), 'MD5 errado nunca regrava o hash.');
+        self::assertSame(self::LEGACY_MD5_CERTA, $repo->hashOf(2), 'MD5 errado nunca regrava o hash.');
         self::assertSame(0, $repo->updates);
     }
 
@@ -71,7 +78,7 @@ final class PasswordAuthenticatorTest extends TestCase
     public function testACorrectMd5PasswordIsUpgradedToBcryptForAnActiveUser(): void
     {
         $repo = new FakeUserAccounts();
-        $repo->addUser(new UserPasswordRecord(3, 'legado', 'Legado', strtoupper(md5('antiga')), true));
+        $repo->addUser(new UserPasswordRecord(3, 'legado', 'Legado', strtoupper(self::LEGACY_MD5_ANTIGA), true));
         $authenticator = new PasswordAuthenticator($repo, new FakeHasher());
 
         $user = $authenticator->authenticate('legado', 'antiga');
@@ -80,7 +87,7 @@ final class PasswordAuthenticatorTest extends TestCase
         self::assertSame(1, $repo->updates);
         self::assertTrue(password_verify('antiga', $repo->hashOf(3)));
         self::assertSame($repo->hashOf(3), $user->passwordHash);
-        self::assertTrue(PasswordAuthenticator::isMd5Hash(md5('x')));
+        self::assertTrue(PasswordAuthenticator::isMd5Hash(self::LEGACY_MD5_X));
         self::assertFalse(PasswordAuthenticator::isMd5Hash($repo->hashOf(3)));
     }
 
