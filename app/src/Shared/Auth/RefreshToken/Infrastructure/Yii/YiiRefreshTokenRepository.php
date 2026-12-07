@@ -110,6 +110,26 @@ final class YiiRefreshTokenRepository implements RefreshTokenRepository
         );
     }
 
+    public function revokeBySessionId(int $userId, string $sessionId, DateTimeImmutable $revokedAt): void
+    {
+        $this->db()->createCommand()->update(
+            self::TABLE,
+            ['revoked_at' => SqlRowMapper::formatUtc($revokedAt)],
+            'user_fk = :user_fk AND sid = :sid AND revoked_at IS NULL',
+            [':user_fk' => $userId, ':sid' => $sessionId],
+        );
+    }
+
+    public function updateActiveSessionContext(int $userId, string $sessionId, ?string $school, int $year): void
+    {
+        $this->db()->createCommand()->update(
+            self::TABLE,
+            ['school_fk' => $school, 'year' => $year],
+            'user_fk = :user_fk AND sid = :sid AND used_at IS NULL AND revoked_at IS NULL',
+            [':user_fk' => $userId, ':sid' => $sessionId],
+        );
+    }
+
     public function findUserCredentialState(int $userId): ?UserCredentialState
     {
         $row = $this->db()

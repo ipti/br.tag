@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tag\Shared\Auth\Infrastructure\Yii;
 
 use CDbConnection;
+use IAuthManager;
 use Tag\Shared\Auth\ApiClient\ApiClientRepository;
 use Tag\Shared\Auth\ApiClient\Infrastructure\Yii\YiiApiClientRepository;
+use Tag\Shared\Auth\Application\PasswordAuthenticator;
 use Tag\Shared\Auth\AuthenticatedPrincipal;
 use Tag\Shared\Auth\Claims;
 use Tag\Shared\Auth\LoginInfo;
@@ -17,6 +19,7 @@ use Tag\Shared\Auth\SubjectKind;
 use Yii;
 
 use function ctype_digit;
+use function implode;
 use function is_array;
 use function str_starts_with;
 use function substr;
@@ -87,14 +90,19 @@ final class YiiPrincipalResolver implements PrincipalResolver
             return null;
         }
 
-        $schoolRows = $db
-            ->createCommand(
-                'SELECT s.inep_id, s.name '
-                . 'FROM users_school us '
-                . 'INNER JOIN school_identification s ON s.inep_id = us.school_fk '
-                . 'WHERE us.user_fk = :id ORDER BY s.name ASC',
-            )
-            ->queryAll(true, [':id' => $userId]);
+        $hardfoot = !$this->hasUnrestrictedRole($db, $userId);
+        $schoolRows = $hardfoot
+            ? $db
+                ->createCommand(
+                    'SELECT s.inep_id, s.name '
+                    . 'FROM users_school us '
+                    . 'INNER JOIN school_identification s ON s.inep_id = us.school_fk '
+                    . 'WHERE us.user_fk = :id ORDER BY us.id ASC',
+                )
+                ->queryAll(true, [':id' => $userId])
+            : $db
+                ->createCommand("SELECT inep_id, name FROM school_identification WHERE situation = '1' ORDER BY name ASC")
+                ->queryAll(true);
 
         $schools = [];
         foreach ($schoolRows as $schoolRow) {
@@ -114,7 +122,7 @@ final class YiiPrincipalResolver implements PrincipalResolver
                 name: SqlRowMapper::asString($row['name'] ?? null),
             ),
             usersSchools: $schools,
-            hardfoot: !$this->hasUnrestrictedRole($db, $userId),
+            hardfoot: $hardfoot,
         );
     }
 
@@ -131,15 +139,36 @@ final class YiiPrincipalResolver implements PrincipalResolver
 
     private function hasUnrestrictedRole(CDbConnection $db, int $userId): bool
     {
+        $placeholders = [];
+        $params = [':uid' => (string) $userId];
+        foreach (PasswordAuthenticator::UNRESTRICTED_ROLES as $index => $role) {
+            $key = ':r' . $index;
+            $placeholders[] = $key;
+            $params[$key] = $role;
+        }
+
         $found = $db
             ->createCommand(
                 'SELECT 1 FROM auth_assignment '
-                . "WHERE userid = :uid AND itemname IN ('admin', 'nutritionist', 'reader', 'guardian', 'superuser') "
+                . 'WHERE userid = :uid AND itemname IN (' . implode(', ', $placeholders) . ') '
                 . 'LIMIT 1',
             )
-            ->queryScalar([':uid' => (string) $userId]);
+            ->queryScalar($params);
 
-        return $found !== false;
+        if ($found !== false) {
+            return true;
+        }
+
+        $authManager = Yii::app()->getComponent('authManager');
+        if ($authManager instanceof IAuthManager) {
+            foreach (PasswordAuthenticator::UNRESTRICTED_ROLES as $role) {
+                if ($authManager->checkAccess($role, $userId)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private function db(): CDbConnection

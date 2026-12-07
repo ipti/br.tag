@@ -6,7 +6,7 @@ module: plataforma
 type: api
 skill: tag-add-api-endpoint
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R3-API-04]
 size: M
 risk: alto
@@ -81,12 +81,12 @@ Login, renovação, logout e troca de contexto por JWT, sobre um `Tag\Shared\Aut
 - `GET /me` e `GET /me/classrooms` (R4-API-02) e papéis dentro do token.
 
 ## Critérios de aceite
-- [ ] Usuário inexistente recebe 401 sem aviso nem exceção do PHP.
-- [ ] Hash MD5 correto vira bcrypt para usuário ativo, e nunca para inativo.
-- [ ] O login web continua entrando, com escolas e `hardfoot` iguais aos de antes.
-- [ ] O JWT não carrega senha, hash nem papéis; o refresh token é guardado como SHA-256.
-- [ ] Reuso de refresh token trocado revoga a família (401); `auth/context` com escola fora do conjunto responde 403.
-- [ ] O `v1.yaml` passa no lint e os contratos validam as respostas contra ele.
+- [x] Usuário inexistente recebe 401 sem aviso nem exceção do PHP.
+- [x] Hash MD5 correto vira bcrypt para usuário ativo, e nunca para inativo.
+- [x] O login web continua entrando, com escolas e `hardfoot` iguais aos de antes.
+- [x] O JWT não carrega senha, hash nem papéis; o refresh token é guardado como SHA-256.
+- [x] Reuso de refresh token trocado revoga a família (401); `auth/context` com escola fora do conjunto responde 403.
+- [x] O `v1.yaml` passa no lint e os contratos validam as respostas contra ele.
 
 ## Como verificar
 ```bash
@@ -100,4 +100,38 @@ curl -i -X POST "http://localhost/api/v1/auth/login" -H "Content-Type: applicati
 Confira no banco de teste que o usuário com hash MD5 passou a ter bcrypt. Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- **OpenAPI 3.0.3 (`app/modules/api/openapi/v1.yaml`):** especificados `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout` e `POST /auth/context`, fixando o escopo de pessoa **`app:user`** (papéis RBAC permanecem fora do JWT), schemas (`AuthLoginRequest`, `AuthRefreshRequest`, `AuthContextRequest`, `AuthSessionContext`, `UserTokenResponse`, `UserContextTokenResponse`) e respostas `application/problem+json` (`400`, `401`, `403`, `405` com `Allow: POST`, `415`, `422`, `429` com `Retry-After`, `500`), além de `Cache-Control: no-store` e `Pragma: no-cache` nas respostas com tokens.
+- **Domínio, `PasswordAuthenticator` e casos de uso (`app/src/Shared/Auth/`):**
+  - `Domain/`: `UserScopes` (`app:user`), `AcademicYearPolicy` (`2014` até ano corrente, liberando ano seguinte a partir de novembro), `UserPasswordRecord` e `AuthenticatedUser` (`allowsSchool()`).
+  - `Application/`: `PasswordAuthenticator` (guarda de usuário inexistente e `!active` antes de tocar no hash; upgrade MD5 → bcrypt apenas para usuário ativo após comparação `hash_equals`; mesma política de `hardfoot` e escolas permitidas com papéis irrestritos `admin`, `nutritionist`, `reader`, `guardian`, `superuser`), `UserAccountRepository`, `PasswordHashGenerator` e `BcryptPasswordHashGenerator`.
+  - `UserAuth/`: `LoginWithPassword*`, `RefreshUserToken*`, `LogoutSession*` e `SwitchUserContext*` (seguindo o mesmo padrão de `IssueClientCredentialsTokenService` e `RefreshTokenService`, mantendo `ContainerServicesTest` verde sem alterar `ContainerFactory.php`, fora do `write_scope`), mais `RateLimitExceededException`.
+  - `RefreshToken/` & `Infrastructure/Yii/`: `YiiUserAccountRepository` (SQL parametrizado + herança de papéis irrestritos via `authManager`), `UserAuthServiceFactory`, extensão de `RefreshTokenRepository`/`YiiRefreshTokenRepository`/`RefreshTokenService` com `revokeSession(userId, sid)` e `updateSessionContext(userId, sid, school, year)`, e alinhamento de `YiiPrincipalResolver` para retornar todas as escolas ativas quando `hardfoot = false`.
+- **Login web (`app/components/UserIdentity.php`):** `authenticate()` delega integralmente ao `PasswordAuthenticator`, preservando `isMd5()`, `errorCode` e os mesmos estados de sessão (`hardfoot`, `version`, `loginInfos`, `usersSchools`, `school`).
+- **Controller e rotas (`app/modules/api/controllers/v1/AuthController.php`, `app/config/api.php`, `tests/Integration/Api/ApiConfigTest.php`):** controller magro estendendo `ApiController` (`login` e `refresh` públicos; `logout` e `context` autenticados com `requireScope('app:user')` e rejeição 403 para tokens M2M), regras explícitas `POST` + `405` para os 4 endpoints em `app/config/api.php` e asserções correspondentes em `ApiConfigTest.php`.
+- **Testes:**
+  - Unitários (`tests/Unit/Shared/Auth/`): `PasswordAuthenticatorTest` (usuário inexistente, vazio, inativo sem upgrade MD5, senha errada bcrypt/MD5, bcrypt válido, upgrade MD5 ativo, perfis restritos e os 5 papéis irrestritos, usuário sem escola, `resolveActiveUser`), `UserAuthInputsTest` (`AcademicYearPolicy` out/nov e validação por campo), `UserAuthServicesTest` (`LoginWithPasswordService`, `RefreshUserTokenService` incluindo revogação da família no 403 por escola removida e 429, `LogoutSessionService` e `SwitchUserContextService`) e `RefreshTokenServiceTest` (`revokeSession` e `updateSessionContext`).
+  - Integração (`tests/Integration/Shared/Auth/UserIdentityPasswordTest.php`): upgrade MD5 → bcrypt no MySQL de teste em transação desfeita, garantia de não-upgrade para inativo, herança RBAC (`auth_item_child`) e estados de sessão do `UserIdentity`.
+  - Contrato OpenAPI PSR-7 (`tests/Api/Auth/AuthContractTest.php`): ciclo completo login → `/ping` → `/auth/context` (escola válida, 403 escola inválida, 422 ano/campos) → `/auth/refresh` (rotação preservando contexto atualizado) → reuso de refresh revogando toda a família (401) → `/auth/logout` (204 idempotente revogando refresh), upgrade MD5 no login, erros 401 indistinguíveis, 400/415/422, 429 com `Retry-After` e 403 para token M2M / 405 para `GET`.
+
+### Decisões aprovadas pelo coordenador
+1. **Escopo de pessoa:** fixado em **`app:user`** (`UserScopes::APP_USER`), documentado em `v1.yaml` para uso em `R4-API-02` (`/me`, `/me/classrooms`) e `R5-API-01`. Papéis RBAC continuam fora do JWT.
+2. **Usuário sem escola vinculada, `auth/logout` e `auth/context`:** login permite `school: null` (espelhando `UserIdentity`); `auth/logout` exige Bearer de pessoa (`app:user`) e revoga toda a família do `sid` (204 idempotente); `auth/context` exige Bearer de pessoa (`app:user`), valida escola/ano, atualiza `school_fk`/`year` no refresh ativo da família e reemite o access token com o mesmo `sid`.
+
+### Pendências e achados fora de escopo (registrados conforme o card)
+- **Cópia duplicada de `UserIdentity` no módulo `schoolreport`:** `app/modules/schoolreport/components/UserIdentity.php` mantém lógica própria de autenticação legada (fora do `write_scope`; tratar em card futuro do módulo `schoolreport`).
+- **Bug latente em `app/models/LoginForm.php` (L66–L71):** `LoginForm::login()` chama `$this->_identity->setState('year', $this->year)` na L66 **antes** de verificar `if ($this->_identity === null)` na L67 (fora do `write_scope` / `app/models/**` em `forbidden`; registrar issue para corrigir no épico web).
+- **Rate limit nginx para `/api/v1/auth/login` e `/api/v1/auth/refresh`:** `AuthRateLimiter` em PHP/MySQL já protege ambos os endpoints (10/min por IP+usuário e 30/min por IP); espelhar `limit_req` no `docker/nginx/default.conf` (fora do `write_scope`) pode ser tratado em card de infra.
+
+### Gates executados
+- `npm run api:lint` → 0 erros, 0 avisos (`v1.yaml` válido e parseável por `league/openapi-psr7-validator`).
+- `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` nos arquivos alterados) → 0 diffs.
+- `phpstan/run-src.sh` (`max`, baseline zero) → `[OK] No errors`.
+- `phpstan.legacy.neon` (`AuthController.php`, `UserIdentity.php`, `app/config/api.php`) → `[OK] No errors`.
+- `phpunit --testsuite Unit --filter Auth` → **55 tests, 346 assertions OK** (e suíte `Unit` completa: 517 tests, 0 falhas).
+- `phpunit -c tests/Api/phpunit.xml` (OAuth + Foods + Auth) → **14 tests, 612 assertions OK**.
+- `phpunit --testsuite Integration --filter "ContainerServicesTest|UserIdentity|ApiConfigTest|ApiAuth"` → **15 tests, 184 assertions OK**.
+
+### Rollback
+- Reverter o PR `task/R4-API-01` remove `AuthController`, as regras `api/v1/auth/*` de `app/config/api.php`, os novos arquivos em `app/src/Shared/Auth/` e restaura `app/components/UserIdentity.php` ao estado anterior sem alterações de schema no banco.

@@ -138,6 +138,37 @@ final class RefreshTokenService
         });
     }
 
+    public function revokeSession(int $userId, string $sessionId): void
+    {
+        $trimmed = trim($sessionId);
+        if ($userId <= 0 || $trimmed === '') {
+            return;
+        }
+
+        $now = $this->nowUtc();
+        $this->transactions->transactional(function () use ($userId, $trimmed, $now): void {
+            $this->repository->revokeBySessionId($userId, $trimmed, $now);
+        });
+    }
+
+    public function updateSessionContext(int $userId, string $sessionId, ?string $school, int $year): void
+    {
+        $trimmed = trim($sessionId);
+        if ($userId <= 0 || $trimmed === '') {
+            return;
+        }
+
+        $cleanSchool = $this->validateOptionalSchool($school);
+        $cleanYear = $this->validateOptionalYear($year);
+        if ($cleanYear === null) {
+            return;
+        }
+
+        $this->transactions->transactional(function () use ($userId, $trimmed, $cleanSchool, $cleanYear): void {
+            $this->repository->updateActiveSessionContext($userId, $trimmed, $cleanSchool, $cleanYear);
+        });
+    }
+
     /**
      * @return array{issued: IssuedRefreshToken, error: null}|array{issued: null, error: string}
      */
