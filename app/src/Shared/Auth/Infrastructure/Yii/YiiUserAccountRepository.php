@@ -6,7 +6,6 @@ namespace Tag\Shared\Auth\Infrastructure\Yii;
 
 use CDbConnection;
 use IAuthManager;
-use Tag\Shared\Auth\Application\PasswordAuthenticator;
 use Tag\Shared\Auth\Application\UserAccountRepository;
 use Tag\Shared\Auth\Domain\UserPasswordRecord;
 use Tag\Shared\Auth\SchoolRef;
@@ -69,10 +68,20 @@ final class YiiUserAccountRepository implements UserAccountRepository
             }
         }
 
-        // O login web decide "todas as escolas" por `authManager->checkAccess` (que segue a hierarquia de
-        // `auth_item_child`), então os papéis irrestritos herdados também entram na lista.
+        // Consulta também a hierarquia de `auth_item_child` via `authManager->checkAccess` para os papéis do TAG.
+        $knownRoles = [
+            'superuser',
+            'admin',
+            'manager',
+            'reader',
+            'coordinator',
+            'instructor',
+            'guardian',
+            'nutritionist',
+            'foodServiceWorker',
+        ];
         $authManager = Yii::app()->getComponent('authManager');
-        foreach (PasswordAuthenticator::UNRESTRICTED_ROLES as $role) {
+        foreach ($knownRoles as $role) {
             if (!in_array($role, $roles, true) && $authManager instanceof IAuthManager && $authManager->checkAccess($role, $userId)) {
                 $roles[] = $role;
             }

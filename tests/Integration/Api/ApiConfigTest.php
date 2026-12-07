@@ -95,6 +95,10 @@ final class ApiConfigTest extends TestCase
             self::assertContains(['api/v1/auth/' . $authAction, 'pattern' => 'api/v1/auth/' . $authAction, 'verb' => 'POST'], $rules);
         }
         self::assertContains(['api/v1/auth/methodNotAllowed', 'pattern' => 'api/v1/auth/<action:(login|refresh|logout|context)>', 'verb' => 'GET, PUT, PATCH, DELETE, HEAD'], $rules);
+        self::assertContains(['api/v1/me/index', 'pattern' => 'api/v1/me', 'verb' => 'GET'], $rules);
+        self::assertContains(['api/v1/me/classrooms', 'pattern' => 'api/v1/me/classrooms', 'verb' => 'GET'], $rules);
+        self::assertContains(['api/v1/me/methodNotAllowed', 'pattern' => 'api/v1/me', 'verb' => 'POST, PUT, PATCH, DELETE'], $rules);
+        self::assertContains(['api/v1/me/methodNotAllowed', 'pattern' => 'api/v1/me/classrooms', 'verb' => 'POST, PUT, PATCH, DELETE'], $rules);
         self::assertContains(['api/v1/foodrequests/acceptedItems', 'pattern' => 'api/v1/food-requests/<id:[0-9a-fA-F-]{36}>/accepted-items', 'verb' => 'POST'], $rules);
         self::assertContains(['api/v1/foodrequests/receivedItems', 'pattern' => 'api/v1/food-requests/<id:[0-9a-fA-F-]{36}>/received-items', 'verb' => 'POST'], $rules);
 
