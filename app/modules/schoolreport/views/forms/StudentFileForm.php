@@ -20,6 +20,14 @@ $turns = ['M' => 'Manhã', 'T' => 'Tarde', 'N' => 'Noite'];
         $this->renderPartial('head');
         $data = StudentEnrollment::getFileInformation($enrollment->id);
         $birthUf = $enrollment->studentFk->edcensoUfFk->acronym;
+        // A view studentsfile não traz mais a coluna nationality: o rótulo vem do cadastro do aluno
+        $nationalityLabels = [
+            1 => 'Brasileira',
+            2 => 'Brasileira: Nascido no exterior ou Naturalizado',
+            3 => 'Estrangeira',
+        ];
+        $nationalityId = (int) $enrollment->studentFk->nationality;
+        $nationality = $nationalityLabels[$nationalityId] ?? '';
         ?>
     </div>
     <br>
@@ -138,9 +146,9 @@ $turns = ['M' => 'Manhã', 'T' => 'Tarde', 'N' => 'Noite'];
         </tr>
         <tr>
             <td>
-                <div class="span4"><b>03 - Naturalidade: <span class="nationality"><?= $data['nationality'] ?></span></b></div>
+                <div class="span4"><b>03 - Naturalidade: <span class="nationality"><?= CHtml::encode($nationality) ?></span></b></div>
                 <div class="span4"><b>País: <span class="nationality"><?= $data['nation'] ?></span></b></div>
-                <span class="<?php echo $data['nationality'] !== 'Brasileira' ? 'hide' : ''; ?>">
+                <span class="<?php echo $nationalityId !== 1 ? 'hide' : ''; ?>">
                     <div class="span12">
                         <b>UF: </b><span class="address_uf"><?= $data['birth_uf'] ?></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
                         <b>Município: </b>&nbsp;<span class="birth_city"><?= $data['birth_city'] ?></span>/<?php echo $birthUf ?>
