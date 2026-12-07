@@ -1,3 +1,6 @@
+## [Versão 3.15.10]
+- Ata de Rendimento Escolar (Ata de Notas): o texto de abertura passa a mostrar a série da turma (ex.: "dos alunos da série de 1º Ano"), que antes saía em branco ("da série de , turma ..."). No encerramento, a frase passa a ser "lavrei a presente ata que vai por mim assinada e pelo(a) Diretor(a) do estabelecimento" (faltava a palavra Diretor(a))
+
 ## [Versão 3.15.9]
 - Textos do plano de aula e do plano MACETE com limite bem maior: conteúdo e metodologia das aulas, observação da coordenação, seções, avaliação, adaptações, referências, descrições de recursos e materiais e as anotações do registro de aula MACETE passam a aceitar até 16 MB cada (antes 64 KB, e a observação 500 caracteres). Unidade, título da seção, nome e quantidade do recurso e título do material do MACETE passam a aceitar 255 caracteres
 - Nome do plano de aula, nome do recurso do plano de aula e nome do plano MACETE (e do plano modelo) passam a aceitar até 255 caracteres. Antes o nome do plano de aula e o do recurso aceitavam só 100 no banco, mas a tela deixava digitar 500: com um nome maior que 100, o plano inteiro não era salvo (aparecia "Erro ao salvar plano de aula!") e o recurso não era cadastrado. O nome do plano MACETE aceitava 150, e nomes de planos modelo maiores que isso estavam sendo cortados
