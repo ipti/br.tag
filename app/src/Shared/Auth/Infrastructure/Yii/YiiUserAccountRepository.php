@@ -81,9 +81,11 @@ final class YiiUserAccountRepository implements UserAccountRepository
             'foodServiceWorker',
         ];
         $authManager = Yii::app()->getComponent('authManager');
-        foreach ($knownRoles as $role) {
-            if (!in_array($role, $roles, true) && $authManager instanceof IAuthManager && $authManager->checkAccess($role, $userId)) {
-                $roles[] = $role;
+        if ($authManager instanceof IAuthManager) {
+            foreach ($knownRoles as $role) {
+                if (!in_array($role, $roles, true) && $authManager->checkAccess($role, $userId)) {
+                    $roles[] = $role;
+                }
             }
         }
 
