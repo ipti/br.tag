@@ -6,7 +6,7 @@ module: classdiary
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R4-REFINE-01]
 size: P
 risk: alto
