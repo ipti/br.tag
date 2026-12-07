@@ -1,3 +1,6 @@
+## [Versão 3.15.11]
+- Impressão do histórico de vínculos do professor (TCDA-1278): a impressão completa e a impressão por ano voltaram a funcionar. Desde a reorganização dos relatórios (PR #1190), os cabeçalhos e rodapés dos relatórios foram movidos para o módulo de relatórios, mas essas duas telas continuavam buscando o caminho antigo e davam erro 500 para qualquer professor
+
 ## [Versão 3.15.10]
 - Ata de Rendimento Escolar (Ata de Notas): o texto de abertura passa a mostrar a série da turma (ex.: "dos alunos da série de 1º Ano"), que antes saía em branco ("da série de , turma ..."). No encerramento, a frase passa a ser "lavrei a presente ata que vai por mim assinada e pelo(a) Diretor(a) do estabelecimento" (faltava a palavra Diretor(a))
 
