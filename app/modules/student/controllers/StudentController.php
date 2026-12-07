@@ -220,11 +220,11 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
         }
 
         $criteria = new CDbCriteria();
-        $query = $requestData['search']['value'];
-        $query = trim($query);
-        $search = '%' . $query . '%';
+        $query = trim($requestData['search']['value']);
+        $totalData = StudentIdentification::model()->count();
+        $totalFiltered = $totalData;
 
-        if (!empty($search)) {
+        if ($query !== '') {
             $criteria->addCondition('(' .
                 't.id LIKE :search OR ' .
                 'name LIKE :search OR ' .
@@ -234,11 +234,9 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
                 'documentsFk.cpf LIKE :search' .
                 ')');
 
-            $criteria->params = [':search' => $search];
+            $criteria->params = [':search' => '%' . $query . '%'];
+            $totalFiltered = StudentIdentification::model()->with('documentsFk')->count($criteria);
         }
-
-        $totalData = StudentIdentification::model()->with('documentsFk')->count();
-        $totalFiltered = StudentIdentification::model()->with('documentsFk')->count($criteria);
 
         $start = $requestData['start'];
         $length = $requestData['length'];
