@@ -19,7 +19,18 @@ $turns = ['M' => 'Manhã', 'T' => 'Tarde', 'N' => 'Noite'];
         <?php
         $this->renderPartial('head');
         $data = StudentEnrollment::getFileInformation($enrollment->id);
-        $birthUf = $enrollment->studentFk->edcensoUfFk->acronym;
+        // A view studentsfile não traz mais a coluna nationality: o rótulo vem do cadastro do aluno
+        $nationalityLabels = [
+            1 => 'Brasileira',
+            2 => 'Brasileira: Nascido no exterior ou Naturalizado',
+            3 => 'Estrangeira',
+        ];
+        $nationalityId = (int) $enrollment->studentFk->nationality;
+        $nationality = $nationalityLabels[$nationalityId] ?? '';
+        // Naturalidade = local de nascimento: município/UF; sem município (ex.: estrangeiro), o país de nascimento
+        $naturalness = !empty($data['birth_city'])
+            ? $data['birth_city'] . (!empty($data['birth_uf']) ? '/' . $data['birth_uf'] : '')
+            : (string) $data['nation'];
         ?>
     </div>
     <br>
@@ -138,14 +149,9 @@ $turns = ['M' => 'Manhã', 'T' => 'Tarde', 'N' => 'Noite'];
         </tr>
         <tr>
             <td>
-                <div class="span4"><b>03 - Naturalidade: <span class="nationality"><?= $data['nationality'] ?></span></b></div>
-                <div class="span4"><b>País: <span class="nationality"><?= $data['nation'] ?></span></b></div>
-                <span class="<?php echo $data['nationality'] !== 'Brasileira' ? 'hide' : ''; ?>">
-                    <div class="span12">
-                        <b>UF: </b><span class="address_uf"><?= $data['birth_uf'] ?></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                        <b>Município: </b>&nbsp;<span class="birth_city"><?= $data['birth_city'] ?></span>/<?php echo $birthUf ?>
-                    </div>
-                </span>
+                <div class="span4"><b>03 - Naturalidade: <span class="birth_city"><?= CHtml::encode($naturalness) ?></span></b></div>
+                <div class="span4"><b>Nacionalidade: <span class="nationality"><?= CHtml::encode($nationality) ?></span></b></div>
+                <div class="span4"><b>País: <span class="nation"><?= CHtml::encode((string) $data['nation']) ?></span></b></div>
             </td>
         </tr>
         <tr>

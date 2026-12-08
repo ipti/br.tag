@@ -1,5 +1,5 @@
 /**
- * Notifications — Polling AJAX 60s + Dropdown UI
+ * Notifications — Polling AJAX 180s em abas visíveis + Dropdown UI
  *
  * Inclui este script no fullmenu.php. Requer jQuery.
  * Endpoint JSON: /notifications/inbox/unreadCount
@@ -8,12 +8,15 @@
 (function ($) {
     'use strict';
 
-    let POLL_INTERVAL = 60000; // 60 segundos
+    const POLL_INTERVAL = 180000; // 180 segundos
     let $badge = null;
     let $dropdown = null;
     let $bell = null;
     let isDropdownOpen = false;
     let pollTimer = null;
+    let unreadCountRequest = null;
+    let nextUnreadPollAt = 0;
+    let refreshAfterRead = false;
 
     function init() {
         $bell = $('#notification-bell-trigger');
@@ -50,21 +53,41 @@
                 function () {
                     $btn.closest('.notif-dropdown-item').removeClass('notif-dropdown-item--unread');
                     $btn.remove();
-                    fetchUnreadCount();
+                    refreshAfterRead = true;
+                    scheduleUnreadPoll();
                 }
             );
         });
 
-        // Primeira busca imediata
-        fetchUnreadCount();
+        document.addEventListener('visibilitychange', scheduleUnreadPoll);
+        scheduleUnreadPoll();
+    }
 
-        // Polling
-        pollTimer = setInterval(fetchUnreadCount, POLL_INTERVAL);
+    function scheduleUnreadPoll() {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+        if (document.hidden || unreadCountRequest !== null) return;
+
+        const delay = refreshAfterRead ? 0 : Math.max(0, nextUnreadPollAt - Date.now());
+        if (delay === 0) {
+            fetchUnreadCount();
+        } else {
+            pollTimer = setTimeout(fetchUnreadCount, delay);
+        }
     }
 
     function fetchUnreadCount() {
-        $.getJSON('/?r=notifications/inbox/unreadCount', function (data) {
+        pollTimer = null;
+        if (document.hidden || unreadCountRequest !== null) return;
+
+        refreshAfterRead = false;
+        unreadCountRequest = $.getJSON('/?r=notifications/inbox/unreadCount', function (data) {
             updateBadge(data.unread || 0);
+        });
+        unreadCountRequest.always(function () {
+            unreadCountRequest = null;
+            nextUnreadPollAt = Date.now() + POLL_INTERVAL;
+            scheduleUnreadPoll();
         });
     }
 
