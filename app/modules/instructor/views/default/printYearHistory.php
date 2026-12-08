@@ -75,7 +75,7 @@ $grandAbsenceRate = $grandTotalGiven > 0
 
 <div class="pageA4H">
 
-    <?php $this->renderPartial('//reports/head'); ?>
+    <?php $this->renderPartial('application.modules.schoolreport.views.reports.head'); ?>
 
     <!-- Título do Resumo do Ano -->
     <div style="background:#3f45ea; color:#fff; padding:7px 14px; margin:10px 0 8px; border-radius:3px; display:flex; align-items:center; justify-content:space-between;">
@@ -255,7 +255,7 @@ $grandAbsenceRate = $grandTotalGiven > 0
         Emitido em: <?= date('d/m/Y H:i') ?>
     </p>
 
-    <?php $this->renderPartial('//reports/footer'); ?>
+    <?php $this->renderPartial('application.modules.schoolreport.views.reports.footer'); ?>
 </div>
 
 <style>

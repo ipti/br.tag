@@ -1,3 +1,6 @@
+## [Versão 3.15.13]
+- Impressão do histórico de vínculos do professor (TCDA-1278): a impressão completa e a impressão por ano voltaram a funcionar. Desde a reorganização dos relatórios (PR #1190), os cabeçalhos e rodapés dos relatórios foram movidos para o módulo de relatórios, mas essas duas telas continuavam buscando o caminho antigo e davam erro 500 para qualquer professor
+
 ## [Versão 3.15.12]
 - Ficha de Matrícula (TCDA-1259): o campo "03 - Naturalidade" passa a mostrar o local de nascimento do aluno (município/UF, ex.: "UBERABA/MG"; para quem não tem município, como estrangeiros, o país de nascimento), seguido de "Nacionalidade" (Brasileira, Brasileira: Nascido no exterior ou Naturalizado, Estrangeira) e "País". Antes a naturalidade saía em branco e a UF/município de nascimento ficavam sempre escondidos, porque a ficha buscava a nacionalidade numa coluna que não existe mais na consulta da ficha. Vale para a ficha individual e para a impressão das fichas da turma
 
