@@ -1,3 +1,6 @@
+## [Versão 3.15.14]
+- Relatório de Frequência do Diário Eletrônico (TCDA-1280): nas turmas sem componente curricular (Educação Infantil e Fundamental anos iniciais), o total de dias letivos de um período que pega fevereiro e dezembro vinha com um dia a menos (ex.: 199 em vez de 200 no ano todo, enquanto os dois semestres somavam 200). Dias diferentes como 11/02 e 01/12 eram contados como o mesmo dia. O mesmo ajuste foi feito na contagem de dias letivos por unidade dos formulários
+
 ## [Versão 3.15.13]
 - Impressão do histórico de vínculos do professor (TCDA-1278): a impressão completa e a impressão por ano voltaram a funcionar. Desde a reorganização dos relatórios (PR #1190), os cabeçalhos e rodapés dos relatórios foram movidos para o módulo de relatórios, mas essas duas telas continuavam buscando o caminho antigo e davam erro 500 para qualquer professor
 
