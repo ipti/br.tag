@@ -24,6 +24,8 @@ tags:
       (`POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/context`, escopo `app:user`).
   - name: Foods
     description: Integracao M2M de solicitacoes de alimentos (piloto br-nham)
+  - name: Me
+    description: Identidade, contexto ativo e turmas visiveis ao usuario autenticado (escopo `app:user`)
   - name: System
     description: Verificacao de conectividade e autenticacao da API v1
 paths:
@@ -352,6 +354,60 @@ paths:
           $ref: '#/components/responses/ProblemUnprocessableEntity'
         '500':
           $ref: '#/components/responses/ProblemInternalServerError'
+  /me:
+    get:
+      operationId: getMe
+      summary: Obter identidade, papeis atuais e contexto do usuario autenticado
+      description: >-
+        Exige token Bearer de pessoa com escopo `app:user`. Retorna identidade basica (`id`, `name`, `username`),
+        papeis consultados em tempo real no `authManager` (papeis nunca vao no JWT), escola/ano atuais do token e
+        lista de escolas permitidas pelo mesmo criterio de `POST /auth/context`. Nunca expoe hash de senha.
+      tags:
+        - Me
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Identidade e contexto da sessao atual.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+        '401':
+          $ref: '#/components/responses/ProblemUnauthorized'
+        '403':
+          $ref: '#/components/responses/ProblemForbidden'
+        '405':
+          $ref: '#/components/responses/ProblemMethodNotAllowedGet'
+        '500':
+          $ref: '#/components/responses/ProblemInternalServerError'
+  /me/classrooms:
+    get:
+      operationId: listMyClassrooms
+      summary: Listar turmas visiveis ao usuario na escola e no ano do token
+      description: >-
+        Exige token Bearer de pessoa com escopo `app:user` e escola do token presente nas escolas permitidas.
+        Professores (`instructor`) recebem apenas as turmas distintas em que lecionam na escola e no ano do token;
+        gestores, coordenadores, leitores e administradores recebem todas as turmas da escola e do ano do token.
+      tags:
+        - Me
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de turmas visiveis ao usuario no contexto atual.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassroomListResponse'
+        '401':
+          $ref: '#/components/responses/ProblemUnauthorized'
+        '403':
+          $ref: '#/components/responses/ProblemForbidden'
+        '405':
+          $ref: '#/components/responses/ProblemMethodNotAllowedGet'
+        '500':
+          $ref: '#/components/responses/ProblemInternalServerError'
   /ping:
     get:
       operationId: getApiPing
@@ -516,6 +572,19 @@ components:
           schema:
             type: string
             example: POST
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ProblemMethodNotAllowedGet:
+      description: Metodo HTTP nao permitido para este endpoint (use GET).
+      headers:
+        Allow:
+          description: Metodos HTTP aceitos pelo recurso.
+          required: true
+          schema:
+            type: string
+            example: GET
       content:
         application/problem+json:
           schema:
@@ -868,6 +937,115 @@ components:
           example: app:user
         context:
           $ref: '#/components/schemas/AuthSessionContext'
+    SchoolSummary:
+      type: object
+      required:
+        - inep_id
+        - name
+      additionalProperties: false
+      properties:
+        inep_id:
+          type: string
+          description: Codigo INEP da escola.
+          example: '28000001'
+        name:
+          type: string
+          description: Nome da escola.
+          example: Escola Municipal Modelo
+    Me:
+      type: object
+      required:
+        - id
+        - name
+        - username
+        - roles
+        - school
+        - year
+        - allowed_schools
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 42
+        name:
+          type: string
+          example: Maria Silva
+        username:
+          type: string
+          example: maria.silva
+        roles:
+          type: array
+          items:
+            type: string
+          description: Papeis RBAC consultados em tempo real no `authManager`.
+          example:
+            - instructor
+        school:
+          type: object
+          nullable: true
+          required:
+            - inep_id
+            - name
+          additionalProperties: false
+          description: Escola ativa no token (`null` se o usuario nao possuir escola vinculada).
+          properties:
+            inep_id:
+              type: string
+              example: '28000001'
+            name:
+              type: string
+              example: Escola Municipal Modelo
+        year:
+          type: integer
+          nullable: true
+          example: 2026
+        allowed_schools:
+          type: array
+          items:
+            $ref: '#/components/schemas/SchoolSummary'
+          description: Lista de escolas permitidas ao usuario (mesmo criterio de `POST /auth/context`).
+    ClassroomSummary:
+      type: object
+      required:
+        - id
+        - name
+        - school_inep_fk
+        - school_year
+        - edcenso_stage_vs_modality_fk
+        - turn
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 101
+        name:
+          type: string
+          example: 5o Ano A
+        school_inep_fk:
+          type: string
+          example: '28000001'
+        school_year:
+          type: integer
+          example: 2026
+        edcenso_stage_vs_modality_fk:
+          type: string
+          example: '18'
+        turn:
+          type: string
+          nullable: true
+          example: M
+    ClassroomListResponse:
+      type: object
+      required:
+        - items
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassroomSummary'
     ProblemDetails:
       type: object
       required:
