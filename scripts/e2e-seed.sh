@@ -71,4 +71,7 @@ load < "$SEED_DIR/fixtures.sql"
 echo "==> Usuários de teste (yiic seedtestusers)"
 docker exec -e TAG_SEED_PASSWORD="$TAG_TEST_PASSWORD" "$APP_CONTAINER" php /app/app/yiic seedtestusers
 
+echo "==> Vínculo do professor de teste ao usuário teste_instructor"
+mysql_exec "$DB_NAME" -e "UPDATE instructor_identification SET users_fk = (SELECT id FROM users WHERE username = 'teste_instructor') WHERE id = 9001;"
+
 echo "Seed concluído. Use TAG_TEST_USER=teste_superuser com a senha informada."

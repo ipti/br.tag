@@ -39,10 +39,22 @@ out.push(
   `INSERT INTO school_configuration (school_inep_id_fk, morning_initial, morning_final, exam1, exam2, exam3, exam4) VALUES (${q(ids.schoolInep)}, '07:30:00', '11:30:00', 1, 1, 1, 1);`,
 );
 
+// Calendário escolar do ano letivo (a turma depende dele para a frequência e o diário)
+out.push(
+  insert('calendar', {
+    id: ids.calendarId,
+    title: 'Calendário Escolar 2026',
+    start_date: '2026-02-01',
+    end_date: '2026-12-18',
+    school_year: ids.year,
+  }),
+);
+
 // Turma (1º ano do fundamental, ano letivo fixo)
 out.push(
   insert('classroom', {
     id: ids.classroomId,
+    calendar_fk: ids.calendarId,
     school_inep_fk: ids.schoolInep,
     name: '1º Ano A',
     initial_hour: '07',
@@ -62,6 +74,35 @@ out.push(
     turn: 'M',
   }),
 );
+
+// Quadro de horário de março de 2026 (passado em relação ao relógio do projeto): terças e quintas, 2 aulas por dia.
+// Mesma convenção do TimesheetController: week = semana ISO (date 'W'), week_day = date 'w' (terça 2, quinta 4).
+const isoWeek = (y, m, d) => {
+  const t = new Date(Date.UTC(y, m - 1, d));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  const jan1 = Date.UTC(t.getUTCFullYear(), 0, 1);
+  return Math.ceil(((t - jan1) / 86400000 + 1) / 7);
+};
+let scheduleId = ids.scheduleId;
+for (const day of [3, 5, 10, 12, 17, 19, 24, 26]) {
+  for (const lesson of [1, 2]) {
+    out.push(
+      insert('schedule', {
+        id: scheduleId++,
+        discipline_fk: 3,
+        classroom_fk: ids.classroomId,
+        day,
+        month: 3,
+        year: ids.year,
+        week: isoWeek(ids.year, 3, day),
+        week_day: new Date(Date.UTC(ids.year, 2, day)).getUTCDay(),
+        schedule: lesson,
+        turn: 'M',
+        unavailable: 0,
+      }),
+    );
+  }
+}
 
 // Alunos e matrículas
 for (let i = 0; i < 5; i++) {
