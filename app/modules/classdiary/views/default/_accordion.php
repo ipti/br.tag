@@ -1,5 +1,5 @@
 <div class="ui-accordion-header">
-    <?= $planName ?>
+    <?= CHtml::encode((string) ($planName ?? $plan_name ?? '')) ?>
 </div>
 <div class="ui-accordion-content">
         <div class="t-field-tarea">

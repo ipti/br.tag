@@ -9,8 +9,8 @@ $cs = Yii::app()->getClientScript();
 $cs->registerScriptFile($baseScriptUrl . '/classDays/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
 ?>
 <div class="main">
-<h1><?php echo $classroomName ?></h1>
-<h2><?php echo $disciplineName ?? null ?></h2>
+<h1><?php echo CHtml::encode((string) $classroomName); ?></h1>
+<h2><?php echo CHtml::encode((string) ($disciplineName ?? '')); ?></h2>
 
     <hr class="row t-separator" />
     <div class="t-filter-bar">

@@ -195,7 +195,9 @@
             ), 'id');
 
             if (!empty($contentsToExclude)) {
-                ClassContents::model()->deleteAll('id IN (' . implode(' , ', $contentsToExclude) . ')');
+                $criteria = new CDbCriteria();
+                $criteria->addInCondition('id', $contentsToExclude);
+                ClassContents::model()->deleteAll($criteria);
             }
 
             foreach ($classContent as $content) {
