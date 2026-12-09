@@ -367,7 +367,12 @@ test.describe('MACETE: registro de aula', () => {
   test('lista: turma, meses e dias (com os meses e os dias respondidos pelo servidor) @smoke', async ({ page }) => {
     await open(page, 'macete/lessonsrecord/index');
 
-    // o seed não tem calendário escolar: o servidor diz o motivo e a tela mostra
+    // turma sem calendário escolar: o servidor diz o motivo e a tela mostra. O seed agora tem calendário
+    // (R4-CLASSDIARY-05), então a resposta do servidor para esse caso é simulada, com a mesma mensagem do controller.
+    await mockJson(page, 'macete/lessonsrecord/getMonths', {
+      valid: false,
+      error: 'A turma está sem Calendário Escolar vinculado.',
+    });
     await choose(page.locator('#macete-record-classroom'), CLASSROOM_ID);
     await expect(page.locator('#macete-record-error')).toBeVisible();
     await expect(page.locator('#macete-record-error')).toContainText('Calendário Escolar');

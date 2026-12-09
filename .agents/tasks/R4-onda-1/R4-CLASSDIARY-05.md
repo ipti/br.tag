@@ -22,10 +22,12 @@ write_scope:
   - tests/e2e/specs/__snapshots__/classroom-form.png
   - tests/e2e/specs/__snapshots__/timesheet-index.png
   - tests/e2e/specs/__snapshots__/calendar-index.png
+  - tests/e2e/specs/__snapshots__/home.png
+  - tests/e2e/specs/__snapshots__/portal-frequency.png
+  - tests/e2e/specs/macete-flows.spec.ts
 read_only:
   - tests/e2e/seed/schema.sql
   - tests/e2e/support/**
-  - tests/e2e/specs/macete-flows.spec.ts
   - docs/seed_usuarios_teste.md
 forbidden:
   - composer.json
