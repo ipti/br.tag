@@ -146,7 +146,7 @@ status, location, _ = request(
     "/?r=classdiary/default/getMonths",
     extra_headers={"X-Requested-With": "XMLHttpRequest"},
 )
-check("visitante AJAX getMonths -> 401/302", status in (401, 403, 302), "status %s %s" % (status, location[:40]))
+check("visitante AJAX getMonths -> 401", status == 401, "status %s %s" % (status, location[:40]))
 
 # 2. Matriz de perfis nas 13 actions
 openers = {}
@@ -216,6 +216,8 @@ if instructor_opener is not None:
             "/?r=classdiary/default/getClassesContents&classroomFk=%s&stageFk=1&date=01/01/2026&disciplineFk=1" % urllib.parse.quote(OTHER_CLASSROOM_ID),
         )
         check("turma de outra escola/ano getClassesContents -> 403", status == 403, "status %s (classroom=%s)" % (status, OTHER_CLASSROOM_ID))
+    else:
+        print("SKIP  %-66s defina TAG_OTHER_SCHOOL_CLASSROOM_ID" % "turma de outra escola/ano -> 403")
 
     # 5. Plano de curso de outro professor -> 403 (quando fornecido)
     if OTHER_COURSE_PLAN_ID:
@@ -224,6 +226,8 @@ if instructor_opener is not None:
             post_data["YII_CSRF_TOKEN"] = csrf_token
         status, _, _ = request(instructor_opener, "/?r=classdiary/default/renderAccordion", post_data)
         check("plano de curso de outro professor renderAccordion -> 403", status == 403, "status %s (plan=%s)" % (status, OTHER_COURSE_PLAN_ID))
+    else:
+        print("SKIP  %-66s defina TAG_OTHER_USER_COURSE_PLAN_ID" % "plano de curso de outro professor -> 403")
 
     # 6. XSS refletido em classDays e classDiary
     xss_payload = "<script>alert(1)</script>"

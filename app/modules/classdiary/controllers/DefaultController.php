@@ -266,6 +266,7 @@ class DefaultController extends Controller
         $abilities = Yii::app()->request->getPost('abilities');
 
         if ($hasNewClassContent) {
+            $this->authorizeCoursePlan($coursePlanId);
             $saveNewClassContent = new SaveNewClassContent();
             $newClassContentId = $saveNewClassContent->exec($coursePlanId, $content, $methodology, $abilities);
             if ($classContent != null) {
