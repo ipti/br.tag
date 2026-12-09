@@ -6,7 +6,7 @@ module: classdiary
 type: testes
 skill: tag-e2e-testing
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R4-REFINE-01]
 size: P
 risk: medio
