@@ -123,7 +123,7 @@ class DefaultController extends Controller
         $isInstructor = Yii::app()->getAuthManager()->checkAccess('instructor', Yii::app()->user->loginInfos->id);
         $discipline = $_POST['discipline'];
         $classrooms = $getClassrooms->exec($isInstructor, $discipline);
-        echo json_encode($classrooms, JSON_OBJECT_AS_ARRAY);
+        echo json_encode($classrooms, JSON_OBJECT_AS_ARRAY | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
     }
 
     public function actionClassDiary($disciplineName, $classroomName, $date, $disciplineFk, $stageFk)
@@ -226,7 +226,7 @@ class DefaultController extends Controller
 
         if ($schedules != null) {
             $scheduleDays = $this->getScheduleDays($schedules);
-            echo json_encode(
+            echo json_encode( // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
                 [
                     'valid' => true,
                     'scheduleDays' => $scheduleDays,
@@ -235,7 +235,8 @@ class DefaultController extends Controller
                     'discipline_fk' => $disciplineId,
                     'discipline_name' => $discipline->name,
                     'classroom_name' => $classroom->name,
-                ]
+                ],
+                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
             );
         } else {
             echo json_encode(['valid' => false, 'error' => 'Mês/Ano ' . ($isMinor === false ? 'e Disciplina' : '') . ' sem aula no Quadro de Horário.']);
