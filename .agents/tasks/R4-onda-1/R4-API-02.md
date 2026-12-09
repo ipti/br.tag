@@ -6,7 +6,7 @@ module: plataforma
 type: api
 skill: tag-add-api-endpoint
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R4-API-01]
 size: M
 risk: medio
