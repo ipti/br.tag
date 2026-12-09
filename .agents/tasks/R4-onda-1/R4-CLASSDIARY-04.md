@@ -6,7 +6,7 @@ module: classdiary
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-CLASSDIARY-03]
 size: M
 risk: alto
@@ -99,4 +99,43 @@ TAG_BASE_URL=http://localhost TAG_TEST_PASSWORD='<senha dos usuários teste_*>' 
 Pré-requisito: usuários `teste_*` semeados e o seed do E2E. Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- **`DefaultController.php`**:
+  - `accessRules()` restringe todas as 13 actions (`index`, `getClassrooms`, `classDiary`, `classDays`, `getMonths`, `getDates`, `getClassesContents`, `saveClassContents`, `renderAccordion`, `renderFrequencyElementMobile`, `renderFrequencyElementDesktop`, `saveFresquency`, `studentClassDiary`) a `'users' => ['@']` com `'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::INSTRUCTOR])'` e `deny` para `'*'` no final.
+  - Adicionado `authorizeClassroom($classroomId)` usando `AuthorizeClassroomAccessService` (400/403/404) nas 8 actions que recebem turma (`actionGetMonths`, `actionGetDates`, `actionGetClassesContents`, `actionSaveClassContents`, `actionRenderFrequencyElementMobile`, `actionRenderFrequencyElementDesktop`, `actionSaveFresquency`, `actionStudentClassDiary`).
+  - Adicionado `authorizeCoursePlan($coursePlanId)` (400 para id inválido, 404 para inexistente, 403 se `users_fk` ≠ usuário logado ou `school_inep_fk` ≠ escola da sessão) em `actionRenderAccordion` (antes de `GetCourseClasses`) e em `actionSaveClassContents` quando `$hasNewClassContent` é verdadeiro (antes de `SaveNewClassContent`).
+  - Mantidos contratos de resposta e cabeçalhos existentes (inclusive `Content-Type: application/json; charset="UTF-8"` em `actionGetClassesContents`).
+- **`ClassesService.php`**:
+  - Substituído `deleteAll('id IN (' . implode(' , ', $contentsToExclude) . ')')` em `saveClassContents` por `CDbCriteria::addInCondition('id', $contentsToExclude)`.
+- **5 views em `app/modules/classdiary/views/default/`**:
+  - `classDays.php`, `classDiary.php`, `studentClassDiary.php`, `_accordion.php` (`$planName ?? $plan_name ?? ''`) e `_frequencyElementMobile.php`: todas as saídas de parâmetros de URL, POST e texto de banco passaram a usar `CHtml::encode(...)` sem escape duplo.
+- **`tests/acceptance/R4Classdiary04AccessSmoke.py`**:
+  - Criado smoke HTTP cobrindo visitante (GET -> 302 login; AJAX -> 401), matriz dos 6 perfis (`teste_*`) nas 13 actions, validação 400/404 em `renderAccordion`, turma de outra escola (403 via `TAG_OTHER_SCHOOL_CLASSROOM_ID`), plano de curso de outro professor (403 via `TAG_OTHER_USER_COURSE_PLAN_ID`) e XSS refletido em `classDays` e `classDiary`.
+
+### Decisões (aprovadas pelo usuário)
+- **Matriz de papéis final aprovada:** `SUPERUSER`, `ADMIN`, `MANAGER` e `INSTRUCTOR` têm acesso às 13 actions do `DefaultController`; `COORDINATOR` e `READER` recebem `403`; visitante é redirecionado ao login (`302`, ou `401` em AJAX).
+- **Plano de curso:** confirmado que plano de curso de outro professor nunca deve ser acessível nessa tela — validado por dono (`users_fk`) e escola da sessão (`school_inep_fk`), retornando `400`/`404`/`403`. Aplicado também na criação de nova aula em `actionSaveClassContents` (`$hasNewClassContent`) após achado do Guardião.
+
+### Gates
+| Comando / Verificação | Resultado |
+|---|---|
+| `php-cs-fixer --config=.php-cs-fixer.dist.php --dry-run --diff` (7 arquivos alterados) | PASS (`0` diffs) |
+| `composer run analyse` (`phpstan/run-src.sh` + `phpstan.legacy.neon`) | PASS (`[OK] No errors`, sem alteração de baseline) |
+| `php -l` (7 arquivos PHP alterados) | PASS |
+| `composer run test:unit -- --filter ClassDiary` | PASS (`20 tests, 20 assertions`) |
+| `git grep -nE "implode\(" -- app/modules/classdiary/services/ClassesService.php` | PASS (sem resultados) |
+| `git grep -nE "<\?= \$planName\|echo \$classroomName\|echo \$student->name" -- app/modules/classdiary/views` | PASS (sem resultados) |
+| `php scripts/inventory-actions.php --module=classdiary` | PASS (`withoutAccessControl: 0`, `publicRoutes: 0`, `actionsWithDynamicSql: 0`) |
+| Visitante `curl` (`GET index` / `AJAX getMonths` contra `http://localhost`) | PASS (`GET=302`, `AJAX=401`) |
+| `TAG_BASE_URL=http://localhost TAG_TEST_PASSWORD=<senha> python tests/acceptance/R4Classdiary04AccessSmoke.py` | Não executado localmente (requer senha dos usuários `teste_*` já semeados em `demo.tag.ong.br`); pronto para execução com `TAG_OTHER_SCHOOL_CLASSROOM_ID=706` e `TAG_OTHER_USER_COURSE_PLAN_ID=1`. |
+| `tag-plan-guardian` | `APROVADO COM RESSALVAS` -> todos os 4 achados corrigidos nesta entrega. |
+
+### Pendências e issues sugeridas
+- `StudentService::saveStudentDiary` continua com `var_dump($errors); exit();` (fora de escopo, já mapeado para `R4-CLASSDIARY-13`).
+- `DefaultController::actionRenderFrequencyElementDesktop` continua apontando para view inexistente `frequencyElementDesktop` (fora de escopo, mapeado para `R4-CLASSDIARY-26`).
+- `DefaultController::actionRenderAccordion` passa `'plan_name' => $planName` enquanto `_accordion.php` lia `$planName`; o escape defensivo `$planName ?? $plan_name ?? ''` evita aviso em PHP 8.3 e garante escape.
+
+### Riscos
+- `human_review: obrigatoria` (segurança e frequência — seção 8.5 do plano).
+- Executar o smoke HTTP autenticado com a senha dos usuários `teste_*` antes do merge para confirmar 0 falhas na matriz de perfis, turma de outra escola (`706`), plano de curso de outro professor (`1`) e XSS refletido.

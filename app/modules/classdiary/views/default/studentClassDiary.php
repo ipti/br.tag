@@ -18,7 +18,7 @@ $form = $this->beginWidget(
 $disabled = ($studentFault === true) ? '' : 'disabled';
 ?>
 <div class="main">
-    <h1><?php echo $student->name; ?></h1>
+    <h1><?php echo CHtml::encode((string) $student->name); ?></h1>
     <hr class="row t-separator">
     <div class="row">
         <div class="column is-half clearfix">

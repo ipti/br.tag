@@ -3,6 +3,12 @@
 Yii::import('application.modules.classdiary.usecases.*');
 Yii::import('application.components.auth.*');
 
+use Tag\ClassDiary\Application\AuthorizeClassroomAccessInput;
+use Tag\ClassDiary\Application\AuthorizeClassroomAccessService;
+use Tag\Shared\Exception\AccessDeniedException;
+use Tag\Shared\Exception\NotFoundException;
+use Tag\Shared\Exception\ValidationFailedException;
+
 class DefaultController extends Controller
 {
     public $features = [TTask::TASK_DIARY_RECORD];
@@ -25,27 +31,77 @@ class DefaultController extends Controller
             [
                 'allow',
                 'actions' => [
-                    'Index',
-                    'GetClassrooms',
-                    'ClassDiary',
+                    'index',
+                    'getClassrooms',
+                    'classDiary',
                     'classDays',
-                    'GetMonths',
-                    'GetDates',
-                    'GetClassesContents',
-                    'SaveClassContents',
-                    'RenderAccordion',
-                    'RenderFrequencyElementMobile',
-                    'RenderFrequencyElementDesktop',
-                    'SaveFresquency',
-                    'StudentClassDiary',
+                    'getMonths',
+                    'getDates',
+                    'getClassesContents',
+                    'saveClassContents',
+                    'renderAccordion',
+                    'renderFrequencyElementMobile',
+                    'renderFrequencyElementDesktop',
+                    'saveFresquency',
+                    'studentClassDiary',
                 ],
                 'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::INSTRUCTOR])',
             ],
             [
                 'deny',
                 'users' => ['*'],
             ],
         ];
+    }
+
+    /**
+     * Autoriza o acesso à turma via AuthorizeClassroomAccessService.
+     * Lança CHttpException se o usuário não pode acessar a turma.
+     *
+     * @param mixed $classroomId id da turma (int ou string numérica)
+     * @throws CHttpException 400 se o id é inválido, 403 se negado, 404 se não encontrada
+     */
+    private function authorizeClassroom($classroomId)
+    {
+        try {
+            $service = $this->service(AuthorizeClassroomAccessService::class);
+            $input = AuthorizeClassroomAccessInput::fromMixed($classroomId);
+            $service->handle($input, $this->userContext());
+        } catch (ValidationFailedException $e) {
+            throw new CHttpException(400, $e->getMessage());
+        } catch (AccessDeniedException $e) {
+            throw new CHttpException(403, $e->getMessage());
+        } catch (NotFoundException $e) {
+            throw new CHttpException(404, $e->getMessage());
+        }
+    }
+
+    /**
+     * Autoriza o acesso ao plano de curso do próprio professor na escola da sessão.
+     *
+     * @param mixed $coursePlanId id do plano de curso
+     * @throws CHttpException 400 se o id é inválido, 404 se não encontrado, 403 se pertence a outro usuário ou outra escola
+     */
+    private function authorizeCoursePlan($coursePlanId)
+    {
+        $filteredId = filter_var($coursePlanId, FILTER_VALIDATE_INT);
+        if ($filteredId === false || $filteredId <= 0) {
+            throw new CHttpException(400, 'Plano de curso inválido.');
+        }
+
+        $coursePlan = CoursePlan::model()->findByPk($filteredId);
+        if ($coursePlan === null) {
+            throw new CHttpException(404, 'Plano de curso não encontrado.');
+        }
+
+        $userContext = $this->userContext();
+        $isOwner = (int) $coursePlan->users_fk === $userContext->userId;
+        $isSameSchool = $userContext->school !== null
+            && (string) $coursePlan->school_inep_fk === $userContext->school;
+        if (!$isOwner || !$isSameSchool) {
+            throw new CHttpException(403, 'Acesso negado ao plano de curso.');
+        }
     }
 
     public function actionIndex()
@@ -67,7 +123,7 @@ class DefaultController extends Controller
         $isInstructor = Yii::app()->getAuthManager()->checkAccess('instructor', Yii::app()->user->loginInfos->id);
         $discipline = $_POST['discipline'];
         $classrooms = $getClassrooms->exec($isInstructor, $discipline);
-        echo json_encode($classrooms, JSON_OBJECT_AS_ARRAY);
+        echo json_encode($classrooms, JSON_OBJECT_AS_ARRAY | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
     }
 
     public function actionClassDiary($disciplineName, $classroomName, $date, $disciplineFk, $stageFk)
@@ -97,8 +153,10 @@ class DefaultController extends Controller
 
     public function actionGetMonths()
     {
+        $classroomId = $_POST['classroom'] ?? null;
+        $this->authorizeClassroom($classroomId);
         $result = [];
-        $classroom = Classroom::model()->findByPk($_POST['classroom']);
+        $classroom = Classroom::model()->findByPk($classroomId);
         if ($classroom->calendar_fk != null) {
             $result['months'] = [];
             $calendar = $classroom->calendarFk;
@@ -131,9 +189,10 @@ class DefaultController extends Controller
 
     public function actionGetDates()
     {
+        $classroomId = $_POST['classroom'] ?? null;
+        $this->authorizeClassroom($classroomId);
         $year = $_POST['year'];
         $month = $_POST['month'];
-        $classroomId = $_POST['classroom'];
         $disciplineId = $_POST['discipline'];
         $classroom = Classroom::model()->findByPk($classroomId);
         $discipline = EdcensoDiscipline::model()->findByPk($disciplineId);
@@ -167,7 +226,7 @@ class DefaultController extends Controller
 
         if ($schedules != null) {
             $scheduleDays = $this->getScheduleDays($schedules);
-            echo json_encode(
+            echo json_encode( // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
                 [
                     'valid' => true,
                     'scheduleDays' => $scheduleDays,
@@ -176,7 +235,8 @@ class DefaultController extends Controller
                     'discipline_fk' => $disciplineId,
                     'discipline_name' => $discipline->name,
                     'classroom_name' => $classroom->name,
-                ]
+                ],
+                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
             );
         } else {
             echo json_encode(['valid' => false, 'error' => 'Mês/Ano ' . ($isMinor === false ? 'e Disciplina' : '') . ' sem aula no Quadro de Horário.']);
@@ -185,6 +245,7 @@ class DefaultController extends Controller
 
     public function actionGetClassesContents($classroomFk, $stageFk, $date, $disciplineFk)
     {
+        $this->authorizeClassroom($classroomFk);
         $getClassContents = new GetClassContents();
         $classContent = $getClassContents->exec($classroomFk, $stageFk, $date, $disciplineFk);
         header('Content-Type: application/json; charset="UTF-8"');
@@ -197,6 +258,7 @@ class DefaultController extends Controller
         $date = Yii::app()->request->getPost('date');
         $disciplineFk = Yii::app()->request->getPost('disciplineFk');
         $classroomFk = Yii::app()->request->getPost('classroomFk');
+        $this->authorizeClassroom($classroomFk);
         $classContent = Yii::app()->request->getPost('classContent');
         $hasNewClassContent = Yii::app()->request->getPost('hasNewClassContent');
         $content = Yii::app()->request->getPost('content');
@@ -205,6 +267,7 @@ class DefaultController extends Controller
         $abilities = Yii::app()->request->getPost('abilities');
 
         if ($hasNewClassContent) {
+            $this->authorizeCoursePlan($coursePlanId);
             $saveNewClassContent = new SaveNewClassContent();
             $newClassContentId = $saveNewClassContent->exec($coursePlanId, $content, $methodology, $abilities);
             if ($classContent != null) {
@@ -275,15 +338,17 @@ class DefaultController extends Controller
 
     public function actionRenderAccordion()
     {
-        $courseClassId = $_POST['id'];
+        $courseClassId = $_POST['id'] ?? null;
+        $this->authorizeCoursePlan($courseClassId);
         $getCourseClasses = new GetCourseClasses();
         $getCourseClasses->exec($courseClassId);
-        $planName = $_POST['plan_name'];
+        $planName = $_POST['plan_name'] ?? '';
         $this->renderPartial('_accordion', ['plan_name' => $planName]);
     }
 
     public function actionRenderFrequencyElementMobile($classroomFk, $stageFk, $disciplineFk, $date)
     {
+        $this->authorizeClassroom($classroomFk);
         $getFrequency = new GetFrequency();
         $frequency = $getFrequency->exec($classroomFk, $stageFk, $disciplineFk, $date);
         $this->renderPartial('_frequencyElementMobile', ['frequency' => $frequency, 'date' => $date, 'disciplineFk' => $disciplineFk, 'stageFk' => $stageFk, 'classroomFk' => $classroomFk]);
@@ -291,6 +356,7 @@ class DefaultController extends Controller
 
     public function actionRenderFrequencyElementDesktop($classroomFk, $stageFk, $disciplineFk, $date)
     {
+        $this->authorizeClassroom($classroomFk);
         $getFrequency = new GetFrequency();
         $frequency = $getFrequency->exec($classroomFk, $stageFk, $disciplineFk, $date);
         $this->renderPartial('frequencyElementDesktop', ['frequency' => $frequency]);
@@ -298,6 +364,8 @@ class DefaultController extends Controller
 
     public function actionSaveFresquency()
     {
+        $classroomId = $_POST['classroom_id'] ?? null;
+        $this->authorizeClassroom($classroomId);
         $saveFrequency = new SaveFrequency();
         $saveFrequency->exec($_POST['schedule'], $_POST['studentId'], $_POST['fault'], $_POST['stageFk'], $_POST['date'], $_POST['classroom_id']);
         // O diário não manda o componente: vem do horário daquele dia
@@ -322,6 +390,7 @@ class DefaultController extends Controller
 
     public function actionStudentClassDiary($studentId, $stageFk, $classroomId, $schedule, $date, $disciplineFk, $justification)
     {
+        $this->authorizeClassroom($classroomId);
         $getStudent = new GetStudent();
         $student = $getStudent->exec($studentId);
 
