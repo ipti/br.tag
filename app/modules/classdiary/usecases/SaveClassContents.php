@@ -25,7 +25,8 @@ class SaveClassContents
     public function exec($stageFk, $date, $disciplineFk, $classroomFk, $classContent)
     {
         if ($this->classesService !== null) {
-            return $this->classesService->saveClassContents($stageFk, $date, $disciplineFk, $classroomFk, $classContent);
+            $this->classesService->saveClassContents($stageFk, $date, $disciplineFk, $classroomFk, $classContent);
+            return;
         }
 
         $container = Yii::app()->getComponent('container');

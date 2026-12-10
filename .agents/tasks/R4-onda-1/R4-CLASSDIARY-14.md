@@ -30,6 +30,7 @@ write_scope:
   - phpstan/baseline/classdiary.neon
   - tests/Unit/ClassDiary/**
   - tests/Integration/ClassDiary/Infrastructure/**
+  - tests/Integration/ClassDiary/GoldenMaster/ClassContentsKnownBugsTest.php
   - tests/_data/classdiary-golden-master/class-contents-diagnostics.json
 read_only:
   - tests/Integration/ClassDiary/GoldenMaster/**
@@ -46,7 +47,7 @@ forbidden:
   - sass/scss/main.scss
   - .github/workflows/**
   - app/models/**
-  - tests/Integration/ClassDiary/GoldenMaster/**
+  - tests/Integration/ClassDiary/GoldenMaster/ClassContentsGoldenMasterTest.php
   - tests/_data/classdiary-golden-master/class-contents.json
 acceptance:
   - "composer lint"
@@ -131,7 +132,7 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/G
   3. `write_default_save_invalid_date`: `exception_class` mudou de `"Error"` para `"Tag\\Shared\\Exception\\ValidationFailedException"`.
   4. `write_default_save_null_class_content`: eliminado `[WARNING] foreach() argument must be of type array|object, null given` (`warnings: []`).
   - `tests/_data/classdiary-golden-master/class-contents.json` e `ClassContentsGoldenMasterTest.php` permanecem intocados.
-  - Nota sobre CI / KnownBugs: `ClassContentsKnownBugsTest::testHasNewClassContentStringFalseTriggersNewClassBranchCurrentBehavior` (em `forbidden`) falha porque afirma `assertNotEmpty($captured->warnings)` esperando o `foreach(null)` warning que foi eliminado aqui (aguardando decisão humana no PR; `#1397` continua aberta).
+  - **Atualização aprovada em `ClassContentsKnownBugsTest.php` (Codex P1):** com aprovação explícita do usuário (2026-12-10), `testHasNewClassContentStringFalseTriggersNewClassBranchCurrentBehavior` foi reconciliado para provar que `hasNewClassContent = "false"` ainda entra no ramo de nova aula (disparando `authorizeCoursePlan("")` -> `http-400`) sem depender do warning `foreach(null)` agora eliminado; a issue `#1397` e `testHasNewClassContentStringFalseShouldBeTreatedAsFalseExpectedBehavior` seguem abertas. `ClassContentsGoldenMasterTest.php` e `class-contents.json` permanecem intocados.
 - **Verificações executadas:**
   - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` `--dry-run`): OK (0 diffs).
   - PHPStan `app/src` (nível máximo, sem baseline) e legado (`app/modules/classdiary`): OK.
