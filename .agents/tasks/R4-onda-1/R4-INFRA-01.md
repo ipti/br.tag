@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: tag-e2e-testing
 agents: [tag-qa, tag-e2e-env, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R1-TEST-02, R4-CLASSDIARY-05]
 size: P
 risk: medio
