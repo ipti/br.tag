@@ -185,12 +185,14 @@ final class ClassDiaryWebHarness
         $app->setComponent('user', $webUser);
 
         // Pre-carrega StudentEnrollment suprimindo apenas E_DEPRECATED de compilacao no PHP 8.3
-        // (evita que stderr quebre processos isolados do PHPUnit sem afetar E_DEPRECATED em runtime).
+        // (evita que stderr ou o ErrorHandler do PHPUnit quebrem processos isolados sem afetar runtime).
         $previousReporting = error_reporting();
         error_reporting($previousReporting & ~E_DEPRECATED);
+        set_error_handler(static fn (int $severity): bool => ($severity & E_DEPRECATED) !== 0);
         try {
             class_exists(StudentEnrollment::class);
         } finally {
+            restore_error_handler();
             error_reporting($previousReporting);
         }
     }
