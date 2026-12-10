@@ -393,19 +393,21 @@ class DefaultController extends Controller
         }
         if (isset($_POST['student_observation'])) {
             $studentObservation = $_POST['student_observation'];
-            $obsResult = $this->service(SaveStudentObservationService::class)->handle(
-                SaveStudentObservationInput::fromDiaryRequest(
-                    $classroomId,
-                    $date,
-                    $disciplineFk,
-                    $studentId,
-                    $studentObservation,
-                ),
-                $user,
-            );
-            if (!$obsResult['saved']) {
-                var_dump($obsResult['errors']);
-                exit();
+            try {
+                $this->service(SaveStudentObservationService::class)->handle(
+                    SaveStudentObservationInput::fromDiaryRequest(
+                        $classroomId,
+                        $date,
+                        $disciplineFk,
+                        $studentId,
+                        $studentObservation,
+                    ),
+                    $user,
+                );
+            } catch (ValidationFailedException $e) {
+                $error = $this->service(ExceptionMapper::class)->map($e);
+                $this->renderJson($error->body, $error->status);
+                return;
             }
         }
         if (isset($_POST['student_observation']) || isset($_POST['justification'])) {

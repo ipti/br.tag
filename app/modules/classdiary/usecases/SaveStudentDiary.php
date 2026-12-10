@@ -9,7 +9,7 @@ use Tag\Shared\Infrastructure\Yii\UserContextFactory;
 
 /**
  * Fachada de compatibilidade: delega a gravacao da observacao individual ao `SaveStudentObservationService`.
- * Preserva o `var_dump($errors); exit();` legado em caso de falha de validacao fora de `app/src`.
+ * Passo 8 (decisao da pergunta 10(c), 2026-12-10): `var_dump`/`exit` removido; falhas lancam `ValidationFailedException`.
  *
  * @property SaveStudentDiary $SaveStudentDiary
  */
@@ -39,7 +39,7 @@ class SaveStudentDiary
         /** @var UserContextFactory $contextFactory */
         $contextFactory = $container->get(UserContextFactory::class);
 
-        $result = $service->handle(
+        $service->handle(
             SaveStudentObservationInput::fromDiaryRequest(
                 $classroomId,
                 $date,
@@ -49,10 +49,5 @@ class SaveStudentDiary
             ),
             $contextFactory->create(),
         );
-
-        if (!$result['saved']) {
-            var_dump($result['errors']);
-            exit();
-        }
     }
 }

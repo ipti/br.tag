@@ -8,12 +8,13 @@ use Tag\ClassDiary\Infrastructure\Yii\FrequencyRepository;
 use Tag\ClassDiary\Infrastructure\Yii\StudentDiaryRepository;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\NotFoundException;
+use Tag\Shared\Exception\ValidationFailedException;
 
 /**
  * Cria, atualiza ou remove a observacao individual do aluno (`class_diaries`).
  *
- * Quando a persistencia falha por validacao, devolve os erros no retorno sem
- * interromper o processo; a fachada legada decide como trata-los.
+ * Passo 8 (decisao da pergunta 10(c) registrada em 2026-12-10): lanca
+ * `ValidationFailedException` quando a persistencia falha por validacao.
  */
 final class SaveStudentObservationService
 {
@@ -25,7 +26,8 @@ final class SaveStudentObservationService
 
     /**
      * @return array{saved: bool, deleted: bool, errors: array<string, list<string>>}
-     * @throws NotFoundException quando a turma ou a aula nao existe
+     * @throws NotFoundException         quando a turma ou a aula nao existe
+     * @throws ValidationFailedException quando a validacao do registro falha
      */
     public function handle(SaveStudentObservationInput $input, UserContext $user): array
     {
@@ -63,10 +65,14 @@ final class SaveStudentObservationService
             observation: $input->observation,
         );
 
+        if (!$result['saved']) {
+            throw new ValidationFailedException($result['errors'], 'Nao foi possivel salvar a observacao do aluno.');
+        }
+
         return [
-            'saved' => $result['saved'],
+            'saved' => true,
             'deleted' => false,
-            'errors' => $result['errors'],
+            'errors' => [],
         ];
     }
 }

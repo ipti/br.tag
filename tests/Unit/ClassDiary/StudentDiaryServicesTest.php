@@ -67,21 +67,22 @@ final class StudentDiaryServicesTest extends TestCase
         self::assertArrayNotHasKey(101, $diaryRepo->diaries[11]);
     }
 
-    public function testSaveStudentObservationReturnsValidationErrorsWithoutExiting(): void
+    public function testSaveStudentObservationThrowsValidationFailedExceptionOnSaveFailure(): void
     {
         $freqRepo = new InMemoryDiaryFrequencyRepository();
         $diaryRepo = new InMemoryStudentDiaryRepository();
         $diaryRepo->forceValidationErrors = ['diary' => ['Texto muito longo.']];
         $service = new SaveStudentObservationService($freqRepo, $diaryRepo);
 
-        $result = $service->handle(
-            SaveStudentObservationInput::fromDiaryRequest(1, '10/03/2020', 3, 101, 'Texto invalido'),
-            $this->adminUser,
-        );
-
-        self::assertFalse($result['saved']);
-        self::assertFalse($result['deleted']);
-        self::assertSame(['diary' => ['Texto muito longo.']], $result['errors']);
+        try {
+            $service->handle(
+                SaveStudentObservationInput::fromDiaryRequest(1, '10/03/2020', 3, 101, 'Texto invalido'),
+                $this->adminUser,
+            );
+            self::fail('Era esperada ValidationFailedException.');
+        } catch (ValidationFailedException $e) {
+            self::assertSame(['diary' => ['Texto muito longo.']], $e->errors());
+        }
     }
 
     public function testSaveStudentObservationThrowsNotFoundForMissingClassroomOrSchedule(): void
