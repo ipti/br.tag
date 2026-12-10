@@ -1,0 +1,3667 @@
+{
+    "read_abilities_major": {
+        "kind": "read",
+        "entry": "GetAbilities::exec",
+        "input": {
+            "disciplineFk": 3,
+            "stageFk": 19
+        },
+        "outcome": "ok",
+        "output": [
+            "(GM01MA01) Habilidade GM Menor 1",
+            "(GM01MA02) Habilidade GM Menor 2",
+            "(GM06MA01) Habilidade GM Maior 1",
+            "(GM06MA02) Habilidade GM Maior 2"
+        ]
+    },
+    "read_abilities_minor": {
+        "kind": "read",
+        "entry": "GetAbilities::exec",
+        "input": {
+            "disciplineFk": 3,
+            "stageFk": 14
+        },
+        "outcome": "ok",
+        "output": [
+            "(GM01MA01) Habilidade GM Menor 1",
+            "(GM01MA02) Habilidade GM Menor 2",
+            "(GM06MA01) Habilidade GM Maior 1",
+            "(GM06MA02) Habilidade GM Maior 2"
+        ]
+    },
+    "read_classes_get_contents_empty_month": {
+        "kind": "read",
+        "entry": "ClassesController::actionGetClassContents",
+        "input": {
+            "classroom": "<minorClassroom>",
+            "month": "11",
+            "year": "2020",
+            "discipline": ""
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": false,
+            "error": "Mês/Ano  sem aula no Quadro de Horário."
+        }
+    },
+    "read_classes_get_contents_future_2099": {
+        "kind": "read",
+        "entry": "ClassesController::actionGetClassContents",
+        "input": {
+            "classroom": "<minorClassroom>",
+            "month": "3",
+            "year": "2099",
+            "discipline": ""
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": true,
+            "classContents": {
+                "20": {
+                    "available": false,
+                    "diary": "",
+                    "students": [
+                        [
+                            {
+                                "id": "<student:matriculado_antes>",
+                                "name": "ALUNO 01 MATRICULADO ANTES",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:matriculado_depois>",
+                                "name": "ALUNO 02 MATRICULADO DEPOIS",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:transferido_antes>",
+                                "name": "ALUNO 03 TRANSFERIDO ANTES",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:transferido_depois>",
+                                "name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:falecido>",
+                                "name": "ALUNO 05 FALECIDO",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:saiu_retornou>",
+                                "name": "ALUNO 06 SAIU RETORNOU",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:outro_status>",
+                                "name": "ALUNO 07 OUTRO STATUS",
+                                "diary": ""
+                            }
+                        ]
+                    ]
+                }
+            },
+            "courseClasses": [],
+            "isMinorEducation": true,
+            "totalClasses": 1,
+            "totalClassContents": 0
+        }
+    },
+    "read_classes_get_contents_major_admin": {
+        "kind": "read",
+        "entry": "ClassesController::actionGetClassContents",
+        "input": {
+            "classroom": "<majorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": "3",
+            "_role": "admin"
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": true,
+            "classContents": {
+                "10": {
+                    "available": true,
+                    "diary": "Diario geral inicial maior",
+                    "students": [
+                        [
+                            {
+                                "id": "<student:matriculado_antes>",
+                                "name": "ALUNO 01 MATRICULADO ANTES",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:matriculado_depois>",
+                                "name": "ALUNO 02 MATRICULADO DEPOIS",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:transferido_antes>",
+                                "name": "ALUNO 03 TRANSFERIDO ANTES",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:transferido_depois>",
+                                "name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                                "diary": "Diario aluno inicial maior"
+                            },
+                            {
+                                "id": "<student:falecido>",
+                                "name": "ALUNO 05 FALECIDO",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:saiu_retornou>",
+                                "name": "ALUNO 06 SAIU RETORNOU",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:outro_status>",
+                                "name": "ALUNO 07 OUTRO STATUS",
+                                "diary": "Diario para apagar maior"
+                            }
+                        ]
+                    ],
+                    "contents": [
+                        "<cc:a_major_mat_1>",
+                        "<cc:b_major_mat_1>"
+                    ]
+                }
+            },
+            "courseClasses": [
+                {
+                    "id": "<cc:a_major_mat_1>",
+                    "cpname": "PLANO A MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 1,
+                    "content": "Conteudo A Maior Mat 1",
+                    "cpid": "<plan:a_major_mat>"
+                },
+                {
+                    "id": "<cc:a_major_mat_2>",
+                    "cpname": "PLANO A MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 2,
+                    "content": "Conteudo A Maior Mat 2",
+                    "cpid": "<plan:a_major_mat>"
+                },
+                {
+                    "id": "<cc:a_major_mat_3>",
+                    "cpname": "PLANO A MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 3,
+                    "content": "Conteudo A Maior Mat 3",
+                    "cpid": "<plan:a_major_mat>"
+                },
+                {
+                    "id": "<cc:b_major_mat_1>",
+                    "cpname": "PLANO B MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 1,
+                    "content": "Conteudo B Maior Mat 1",
+                    "cpid": "<plan:b_major_mat>"
+                },
+                {
+                    "id": "<cc:b_major_mat_2>",
+                    "cpname": "PLANO B MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 2,
+                    "content": "Conteudo B Maior Mat 2",
+                    "cpid": "<plan:b_major_mat>"
+                }
+            ],
+            "isMinorEducation": false,
+            "totalClasses": 1,
+            "totalClassContents": 2
+        }
+    },
+    "read_classes_get_contents_major_instructor": {
+        "kind": "read",
+        "entry": "ClassesController::actionGetClassContents",
+        "input": {
+            "classroom": "<majorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": "3",
+            "_role": "instructor"
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": true,
+            "classContents": {
+                "10": {
+                    "available": true,
+                    "diary": "Diario geral inicial maior",
+                    "students": [
+                        [
+                            {
+                                "id": "<student:matriculado_antes>",
+                                "name": "ALUNO 01 MATRICULADO ANTES",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:matriculado_depois>",
+                                "name": "ALUNO 02 MATRICULADO DEPOIS",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:transferido_antes>",
+                                "name": "ALUNO 03 TRANSFERIDO ANTES",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:transferido_depois>",
+                                "name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                                "diary": "Diario aluno inicial maior"
+                            },
+                            {
+                                "id": "<student:falecido>",
+                                "name": "ALUNO 05 FALECIDO",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:saiu_retornou>",
+                                "name": "ALUNO 06 SAIU RETORNOU",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:outro_status>",
+                                "name": "ALUNO 07 OUTRO STATUS",
+                                "diary": "Diario para apagar maior"
+                            }
+                        ]
+                    ],
+                    "contents": [
+                        "<cc:a_major_mat_1>",
+                        "<cc:b_major_mat_1>"
+                    ]
+                }
+            },
+            "courseClasses": [
+                {
+                    "id": "<cc:a_major_mat_1>",
+                    "cpname": "PLANO A MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 1,
+                    "content": "Conteudo A Maior Mat 1",
+                    "cpid": "<plan:a_major_mat>"
+                },
+                {
+                    "id": "<cc:a_major_mat_2>",
+                    "cpname": "PLANO A MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 2,
+                    "content": "Conteudo A Maior Mat 2",
+                    "cpid": "<plan:a_major_mat>"
+                },
+                {
+                    "id": "<cc:a_major_mat_3>",
+                    "cpname": "PLANO A MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 3,
+                    "content": "Conteudo A Maior Mat 3",
+                    "cpid": "<plan:a_major_mat>"
+                }
+            ],
+            "isMinorEducation": false,
+            "totalClasses": 1,
+            "totalClassContents": 2
+        }
+    },
+    "read_classes_get_contents_major_no_discipline": {
+        "kind": "read",
+        "entry": "ClassesController::actionGetClassContents",
+        "input": {
+            "classroom": "<majorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": ""
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": false,
+            "error": "Mês/Ano e Disciplina sem aula no Quadro de Horário."
+        }
+    },
+    "read_classes_get_contents_minor_admin": {
+        "kind": "read",
+        "entry": "ClassesController::actionGetClassContents",
+        "input": {
+            "classroom": "<minorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": "",
+            "_role": "admin"
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": true,
+            "classContents": {
+                "10": {
+                    "available": true,
+                    "diary": "Diario geral inicial menor",
+                    "students": [
+                        [
+                            {
+                                "id": "<student:matriculado_antes>",
+                                "name": "ALUNO 01 MATRICULADO ANTES",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:matriculado_depois>",
+                                "name": "ALUNO 02 MATRICULADO DEPOIS",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:transferido_antes>",
+                                "name": "ALUNO 03 TRANSFERIDO ANTES",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:transferido_depois>",
+                                "name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                                "diary": "Diario aluno inicial"
+                            },
+                            {
+                                "id": "<student:falecido>",
+                                "name": "ALUNO 05 FALECIDO",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:saiu_retornou>",
+                                "name": "ALUNO 06 SAIU RETORNOU",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:outro_status>",
+                                "name": "ALUNO 07 OUTRO STATUS",
+                                "diary": "Diario para apagar"
+                            }
+                        ]
+                    ],
+                    "contents": [
+                        "<cc:a_minor_mat_1>",
+                        "<cc:b_minor_mat_1>"
+                    ]
+                }
+            },
+            "courseClasses": [
+                {
+                    "id": "<cc:a_minor_mat_1>",
+                    "cpname": "PLANO A MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 1,
+                    "content": "Conteudo A Menor Mat 1",
+                    "cpid": "<plan:a_minor_mat>"
+                },
+                {
+                    "id": "<cc:a_minor_mat_2>",
+                    "cpname": "PLANO A MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 2,
+                    "content": "Conteudo A Menor Mat 2",
+                    "cpid": "<plan:a_minor_mat>"
+                },
+                {
+                    "id": "<cc:a_minor_mat_3>",
+                    "cpname": "PLANO A MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 3,
+                    "content": "Conteudo A Menor Mat 3",
+                    "cpid": "<plan:a_minor_mat>"
+                },
+                {
+                    "id": "<cc:b_minor_mat_1>",
+                    "cpname": "PLANO B MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 1,
+                    "content": "Conteudo B Menor Mat 1",
+                    "cpid": "<plan:b_minor_mat>"
+                },
+                {
+                    "id": "<cc:b_minor_mat_2>",
+                    "cpname": "PLANO B MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 2,
+                    "content": "Conteudo B Menor Mat 2",
+                    "cpid": "<plan:b_minor_mat>"
+                },
+                {
+                    "id": "<cc:a_minor_nodisc_1>",
+                    "cpname": "PLANO A MENOR SEM DISCIPLINA",
+                    "discipline_fk": null,
+                    "order": 1,
+                    "content": "Conteudo A Menor Sem Disc 1",
+                    "cpid": "<plan:a_minor_no_disc>"
+                }
+            ],
+            "isMinorEducation": true,
+            "totalClasses": 2,
+            "totalClassContents": 2
+        }
+    },
+    "read_classes_get_contents_minor_instructor": {
+        "kind": "read",
+        "entry": "ClassesController::actionGetClassContents",
+        "input": {
+            "classroom": "<minorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": "",
+            "_role": "instructor"
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": true,
+            "classContents": {
+                "10": {
+                    "available": true,
+                    "diary": "Diario geral inicial menor",
+                    "students": [
+                        [
+                            {
+                                "id": "<student:matriculado_antes>",
+                                "name": "ALUNO 01 MATRICULADO ANTES",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:matriculado_depois>",
+                                "name": "ALUNO 02 MATRICULADO DEPOIS",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:transferido_antes>",
+                                "name": "ALUNO 03 TRANSFERIDO ANTES",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:transferido_depois>",
+                                "name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                                "diary": "Diario aluno inicial"
+                            },
+                            {
+                                "id": "<student:falecido>",
+                                "name": "ALUNO 05 FALECIDO",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:saiu_retornou>",
+                                "name": "ALUNO 06 SAIU RETORNOU",
+                                "diary": ""
+                            },
+                            {
+                                "id": "<student:outro_status>",
+                                "name": "ALUNO 07 OUTRO STATUS",
+                                "diary": "Diario para apagar"
+                            }
+                        ]
+                    ],
+                    "contents": [
+                        "<cc:a_minor_mat_1>",
+                        "<cc:b_minor_mat_1>"
+                    ]
+                }
+            },
+            "courseClasses": [
+                {
+                    "id": "<cc:a_minor_mat_1>",
+                    "cpname": "PLANO A MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 1,
+                    "content": "Conteudo A Menor Mat 1",
+                    "cpid": "<plan:a_minor_mat>"
+                },
+                {
+                    "id": "<cc:a_minor_mat_2>",
+                    "cpname": "PLANO A MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 2,
+                    "content": "Conteudo A Menor Mat 2",
+                    "cpid": "<plan:a_minor_mat>"
+                },
+                {
+                    "id": "<cc:a_minor_mat_3>",
+                    "cpname": "PLANO A MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 3,
+                    "content": "Conteudo A Menor Mat 3",
+                    "cpid": "<plan:a_minor_mat>"
+                },
+                {
+                    "id": "<cc:a_minor_nodisc_1>",
+                    "cpname": "PLANO A MENOR SEM DISCIPLINA",
+                    "discipline_fk": null,
+                    "order": 1,
+                    "content": "Conteudo A Menor Sem Disc 1",
+                    "cpid": "<plan:a_minor_no_disc>"
+                }
+            ],
+            "isMinorEducation": true,
+            "totalClasses": 2,
+            "totalClassContents": 2
+        }
+    },
+    "read_classes_get_contents_other_school_403": {
+        "kind": "read",
+        "entry": "ClassesController::actionGetClassContents",
+        "input": {
+            "classroom": "<otherSchoolClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": ""
+        },
+        "outcome": "http-403",
+        "output": ""
+    },
+    "read_course_plans_major": {
+        "kind": "read",
+        "entry": "GetCoursePlans::exec",
+        "input": {
+            "disciplineFk": 3,
+            "stageFk": 19
+        },
+        "outcome": "ok",
+        "output": [
+            "PLANO A MAIOR MAT"
+        ]
+    },
+    "read_course_plans_minor": {
+        "kind": "read",
+        "entry": "GetCoursePlans::exec",
+        "input": {
+            "disciplineFk": 3,
+            "stageFk": 14
+        },
+        "outcome": "ok",
+        "output": [
+            "PLANO A MENOR MAT",
+            "PLANO A MENOR SEM DISCIPLINA"
+        ]
+    },
+    "read_default_get_contents_empty_date": {
+        "kind": "read",
+        "entry": "DefaultController::actionGetClassesContents",
+        "input": {
+            "classroomFk": "<minorClassroom>",
+            "stageFk": 14,
+            "date": "25/11/2020",
+            "disciplineFk": 3
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": false,
+            "error": "Não existe quadro de horário com dias letivos para o mês selecionado."
+        }
+    },
+    "read_default_get_contents_major_instructor": {
+        "kind": "read",
+        "entry": "DefaultController::actionGetClassesContents",
+        "input": {
+            "classroomFk": "<majorClassroom>",
+            "stageFk": 19,
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "_role": "instructor"
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": true,
+            "courseClasses": [
+                {
+                    "id": "<cc:a_major_mat_1>",
+                    "cpname": "PLANO A MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 1,
+                    "content": "Conteudo A Maior Mat 1"
+                },
+                {
+                    "id": "<cc:a_major_mat_2>",
+                    "cpname": "PLANO A MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 2,
+                    "content": "Conteudo A Maior Mat 2"
+                },
+                {
+                    "id": "<cc:a_major_mat_3>",
+                    "cpname": "PLANO A MAIOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 3,
+                    "content": "Conteudo A Maior Mat 3"
+                }
+            ],
+            "classContents": [
+                "<cc:a_major_mat_1>",
+                "<cc:b_major_mat_1>"
+            ]
+        }
+    },
+    "read_default_get_contents_minor_instructor": {
+        "kind": "read",
+        "entry": "DefaultController::actionGetClassesContents",
+        "input": {
+            "classroomFk": "<minorClassroom>",
+            "stageFk": 14,
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "_role": "instructor"
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": true,
+            "courseClasses": [
+                {
+                    "id": "<cc:a_minor_mat_1>",
+                    "cpname": "PLANO A MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 1,
+                    "content": "Conteudo A Menor Mat 1"
+                },
+                {
+                    "id": "<cc:a_minor_mat_2>",
+                    "cpname": "PLANO A MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 2,
+                    "content": "Conteudo A Menor Mat 2"
+                },
+                {
+                    "id": "<cc:a_minor_mat_3>",
+                    "cpname": "PLANO A MENOR MAT",
+                    "edid": 3,
+                    "edname": "Matemática",
+                    "order": 3,
+                    "content": "Conteudo A Menor Mat 3"
+                },
+                {
+                    "id": "<cc:a_minor_nodisc_1>",
+                    "cpname": "PLANO A MENOR SEM DISCIPLINA",
+                    "discipline_fk": null,
+                    "order": 1,
+                    "content": "Conteudo A Menor Sem Disc 1",
+                    "cpid": "<plan:a_minor_no_disc>"
+                }
+            ],
+            "classContents": [
+                "<cc:a_minor_mat_1>",
+                "<cc:b_minor_mat_1>"
+            ]
+        }
+    },
+    "read_default_get_contents_minor_non_instructor": {
+        "kind": "read",
+        "entry": "DefaultController::actionGetClassesContents",
+        "input": {
+            "classroomFk": "<minorClassroom>",
+            "stageFk": 14,
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "_role": "admin"
+        },
+        "outcome": "ok",
+        "output": {
+            "valid": true,
+            "courseClasses": null,
+            "classContents": [
+                "<cc:a_minor_mat_1>",
+                "<cc:b_minor_mat_1>"
+            ]
+        }
+    },
+    "read_render_accordion_consecutive": {
+        "kind": "read",
+        "entry": "DefaultController::actionRenderAccordion",
+        "input": {
+            "coursePlanId": "<plan:a_major_mat>",
+            "plan_name": "PLANO A MAIOR MAT"
+        },
+        "outcome": "erro-interno",
+        "output": {
+            "json_is_list": false,
+            "json_payload": null,
+            "has_accordion_header": false
+        }
+    },
+    "read_render_accordion_sparse": {
+        "kind": "read",
+        "entry": "DefaultController::actionRenderAccordion",
+        "input": {
+            "coursePlanId": "<plan:a_sparse>",
+            "plan_name": "PLANO A SALTO ORDEM"
+        },
+        "outcome": "erro-interno",
+        "output": {
+            "json_is_list": false,
+            "json_payload": null,
+            "has_accordion_header": false
+        }
+    },
+    "write_classes_save_day_without_contents_key": {
+        "kind": "write",
+        "entry": "ClassesController::actionSaveClassContents",
+        "input": {
+            "classroom": "<minorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": "",
+            "classContents": [
+                {
+                    "day": 10,
+                    "diary": "Sem chave contents",
+                    "students": []
+                }
+            ]
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Sem chave contents"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|março/2020"
+            }
+        ]
+    },
+    "write_classes_save_major_new_day_log_c": {
+        "kind": "write",
+        "entry": "ClassesController::actionSaveClassContents",
+        "input": {
+            "classroom": "<majorClassroom>",
+            "month": "4",
+            "year": "2020",
+            "discipline": "3",
+            "classContents": [
+                {
+                    "day": 15,
+                    "diary": "Diario mes 4",
+                    "contents": [
+                        "<cc:a_major_mat_2>"
+                    ],
+                    "students": [
+                        {
+                            "id": "<student:matriculado_antes>",
+                            "diary": "Observacao mes 4"
+                        }
+                    ]
+                }
+            ]
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 15,
+                "month": 4,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 15,
+                "month": 4,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "diary": "Observacao mes 4"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial menor"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 15,
+                "month": 4,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario mes 4"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "C",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|abril/2020"
+            }
+        ]
+    },
+    "write_classes_save_minor_clear_all_log_d": {
+        "kind": "write",
+        "entry": "ClassesController::actionSaveClassContents",
+        "input": {
+            "classroom": "<minorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": "",
+            "classContents": [
+                {
+                    "day": 10,
+                    "diary": "",
+                    "contents": [],
+                    "students": []
+                }
+            ]
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "D",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|março/2020"
+            }
+        ]
+    },
+    "write_classes_save_minor_full_crud": {
+        "kind": "write",
+        "entry": "ClassesController::actionSaveClassContents",
+        "input": {
+            "classroom": "<minorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": "",
+            "classContents": [
+                {
+                    "day": 10,
+                    "diary": "Diario geral atualizado menor",
+                    "contents": [
+                        "<cc:a_minor_mat_1>",
+                        "<cc:a_minor_mat_2>"
+                    ],
+                    "students": [
+                        {
+                            "id": "<student:matriculado_antes>",
+                            "diary": "Novo diario aluno"
+                        },
+                        {
+                            "id": "<student:transferido_depois>",
+                            "diary": "Diario aluno atualizado"
+                        },
+                        {
+                            "id": "<student:outro_status>",
+                            "diary": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "diary": "Novo diario aluno"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno atualizado"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral atualizado menor"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|março/2020"
+            }
+        ]
+    },
+    "write_classes_save_nonexistent_day": {
+        "kind": "write",
+        "entry": "ClassesController::actionSaveClassContents",
+        "input": {
+            "classroom": "<minorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": "",
+            "classContents": [
+                {
+                    "day": 28,
+                    "diary": "Dia inexistente",
+                    "contents": [
+                        "<cc:a_minor_mat_2>"
+                    ],
+                    "students": []
+                }
+            ]
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial menor"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|março/2020"
+            }
+        ]
+    },
+    "write_classes_save_teacher_a_replaces_only_own": {
+        "kind": "write",
+        "entry": "ClassesController::actionSaveClassContents",
+        "input": {
+            "_actor": "teacher_a",
+            "classroom": "<minorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": "",
+            "classContents": [
+                {
+                    "day": 10,
+                    "diary": "Diario geral salvo por A",
+                    "contents": [
+                        "<cc:a_minor_mat_3>"
+                    ],
+                    "students": []
+                }
+            ]
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral salvo por A"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|março/2020"
+            }
+        ]
+    },
+    "write_classes_save_teacher_b_preserves_teacher_a": {
+        "kind": "write",
+        "entry": "ClassesController::actionSaveClassContents",
+        "input": {
+            "_actor": "teacher_b",
+            "classroom": "<minorClassroom>",
+            "month": "3",
+            "year": "2020",
+            "discipline": "",
+            "classContents": [
+                {
+                    "day": 10,
+                    "diary": "Diario geral salvo por B",
+                    "contents": [
+                        "<cc:b_minor_mat_2>"
+                    ],
+                    "students": []
+                }
+            ]
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral salvo por B"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|março/2020"
+            }
+        ]
+    },
+    "write_default_save_has_new_absent_major": {
+        "kind": "write",
+        "entry": "DefaultController::actionSaveClassContents",
+        "input": {
+            "stageFk": 19,
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "classroomFk": "<majorClassroom>",
+            "classContent": [
+                "<cc:a_major_mat_2>"
+            ]
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial menor"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "U",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020"
+            }
+        ]
+    },
+    "write_default_save_has_new_absent_minor": {
+        "kind": "write",
+        "entry": "DefaultController::actionSaveClassContents",
+        "input": {
+            "stageFk": 14,
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "classroomFk": "<minorClassroom>",
+            "classContent": [
+                "<cc:a_minor_mat_2>",
+                "<cc:a_minor_mat_3>"
+            ]
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial menor"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020"
+            }
+        ]
+    },
+    "write_default_save_has_new_string_false_empty_plan": {
+        "kind": "write",
+        "entry": "DefaultController::actionSaveClassContents",
+        "input": {
+            "stageFk": 14,
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "classroomFk": "<minorClassroom>",
+            "classContent": [
+                "<cc:a_minor_mat_2>"
+            ],
+            "hasNewClassContent": "false",
+            "coursePlanId": "",
+            "content": "",
+            "methodology": ""
+        },
+        "outcome": "http-400",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial menor"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": []
+    },
+    "write_default_save_has_new_string_false_valid_plan": {
+        "kind": "write",
+        "entry": "DefaultController::actionSaveClassContents",
+        "input": {
+            "stageFk": 14,
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "classroomFk": "<minorClassroom>",
+            "classContent": [
+                "<cc:a_minor_mat_2>"
+            ],
+            "hasNewClassContent": "false",
+            "coursePlanId": "<plan:a_minor_mat>",
+            "content": "",
+            "methodology": ""
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial menor"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020"
+            }
+        ]
+    },
+    "write_default_save_has_new_string_true_valid": {
+        "kind": "write",
+        "entry": "DefaultController::actionSaveClassContents",
+        "input": {
+            "stageFk": 19,
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "classroomFk": "<majorClassroom>",
+            "classContent": [
+                "<cc:a_major_mat_1>"
+            ],
+            "hasNewClassContent": "true",
+            "coursePlanId": "<plan:a_major_mat>",
+            "content": "Nova aula criada pelo diario",
+            "methodology": "Exposicao dialogada",
+            "abilities": [
+                "<ability:ab_major_1>",
+                "<ability:ab_major_2>"
+            ]
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 4,
+                "content": "Nova aula criada pelo diario"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial menor"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 4,
+                "content": "Nova aula criada pelo diario",
+                "methodology": "Exposicao dialogada"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 4,
+                "ability_code": "GM06MA01"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 4,
+                "ability_code": "GM06MA02"
+            }
+        ],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "U",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020"
+            }
+        ]
+    },
+    "write_default_save_invalid_date": {
+        "kind": "write",
+        "entry": "DefaultController::actionSaveClassContents",
+        "input": {
+            "stageFk": 14,
+            "date": "2020-03-10",
+            "disciplineFk": 3,
+            "classroomFk": "<minorClassroom>",
+            "classContent": [
+                "<cc:a_minor_mat_2>"
+            ]
+        },
+        "outcome": "erro-interno",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial menor"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": []
+    },
+    "write_default_save_null_class_content": {
+        "kind": "write",
+        "entry": "DefaultController::actionSaveClassContents",
+        "input": {
+            "stageFk": 14,
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "classroomFk": "<minorClassroom>",
+            "classContent": null
+        },
+        "outcome": "ok",
+        "output": "",
+        "class_contents": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Diario aluno inicial maior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "diary": "Diario para apagar maior"
+            }
+        ],
+        "schedule_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial menor"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "diary": "Diario geral inicial maior"
+            }
+        ],
+        "course_classes": [
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo A Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo A Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MAIOR MAT",
+                "order": 3,
+                "content": "Conteudo A Maior Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 1,
+                "content": "Conteudo A Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR MAT",
+                "order": 3,
+                "content": "Conteudo A Menor Mat 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A MENOR SEM DISCIPLINA",
+                "order": 1,
+                "content": "Conteudo A Menor Sem Disc 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 1,
+                "content": "Conteudo Salto 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO A SALTO ORDEM",
+                "order": 3,
+                "content": "Conteudo Salto 3",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 1,
+                "content": "Conteudo B Maior Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MAIOR MAT",
+                "order": 2,
+                "content": "Conteudo B Maior Mat 2",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 1,
+                "content": "Conteudo B Menor Mat 1",
+                "methodology": "Metodologia padrao"
+            },
+            {
+                "plan_name": "PLANO B MENOR MAT",
+                "order": 2,
+                "content": "Conteudo B Menor Mat 2",
+                "methodology": "Metodologia padrao"
+            }
+        ],
+        "course_class_abilities": [],
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "D",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020"
+            }
+        ]
+    }
+}

@@ -6,7 +6,7 @@ module: classdiary
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-CLASSDIARY-06]
 size: M
 risk: alto
@@ -96,4 +96,43 @@ git diff --stat origin/docs/plano-modernizacao -- app themes       # esperado: v
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- **Dataset complementar (`tests/Support/ClassDiary/ContentDataset.php`):**
+  - Compõe `ClassDiaryDatasetBuilder` (R4-CLASSDIARY-06) sem alterá-lo, acrescentando segundo professor (`Teacher B` com `users`, `instructor_identification` e `instructor_teaching_data`), 6 planos de curso (Teacher A e Teacher B, etapa menor com e sem disciplina, etapa maior, e plano com salto de ordem `1, 3`), 13 `course_class`, 4 habilidades (`course_class_abilities`), `class_contents` de ambos os professores no mesmo dia (`10/03/2020`), `schedule.diary` e `class_diaries` iniciais, e aulas futuras (`20/03/2099`, `available = false`) sem colisão com `10/03/2020`.
+- **Golden master (`tests/Integration/ClassDiary/GoldenMaster/ClassContentsGoldenMasterTest.php`):**
+  - **32 cenários** isolados por `SAVEPOINT` (18 de leitura + 14 de escrita):
+    - **Leitura:** `ClassesController::actionGetClassContents` (8 cenários: menor/maior, admin/instructor, sem disciplina, mês vazio, futuro 2099, outra escola `403`), `DefaultController::actionGetClassesContents` (4 cenários: menor/maior, professor/não professor com `$courseClasses` indefinido, data vazia), `GetCoursePlans::exec` (2), `GetAbilities::exec` (2) e `DefaultController::actionRenderAccordion` (2: plano consecutivo e plano com salto — ambos hoje lançam `CException` porque `CourseClass` não tem coluna `objective` no schema).
+    - **Escrita:** `ClassesController::actionSaveClassContents` (7 cenários: menor CRUD completo de diários, maior mês novo log `C`, limpeza total log `D`, dia sem chave `contents`, dia inexistente, Teacher B preserva aulas de Teacher A, Teacher A substitui só as próprias) e `DefaultController::actionSaveClassContents` (7 cenários: `hasNewClassContent = "false"` com plano vazio `400` e com plano válido entrando em `SaveNewClassContent`, `hasNewClassContent = "true"` válido com nova `course_class` e 2 habilidades, ausente menor/maior, `classContent = null` e data inválida `Error`).
+  - Snapshots separados em `tests/_data/classdiary-golden-master/class-contents.json` (comportamento com chaves naturais e tokens simbólicos sem IDs gerados) e `tests/_data/classdiary-golden-master/class-contents-diagnostics.json` (avisos PHP e exceções).
+- **Bugs conhecidos (`tests/Integration/ClassDiary/GoldenMaster/ClassContentsKnownBugsTest.php`):**
+  - 6 pares de testes (caracterização verde + comportamento esperado com `markTestIncomplete`).
+
+### Como rodar
+```bash
+composer run test:integration -- --filter ClassContentsGoldenMaster
+composer run test:integration -- --filter ClassContentsKnownBugs
+```
+*(Regravação de snapshots exige `GM_UPDATE=1` e aprovação humana explícita no card.)*
+
+### Gates
+| Comando / Verificação | Resultado |
+|---|---|
+| `php-cs-fixer --config=.php-cs-fixer.src.php` (3 arquivos PHP novos) | PASS (`0` diffs) |
+| `phpstan/run-src.sh` | PASS (`[OK] No errors`) |
+| `ClassContentsGoldenMaster` (execução 1, sem `GM_UPDATE`) | PASS (`2 tests, 6 assertions`) |
+| `ClassContentsGoldenMaster` (execução 2, sem `GM_UPDATE`) | PASS (`2 tests, 6 assertions`, snapshots inalterados) |
+| `ClassContentsKnownBugs` | PASS (`12 tests, 8 assertions, 6 incomplete`) |
+| `git diff --stat origin/docs/plano-modernizacao -- app themes` | PASS (vazio: nenhum arquivo de produção alterado) |
+
+### Issues sugeridas (6 bugs conhecidos — decisão de produto)
+1. **`hasNewClassContent = "false"` é truthy no PHP e aciona `SaveNewClassContent`:** o jQuery serializa `false` como string `"false"`, disparando a criação de aula nova (com `authorizeCoursePlan` retornando `400` se plano vazio ou iterando `$abilities === null` se plano válido). *Esperado:* interpretar `"false"`/`"0"` como falso.
+2. **`$courseClasses` indefinido para não professor em `ClassesService::getClassContents`:** só é atribuído dentro de `if (checkAccess('instructor'))`, emitindo `[WARNING] Undefined variable $courseClasses` e devolvendo `null`. *Esperado:* inicializar como `[]` ou definir regra explícita para não professores.
+3. **Divergência de deduplicação em `class_contents`:** `ClassesController::saveSchedule` evita duplicatas, mas `ClassesService::saveClassContents` insere toda a lista sem checar duplicidade. *Esperado:* deduplicação consistente.
+4. **Diário geral (`schedule.diary`) ignorado por `DefaultController::actionSaveClassContents`:** gravado apenas por `ClassesController`. *Esperado:* alinhar contrato entre as duas telas.
+5. **`CourseClassService::getCourseClasses` imprime direto (`echo json_encode`), lê propriedade inexistente `CourseClass::$objective` (`CException`) e indexa por `$order - 1` (esparso vira objeto JSON):** *Esperado:* devolver lista estruturada usando colunas reais do schema.
+6. **Inconsistência de propriedade do plano em `ClassesController::saveSchedule`:** apaga apenas `class_contents` do dono (`coursePlanFk.users_fk`), mas a checagem de duplicata e a inserção não validam dono do plano. *Esperado:* política de propriedade consistente entre delete e insert.
+
+### Riscos e fora de escopo
+- Nenhum arquivo de produção foi alterado (`app/**`, `themes/**`, `composer.json` e base do `R4-CLASSDIARY-06` intocados).
+- `human_review: obrigatoria` (revisão dos snapshots iniciais antes do merge).

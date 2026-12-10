@@ -1,0 +1,157 @@
+{
+    "read_abilities_major": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "read_abilities_minor": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "read_classes_get_contents_empty_month": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "read_classes_get_contents_future_2099": {
+        "warnings": [
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect",
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
+        ],
+        "exception_class": null
+    },
+    "read_classes_get_contents_major_admin": {
+        "warnings": [
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
+        ],
+        "exception_class": null
+    },
+    "read_classes_get_contents_major_instructor": {
+        "warnings": [
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
+        ],
+        "exception_class": null
+    },
+    "read_classes_get_contents_major_no_discipline": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "read_classes_get_contents_minor_admin": {
+        "warnings": [
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect",
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
+        ],
+        "exception_class": null
+    },
+    "read_classes_get_contents_minor_instructor": {
+        "warnings": [
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect",
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
+        ],
+        "exception_class": null
+    },
+    "read_classes_get_contents_other_school_403": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "read_course_plans_major": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "read_course_plans_minor": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "read_default_get_contents_empty_date": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "read_default_get_contents_major_instructor": {
+        "warnings": [
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
+        ],
+        "exception_class": null
+    },
+    "read_default_get_contents_minor_instructor": {
+        "warnings": [
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect",
+            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
+        ],
+        "exception_class": null
+    },
+    "read_default_get_contents_minor_non_instructor": {
+        "warnings": [
+            "[WARNING] Undefined variable $courseClasses"
+        ],
+        "exception_class": null
+    },
+    "read_render_accordion_consecutive": {
+        "warnings": [],
+        "exception_class": "CException"
+    },
+    "read_render_accordion_sparse": {
+        "warnings": [],
+        "exception_class": "CException"
+    },
+    "write_classes_save_day_without_contents_key": {
+        "warnings": [
+            "[WARNING] Undefined array key \"contents\"",
+            "[WARNING] foreach() argument must be of type array|object, null given"
+        ],
+        "exception_class": null
+    },
+    "write_classes_save_major_new_day_log_c": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "write_classes_save_minor_clear_all_log_d": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "write_classes_save_minor_full_crud": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "write_classes_save_nonexistent_day": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "write_classes_save_teacher_a_replaces_only_own": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "write_classes_save_teacher_b_preserves_teacher_a": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "write_default_save_has_new_absent_major": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "write_default_save_has_new_absent_minor": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "write_default_save_has_new_string_false_empty_plan": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "write_default_save_has_new_string_false_valid_plan": {
+        "warnings": [
+            "[WARNING] foreach() argument must be of type array|object, null given"
+        ],
+        "exception_class": null
+    },
+    "write_default_save_has_new_string_true_valid": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "write_default_save_invalid_date": {
+        "warnings": [],
+        "exception_class": "Error"
+    },
+    "write_default_save_null_class_content": {
+        "warnings": [
+            "[WARNING] foreach() argument must be of type array|object, null given"
+        ],
+        "exception_class": null
+    }
+}
