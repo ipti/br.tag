@@ -9,7 +9,7 @@ Cada arquivo `.md` dentro de uma pasta de lançamento é um **card**. O card é 
 ### Pessoas
 1. Escolha o lançamento atual (tabela abaixo) e um card com `status: pronto` cujas `depends_on` estejam todas concluídas.
 2. Mude o `status` para `em-andamento`, crie a branch `task/<ID>` e execute o card, ou delegue a um agente.
-3. Ao terminar, mude para `status: em-revisao`. Depois da revisão e do merge, mude para `status: concluido`.
+3. Ao terminar, mude para `status: concluido` **no próprio PR do card** (sem PR separado só para trocar o status); o merge continua dependendo da revisão humana. Use `bloqueado` se parou por impedimento. Depois do merge, remova o worktree e a branch.
 
 ### Agentes
 | Ferramenta | Como pedir |
@@ -84,7 +84,7 @@ Cada lançamento pode ir para produção sozinho. A numeração de versão fica 
 ## Índice por módulo
 | Módulo | Cards |
 |---|---|
-| plataforma | R0-INFRA-01 a 05 · todos os de R1 · R2-SEC-01 a 06 · R2-FRONT-01 a 05 · R3-SEC-01 e 02 · R3-API-01 a 04 · R3-FRONT-01 a 05 · R3-CSS-01 a 03 · R4-API-01 e 02 · R4-FRONT-01 · R4-REFINE-01 · todos os de R8 |
+| plataforma | R0-INFRA-01 a 05 · todos os de R1 · R2-SEC-01 a 06 · R2-FRONT-01 a 05 · R3-SEC-01 e 02 · R3-API-01 a 04 · R3-FRONT-01 a 05 · R3-CSS-01 a 03 · R4-API-01 e 02 · R4-FRONT-01 · R4-INFRA-01 · R4-REFINE-01 · todos os de R8 |
 | raiz (Site, Administrator, Censo) | R0-ADMIN-01 · R0-ADMIN-02 · R0-ADMIN-03 · R0-SQL-01 · R0-SQL-02 · R3-SEC-03 · R7-CENSO · R7-ADMIN-SITE |
 | abilities, aeerecord, curricularcomponents, dashboard, gradeconcept, gradestructure, stages, tag, tools | R6-PEQUENOS |
 | calendar | R6-CALENDAR |
