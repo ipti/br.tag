@@ -1,0 +1,2838 @@
+{
+    "classes_save_justification_major_clear_empty": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "justification": "",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:transferido_depois>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 04 TRANSFERIDO DEPOIS"
+            }
+        ]
+    },
+    "classes_save_justification_major_len_200": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "justification": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_justification_major_len_201": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "justification": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_justification_major_new_text": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "justification": "Atestado médico",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Atestado médico"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_justification_major_no_fault": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "justification": "Sem falta previa",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:outro_status>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "erro-interno",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": []
+    },
+    "classes_save_justification_major_replace_text": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "justification": "Justificativa atualizada",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:transferido_depois>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa atualizada"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 04 TRANSFERIDO DEPOIS"
+            }
+        ]
+    },
+    "classes_save_justification_minor_clear_empty": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "justification": "",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:transferido_depois>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 04 TRANSFERIDO DEPOIS"
+            }
+        ]
+    },
+    "classes_save_justification_minor_len_200": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "justification": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_justification_minor_len_201": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "justification": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_justification_minor_new_text": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "justification": "Atestado médico",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Atestado médico"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Atestado médico"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Atestado médico"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_justification_minor_no_fault": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "justification": "Sem falta previa",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:outro_status>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "erro-interno",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": []
+    },
+    "classes_save_justification_minor_replace_text": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "justification": "Justificativa atualizada",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:transferido_depois>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa atualizada"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa atualizada"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa atualizada"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 04 TRANSFERIDO DEPOIS"
+            }
+        ]
+    },
+    "classes_save_justification_other_school_403": {
+        "entry": "ClassesController::actionSaveJustification",
+        "post": {
+            "classroomId": "<otherSchoolClassroom>",
+            "day": "10",
+            "justification": "Bloqueado",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "http-403",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": []
+    },
+    "classes_save_justifications_minor_no_fault": {
+        "entry": "ClassesController::actionSaveJustifications",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "justification": "Sem falta",
+            "month": "3",
+            "studentId": "<student:outro_status>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "erro-interno",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": []
+    },
+    "classes_save_justifications_minor_with_fault": {
+        "entry": "ClassesController::actionSaveJustifications",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "justification": "Justificativa dia inteiro",
+            "month": "3",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Justificativa dia inteiro"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Justificativa dia inteiro"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Justificativa dia inteiro"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_justifications_other_school_403": {
+        "entry": "ClassesController::actionSaveJustifications",
+        "post": {
+            "classroomId": "<otherSchoolClassroom>",
+            "day": "10",
+            "justification": "Bloqueado",
+            "month": "3",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "get": [],
+        "output": "",
+        "outcome": "http-403",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": []
+    },
+    "default_student_class_diary_get_with_fault": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": [],
+        "get": {
+            "classroomId": "<minorClassroom>",
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "justification": "Justificativa anterior",
+            "schedule": 1,
+            "stageFk": 14,
+            "studentId": "<student:transferido_depois>"
+        },
+        "output": {
+            "has_form": true,
+            "justification_disabled": false,
+            "student_observation_value": "Observacao existente"
+        },
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "diary": "Observacao existente"
+            }
+        ],
+        "logs": []
+    },
+    "default_student_class_diary_get_without_fault": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": [],
+        "get": {
+            "classroomId": "<minorClassroom>",
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "justification": "",
+            "schedule": 1,
+            "stageFk": 14,
+            "studentId": "<student:outro_status>"
+        },
+        "output": {
+            "has_form": true,
+            "justification_disabled": true,
+            "student_observation_value": ""
+        },
+        "outcome": "ok",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": []
+    },
+    "default_student_class_diary_missing_get_params": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": [],
+        "get": [],
+        "output": "",
+        "outcome": "erro-interno",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": []
+    },
+    "default_student_class_diary_other_school_403": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": [],
+        "get": {
+            "classroomId": "<otherSchoolClassroom>",
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "justification": "",
+            "schedule": 1,
+            "stageFk": 14,
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "http-403",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": []
+    },
+    "default_student_class_diary_post_both_fields": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": {
+            "justification": "Atestado combinado",
+            "student_observation": "Observacao combinada"
+        },
+        "get": {
+            "classroomId": "<minorClassroom>",
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "justification": "",
+            "schedule": 1,
+            "stageFk": 14,
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "redirect",
+        "redirect": "/?r=classdiary/default/classDiary&classroomFk=<minorClassroom>&stageFk=14&disciplineFk=3&disciplineName=Matem%C3%A1tica&classroomName=TURMA+1+ANO+MENOR+GM&date=10%2F03%2F2020",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Atestado combinado"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Atestado combinado"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Atestado combinado"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "diary": "Observacao combinada"
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "default_student_class_diary_post_justification_len_250": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": {
+            "justification": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+        },
+        "get": {
+            "classroomId": "<minorClassroom>",
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "justification": "",
+            "schedule": 1,
+            "stageFk": 14,
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "redirect",
+        "redirect": "/?r=classdiary/default/classDiary&classroomFk=<minorClassroom>&stageFk=14&disciplineFk=3&disciplineName=Matem%C3%A1tica&classroomName=TURMA+1+ANO+MENOR+GM&date=10%2F03%2F2020",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "default_student_class_diary_post_justification_no_fault": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": {
+            "justification": "Sem falta no diario"
+        },
+        "get": {
+            "classroomId": "<minorClassroom>",
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "justification": "",
+            "schedule": 1,
+            "stageFk": 14,
+            "studentId": "<student:outro_status>"
+        },
+        "output": "",
+        "outcome": "erro-interno",
+        "redirect": null,
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": []
+    },
+    "default_student_class_diary_post_justification_valid": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": {
+            "justification": "Atestado pelo diario"
+        },
+        "get": {
+            "classroomId": "<minorClassroom>",
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "justification": "",
+            "schedule": 1,
+            "stageFk": 14,
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "redirect",
+        "redirect": "/?r=classdiary/default/classDiary&classroomFk=<minorClassroom>&stageFk=14&disciplineFk=3&disciplineName=Matem%C3%A1tica&classroomName=TURMA+1+ANO+MENOR+GM&date=10%2F03%2F2020",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Atestado pelo diario"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Atestado pelo diario"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": "Atestado pelo diario"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "default_student_class_diary_post_observation_create": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": {
+            "student_observation": "Aluno participativo na aula"
+        },
+        "get": {
+            "classroomId": "<minorClassroom>",
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "justification": "",
+            "schedule": 1,
+            "stageFk": 14,
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "redirect",
+        "redirect": "/?r=classdiary/default/classDiary&classroomFk=<minorClassroom>&stageFk=14&disciplineFk=3&disciplineName=Matem%C3%A1tica&classroomName=TURMA+1+ANO+MENOR+GM&date=10%2F03%2F2020",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "diary": "Aluno participativo na aula"
+            }
+        ],
+        "logs": []
+    },
+    "default_student_class_diary_post_observation_delete": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": {
+            "student_observation": ""
+        },
+        "get": {
+            "classroomId": "<minorClassroom>",
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "justification": "",
+            "schedule": 1,
+            "stageFk": 14,
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "redirect",
+        "redirect": "/?r=classdiary/default/classDiary&classroomFk=<minorClassroom>&stageFk=14&disciplineFk=3&disciplineName=Matem%C3%A1tica&classroomName=TURMA+1+ANO+MENOR+GM&date=10%2F03%2F2020",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [],
+        "logs": []
+    },
+    "default_student_class_diary_post_observation_update": {
+        "entry": "DefaultController::actionStudentClassDiary",
+        "post": {
+            "student_observation": "Observacao atualizada"
+        },
+        "get": {
+            "classroomId": "<minorClassroom>",
+            "date": "10/03/2020",
+            "disciplineFk": 3,
+            "justification": "",
+            "schedule": 1,
+            "stageFk": 14,
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "redirect",
+        "redirect": "/?r=classdiary/default/classDiary&classroomFk=<minorClassroom>&stageFk=14&disciplineFk=3&disciplineName=Matem%C3%A1tica&classroomName=TURMA+1+ANO+MENOR+GM&date=10%2F03%2F2020",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 3,
+                "unavailable": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "unavailable": 0,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": "Justificativa anterior"
+            }
+        ],
+        "class_diaries": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "diary": "Observacao atualizada"
+            }
+        ],
+        "logs": []
+    }
+}

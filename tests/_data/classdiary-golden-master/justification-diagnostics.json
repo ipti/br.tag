@@ -1,0 +1,110 @@
+{
+    "classes_save_justification_major_clear_empty": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justification_major_len_200": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justification_major_len_201": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justification_major_new_text": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justification_major_no_fault": {
+        "warnings": [],
+        "exception_class": "Error"
+    },
+    "classes_save_justification_major_replace_text": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justification_minor_clear_empty": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justification_minor_len_200": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justification_minor_len_201": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justification_minor_new_text": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justification_minor_no_fault": {
+        "warnings": [],
+        "exception_class": "Error"
+    },
+    "classes_save_justification_minor_replace_text": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justification_other_school_403": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justifications_minor_no_fault": {
+        "warnings": [],
+        "exception_class": "Error"
+    },
+    "classes_save_justifications_minor_with_fault": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "classes_save_justifications_other_school_403": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "default_student_class_diary_get_with_fault": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "default_student_class_diary_get_without_fault": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "default_student_class_diary_missing_get_params": {
+        "warnings": [],
+        "exception_class": "ArgumentCountError"
+    },
+    "default_student_class_diary_other_school_403": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "default_student_class_diary_post_both_fields": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "default_student_class_diary_post_justification_len_250": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "default_student_class_diary_post_justification_no_fault": {
+        "warnings": [],
+        "exception_class": "Error"
+    },
+    "default_student_class_diary_post_justification_valid": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "default_student_class_diary_post_observation_create": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "default_student_class_diary_post_observation_delete": {
+        "warnings": [],
+        "exception_class": null
+    },
+    "default_student_class_diary_post_observation_update": {
+        "warnings": [],
+        "exception_class": null
+    }
+}
