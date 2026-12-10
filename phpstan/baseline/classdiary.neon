@@ -49,15 +49,9 @@ parameters:
 			path: ../../app/modules/classdiary/controllers/DefaultController.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classdiary/controllers/DefaultController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 3
 			path: ../../app/modules/classdiary/controllers/DefaultController.php
 
 		-
@@ -88,16 +82,4 @@ parameters:
 			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
 			identifier: class.nameCase
 			count: 1
-			path: ../../app/modules/classdiary/usecases/SaveJustification.php
-
-		-
-			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
-			identifier: class.nameCase
-			count: 1
 			path: ../../app/modules/classdiary/usecases/SaveNewClassContent.php
-
-		-
-			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
-			identifier: class.nameCase
-			count: 1
-			path: ../../app/modules/classdiary/usecases/SaveStudentDiary.php
