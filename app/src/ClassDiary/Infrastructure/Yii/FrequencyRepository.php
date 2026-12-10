@@ -7,11 +7,16 @@ namespace Tag\ClassDiary\Infrastructure\Yii;
 use CDbCriteria;
 use ClassFaults;
 use Classroom;
+use InstructorIdentification;
+use InstructorTeachingData;
 use Schedule;
 use StudentEnrollment;
 use StudentIdentification;
 use Tag\ClassDiary\Domain\EnrollmentWindow;
 
+use function array_key_exists;
+use function implode;
+use function is_int;
 use function is_numeric;
 use function is_string;
 
@@ -183,5 +188,212 @@ class FrequencyRepository
         }
 
         return $student->name;
+    }
+
+    public function isSubstituteInstructor(int $userId, int $classroomId): bool
+    {
+        $instructor = InstructorIdentification::model()->findByAttributes(['users_fk' => $userId]);
+        if (!$instructor instanceof InstructorIdentification) {
+            return false;
+        }
+
+        $teachingData = InstructorTeachingData::model()->findByAttributes([
+            'instructor_fk' => $instructor->id,
+            'classroom_id_fk' => $classroomId,
+        ]);
+        if (!$teachingData instanceof InstructorTeachingData) {
+            return false;
+        }
+
+        $rawRole = $teachingData->getAttribute('role');
+
+        return is_numeric($rawRole) && (int) $rawRole === 9;
+    }
+
+    /**
+     * @return list<array{id: int, day: int, month: int, year: int, weekDay: int, schedule: int}>
+     */
+    public function findSchedulesForMonth(
+        int $classroomId,
+        int $year,
+        int $month,
+        ?int $disciplineId,
+        bool $isMinor,
+        ?bool $substituteFilter,
+    ): array {
+        $criteria = new CDbCriteria();
+        $criteria->select = 'id, day, month, year, week_day, schedule';
+        $conditions = [
+            'classroom_fk = :classroom_fk',
+            'year = :year',
+            'month = :month',
+            'unavailable = 0',
+        ];
+        $params = [
+            ':classroom_fk' => $classroomId,
+            ':year' => $year,
+            ':month' => $month,
+        ];
+
+        if (!$isMinor) {
+            $conditions[] = 'discipline_fk = :discipline_fk';
+            $params[':discipline_fk'] = $disciplineId ?? '';
+        }
+
+        if ($substituteFilter === true) {
+            $conditions[] = 'substitute_instructor_fk IS NOT NULL';
+        } elseif ($substituteFilter === false) {
+            $conditions[] = 'substitute_instructor_fk IS NULL';
+        }
+
+        $criteria->condition = implode(' AND ', $conditions);
+        $criteria->params = $params;
+        if ($isMinor) {
+            $criteria->group = 'day';
+        }
+        $criteria->order = 'day, schedule';
+
+        return $this->mapScheduleRows(Schedule::model()->findAll($criteria));
+    }
+
+    /**
+     * @return list<array{id: int, day: int, month: int, year: int, weekDay: int, schedule: int}>
+     */
+    public function findSchedulesForDate(
+        int $classroomId,
+        int $day,
+        int $month,
+        ?int $disciplineId,
+        bool $isMinor,
+    ): array {
+        $criteria = new CDbCriteria();
+        $criteria->select = 'id, day, month, year, week_day, schedule';
+        $conditions = [
+            'classroom_fk = :classroom_fk',
+            'day = :day',
+            'month = :month',
+            'unavailable = 0',
+        ];
+        $params = [
+            ':classroom_fk' => $classroomId,
+            ':day' => $day,
+            ':month' => $month,
+        ];
+
+        if ($isMinor) {
+            $criteria->condition = implode(' AND ', $conditions);
+            $criteria->params = $params;
+            $criteria->group = 'day';
+            $criteria->order = 'day, schedule';
+            $row = Schedule::model()->find($criteria);
+
+            return $row instanceof Schedule ? $this->mapScheduleRows([$row]) : [];
+        }
+
+        $conditions[] = 'discipline_fk = :discipline_fk';
+        $params[':discipline_fk'] = $disciplineId ?? '';
+        $criteria->condition = implode(' AND ', $conditions);
+        $criteria->params = $params;
+        $criteria->order = 'day, schedule';
+
+        return $this->mapScheduleRows(Schedule::model()->findAll($criteria));
+    }
+
+    /**
+     * @return list<array{
+     *     studentId: int,
+     *     studentName: string,
+     *     status: int|string|null,
+     *     statusLabel: string,
+     *     window: EnrollmentWindow
+     * }>
+     */
+    public function findEnrollmentsOrderedByStudentName(int $classroomId): array
+    {
+        $criteria = new CDbCriteria();
+        $criteria->with = ['studentFk'];
+        $criteria->together = true;
+        $criteria->order = 'name';
+
+        $rows = StudentEnrollment::model()->findAllByAttributes(['classroom_fk' => $classroomId], $criteria);
+        $result = [];
+        foreach ($rows as $row) {
+            $rawStatus = $row->getAttribute('status');
+            $status = null;
+            if (is_int($rawStatus) || is_string($rawStatus)) {
+                $status = $rawStatus;
+            }
+
+            $rawLabel = $row->getCurrentStatus();
+            $studentName = $row->studentFk->name;
+
+            $result[] = [
+                'studentId' => $row->student_fk,
+                'studentName' => $studentName,
+                'status' => $status,
+                'statusLabel' => is_string($rawLabel) ? $rawLabel : '',
+                'window' => EnrollmentWindow::fromRaw(
+                    status: $row->status,
+                    enrollmentDate: $row->enrollment_date,
+                    transferDate: $row->transfer_date,
+                    schoolReadmissionDate: $row->school_readmission_date,
+                    classTransferDate: $row->class_transfer_date,
+                ),
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Carrega todas as faltas de um conjunto de aulas em uma unica consulta.
+     *
+     * @param list<int> $scheduleIds
+     * @return array<int, array<int, ?string>> mapa [scheduleId][studentId] => justification
+     */
+    public function findFaultsBySchedules(array $scheduleIds): array
+    {
+        if ($scheduleIds === []) {
+            return [];
+        }
+
+        $criteria = new CDbCriteria();
+        $criteria->select = 'schedule_fk, student_fk, justification';
+        $criteria->addInCondition('schedule_fk', $scheduleIds);
+        $criteria->order = 'id ASC';
+
+        $rows = ClassFaults::model()->findAll($criteria);
+        $map = [];
+        foreach ($rows as $row) {
+            $scheduleId = $row->schedule_fk;
+            $studentId = $row->student_fk;
+            if (!isset($map[$scheduleId]) || !array_key_exists($studentId, $map[$scheduleId])) {
+                $rawJust = $row->getAttribute('justification');
+                $map[$scheduleId][$studentId] = is_string($rawJust) ? $rawJust : null;
+            }
+        }
+
+        return $map;
+    }
+
+    /**
+     * @param array<Schedule> $rows
+     * @return list<array{id: int, day: int, month: int, year: int, weekDay: int, schedule: int}>
+     */
+    private function mapScheduleRows(array $rows): array
+    {
+        $result = [];
+        foreach ($rows as $row) {
+            $result[] = [
+                'id' => $row->id,
+                'day' => $row->day,
+                'month' => $row->month,
+                'year' => $row->year,
+                'weekDay' => $row->week_day,
+                'schedule' => $row->schedule,
+            ];
+        }
+
+        return $result;
     }
 }

@@ -139,4 +139,75 @@ final class FrequencyRepositoryTest extends IntegrationTestCase
         self::assertSame('C', $logRow['crud']);
         self::assertSame('TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 01 MATRICULADO ANTES', $logRow['additional_info']);
     }
+
+    public function testReadMethodsForGetFrequencyService(): void
+    {
+        // Etapa menor: agrupa por dia (2 aulas no mesmo dia colapsam em 1 registro)
+        $minorMonth = $this->repository->findSchedulesForMonth(
+            classroomId: $this->dataset['minorClassroomId'],
+            year: ClassDiaryDatasetBuilder::SCHOOL_YEAR,
+            month: ClassDiaryDatasetBuilder::MONTH_ONE,
+            disciplineId: null,
+            isMinor: true,
+            substituteFilter: null,
+        );
+        self::assertCount(1, $minorMonth);
+        self::assertSame(ClassDiaryDatasetBuilder::DAY_ONE, $minorMonth[0]['day']);
+
+        // Etapa maior: filtra por disciplina e nao agrupa por dia
+        $majorMonth = $this->repository->findSchedulesForMonth(
+            classroomId: $this->dataset['majorClassroomId'],
+            year: ClassDiaryDatasetBuilder::SCHOOL_YEAR,
+            month: ClassDiaryDatasetBuilder::MONTH_ONE,
+            disciplineId: ClassDiaryDatasetBuilder::DISCIPLINE_MATEMATICA,
+            isMinor: false,
+            substituteFilter: false,
+        );
+        self::assertNotEmpty($majorMonth);
+
+        // Consulta por dia (etapa menor devolve 1 aula)
+        $minorDate = $this->repository->findSchedulesForDate(
+            classroomId: $this->dataset['minorClassroomId'],
+            day: ClassDiaryDatasetBuilder::DAY_ONE,
+            month: ClassDiaryDatasetBuilder::MONTH_ONE,
+            disciplineId: null,
+            isMinor: true,
+        );
+        self::assertCount(1, $minorDate);
+
+        // Matriculas ordenadas por nome do aluno com status e statusLabel
+        $orderedEnrollments = $this->repository->findEnrollmentsOrderedByStudentName($this->dataset['minorClassroomId']);
+        self::assertCount(7, $orderedEnrollments);
+        self::assertSame('ALUNO 01 MATRICULADO ANTES', $orderedEnrollments[0]['studentName']);
+        self::assertSame(1, $orderedEnrollments[0]['status']);
+        self::assertNotSame('', $orderedEnrollments[0]['statusLabel']);
+
+        // Carga em lote de faltas preserva justificativa e null
+        $scheduleId = $this->dataset['schedules']['major_d1_s1'];
+        $studentA = $this->dataset['students']['matriculado_antes']['id'];
+        $studentB = $this->dataset['students']['transferido_depois']['id'];
+        $this->db()->createCommand()->insert('class_faults', [
+            'schedule_fk' => $scheduleId,
+            'student_fk' => $studentA,
+            'justification' => null,
+        ]);
+        $this->db()->createCommand()->insert('class_faults', [
+            'schedule_fk' => $scheduleId,
+            'student_fk' => $studentB,
+            'justification' => 'Atestado',
+        ]);
+
+        $faultsMap = $this->repository->findFaultsBySchedules([$scheduleId]);
+        self::assertArrayHasKey($scheduleId, $faultsMap);
+        self::assertArrayHasKey($studentA, $faultsMap[$scheduleId]);
+        self::assertNull($faultsMap[$scheduleId][$studentA]);
+        self::assertSame('Atestado', $faultsMap[$scheduleId][$studentB]);
+        self::assertSame([], $this->repository->findFaultsBySchedules([]));
+
+        // Professor titular nao e substituto
+        self::assertFalse($this->repository->isSubstituteInstructor(
+            $this->dataset['userId'],
+            $this->dataset['majorClassroomId'],
+        ));
+    }
 }

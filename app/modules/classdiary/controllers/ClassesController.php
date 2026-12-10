@@ -8,6 +8,9 @@ Yii::import('application.modules.timesheet.models.Unavailability', true);
 
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessInput;
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessService;
+use Tag\ClassDiary\Application\GetFrequencyInput;
+use Tag\ClassDiary\Application\GetFrequencyService;
+use Tag\ClassDiary\Application\LegacyFrequencyPresenter;
 use Tag\ClassDiary\Application\SaveFrequencyInput;
 use Tag\ClassDiary\Application\SaveFrequencyService;
 use Tag\ClassDiary\Domain\EnrollmentWindow;
@@ -704,77 +707,17 @@ class ClassesController extends Controller
      */
     public function actionGetFrequency()
     {
-        $this->authorizeClassroom($_POST['classroom']);
-        $classroom = Classroom::model()->findByPk($_POST['classroom']);
-        $isMinor = $classroom->checkIsStageMinorEducation();
-
-        $instructorFilter = $this->getInstructorFilter($classroom);
-
-        if ($isMinor === false) {
-            $schedules = Schedule::model()->findAll(
-                'classroom_fk = :classroom_fk and year = :year and month = :month and discipline_fk = :discipline_fk and unavailable = 0 ' . $instructorFilter . '  order by day, schedule',
-                [
-                    'classroom_fk' => $_POST['classroom'],
-                    'year' => $_POST['year'],
-                    'month' => $_POST['month'],
-                    'discipline_fk' => $_POST['discipline']
-                ]
+        $this->authorizeClassroom($_POST['classroom'] ?? null);
+        try {
+            $result = $this->service(GetFrequencyService::class)->handle(
+                GetFrequencyInput::forMonth($_POST),
+                $this->userContext(),
             );
-        } else {
-            $schedules = Schedule::model()->findAll(
-                'classroom_fk = :classroom_fk and year = :year and month = :month and unavailable = 0 ' . $instructorFilter . GROUP_ORDER_BY_DAY,
-                [
-                    'classroom_fk' => $_POST['classroom'],
-                    'year' => $_POST['year'],
-                    'month' => $_POST['month']
-                ]
-            );
-        }
-
-        $criteria = new CDbCriteria();
-        $criteria->with = ['studentFk'];
-        $criteria->together = true;
-        $criteria->order = 'name';
-        $enrollments = StudentEnrollment::model()->findAllByAttributes(['classroom_fk' => $_POST['classroom']], $criteria);
-        if ($schedules != null) {
-            $scheduleDays = $this->getScheduleDays($schedules);
-            $schedulePerDays = $this->getSchedulePerDays($schedules);
-
-            if ($enrollments != null) {
-                $students = [];
-                $dayName = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-                foreach ($enrollments as $enrollment) {
-                    $array['studentId'] = $enrollment->student_fk;
-                    $array['studentName'] = $enrollment->studentFk->name;
-                    $array['schedules'] = [];
-                    $array['status'] = $enrollment->status;
-                    $array['statusLabel'] = $enrollment->getCurrentStatus();
-                    foreach ($schedules as $schedule) {
-                        $classFault = ClassFaults::model()->find(SCHEDULE_STUDENT_FILTER, ['schedule_fk' => $schedule->id, 'student_fk' => $enrollment->student_fk]);
-                        $available = date('Y-m-d') >= $schedule->year . '-' . str_pad($schedule->month, 2, '0', STR_PAD_LEFT) . '-' . str_pad($schedule->day, 2, '0', STR_PAD_LEFT);
-                        $date = $this->gerateDate($schedule->day, $schedule->month, $schedule->year, 0);
-
-                        $valid = $this->verifyStatusEnrollment($enrollment, $schedule);
-
-                        array_push($array['schedules'], [
-                            'available' => $available,
-                            'day' => $schedule->day,
-                            'week_day' => $dayName[$schedule->week_day],
-                            'schedule' => $schedule->schedule,
-                            'fault' => $classFault != null,
-                            'justification' => $classFault->justification,
-                            'date' => $date,
-                            'valid' => $valid
-                        ]);
-                    }
-                    array_push($students, $array);
-                }
-                echo json_encode(['valid' => true, 'students' => $students, 'scheduleDays' => $scheduleDays, 'schedulePerDays' => $schedulePerDays, 'isMinor' => $isMinor]); // nosemgrep
-            } else {
-                echo json_encode(['valid' => false, 'error' => 'Matricule alunos nesta turma para trazer o Quadro de Frequência.']);
-            }
-        } else {
-            echo json_encode(['valid' => false, 'error' => 'Mês/Ano ' . ($isMinor === false ? 'e Disciplina' : '') . ' sem aula no Quadro de Horário.']);
+            $payload = $this->service(LegacyFrequencyPresenter::class)->toMonthArray($result);
+            echo json_encode($payload); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
+        } catch (\Throwable $e) {
+            $error = $this->service(ExceptionMapper::class)->map($e);
+            $this->renderJson($error->body, $error->status);
         }
     }
 
@@ -786,24 +729,6 @@ class ClassesController extends Controller
 
         $condition = TagUtils::isSubstituteInstructor($classroom) ? 'is not null' : 'is null';
         return 'and substitute_instructor_fk ' . $condition;
-    }
-
-    private function getScheduleDays($schedules)
-    {
-        $result = [];
-        foreach ($schedules as $schedule) {
-            $day = ($schedule->day < 10) ? '0' . $schedule->day : $schedule->day;
-            $month = ($schedule->month < 10) ? '0' . $schedule->month : $schedule->month;
-            $date = $day . '/' . $month . '/' . $schedule->year;
-            $index = array_search($date, array_column($result, 'date'));
-            if ($index === false) {
-                array_push($result, [
-                    'day' => $schedule->day,
-                    'date' => $date
-                ]);
-            }
-        }
-        return $result;
     }
 
     public function actionSaveFrequencies()
@@ -834,24 +759,6 @@ class ClassesController extends Controller
             default:
                 break;
         }
-    }
-
-    private function getSchedulePerDays($schedules)
-    {
-        $result = [];
-        foreach ($schedules as $schedule) {
-            $date = $this->gerateDate($schedule->day, $schedule->month, $schedule->year, 0);
-            $index = array_search($date, array_column($result, 'date'));
-            if ($index === false) {
-                array_push($result, [
-                    'schedulePerDays' => [$schedule->schedule],
-                    'date' => $date
-                ]);
-            } else {
-                array_push($result[$index]['schedulePerDays'], $schedule->schedule);
-            }
-        }
-        return $result;
     }
 
     /**
