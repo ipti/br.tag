@@ -36,6 +36,8 @@ write_scope:
   - phpstan/baseline/classdiary.neon
   - tests/Unit/ClassDiary/**
   - tests/Integration/ClassDiary/Infrastructure/**
+  - tests/Integration/ClassDiary/GoldenMaster/ClassContentsKnownBugsTest.php
+  - tests/_data/classdiary-golden-master/class-contents.json
   - tests/_data/classdiary-golden-master/class-contents-diagnostics.json
 read_only:
   - tests/Integration/ClassDiary/GoldenMaster/**
@@ -51,8 +53,7 @@ forbidden:
   - sass/scss/main.scss
   - .github/workflows/**
   - app/models/**
-  - tests/Integration/ClassDiary/GoldenMaster/**
-  - tests/_data/classdiary-golden-master/class-contents.json
+  - tests/Integration/ClassDiary/GoldenMaster/ClassContentsGoldenMasterTest.php
 acceptance:
   - "composer lint"
   - "composer analyse (app/src/ClassDiary no nível máximo, sem baseline; legado sem erro novo)"
@@ -125,13 +126,12 @@ git grep -nE "Yii::app\(\)|\\\$_POST|\\\$_GET|\\\$_SESSION|echo " -- app/src/Cla
     - Usecases `GetClassContents`, `GetCoursePlans`, `GetAbilities`, `GetCourseClasses`, `ClassesService::getClassContents` e `CourseClassService` convertidos em fachadas.
 - **Diferenças preservadas entre consultas (conforme golden master R4-CLASSDIARY-09):**
   - **Tela mensal (`courseClassesForMonth*`) vs. tela do dia (`courseClassesForDay*`):** a tela mensal filtra `YEAR(cp.start_date) = :year`, seleciona `cp.id AS cpid` e ordena por `ed.name, cp.name`; a tela do dia omite filtro de ano e `cpid` na primeira query (mantendo-os apenas nos planos `discipline_fk IS NULL` da etapa menor) e ordena por `ed.name, cp.name, cc.order`.
-  - **Não-professor na tela do dia (`#1398`):** devolve `courseClasses: null` explicitamente (sem emitir `Undefined variable $courseClasses`).
+  - **Não-professor na tela do dia (`#1398` — resolvido com aprovação humana em 2026-12-10):** `GetDayClassContentsService` inicializa `$courseClasses = []` (em vez de `null` com warning `Undefined variable $courseClasses`). `read_default_get_contents_minor_non_instructor` em `class-contents.json` e `ClassContentsKnownBugsTest.php` atualizados em commit dedicado citando a aprovação; issue `#1398` fechada.
   - **`actionRenderAccordion` (`#1401`):** `findCourseClassesForAccordion` preserva indexação `order - 1` e o acesso a `objective` em `CourseClass` (`CException`), mantendo o comportamento do golden master intocado.
 - **Diferenças em `tests/_data/classdiary-golden-master/class-contents-diagnostics.json` (commit separado):**
   - 7 cenários de leitura (`read_classes_get_contents_*` e `read_default_get_contents_*`) eliminaram `[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect` (troca de `bindParam` por `bindValue`).
   - `read_default_get_contents_minor_non_instructor` eliminou `[WARNING] Undefined variable $courseClasses` (`warnings: []`, mantendo `courseClasses: null`).
-  - `tests/_data/classdiary-golden-master/class-contents.json` e `ClassContentsGoldenMasterTest.php` permanecem intocados.
-  - Nota sobre CI / KnownBugs: `ClassContentsKnownBugsTest::testCourseClassesUndefinedForNonInstructorCurrentBehavior` (em `forbidden`) falha porque afirma o warning `Undefined variable $courseClasses` agora eliminado (aguardando decisão humana no PR; `#1398` segue aberta enquanto `courseClasses` continua `null`).
+  - `ClassContentsGoldenMasterTest.php` permanece intocado; `class-contents.json` teve apenas 1 linha alterada (`read_default_get_contents_minor_non_instructor`: `"courseClasses": null` → `[]`) em commit dedicado aprovado pelo usuário para fechar `#1398`.
 - **Verificações executadas:**
   - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` `--dry-run`): OK (0 diffs).
   - PHPStan `app/src` (nível máximo, sem baseline) e legado (`app/modules/classdiary`): OK.

@@ -7,28 +7,28 @@ namespace Tag\ClassDiary\Application;
 /**
  * Resultado da consulta diaria de conteudos ministrados (`GetDayClassContentsService`).
  *
- * Para usuarios sem papel `instructor`, `$courseClasses` e explicitamente `null`
- * (preservando o JSON legado sem emitir o aviso de variavel indefinida - issue #1398).
+ * Para usuarios sem papel `instructor`, `$courseClasses` e inicializado como `[]`
+ * (issue #1398 resolvida com aprovacao explicita em 2026-12-10).
  */
 final readonly class GetDayClassContentsResult
 {
     /**
-     * @param list<array<string, mixed>>|null $courseClasses
-     * @param list<int>                       $classContents
+     * @param list<array<string, mixed>> $courseClasses
+     * @param list<int>                  $classContents
      */
     public function __construct(
         public bool $valid,
-        public ?array $courseClasses = null,
+        public array $courseClasses = [],
         public array $classContents = [],
         public ?string $error = null,
     ) {
     }
 
     /**
-     * @param list<array<string, mixed>>|null $courseClasses
-     * @param list<int>                       $classContents
+     * @param list<array<string, mixed>> $courseClasses
+     * @param list<int>                  $classContents
      */
-    public static function ok(?array $courseClasses, array $classContents): self
+    public static function ok(array $courseClasses, array $classContents): self
     {
         return new self(
             valid: true,

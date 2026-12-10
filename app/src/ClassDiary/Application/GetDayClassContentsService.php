@@ -43,7 +43,7 @@ final class GetDayClassContentsService
             );
         }
 
-        $courseClasses = null;
+        $courseClasses = [];
         if ($user->hasRole('instructor')) {
             $schoolInep = $user->school ?? '';
             $modalityFk = $classroom['modalityFk'];

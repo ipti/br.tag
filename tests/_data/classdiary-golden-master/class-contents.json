@@ -721,7 +721,7 @@
         "outcome": "ok",
         "output": {
             "valid": true,
-            "courseClasses": null,
+            "courseClasses": [],
             "classContents": [
                 "<cc:a_minor_mat_1>",
                 "<cc:b_minor_mat_1>"

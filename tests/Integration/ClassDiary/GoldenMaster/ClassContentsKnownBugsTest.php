@@ -122,9 +122,9 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
         );
     }
 
-    // --- Bug (b): $courseClasses indefinido para nao professor em ClassesService::getClassContents ---
+    // --- Bug (b): $courseClasses agora inicializado como [] para nao professor (corrigido em R4-CLASSDIARY-15, #1398) ---
 
-    public function testCourseClassesUndefinedForNonInstructorCurrentBehavior(): void
+    public function testCourseClassesInitializedAsEmptyArrayForNonInstructorAfterExtraction(): void
     {
         $base = $this->dataset['base'];
         $dateBr = sprintf('%02d/%02d/%04d', ClassDiaryDatasetBuilder::DAY_ONE, ClassDiaryDatasetBuilder::MONTH_ONE, ClassDiaryDatasetBuilder::SCHOOL_YEAR);
@@ -144,17 +144,10 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
                 break;
             }
         }
-        self::assertTrue($hasUndefinedWarning);
+        self::assertFalse($hasUndefinedWarning);
         /** @var array{courseClasses: mixed} $decoded */
         $decoded = json_decode($captured->output, true, 512, JSON_THROW_ON_ERROR);
-        self::assertNull($decoded['courseClasses']);
-    }
-
-    public function testCourseClassesShouldBeInitializedForNonInstructorExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1398 (https://github.com/ipti/br.tag/issues/1398): ClassesService::getClassContents so inicializa $courseClasses dentro do if (isInstructor), emitindo Undefined variable e retornando null para nao professores.'
-        );
+        self::assertSame([], $decoded['courseClasses']);
     }
 
     // --- Bug (c): ClassesService::saveClassContents insere duplicatas (ClassesController nao duplica) ---

@@ -55,12 +55,12 @@ final class LegacyClassContentsPresenterTest extends TestCase
         self::assertSame(['valid' => false, 'error' => 'Sem aula'], $err);
     }
 
-    public function testToDayArrayMatchesLegacyKeyOrderAndNullCourseClasses(): void
+    public function testToDayArrayMatchesLegacyKeyOrderAndEmptyCourseClasses(): void
     {
-        $array = $this->presenter->toDayArray(GetDayClassContentsResult::ok(null, [101]));
+        $array = $this->presenter->toDayArray(GetDayClassContentsResult::ok([], [101]));
         self::assertSame(['valid', 'courseClasses', 'classContents'], array_keys($array));
         self::assertTrue($array['valid']);
-        self::assertNull($array['courseClasses']);
+        self::assertSame([], $array['courseClasses']);
         self::assertSame([101], $array['classContents']);
 
         $err = $this->presenter->toDayArray(GetDayClassContentsResult::error('Sem dias letivos'));

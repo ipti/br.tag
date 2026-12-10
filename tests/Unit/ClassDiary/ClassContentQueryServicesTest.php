@@ -117,13 +117,13 @@ final class ClassContentQueryServicesTest extends TestCase
         $repo = new InMemoryClassContentQueryRepository();
         $service = new GetDayClassContentsService($repo);
 
-        // Nao professor: courseClasses === null explicitamente (sem warning PHP)
+        // Nao professor: courseClasses === [] explicitamente (issue #1398 resolvida)
         $adminResult = $service->handle(
             GetDayClassContentsInput::fromArray(1, '10/03/2020', 3),
             $this->adminUser,
         );
         self::assertTrue($adminResult->valid);
-        self::assertNull($adminResult->courseClasses);
+        self::assertSame([], $adminResult->courseClasses);
         self::assertSame([101], $adminResult->classContents);
 
         // Professor menor
