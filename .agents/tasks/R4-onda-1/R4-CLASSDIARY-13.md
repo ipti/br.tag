@@ -36,6 +36,7 @@ write_scope:
   - phpstan/baseline/classdiary.neon
   - tests/Unit/ClassDiary/**
   - tests/Integration/ClassDiary/Infrastructure/**
+  - tests/Integration/ClassDiary/GoldenMaster/JustificationKnownBugsTest.php
   - tests/_data/classdiary-golden-master/justification-diagnostics.json
 read_only:
   - tests/Integration/ClassDiary/GoldenMaster/**
@@ -50,7 +51,7 @@ forbidden:
   - sass/scss/main.scss
   - .github/workflows/**
   - app/models/**
-  - tests/Integration/ClassDiary/GoldenMaster/**
+  - tests/Integration/ClassDiary/GoldenMaster/JustificationGoldenMasterTest.php
   - tests/_data/classdiary-golden-master/justification.json
 acceptance:
   - "composer lint"
@@ -139,7 +140,7 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/G
     3. `classes_save_justifications_minor_no_fault`
     4. `default_student_class_diary_post_justification_no_fault`
   - `tests/_data/classdiary-golden-master/justification.json` e `JustificationGoldenMasterTest.php` permanecem intocados.
-  - Nota sobre CI / KnownBugs: `JustificationKnownBugsTest::testMissingFaultThrowsInternalErrorCurrentBehavior` (em `forbidden`) agora falha porque afirma `Error::class` e o service passou a lançar `NotFoundException` (aguardando decisão humana no PR).
+  - **Atualização aprovada em `JustificationKnownBugsTest.php`:** com aprovação explícita do usuário (2026-12-10), `testMissingFaultThrowsInternalErrorCurrentBehavior` foi atualizado de `Error::class` para `NotFoundException::class` (mantendo a issue `#1392` aberta e `testMissingFaultShouldReturnControlledErrorExpectedBehavior` incompleto, pois o endpoint ainda não devolve 404/400 controlado). `JustificationGoldenMasterTest.php` e `justification.json` permanecem intocados.
 - **Verificações executadas:**
   - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` `--dry-run`): OK (0 diffs).
   - PHPStan `app/src` (nível máximo, sem baseline) e legado (`app/modules/classdiary`): `[OK] No errors`.

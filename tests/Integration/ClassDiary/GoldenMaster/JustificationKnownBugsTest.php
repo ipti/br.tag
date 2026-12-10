@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tag\Tests\Integration\ClassDiary\GoldenMaster;
 
 use ClassesController;
-use Error;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Tag\Shared\Exception\NotFoundException;
 use Tag\Tests\Support\ClassDiary\CapturedAction;
 use Tag\Tests\Support\ClassDiary\ClassDiaryDatasetBuilder;
 use Tag\Tests\Support\ClassDiary\ClassDiaryWebHarness;
@@ -95,7 +95,7 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
         ]);
 
         self::assertSame(CapturedAction::OUTCOME_INTERNAL_ERROR, $captured->outcome);
-        self::assertSame(Error::class, $captured->exceptionClass);
+        self::assertSame(NotFoundException::class, $captured->exceptionClass);
     }
 
     public function testMissingFaultShouldReturnControlledErrorExpectedBehavior(): void
