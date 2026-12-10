@@ -121,9 +121,13 @@ class CourseplanController extends Controller
     public function getInstructors()
     {
         $sqlCommand = "
-            SELECT DISTINCT u.id, u.name  FROM course_plan cp
-            LEFT JOIN users u ON u.id = cp.users_fk
-            WHERE cp.situation = 'PENDENTE'";
+            SELECT DISTINCT u.id, u.name
+            FROM (
+                SELECT DISTINCT users_fk
+                FROM course_plan
+                WHERE situation = 'PENDENTE'
+            ) AS pending
+            LEFT JOIN users u ON u.id = pending.users_fk";
 
         return Yii::app()->db->createCommand($sqlCommand)->queryAll();
     }
