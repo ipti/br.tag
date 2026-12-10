@@ -124,6 +124,7 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/G
   - **`hasNewClassContent = "false"` (`#1397`):** preservado como truthy (`// BUG PRESERVADO`) em `SaveClassContentsInput::fromDayRequest` e `DefaultController::actionSaveClassContents`, com teste de caracterização e `testHasNewClassContentStringFalseExpectedBehavior` (`markTestIncomplete`).
   - **Duas regras de duplicata (`#1399`):** `skipAlreadyLinked = true` na tela mensal (não duplica e pula conteúdos já vinculados de qualquer dono) vs. `skipAlreadyLinked = false` na tela do dia (preserva duplicação do legado).
   - **Diário geral (`schedule.diary`, `#1400`):** atualizado apenas na tela mensal (`updateDiaries = true`), ignorado na tela do dia (`updateDiaries = false`).
+  - **Propagação de exceções em `actionSaveClassContents` (omissão intencional de `ExceptionMapper`):** ambas as actions propagam exceções sem `try/catch` (mesmo padrão de `actionSaveJustifications`), necessário para preservar `output: ""` e `outcome: "erro-interno"` em `write_default_save_invalid_date` no snapshot `class-contents.json`.
 - **Diferenças em `tests/_data/classdiary-golden-master/class-contents-diagnostics.json` (commit separado):**
   1. `write_classes_save_day_without_contents_key`: eliminados `[WARNING] Undefined array key "contents"` e `[WARNING] foreach() argument must be of type array|object, null given` (`warnings: []`).
   2. `write_default_save_has_new_string_false_valid_plan`: eliminado `[WARNING] foreach() argument must be of type array|object, null given` (`warnings: []`).
