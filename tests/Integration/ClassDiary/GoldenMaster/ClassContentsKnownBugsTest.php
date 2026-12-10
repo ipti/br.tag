@@ -117,7 +117,7 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
     public function testHasNewClassContentStringFalseShouldBeTreatedAsFalseExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: jQuery serializa hasNewClassContent=false como string "false", que e truthy no PHP, acionando SaveNewClassContent em gravacoes normais.'
+            'Bug #1397 (https://github.com/ipti/br.tag/issues/1397): jQuery serializa hasNewClassContent=false como string "false", que e truthy no PHP, acionando SaveNewClassContent em gravacoes normais.'
         );
     }
 
@@ -152,7 +152,7 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
     public function testCourseClassesShouldBeInitializedForNonInstructorExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: ClassesService::getClassContents so inicializa $courseClasses dentro do if (isInstructor), emitindo Undefined variable e retornando null para nao professores.'
+            'Bug #1398 (https://github.com/ipti/br.tag/issues/1398): ClassesService::getClassContents so inicializa $courseClasses dentro do if (isInstructor), emitindo Undefined variable e retornando null para nao professores.'
         );
     }
 
@@ -184,7 +184,7 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
     public function testSaveClassContentsShouldDeduplicateConsistentlyExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: ClassesController::saveSchedule evita duplicatas em class_contents, mas ClassesService::saveClassContents insere toda a lista recebida sem checar duplicidade.'
+            'Bug #1399 (https://github.com/ipti/br.tag/issues/1399): ClassesController::saveSchedule evita duplicatas em class_contents, mas ClassesService::saveClassContents insere toda a lista recebida sem checar duplicidade.'
         );
     }
 
@@ -212,7 +212,7 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
     public function testScheduleDiarySupportShouldBeAlignedBetweenScreensExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: schedule.diary (diario geral do dia) e gravado por ClassesController::actionSaveClassContents mas ignorado por DefaultController::actionSaveClassContents.'
+            'Bug #1400 (https://github.com/ipti/br.tag/issues/1400): schedule.diary (diario geral do dia) e gravado por ClassesController::actionSaveClassContents mas ignorado por DefaultController::actionSaveClassContents.'
         );
     }
 
@@ -229,7 +229,7 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
     public function testGetCourseClassesShouldReturnListInsteadOfEchoingSparseObjectExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: CourseClassService::getCourseClasses faz echo json_encode direto em vez de retornar array, e usa indice ($order - 1), transformando ordens nao consecutivas em objeto JSON.'
+            'Bug #1401 (https://github.com/ipti/br.tag/issues/1401): CourseClassService::getCourseClasses faz echo json_encode direto em vez de retornar array, le propriedade inexistente CourseClass::$objective e usa indice ($order - 1).'
         );
     }
 
@@ -267,7 +267,7 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
     public function testClassContentsOwnershipShouldBeConsistentBetweenDeleteAndInsertExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: ClassesController::saveSchedule apaga class_contents filtrando coursePlanFk.users_fk, mas a verificacao de duplicata e a insercao nao validam propriedade do plano.'
+            'Bug #1402 (https://github.com/ipti/br.tag/issues/1402): ClassesController::saveSchedule apaga class_contents filtrando coursePlanFk.users_fk, mas a verificacao de duplicata e a insercao nao validam propriedade do plano.'
         );
     }
 }

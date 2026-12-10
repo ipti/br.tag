@@ -998,7 +998,6 @@ final class ClassContentsGoldenMasterTest extends IntegrationTestCase
      */
     private function snapshotClassContents(): array
     {
-        $base = $this->dataset['base'];
         $scheduleIds = $this->allScheduleIds();
         [$in, $params] = $this->inClause($scheduleIds, 'cc');
         $classroomTokens = $this->classroomIdMap();

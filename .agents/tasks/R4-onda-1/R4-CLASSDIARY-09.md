@@ -125,13 +125,13 @@ composer run test:integration -- --filter ClassContentsKnownBugs
 | `ClassContentsKnownBugs` | PASS (`12 tests, 8 assertions, 6 incomplete`) |
 | `git diff --stat origin/docs/plano-modernizacao -- app themes` | PASS (vazio: nenhum arquivo de produção alterado) |
 
-### Issues sugeridas (6 bugs conhecidos — decisão de produto)
-1. **`hasNewClassContent = "false"` é truthy no PHP e aciona `SaveNewClassContent`:** o jQuery serializa `false` como string `"false"`, disparando a criação de aula nova (com `authorizeCoursePlan` retornando `400` se plano vazio ou iterando `$abilities === null` se plano válido). *Esperado:* interpretar `"false"`/`"0"` como falso.
-2. **`$courseClasses` indefinido para não professor em `ClassesService::getClassContents`:** só é atribuído dentro de `if (checkAccess('instructor'))`, emitindo `[WARNING] Undefined variable $courseClasses` e devolvendo `null`. *Esperado:* inicializar como `[]` ou definir regra explícita para não professores.
-3. **Divergência de deduplicação em `class_contents`:** `ClassesController::saveSchedule` evita duplicatas, mas `ClassesService::saveClassContents` insere toda a lista sem checar duplicidade. *Esperado:* deduplicação consistente.
-4. **Diário geral (`schedule.diary`) ignorado por `DefaultController::actionSaveClassContents`:** gravado apenas por `ClassesController`. *Esperado:* alinhar contrato entre as duas telas.
-5. **`CourseClassService::getCourseClasses` imprime direto (`echo json_encode`), lê propriedade inexistente `CourseClass::$objective` (`CException`) e indexa por `$order - 1` (esparso vira objeto JSON):** *Esperado:* devolver lista estruturada usando colunas reais do schema.
-6. **Inconsistência de propriedade do plano em `ClassesController::saveSchedule`:** apaga apenas `class_contents` do dono (`coursePlanFk.users_fk`), mas a checagem de duplicata e a inserção não validam dono do plano. *Esperado:* política de propriedade consistente entre delete e insert.
+### Issues abertas (6 bugs conhecidos — decisão de produto)
+1. **#1397** (https://github.com/ipti/br.tag/issues/1397) — **`hasNewClassContent = "false"` é truthy no PHP e aciona `SaveNewClassContent`:** o jQuery serializa `false` como string `"false"`, disparando a criação de aula nova (com `authorizeCoursePlan` retornando `400` se plano vazio ou iterando `$abilities === null` se plano válido). *Esperado:* interpretar `"false"`/`"0"` como falso.
+2. **#1398** (https://github.com/ipti/br.tag/issues/1398) — **`$courseClasses` indefinido para não professor em `ClassesService::getClassContents`:** só é atribuído dentro de `if (checkAccess('instructor'))`, emitindo `[WARNING] Undefined variable $courseClasses` e devolvendo `null`. *Esperado:* inicializar como `[]` ou definir regra explícita para não professores.
+3. **#1399** (https://github.com/ipti/br.tag/issues/1399) — **Divergência de deduplicação em `class_contents`:** `ClassesController::saveSchedule` evita duplicatas, mas `ClassesService::saveClassContents` insere toda a lista sem checar duplicidade. *Esperado:* deduplicação consistente.
+4. **#1400** (https://github.com/ipti/br.tag/issues/1400) — **Diário geral (`schedule.diary`) ignorado por `DefaultController::actionSaveClassContents`:** gravado apenas por `ClassesController`. *Esperado:* alinhar contrato entre as duas telas.
+5. **#1401** (https://github.com/ipti/br.tag/issues/1401) — **`CourseClassService::getCourseClasses` imprime direto (`echo json_encode`), lê propriedade inexistente `CourseClass::$objective` (`CException`) e indexa por `$order - 1` (esparso vira objeto JSON):** *Esperado:* devolver lista estruturada usando colunas reais do schema.
+6. **#1402** (https://github.com/ipti/br.tag/issues/1402) — **Inconsistência de propriedade do plano em `ClassesController::saveSchedule`:** apaga apenas `class_contents` do dono (`coursePlanFk.users_fk`), mas a checagem de duplicata e a inserção não validam dono do plano. *Esperado:* política de propriedade consistente entre delete e insert.
 
 ### Riscos e fora de escopo
 - Nenhum arquivo de produção foi alterado (`app/**`, `themes/**`, `composer.json` e base do `R4-CLASSDIARY-06` intocados).
