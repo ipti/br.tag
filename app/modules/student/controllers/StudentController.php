@@ -227,15 +227,16 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
         if ($query !== '') {
             $criteria->addCondition('(' .
                 't.id LIKE :search OR ' .
-                'name LIKE :search OR ' .
-                'filiation_1 LIKE :search OR ' .
-                'birthday LIKE :search OR ' .
-                'inep_id LIKE :search OR ' .
-                'documentsFk.cpf LIKE :search' .
+                't.name LIKE :search OR ' .
+                't.filiation_1 LIKE :search OR ' .
+                't.birthday LIKE :search OR ' .
+                't.inep_id LIKE :search OR ' .
+                't.id IN (SELECT doc.id FROM student_documents_and_address doc WHERE doc.cpf LIKE :cpfSearch)' .
                 ')');
 
-            $criteria->params = [':search' => '%' . $query . '%'];
-            $totalFiltered = StudentIdentification::model()->with('documentsFk')->count($criteria);
+            $search = '%' . $query . '%';
+            $criteria->params = [':search' => $search, ':cpfSearch' => $search];
+            $totalFiltered = StudentIdentification::model()->count($criteria);
         }
 
         $start = $requestData['start'];
@@ -246,7 +247,7 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
 
         $sortColumn = $columns[$requestData['order'][0]['column']];
         $sortDirection = $requestData['order'][0]['dir'];
-        $criteria->order = $sortColumn . ' ' . $sortDirection;
+        $criteria->order = $sortColumn . ' ' . $sortDirection . ', t.id';
 
         $students = StudentIdentification::model()->with('documentsFk')->findAll($criteria);
 
