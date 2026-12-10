@@ -6,7 +6,7 @@ module: classdiary
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R4-CLASSDIARY-06]
 size: M
 risk: alto
