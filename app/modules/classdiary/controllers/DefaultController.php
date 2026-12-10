@@ -5,9 +5,12 @@ Yii::import('application.components.auth.*');
 
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessInput;
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessService;
+use Tag\ClassDiary\Application\SaveFrequencyInput;
+use Tag\ClassDiary\Application\SaveFrequencyService;
 use Tag\Shared\Exception\AccessDeniedException;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
+use Tag\Shared\Http\ExceptionMapper;
 
 class DefaultController extends Controller
 {
@@ -366,26 +369,15 @@ class DefaultController extends Controller
     {
         $classroomId = $_POST['classroom_id'] ?? null;
         $this->authorizeClassroom($classroomId);
-        $saveFrequency = new SaveFrequency();
-        $saveFrequency->exec($_POST['schedule'], $_POST['studentId'], $_POST['fault'], $_POST['stageFk'], $_POST['date'], $_POST['classroom_id']);
-        // O diário não manda o componente: vem do horário daquele dia
-        $day = DateTime::createFromFormat('d/m/Y', $_POST['date']);
-        $schedule = $day === false ? null : Schedule::model()->find(
-            'classroom_fk = :classroom_fk and day = :day and month = :month and schedule = :schedule',
-            [
-                'classroom_fk' => $_POST['classroom_id'],
-                'day' => (int) $day->format('d'),
-                'month' => (int) $day->format('m'),
-                'schedule' => $_POST['schedule'],
-            ]
-        );
-        $this->logFrequency(
-            $_POST['classroom_id'],
-            $_POST['studentId'],
-            $schedule !== null ? $schedule->discipline_fk : null,
-            $_POST['date'],
-            $_POST['fault'] == '1' ? 'C' : 'D'
-        );
+        try {
+            $this->service(SaveFrequencyService::class)->handle(
+                SaveFrequencyInput::fromDiaryRequest($_POST),
+                $this->userContext(),
+            );
+        } catch (\Throwable $e) {
+            $error = $this->service(ExceptionMapper::class)->map($e);
+            $this->renderJson($error->body, $error->status);
+        }
     }
 
     public function actionStudentClassDiary($studentId, $stageFk, $classroomId, $schedule, $date, $disciplineFk, $justification)

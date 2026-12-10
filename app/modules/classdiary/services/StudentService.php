@@ -132,39 +132,8 @@ class StudentService
 
     public function getSechedulesToSaveFrequency($schedule, $studentId, $fault, $stageFk, $date, $classroomId)
     {
-        // Fundamental menor
-        $classroom = Classroom::model()->findByPk($classroomId);
-        $isMinorSchooling = $classroom->checkIsStageMinorEducation();
-        if ($isMinorSchooling) {
-            $schedules = Schedule::model()->findAll('classroom_fk = :classroom_fk and day = :day and month = :month', [
-                'classroom_fk' => $classroomId,
-                'day' => DateTime::createFromFormat('d/m/Y', $date)->format('d'),
-                'month' => DateTime::createFromFormat('d/m/Y', $date)->format('m')
-            ]);
-            foreach ($schedules as $schedule) {
-                $this->saveFrequency($schedule, $studentId, $fault);
-            }
-        } else {
-            $schedule = Schedule::model()->find('classroom_fk = :classroom_fk and day = :day and month = :month and schedule = :schedule', [
-                'classroom_fk' => $classroomId,
-                'day' => DateTime::createFromFormat('d/m/Y', $date)->format('d'),
-                'month' => DateTime::createFromFormat('d/m/Y', $date)->format('m'),
-                'schedule' => $schedule
-            ]);
-            $this->saveFrequency($schedule, $studentId, $fault);
-        }
-    }
-
-    private function saveFrequency($schedule, $studentId, $fault)
-    {
-        if ($fault == '1') {
-            $classFault = new ClassFaults();
-            $classFault->student_fk = $studentId;
-            $classFault->schedule_fk = $schedule->id;
-            $classFault->save();
-        } else {
-            ClassFaults::model()->deleteAll('schedule_fk = :schedule_fk and student_fk = :student_fk', ['schedule_fk' => $schedule->id, 'student_fk' => $studentId]);
-        }
+        $facade = new SaveFrequency();
+        $facade->exec($schedule, $studentId, $fault, $stageFk, $date, $classroomId);
     }
 
     public function saveJustification($studentId, $stageFk, $classroomId, $schedule, $date, $justification)
