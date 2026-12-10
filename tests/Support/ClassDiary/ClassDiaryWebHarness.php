@@ -10,8 +10,10 @@ use CDbConnection;
 use CPhpAuthManager;
 use CWebApplication;
 use CWebUser;
+use StudentEnrollment;
 use Tag\Shared\Auth\LoginInfo;
 use Tag\Shared\Infrastructure\Yii\ContainerComponent;
+
 use Yii;
 
 use function array_values;
@@ -181,6 +183,16 @@ final class ClassDiaryWebHarness
             }
         };
         $app->setComponent('user', $webUser);
+
+        // Pre-carrega StudentEnrollment suprimindo apenas E_DEPRECATED de compilacao no PHP 8.3
+        // (evita que stderr quebre processos isolados do PHPUnit sem afetar E_DEPRECATED em runtime).
+        $previousReporting = error_reporting();
+        error_reporting($previousReporting & ~E_DEPRECATED);
+        try {
+            class_exists(StudentEnrollment::class);
+        } finally {
+            error_reporting($previousReporting);
+        }
     }
 
     /**

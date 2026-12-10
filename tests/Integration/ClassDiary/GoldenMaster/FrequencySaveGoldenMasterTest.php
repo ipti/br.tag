@@ -6,6 +6,8 @@ namespace Tag\Tests\Integration\ClassDiary\GoldenMaster;
 
 use ClassesController;
 use DefaultController;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use RuntimeException;
 use Tag\Tests\Support\ClassDiary\CapturedAction;
 use Tag\Tests\Support\ClassDiary\ClassDiaryDatasetBuilder;
@@ -38,6 +40,8 @@ use const JSON_UNESCAPED_UNICODE;
  *
  * Regravar snapshots exige `GM_UPDATE=1` e aprovacao humana registrada no card.
  */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 final class FrequencySaveGoldenMasterTest extends IntegrationTestCase
 {
     private const string BEHAVIOR_SNAPSHOT_PATH = 'tests/_data/classdiary-golden-master/frequency-save.json';

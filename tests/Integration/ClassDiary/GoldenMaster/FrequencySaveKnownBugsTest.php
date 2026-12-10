@@ -6,6 +6,8 @@ namespace Tag\Tests\Integration\ClassDiary\GoldenMaster;
 
 use ClassesController;
 use DefaultController;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use Tag\Tests\Support\ClassDiary\ClassDiaryDatasetBuilder;
 use Tag\Tests\Support\ClassDiary\ClassDiaryWebHarness;
 use Tag\Tests\Support\ClassDiary\LegacyClassDiaryRunner;
@@ -20,6 +22,8 @@ use function sprintf;
  * Os testes `*ExpectedBehavior` registram o comportamento desejado com `markTestIncomplete`
  * para futura decisao de produto e abertura de issues.
  */
+#[RunTestsInSeparateProcesses]
+#[PreserveGlobalState(false)]
 final class FrequencySaveKnownBugsTest extends IntegrationTestCase
 {
     private ?ClassDiaryWebHarness $harness = null;
@@ -97,7 +101,7 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
     public function testDuplicateFaultShouldBeIdempotentExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: lancar fault=1 duas vezes para o mesmo aluno e schedule cria registros duplicados em class_faults (sem unique constraint nem checagem previa).'
+            'Bug #1375 (https://github.com/ipti/br.tag/issues/1375): lancar fault=1 duas vezes para o mesmo aluno e schedule cria registros duplicados em class_faults.'
         );
     }
 
@@ -122,7 +126,7 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
     public function testIndividualFaultShouldRespectEnrollmentEligibilityExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: fault=1 individual nao chama verifyStatusEnrollment, permitindo lancar falta para aluno falecido/transferido/matriculado depois da data, diferente do lancamento em lote.'
+            'Bug #1376 (https://github.com/ipti/br.tag/issues/1376): fault=1 individual nao chama verifyStatusEnrollment, permitindo lancar falta para aluno falecido/transferido/matriculado depois da data.'
         );
     }
 
@@ -163,7 +167,7 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
     public function testDefaultControllerSaveFresquencyShouldFilterYearExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: StudentService::getSechedulesToSaveFrequency consulta schedule apenas por classroom_fk, day e month, ignorando o ano da data informada.'
+            'Bug #1377 (https://github.com/ipti/br.tag/issues/1377): StudentService::getSechedulesToSaveFrequency consulta schedule apenas por classroom_fk, day e month, ignorando o ano da data informada.'
         );
     }
 
@@ -189,7 +193,7 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
     public function testSaveFrequenciesShouldRespectDisciplineOrBeRemovedExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: ClassesController::actionSaveFrequencies marca todas as disciplinas do dia na etapa maior sem filtro de disciplina (action sem chamador no repositorio).'
+            'Bug #1378 (https://github.com/ipti/br.tag/issues/1378): ClassesController::actionSaveFrequencies marca todas as disciplinas do dia na etapa maior sem filtro de disciplina.'
         );
     }
 
@@ -214,7 +218,7 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
     public function testMissingScheduleOnMajorStageShouldReturnControlledErrorExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: ao informar schedule inexistente na etapa maior, saveFrequency acessa $schedule->id em null gerando warnings PHP em vez de erro controlado (404/400).'
+            'Bug #1379 (https://github.com/ipti/br.tag/issues/1379): ao informar schedule inexistente na etapa maior, saveFrequency acessa $schedule->id em null gerando warnings PHP em vez de erro controlado.'
         );
     }
 
