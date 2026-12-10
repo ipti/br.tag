@@ -8,9 +8,14 @@ Yii::import('application.modules.timesheet.models.Unavailability', true);
 
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessInput;
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessService;
+use Tag\ClassDiary\Application\SaveFrequencyInput;
+use Tag\ClassDiary\Application\SaveFrequencyService;
+use Tag\ClassDiary\Domain\EnrollmentWindow;
+use Tag\ClassDiary\Domain\FaultEligibilityPolicy;
 use Tag\Shared\Exception\AccessDeniedException;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
+use Tag\Shared\Http\ExceptionMapper;
 
 define('SCHOOL_YEAR_FILTER', 'school_year = :school_year and school_inep_fk = :school_inep_fk order by name');
 define('INSTRUCTOR_TEACHING_JOIN', ' join instructor_teaching_data on instructor_teaching_data.classroom_id_fk = c.id ');
@@ -803,13 +808,15 @@ class ClassesController extends Controller
 
     public function actionSaveFrequencies()
     {
-        $this->authorizeClassroom($_POST['classroomId']);
-        $schedules = Schedule::model()->findAll('classroom_fk = :classroom_fk and day = :day and year = :year and month = :month', ['classroom_fk' => $_POST['classroomId'], 'day' => $_POST['day'], 'month' => $_POST['month'], 'year' => $_POST['year']]);
-        foreach ($schedules as $schedule) {
-            $this->saveFrequency($schedule);
-        }
-        if (!empty($schedules)) {
-            $this->logFrequency(Classroom::model()->findByPk($_POST['classroomId']), $schedules[0], $_POST['fault'] == '1' ? 'C' : 'D');
+        $this->authorizeClassroom($_POST['classroomId'] ?? null);
+        try {
+            $this->service(SaveFrequencyService::class)->handle(
+                SaveFrequencyInput::fromClassesRequest($_POST, true),
+                $this->userContext(),
+            );
+        } catch (\Throwable $e) {
+            $error = $this->service(ExceptionMapper::class)->map($e);
+            $this->renderJson($error->body, $error->status);
         }
     }
 
@@ -852,86 +859,33 @@ class ClassesController extends Controller
      */
     public function actionSaveFrequency()
     {
-        $this->authorizeClassroom($_POST['classroomId']);
-        $classroom = Classroom::model()->findByPk($_POST['classroomId']);
-        $isMinor = $classroom->checkIsStageMinorEducation();
-        if ($isMinor === false) {
-            $schedule = Schedule::model()->find('classroom_fk = :classroom_fk and day = :day and year = :year and month = :month and schedule = :schedule', ['classroom_fk' => $_POST['classroomId'], 'day' => $_POST['day'], 'month' => $_POST['month'], 'year' => $_POST['year'], 'schedule' => $_POST['schedule']]);
-            $this->saveFrequency($schedule);
-        } else {
-            $schedules = Schedule::model()->findAll('classroom_fk = :classroom_fk and day = :day and year = :year and month = :month', ['classroom_fk' => $_POST['classroomId'], 'day' => $_POST['day'], 'month' => $_POST['month'], 'year' => $_POST['year']]);
-            foreach ($schedules as $schedule) {
-                $this->saveFrequency($schedule);
-            }
-            $schedule = $schedules[0] ?? null;
-        }
-        $this->logFrequency($classroom, $schedule, $_POST['fault'] == '1' ? 'C' : 'D');
-    }
-
-    private function saveFrequency($schedule)
-    {
-        if ($_POST['studentId'] != null) {
-            if ($_POST['fault'] == '1') {
-                $classFault = new ClassFaults();
-                $classFault->student_fk = $_POST['studentId'];
-                $classFault->schedule_fk = $schedule->id;
-                $classFault->save();
-            } else {
-                ClassFaults::model()->deleteAll(SCHEDULE_STUDENT_FILTER, ['schedule_fk' => $schedule->id, 'student_fk' => $_POST['studentId']]);
-            }
-        } else {
-            if ($_POST['fault'] == '1') {
-                $enrollments = StudentEnrollment::model()->findAll('classroom_fk = :classroom_fk', ['classroom_fk' => $_POST['classroomId']]);
-
-                foreach ($enrollments as $enrollment) {
-                    $classFault = ClassFaults::model()->find(SCHEDULE_STUDENT_FILTER, ['schedule_fk' => $schedule->id, 'student_fk' => $enrollment->student_fk]);
-                    $valid = $this->verifyStatusEnrollment($enrollment, $schedule);
-                    if ($classFault == null && $valid) {
-                        $classFault = new ClassFaults();
-                        $classFault->student_fk = $enrollment->student_fk;
-                        $classFault->schedule_fk = $schedule->id;
-                        $classFault->save();
-                    }
-                }
-            } else {
-                ClassFaults::model()->deleteAll('schedule_fk = :schedule_fk', ['schedule_fk' => $schedule->id]);
-            }
+        $this->authorizeClassroom($_POST['classroomId'] ?? null);
+        try {
+            $this->service(SaveFrequencyService::class)->handle(
+                SaveFrequencyInput::fromClassesRequest($_POST, false),
+                $this->userContext(),
+            );
+        } catch (\Throwable $e) {
+            $error = $this->service(ExceptionMapper::class)->map($e);
+            $this->renderJson($error->body, $error->status);
         }
     }
 
     public function verifyStatusEnrollment($enrollment, $schedule)
     {
-        $dateFormat = 'd/m/Y';
-        $dateFormat2 = 'Y-m-d';
+        $classDate = (new \DateTimeImmutable())
+            ->setDate((int) $schedule->year, (int) $schedule->month, (int) $schedule->day)
+            ->setTime(0, 0);
 
-        $date = $this->gerateDate($schedule->day, $schedule->month, $schedule->year, 0);
+        $window = EnrollmentWindow::fromRaw(
+            $enrollment->status,
+            $enrollment->enrollment_date,
+            $enrollment->transfer_date,
+            $enrollment->school_readmission_date,
+            $enrollment->class_transfer_date,
+        );
 
-        $startDate = DateTime::createFromFormat($dateFormat, $enrollment->school_readmission_date);
-        $returnDate = DateTime::createFromFormat($dateFormat, $enrollment->class_transfer_date);
-
-        $scheduleDate = date_create_from_format($dateFormat, $date);
-        $transferDate = isset($enrollment->transfer_date) ? DateTime::createFromFormat($dateFormat2, $enrollment->transfer_date) : null;
-        $enrollmentDate = isset($enrollment->enrollment_date) ? DateTime::createFromFormat($dateFormat2, $enrollment->enrollment_date) : null;
-
-        switch ($enrollment->status) {
-            case '1': // MATRICULADO
-                $result = !(isset($enrollmentDate) && $scheduleDate <= $enrollmentDate);
-                break;
-            case '2': // TRANSFERIDO
-                $result = isset($transferDate) && $scheduleDate <= $transferDate;
-                break;
-            case '13': // Aluno saiu e retornou
-                $result = ($scheduleDate < $startDate && $scheduleDate > $returnDate);
-                break;
-            case '11': // DEATH
-                $result = false;
-                break;
-            default: // Qualquer outro status
-                $result = true;
-                break;
-        }
-
-        return $result;
+        return $this->service(FaultEligibilityPolicy::class)->isEligible($window, $classDate, true);
     }
 
     public function actionSaveJustifications()

@@ -130,9 +130,9 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
         );
     }
 
-    // --- Bug (c): DefaultController::actionSaveFresquency nao filtra o ano ---
+    // --- Bug (c): DefaultController::actionSaveFresquency agora filtra o ano (corrigido em R4-CLASSDIARY-11, #1377) ---
 
-    public function testDefaultControllerSaveFresquencyDoesNotFilterYearCurrentBehavior(): void
+    public function testDefaultControllerSaveFresquencyFiltersYearAfterExtraction(): void
     {
         $studentId = $this->dataset['students']['matriculado_antes']['id'];
         $schedulePreviousYear = $this->builder->addSchedule(
@@ -160,15 +160,9 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
             'fault' => '1',
         ]);
 
-        // Tambem grava falta no schedule de 2019 porque StudentService::getSechedulesToSaveFrequency nao filtra year
-        self::assertSame(1, $this->countFaults($schedulePreviousYear, $studentId));
-    }
-
-    public function testDefaultControllerSaveFresquencyShouldFilterYearExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1377 (https://github.com/ipti/br.tag/issues/1377): StudentService::getSechedulesToSaveFrequency consulta schedule apenas por classroom_fk, day e month, ignorando o ano da data informada.'
-        );
+        // SaveFrequencyService filtra tambem por year (R4-CLASSDIARY-11): nao afeta o schedule de 2019
+        self::assertSame(0, $this->countFaults($schedulePreviousYear, $studentId));
+        self::assertSame(1, $this->countFaults($this->dataset['schedules']['minor_d1_s1'], $studentId));
     }
 
     // --- Bug (d): actionSaveFrequencies marca todas as disciplinas do dia na etapa maior ---
@@ -197,9 +191,9 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
         );
     }
 
-    // --- Bug (e): aula inexistente na etapa maior grava avisos PHP em vez de erro controlado ---
+    // --- Bug (e): aula inexistente na etapa maior nao emite mais warnings PHP (R4-CLASSDIARY-11); erro controlado segue pendente (#1379) ---
 
-    public function testMissingScheduleOnMajorStageEmitsPhpWarningsCurrentBehavior(): void
+    public function testMissingScheduleOnMajorStageDoesNotEmitPhpWarningsAfterExtraction(): void
     {
         $studentId = $this->dataset['students']['matriculado_antes']['id'];
         $captured = $this->runner->run(ClassesController::class, 'actionSaveFrequency', [
@@ -212,7 +206,7 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
             'fault' => '1',
         ]);
 
-        self::assertNotEmpty($captured->warnings);
+        self::assertSame([], $captured->warnings);
     }
 
     public function testMissingScheduleOnMajorStageShouldReturnControlledErrorExpectedBehavior(): void

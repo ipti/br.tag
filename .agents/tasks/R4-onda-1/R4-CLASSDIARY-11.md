@@ -6,7 +6,7 @@ module: classdiary
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-CLASSDIARY-06, R4-CLASSDIARY-07]
 size: M
 risk: alto
@@ -28,7 +28,9 @@ write_scope:
   - phpstan/baseline/classdiary.neon
   - tests/Unit/ClassDiary/**
   - tests/Integration/ClassDiary/Infrastructure/**
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencySaveKnownBugsTest.php
   - tests/_data/classdiary-golden-master/frequency-save-diagnostics.json
+  - tests/_data/classdiary-golden-master/frequency-query-diagnostics.json
 read_only:
   - tests/Integration/ClassDiary/GoldenMaster/**
   - tests/_data/classdiary-golden-master/frequency-save.json
@@ -44,7 +46,8 @@ forbidden:
   - sass/scss/main.scss
   - .github/workflows/**
   - app/models/**
-  - tests/Integration/ClassDiary/GoldenMaster/**
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencySaveGoldenMasterTest.php
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencyEligibilityGoldenMasterTest.php
   - tests/_data/classdiary-golden-master/frequency-save.json
   - tests/_data/classdiary-golden-master/frequency-eligibility.json
 acceptance:
@@ -113,4 +116,49 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/G
 Pré-requisito: contêiner `tag-app` e o banco de teste.
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- **Domain (`app/src/ClassDiary/Domain/`, puro — sem `Yii::app()` nem ActiveRecord):**
+  - `EnrollmentWindow.php`: objeto de valor `final readonly` com conversão `fromRaw()` preservando os formatos históricos (`Y-m-d` em `enrollment_date`/`transfer_date`, `d/m/Y` em `school_readmission_date`/`class_transfer_date`).
+  - `FaultEligibilityPolicy.php`: política pura `isEligible(EnrollmentWindow, DateTimeImmutable, bool $considerEnrollmentDate): bool` reproduzindo fielmente as duas variantes legadas (`ClassesController` com `considerEnrollmentDate = true` e `StudentService` com `false`), inclusive o status `13`.
+- **Infrastructure/Yii (`app/src/ClassDiary/Infrastructure/Yii/`):**
+  - `FrequencyRepository.php`: repositório concreto não-`final` sobre `CActiveRecord` (`Classroom`, `Schedule`, `StudentEnrollment`, `ClassFaults`, `StudentIdentification`) devolvendo apenas DTOs/primitivos.
+  - `FrequencyAuditLogger.php`: adaptador não-`final` para `Log::saveAction('frequency', ...)`.
+- **Application (`app/src/ClassDiary/Application/`):**
+  - `SaveFrequencyInput.php`: `final readonly` com `fromClassesRequest(array $post, bool $allSchedulesOfDay = false)` e `fromDiaryRequest(array $post)`, validando campos com `ValidationFailedException`.
+  - `SaveFrequencyResult.php`: `final readonly` com contadores (`classroomId`, `schedulesProcessed`, `faultsCreated`, `logged`).
+  - `SaveFrequencyService.php`: unifica as três entradas dentro de `TransactionManager::transactional(...)`, sem `Yii::app()`, `$_POST` nem sessão.
+- **Actions magras e fachadas:**
+  - `ClassesController::actionSaveFrequency`, `ClassesController::actionSaveFrequencies` e `DefaultController::actionSaveFresquency`: mantêm `authorizeClassroom(...)` antes do service, delegam ao `SaveFrequencyService` com `try/catch (Throwable)` + `ExceptionMapper` e mantêm resposta **200 vazia** em sucesso.
+  - Removido `ClassesController::saveFrequency` privado; `ClassesController::verifyStatusEnrollment` público passou a delegar a `FaultEligibilityPolicy` + `EnrollmentWindow`.
+  - `app/modules/classdiary/usecases/SaveFrequency.php` virou fachada delegando ao `SaveFrequencyService` via container; `StudentService::getSechedulesToSaveFrequency` delega à fachada e `StudentService::saveFrequency` privado foi removido.
+- **Testes:**
+  - `tests/Unit/ClassDiary/FaultEligibilityPolicyTest.php` (matriz completa nas duas variantes + datas malformadas).
+  - `tests/Unit/ClassDiary/SaveFrequencyServiceTest.php` (dublês em memória, menor/maior, individual/lote, duplicata preservada, rollback de transação, validação de entrada).
+  - `tests/Integration/ClassDiary/Infrastructure/FrequencyRepositoryTest.php` (repositório e auditoria contra MySQL de teste).
+
+### Decisões de preservação e diferenças intencionais
+- **Transação (`TransactionManager`):** diferença intencional — a gravação agora roda dentro de `transactional(...)`. Em sucesso o resultado é idêntico; em falha no meio do lote, tudo sofre rollback (antes ficava pela metade).
+- **Duplicata preservada:** o lançamento individual com `fault = '1'` continua inserindo uma nova linha em `class_faults` sem checar duplicata nem elegibilidade (conforme golden master e issue `#1375`/`#1376`).
+- **Resposta 200 vazia:** mantida nas três actions em sucesso.
+- **Mudanças em `tests/_data/classdiary-golden-master/frequency-save-diagnostics.json` (commit à parte):**
+  - Eliminados os avisos `[DEPRECATED] DateTime::createFromFormat(): Passing null...` nos cenários em lote (`classes_save_frequencies_major_all_day_fault_1`, `classes_save_frequencies_minor_all_empty_student_fault_1`, `classes_save_frequencies_minor_all_missing_student_fault_1`, `classes_save_frequency_major_all_schedule_2_fault_1`, `classes_save_frequency_minor_all_empty_student_fault_1`, `classes_save_frequency_minor_all_missing_student_fault_1`).
+  - Eliminados `[WARNING] Undefined array key "studentId"` nos cenários com `studentId` ausente (`classes_save_frequencies_minor_all_missing_student_fault_1`, `classes_save_frequency_minor_all_missing_student_fault_1`, `default_save_fresquency_minor_missing_student_fault_1`).
+  - Eliminados `[WARNING] Attempt to read property "id" on null` nos cenários com `schedule` inexistente (`classes_save_frequency_major_missing_schedule`, `default_save_fresquency_major_missing_schedule`).
+  - Os snapshots de comportamento (`frequency-save.json` e `frequency-eligibility.json`) e os testes do golden master (`FrequencySaveGoldenMasterTest`, `FrequencyEligibilityGoldenMasterTest`) **não foram alterados**.
+  - **Atualização aprovada em `FrequencySaveKnownBugsTest.php`:** com a unificação do filtro por ano no `SaveFrequencyService` (passo 3 do card, resolvendo `#1377`) e a eliminação dos warnings PHP em `schedule` inexistente (`#1379`), os dois testes de caracterização correspondentes em `FrequencySaveKnownBugsTest.php` foram atualizados para afirmar o comportamento corrigido (com aprovação explícita do usuário).
+
+### Gates
+| Comando / Verificação | Resultado |
+|---|---|
+| `php-cs-fixer` (`src` + `dist` nos arquivos alterados) | PASS |
+| `phpstan/run-src.sh` (`app/src/ClassDiary` nível max, sem baseline) | PASS (`[OK] No errors`) |
+| `phpstan.legacy.neon` | PASS (`[OK] No errors`) |
+| `composer run test:unit -- --filter ClassDiary` | PASS (`51 tests, 100 assertions`) |
+| `FrequencySaveGoldenMaster` + `FrequencyEligibilityGoldenMaster` + `FrequencyRepositoryTest` + `ContainerServicesTest` | PASS (`6 tests, 60 assertions`, comportamento inalterado) |
+| `git grep` (`Yii::app()` / superglobais em `Domain`/`Application`) | PASS (zero chamadas em código) |
+| `git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/GoldenMaster tests/_data/classdiary-golden-master ':!*-diagnostics.json'` | PASS (vazio) |
+
+### Riscos
+- `human_review: obrigatoria` (frequência e matrícula — seção 8.5 do plano).
+- `DefaultController::logFrequency` e `ClassesController::logFrequency` permanecem para `actionStudentClassDiary` e `actionSaveJustification` até o `R4-CLASSDIARY-13`.
