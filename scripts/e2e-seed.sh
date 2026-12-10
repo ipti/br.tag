@@ -71,4 +71,9 @@ load < "$SEED_DIR/fixtures.sql"
 echo "==> Usuários de teste (yiic seedtestusers)"
 docker exec -e TAG_SEED_PASSWORD="$TAG_TEST_PASSWORD" "$APP_CONTAINER" php /app/app/yiic seedtestusers
 
+echo "==> Vínculo do professor de teste ao usuário teste_instructor"
+# O seedtestusers já cria um professor próprio para o teste_instructor (sem turma); solta esse vínculo
+# para o usuário ficar com um só professor, o das fixtures (9001, que leciona na turma 9001).
+mysql_exec "$DB_NAME" -e "UPDATE instructor_identification SET users_fk = NULL WHERE id <> 9001 AND users_fk = (SELECT id FROM users WHERE username = 'teste_instructor'); UPDATE instructor_identification SET users_fk = (SELECT id FROM users WHERE username = 'teste_instructor') WHERE id = 9001;"
+
 echo "Seed concluído. Use TAG_TEST_USER=teste_superuser com a senha informada."

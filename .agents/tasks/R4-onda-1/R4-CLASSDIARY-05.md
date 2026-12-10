@@ -6,7 +6,7 @@ module: classdiary
 type: testes
 skill: tag-e2e-testing
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-REFINE-01]
 size: P
 risk: medio
@@ -22,10 +22,12 @@ write_scope:
   - tests/e2e/specs/__snapshots__/classroom-form.png
   - tests/e2e/specs/__snapshots__/timesheet-index.png
   - tests/e2e/specs/__snapshots__/calendar-index.png
+  - tests/e2e/specs/__snapshots__/home.png
+  - tests/e2e/specs/__snapshots__/portal-frequency.png
+  - tests/e2e/specs/macete-flows.spec.ts
 read_only:
   - tests/e2e/seed/schema.sql
   - tests/e2e/support/**
-  - tests/e2e/specs/macete-flows.spec.ts
   - docs/seed_usuarios_teste.md
 forbidden:
   - composer.json
@@ -89,4 +91,37 @@ docker run --rm --ipc=host --network host -e TAG_BASE_URL=http://localhost -e TA
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
 
 ## Handoff
-_Preenchido por quem executar._
+**Feito**
+- O seed do E2E ganhou o calendário escolar 9001 (`classroom.calendar_fk`), 16 linhas de `schedule` da turma 9001 em março de 2026 (terças e quintas, aulas 1 e 2, ids 9001 a 9016) e o vínculo do professor 9001 ao `teste_instructor` (passo no `scripts/e2e-seed.sh`, depois do `seedtestusers`). `ids.json` ganhou `calendarId` e `scheduleId`. O `fixtures.sql` foi regenerado, nunca editado à mão.
+- Ajustes que o card não previa, ver Decisões: o spec do MACETE e os snapshots `home` e `portal-frequency`.
+
+**Decisões**
+- O `seedtestusers` cria sozinho um professor ("Teste Professor", id 9002) para o `teste_instructor`. Sem tratamento o usuário ficaria com dois professores. O script solta o `users_fk` do 9002 antes de ligar o 9001 (idempotente).
+- O `macete-flows.spec.ts` afirmava que o seed não tem calendário. Em vez de manter essa premissa, o caso "turma sem calendário" passou a simular a resposta do controller com `mockJson` (mesma mensagem). Isso exigiu ampliar o `write_scope` (aprovado pelo usuário).
+- `home` e `portal-frequency` mudaram por consequência direta do seed (somem os avisos "sem calendário" e "sem quadro de horários"; a frequência de Matemática aparece com 100% em março), então entraram no `write_scope`.
+
+**Gates**
+| Comando | Resultado |
+|---|---|
+| `npm run seed:generate` duas vezes | `fixtures.sql` idêntico (`cmp`) |
+| `e2e-seed.sh` em banco novo (stack descartável `tag-e2e`) | termina sem erro; `schedule` da turma 9001 = 16; `calendar_fk` = 9001; `users_fk` do 9001 = `teste_instructor`; o 9002 ficou sem vínculo |
+| Playwright, suíte inteira, imagem `v1.65.1-noble` | 192 passaram, 2 pulados (os 2 visuais com `knownIssue`), 0 falhas |
+| Os mesmos testes contra o seed da base | passam, logo as falhas anteriores vinham só do seed novo |
+| `scripts/check-task-scope` | **não verificado**: falha no autoload do Composer no worktree local; fica para o CI (job "Task Scope & Card Frontmatter") |
+
+**Snapshots alterados (precisam da aprovação de uma pessoa antes do merge)**
+- `calendar-index.png` (esperado no card)
+- `home.png` (fora do escopo original, ampliado)
+- `portal-frequency.png` (fora do escopo original, ampliado)
+- `classroom-form` e `timesheet-index`, que o card esperava mudar, **não mudaram**.
+- Aprovação humana: pendente (campo a preencher no PR).
+
+**Pendências e issues sugeridas**
+- O `macete-lessonsplan` falhou uma vez numa rodada e passou nas demais (3 rodadas seguidas sem diferença depois); provável instabilidade do snapshot, não investigada.
+- A imagem `brtag-tag` está com o autoload do Composer antigo (sem o mapeamento `Tag\`); numa stack nova é preciso rodar `composer install` dentro do container.
+- Seed compartilhado: os épicos R4-STUDENT e R4-CLASSROOM também mexem em `tests/e2e/seed/`; serializar os PRs.
+
+**Riscos**
+- Qualquer spec futuro que assuma "turma 9001 sem calendário" vai quebrar; use `mockJson`.
+- Os snapshots `home` e `portal-frequency` agora dependem do calendário e do quadro de horário do seed.
+

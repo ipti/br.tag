@@ -49,7 +49,7 @@ Siga `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação do pla
 
 - `schema.sql`: DDL das tabelas, views e triggers, sem dados.
 - `reference.sql.gz`: dados públicos de referência (tabelas `edcenso_*` do Censo, RBAC `auth_item*` e `feature_flags`).
-- `fixtures.sql`: dados **fictícios e determinísticos**, gerados por `generate-fixtures.mjs` (Faker pt_BR com semente fixa, ids em `ids.json`). Para mudar, edite o gerador e rode `npm run seed:generate`; o resultado deve ser commitado.
+- `fixtures.sql`: dados **fictícios e determinísticos**, gerados por `generate-fixtures.mjs` (Faker pt_BR com semente fixa, ids em `ids.json`). Para mudar, edite o gerador e rode `npm run seed:generate`; o resultado deve ser commitado. O seed inclui calendário escolar, o quadro de horário de março de 2026 da turma 9001 (16 aulas) e o vínculo do professor ao `teste_instructor` (feito pelo `e2e-seed.sh` depois do `seedtestusers`), para os fluxos do diário de classe.
 - Usuários `teste_*`: criados por `yiic seedtestusers`, com a senha de `TAG_TEST_PASSWORD`.
 
 Nunca versione dado real de aluno, professor ou responsável.
