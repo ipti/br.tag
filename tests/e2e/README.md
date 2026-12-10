@@ -29,19 +29,28 @@ Sem `TAG_TEST_USER` e `TAG_TEST_PASSWORD` a suíte falha logo no `global-setup` 
 
 Siga `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação do plano antes de rodar contra um ambiente que não seja descartável.
 
-1. Suba a stack e semeie um banco **novo** (o script se recusa a apagar um banco que já tenha tabelas, a menos que você passe `--recreate`):
-   ```bash
-   docker compose up -d tag mysql
-   TAG_TEST_PASSWORD='<senha de dev>' scripts/e2e-seed.sh
-   ```
-2. Rode o Playwright **na imagem oficial** (os snapshots-base são gerados e comparados nela, para não variarem por máquina). A versão da imagem é a do `@playwright/test` do `package.json`:
-   ```bash
-   docker run --rm --ipc=host --network host \
-     -e TAG_BASE_URL=http://localhost -e TAG_TEST_USER=teste_superuser -e TAG_TEST_PASSWORD \
-     -v "$PWD/tests/e2e:/work" -w /work mcr.microsoft.com/playwright:v1.65.1-noble \
-     sh -c "npm ci && npx playwright test"
-   ```
-3. Fora do Docker (só `--list` e `typecheck`): `npm ci && npx playwright test --list && npm run typecheck`.
+> **AVISO: não rode `scripts/e2e-seed.sh` sozinho na sua máquina.** Sem `DB_CONTAINER` e `APP_CONTAINER` ele aponta para o container `mysql` e para o banco `demo.tag.ong.br`, que é o seu banco de **desenvolvimento** (o `instance.php` mapeia `localhost` para ele). Com `--recreate`, esses dados são apagados. Use sempre o `scripts/e2e-stack.sh`, que semeia uma stack descartável. (O CI usa o `e2e-seed.sh` direto porque a stack dele já é descartável.)
+
+Use o `scripts/e2e-stack.sh` (Linux, macOS e Git Bash no Windows). Ele sobe uma stack paralela à de desenvolvimento (projeto `tag-e2e`: `tag-e2e-mysql` em `tmpfs` e `tag-e2e-app`, sem portas publicadas, com o alias de rede `demo`) e só mexe em containers, volumes e rede cujo nome começa com `tag-e2e`:
+
+```bash
+scripts/e2e-stack.sh up                       # sobe, composer install, build do front, espera MySQL e app
+scripts/e2e-stack.sh seed                     # senha descartável em tests/e2e/.stack/password (ignorada pelo git)
+scripts/e2e-stack.sh test --project=smoke     # Playwright na imagem oficial; aceita -g, --update-snapshots, etc.
+scripts/e2e-stack.sh sync                     # recopia o código para a stack (depois de editar PHP, sem recriar)
+scripts/e2e-stack.sh status
+scripts/e2e-stack.sh down                     # remove containers, volumes e rede tag-e2e*
+```
+
+- Pré-requisito: a imagem `brtag-tag` (a do `docker-compose.yml` de desenvolvimento) já construída.
+- Para testar outro checkout ou worktree, aponte `TAG_E2E_CODE_DIR=<diretório>`.
+- O código e os specs **não são montados por bind mount**: o script os copia (`tar` no host → `docker cp`) para os volumes `tag-e2e-code` e `tag-e2e-pw-work`. No Docker Desktop do Windows o bind mount devolve EIO intermitente (`os error 5`, `npm ci`, Vite, php-fpm). A cópia só sobrepõe, não apaga: arquivo removido no checkout continua na stack até o `down`/`up`.
+- O `up` só grava o marcador `tests/e2e/.stack/up-ok` quando termina inteiro; `seed` e `test` recusam rodar sem ele. O `composer install` tem 3 tentativas, timeout de 30 min e cache no volume `tag-e2e-composer-cache`.
+- `seed --recreate` apaga e recria só o banco da stack descartável. Se `DB_CONTAINER`/`APP_CONTAINER` vierem de fora com outro valor, o script recusa e sai com erro.
+- Os snapshots-base são gerados e comparados na imagem oficial do Playwright (versão do `@playwright/test` do `package.json`), para não variarem por máquina. O `test` já usa essa imagem, na rede da stack, com `TAG_BASE_URL=http://demo`. Não existe `--network host` no Docker Desktop do Windows.
+- Fora do Docker (só `--list` e `typecheck`): `npm ci && npx playwright test --list && npm run typecheck`.
+
+Armadilhas que o script já cobre (explicação, para quando algo falhar): o `instance.php` usa o primeiro rótulo do host como tenant, daí o alias `demo`; o `vendor` da imagem pode ser mais velho que o `composer.lock` (`Alias "Tag.Shared..." é inválido`), daí o `composer install` no `up`; o `build/` do Vite é ignorado pelo git e some ou envelhece em worktree (`ViteManifestException`, HTTP 500), daí o `npm run build` no `up`; em worktree o `.git` é um arquivo, daí o compose não montar `/app/.git`.
 
 ## Seed (`seed/`)
 

@@ -1,0 +1,68 @@
+# Stack E2E descartavel (R4-INFRA-01), paralela a de desenvolvimento (docker-compose.yml).
+# Nao use direto: o acesso e pelo scripts/e2e-stack.sh, que traz a trava de seguranca (so toca em tag-e2e*).
+#
+# - Projeto "tag-e2e"; todos os containers, a rede e o volume nomeado comecam com "tag-e2e".
+# - Nenhuma porta publicada: a app so e alcancada de dentro da rede, pelo alias "demo"
+#   (o instance.php usa o primeiro rotulo do host como nome do tenant: http://demo/ vira demo.tag.ong.br).
+# - MySQL em tmpfs: o banco morre com o container.
+# - O codigo vive no volume tag-e2e-code, copiado pelo scripts/e2e-stack.sh a partir de TAG_E2E_CODE_DIR (padrao: o
+#   diretorio do repositorio; funciona em worktree). A app NAO le do bind mount: no Docker Desktop do Windows ele
+#   devolve EIO de forma intermitente sob carga.
+name: tag-e2e
+
+services:
+  tag-e2e-mysql:
+    image: mysql:8.0
+    container_name: tag-e2e-mysql
+    command: mysqld --sql_mode="" --max_allowed_packet=536870912
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    tmpfs:
+      - /var/lib/mysql
+    networks:
+      - e2e
+
+  tag-e2e-app:
+    # A mesma imagem que o docker-compose.yml de desenvolvimento constroi (target dev). Nao e construida aqui.
+    image: brtag-tag
+    pull_policy: never
+    container_name: tag-e2e-app
+    depends_on:
+      - tag-e2e-mysql
+    environment:
+      MAINTENANCE_MODE: 0
+      HOST_DB_TAG: 'tag-e2e-mysql'
+      USER_DB_TAG: 'root'
+      PWD_DB_TAG: 'root'
+      TOKEN_FIREBASE: ''
+      PWD_FIREBASE: ''
+      YII_DEBUG: 1
+      PHP_ENABLE_XDEBUG: 0
+      GII_ENABLED: 0
+      GII_PASSWORD: ''
+      FOODS_API_TOKEN_OUT: ''
+      SEDSP_USER: ''
+      SEDSP_PASSWORD: ''
+      ACCESS_POLICY_MODE: 'log'
+      CSRF_MODE: 'log'
+    volumes:
+      - tag-e2e-code:/app
+      - tag-e2e-composer-cache:/root/.composer/cache
+      - /app/vendor
+      - /app/app/vendor
+      - /app/assets
+      - /app/db
+    networks:
+      e2e:
+        aliases:
+          - demo
+
+networks:
+  e2e:
+    name: tag-e2e-net
+
+volumes:
+  tag-e2e-code:
+    name: tag-e2e-code
+  tag-e2e-composer-cache:
+    name: tag-e2e-composer-cache

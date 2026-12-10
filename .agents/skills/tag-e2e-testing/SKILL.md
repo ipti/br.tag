@@ -45,7 +45,7 @@ If the user gives no better environment hint, point to the automated Playwright 
 
 ## Ambiente: sempre a stack descartável
 
-Nunca rode o seed nem a suíte contra o ambiente de desenvolvimento da pessoa. O `scripts/e2e-seed.sh` aponta por padrão para o container `mysql` e o banco `demo.tag.ong.br` (o banco de desenvolvimento): use uma stack paralela (`tag-e2e-*`, MySQL em `tmpfs`, sem portas publicadas, alias de rede `demo`). A receita completa, os passos de bootstrap (`vendor` velho, `build/` velho, senha descartável) e a forma de classificar falhas estão no agente `tag-e2e-env` (`.agents/agents/tag-e2e-env.md`). Delegue a ele a montagem e a execução.
+Nunca rode o seed nem a suíte contra o ambiente de desenvolvimento da pessoa. O `scripts/e2e-seed.sh` aponta por padrão para o container `mysql` e o banco `demo.tag.ong.br` (o banco de desenvolvimento): use a stack paralela do `scripts/e2e-stack.sh` (`up`, `seed`, `test [args]`, `sync`, `status`, `down`; containers `tag-e2e-*`, MySQL em `tmpfs`, sem portas publicadas, alias de rede `demo`, senha descartável em `tests/e2e/.stack/password`). O script tem uma trava que só aceita nomes `tag-e2e*`; não a contorne. As armadilhas que ele cobre (`vendor` velho, `build/` velho, tenant pelo primeiro rótulo do host) e a forma de classificar falhas estão no agente `tag-e2e-env` (`.agents/agents/tag-e2e-env.md`). Delegue a ele a montagem e a execução.
 
 ## Ao validar uma mudança de seed ou de dados
 
