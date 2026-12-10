@@ -5,8 +5,14 @@ Yii::import('application.components.auth.*');
 
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessInput;
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessService;
+use Tag\ClassDiary\Application\GetStudentDiaryInput;
+use Tag\ClassDiary\Application\GetStudentDiaryService;
 use Tag\ClassDiary\Application\SaveFrequencyInput;
 use Tag\ClassDiary\Application\SaveFrequencyService;
+use Tag\ClassDiary\Application\SaveJustificationInput;
+use Tag\ClassDiary\Application\SaveJustificationService;
+use Tag\ClassDiary\Application\SaveStudentObservationInput;
+use Tag\ClassDiary\Application\SaveStudentObservationService;
 use Tag\Shared\Exception\AccessDeniedException;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
@@ -318,27 +324,6 @@ class DefaultController extends Controller
         );
     }
 
-    /**
-     * Registra no log da Auditoria uma falta lançada (C), removida (D) ou a
-     * justificativa alterada (U) pelo diário do professor.
-     */
-    private function logFrequency($classroomId, $studentId, $disciplineFk, $date, $crud)
-    {
-        $classroom = Classroom::model()->findByPk($classroomId);
-        if ($classroom === null) {
-            return;
-        }
-
-        $student = StudentIdentification::model()->findByPk($studentId);
-        Log::saveAction(
-            'frequency',
-            $classroom->id,
-            $crud,
-            $classroom->name . '|' . Log::disciplineLabel($classroom->checkIsStageMinorEducation() ? null : $disciplineFk)
-                . '|' . $date . '|' . ($student !== null ? $student->name : $studentId)
-        );
-    }
-
     public function actionRenderAccordion()
     {
         $courseClassId = $_POST['id'] ?? null;
@@ -383,25 +368,45 @@ class DefaultController extends Controller
     public function actionStudentClassDiary($studentId, $stageFk, $classroomId, $schedule, $date, $disciplineFk, $justification)
     {
         $this->authorizeClassroom($classroomId);
-        $getStudent = new GetStudent();
-        $student = $getStudent->exec($studentId);
-
-        $getStudentFault = new GetStudentFault();
-        $studentFault = $getStudentFault->exec($stageFk, $classroomId, $disciplineFk, $date, $studentId, $schedule) != null;
-
-        $getStudentDiary = new GetStudentDiary();
-        $studentObservation = $getStudentDiary->exec($stageFk, $classroomId, $disciplineFk, $date, $studentId);
+        $user = $this->userContext();
+        $diary = $this->service(GetStudentDiaryService::class)->handle(
+            GetStudentDiaryInput::fromDiaryRequest($classroomId, $studentId, $date, $disciplineFk, $schedule),
+            $user,
+        );
+        $student = (object) ['id' => $diary->studentId, 'name' => $diary->studentName];
+        $studentFault = $diary->hasFault;
+        $studentObservation = $diary->observation;
 
         if (isset($_POST['justification'])) {
             $justification = $_POST['justification'];
-            $saveJustification = new SaveJustification();
-            $saveJustification->exec($studentId, $stageFk, $classroomId, $schedule, $date, $justification);
-            $this->logFrequency($classroomId, $studentId, $disciplineFk, $date, 'U');
+            $this->service(SaveJustificationService::class)->handle(
+                SaveJustificationInput::fromDiaryRequest([
+                    'studentId' => $studentId,
+                    'classroomId' => $classroomId,
+                    'schedule' => $schedule,
+                    'date' => $date,
+                    'disciplineFk' => $disciplineFk,
+                    'justification' => $justification,
+                ]),
+                $user,
+            );
         }
         if (isset($_POST['student_observation'])) {
             $studentObservation = $_POST['student_observation'];
-            $saveStudentDiary = new SaveStudentDiary();
-            $saveStudentDiary->exec($stageFk, $classroomId, $date, $disciplineFk, $studentId, $studentObservation);
+            $obsResult = $this->service(SaveStudentObservationService::class)->handle(
+                SaveStudentObservationInput::fromDiaryRequest(
+                    $classroomId,
+                    $date,
+                    $disciplineFk,
+                    $studentId,
+                    $studentObservation,
+                ),
+                $user,
+            );
+            if (!$obsResult['saved']) {
+                var_dump($obsResult['errors']);
+                exit();
+            }
         }
         if (isset($_POST['student_observation']) || isset($_POST['justification'])) {
             $getDiscipline = new GetDiscipline();
