@@ -43,6 +43,17 @@ If the user gives no better environment hint, point to the automated Playwright 
 - nearby listing/detail/report flows
 - key regressions for AJAX, validation, and navigation
 
+## Ambiente: sempre a stack descartável
+
+Nunca rode o seed nem a suíte contra o ambiente de desenvolvimento da pessoa. O `scripts/e2e-seed.sh` aponta por padrão para o container `mysql` e o banco `demo.tag.ong.br` (o banco de desenvolvimento): use uma stack paralela (`tag-e2e-*`, MySQL em `tmpfs`, sem portas publicadas, alias de rede `demo`). A receita completa, os passos de bootstrap (`vendor` velho, `build/` velho, senha descartável) e a forma de classificar falhas estão no agente `tag-e2e-env` (`.agents/agents/tag-e2e-env.md`). Delegue a ele a montagem e a execução.
+
+## Ao validar uma mudança de seed ou de dados
+
+- Rode primeiro a suíte contra a **base** (linha de base): é o que separa falha da mudança de falha do ambiente.
+- Veja se algum spec ou snapshot fora do `write_scope` do card depende do que mudou (por exemplo, um spec que afirma "o seed não tem calendário"). Se depender, pare e peça a ampliação do escopo; não edite por conta própria.
+- Rode os testes visuais **duas vezes seguidas** sem atualizar: instável não é regressão.
+- Snapshot só muda com aprovação de uma pessoa; liste cada um no Handoff com o motivo.
+
 ## Do not touch
 
 - Do not run interactive browser tests or the Playwright suite before receiving URL, credentials, preconditions, and explicit approval.

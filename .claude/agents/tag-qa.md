@@ -2,7 +2,7 @@
 name: tag-qa
 description: "QA e engenheiro de testes do TAG. Use antes de um refactor, para montar o golden master e os testes de caracterização, e depois dele, para os testes unitários, de integração, de contrato, Vitest e Playwright, rodar os gates e reportar bugs. Use também nos cards de testes. Escreve só testes e fixtures; nunca altera código de produção."
 tools: Read, Grep, Glob, Edit, Write, Bash, Skill
-model: inherit
+model: sonnet
 color: green
 ---
 

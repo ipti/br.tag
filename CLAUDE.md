@@ -21,9 +21,12 @@ Este projeto usa `.agents/` como mapa operacional. Leia as regras abaixo antes d
 |---|---|
 | `tag-plan-guardian` | Revisa se a mudança segue o plano. Só lê. |
 | `tag-refactorer` | Executa o card dentro do escopo, sem mudar regra de negócio. |
-| `tag-qa` | Cuida do golden master, dos testes e dos gates. Não altera código de produção. |
+| `tag-qa` | Cuida do golden master, dos testes e dos gates, e implementa os cards `type: testes`. Não altera código de produção. |
+| `tag-e2e-env` | Sobe, semeia e derruba a stack E2E descartável e roda o Playwright. Nunca toca na stack de desenvolvimento. |
+| `tag-security-auditor` | Tenta explorar controllers e fluxos (acesso, SQL, XSS, escola e tenant) em ambiente descartável. Só lê. |
 
-- Fluxo de um card: `tag-qa` → `tag-refactorer` → `tag-qa` → `tag-plan-guardian` (de preferência em outro provedor) → aprovação humana.
+- Fluxo de um card: `tag-qa` → `tag-refactorer` → `tag-qa` → `tag-plan-guardian` (de preferência em outro provedor) → aprovação humana. Card `type: testes`: o `tag-qa` implementa. Card de segurança: acrescente o `tag-security-auditor`. Testes de navegador: `tag-e2e-env`.
+- Cada card roda num **worktree isolado** (`git worktree add`), nunca no checkout principal compartilhado, e entra como `concluido` no próprio PR. Depois do merge, remova o worktree e a branch (skill `tag-task-runner`, Passo 5).
 
 ## Skills e playbooks
 

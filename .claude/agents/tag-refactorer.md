@@ -2,7 +2,7 @@
 name: tag-refactorer
 description: "Refatorador do TAG. Use para implementar um card do backlog (.agents/tasks) com status pronto: extrair services para app/src, proteger controllers (acesso e SQL), migrar JS para frontend/, levar CSS para SCSS ou migrar controller raiz para módulo. Altera só o write_scope do card e não muda regra de negócio."
 tools: Read, Grep, Glob, Edit, Write, Bash, Skill
-model: inherit
+model: sonnet
 color: blue
 ---
 
