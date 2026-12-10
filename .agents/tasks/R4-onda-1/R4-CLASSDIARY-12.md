@@ -30,6 +30,7 @@ write_scope:
   - phpstan/baseline/classdiary.neon
   - tests/Unit/ClassDiary/**
   - tests/Integration/ClassDiary/Infrastructure/**
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencyQueryKnownBugsTest.php
   - tests/_data/classdiary-golden-master/frequency-query-diagnostics.json
 read_only:
   - tests/Integration/ClassDiary/GoldenMaster/**
@@ -46,7 +47,8 @@ forbidden:
   - sass/scss/main.scss
   - .github/workflows/**
   - app/models/**
-  - tests/Integration/ClassDiary/GoldenMaster/**
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencyQueryGoldenMasterTest.php
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencyEligibilityGoldenMasterTest.php
   - tests/_data/classdiary-golden-master/frequency-query.json
   - tests/_data/classdiary-golden-master/frequency-eligibility.json
 acceptance:
@@ -128,7 +130,7 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/G
   - **Textos de erro próprios de cada tela:** preservados byte a byte.
 - **Diferença em `tests/_data/classdiary-golden-master/frequency-query-diagnostics.json` (commit separado):**
   - 11 cenários tiveram `warnings` zerado (`"warnings": []`, -188 linhas de avisos `[WARNING] Attempt to read property "justification" on null` e `[DEPRECATED] DateTime::createFromFormat(): Passing null to parameter #2 ($datetime) of type string is deprecated`), mantendo `justification: null` e 0 alterações em `frequency-query.json` e `frequency-eligibility.json`.
-  - Nota sobre CI / KnownBugs: `FrequencyQueryKnownBugsTest::testNullJustificationPropertyReadEmitsWarningCurrentBehavior` (em `forbidden`) agora falha localmente porque o bug #1386 foi eliminado neste card (mesma situação do #1377 no R4-CLASSDIARY-11).
+  - **Atualização aprovada em `FrequencyQueryKnownBugsTest.php`:** com a eliminação dos avisos de `justification` em `null` neste card (resolvendo `#1386`), o teste de caracterização correspondente foi atualizado para afirmar ausência de warning PHP 8.3 preservando `justification === null` (com aprovação explícita do usuário). Os testes golden master (`FrequencyQueryGoldenMasterTest`, `FrequencyEligibilityGoldenMasterTest`) e os snapshots de comportamento (`frequency-query.json`, `frequency-eligibility.json`) permanecem intocados.
 - **Verificações executadas:**
   - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` `--dry-run`): OK (0 diffs).
   - PHPStan `app/src` (`phpstan/run-src.sh`, nível máximo sem baseline): `[OK] No errors`.
