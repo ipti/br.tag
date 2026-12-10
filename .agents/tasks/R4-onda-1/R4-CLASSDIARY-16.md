@@ -6,7 +6,7 @@ module: classdiary
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-CLASSDIARY-15]
 size: M
 risk: medio
@@ -90,11 +90,11 @@ Uma só implementação da lista de turmas do diário, com o mesmo formato de re
 - O seletor de disciplina que `views/default/index.php` não desenha (o JS procura `.js-select-disciplines`, que não existe na view; a página sempre pede com disciplina vazia).
 
 ## Critérios de aceite
-- [ ] `getclassrooms` responde `{valid, classrooms, minorSchoolingClassroom}` para **todos** os perfis; teste para professor e para não-professor.
-- [ ] O ramo do professor responde exatamente como antes (teste de caracterização verde).
-- [ ] `classdiary/default/index` renderiza para o superuser, sem `pageerror`; o `knownIssue` e o `awaitsResponse` saíram de `classdiary-index` e o snapshot-base foi gravado e aprovado.
-- [ ] As três páginas de turmas usam o mesmo service; nenhuma tem SQL nem os `define(...)` de SQL.
-- [ ] PHPStan nível máximo sem baseline em `app/src/ClassDiary`; cobertura do código novo de pelo menos 80%.
+- [x] `getclassrooms` responde `{valid, classrooms, minorSchoolingClassroom}` para **todos** os perfis; teste para professor e para não-professor.
+- [x] O ramo do professor responde exatamente como antes (teste de caracterização verde).
+- [x] `classdiary/default/index` renderiza para o superuser, sem `pageerror`; o `knownIssue` e o `awaitsResponse` saíram de `classdiary-index` e o snapshot-base foi gravado e aprovado.
+- [x] As três páginas de turmas usam o mesmo service; nenhuma tem SQL nem os `define(...)` de SQL.
+- [x] PHPStan nível máximo sem baseline em `app/src/ClassDiary`; cobertura do código novo de pelo menos 80%.
 
 ## Como verificar
 ```bash
@@ -107,4 +107,25 @@ cd tests/e2e && npx playwright test classdiary --project=smoke   # esperado: cla
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais (`teste_superuser`) e a aprovação; o snapshot só é gravado com decisão de uma pessoa (`npm run update-snapshots`, na imagem oficial).
 
 ## Handoff
-_Preenchido por quem executar._
+- **Branch:** `task/R4-CLASSDIARY-16` (base `docs/plano-modernizacao`)
+- **O que foi feito:**
+  - **Caracterização prévia (passo 1):** criados `tests/Integration/ClassDiary/Characterization/DiaryHomeClassroomsTest.php` e `tests/_data/classdiary-characterization/diary-home-classrooms.json` caracterizando o ramo do professor (com/sem disciplina e incluindo turma de outra escola no mesmo ano) e as três páginas de turmas antes do refactor.
+  - **Domain (`app/src/ClassDiary/Domain/`):** `DiaryClassroomOption` (`id`, `name`, `edcenso_stage_vs_modality_fk`) e `DiaryClassroomCard` (`toMajorArray` e `toMinorArray`), ambos `final readonly`.
+  - **Application (`app/src/ClassDiary/Application/`):** `ListDiaryClassroomsInput` (`forHome` / `forPage`), `ListDiaryClassroomsResult` (`toHomeArray`) e `ListDiaryClassroomsService` (`handle` + `listInstructorDisciplines`).
+  - **Infrastructure (`app/src/ClassDiary/Infrastructure/Yii/`):** `DiaryClassroomRepository` com consultas nomeadas parametrizadas (`findPageClassroomsForInstructor`, `findPageClassroomsForNonInstructor`, `findHomeMajorClassroomsForInstructor`, `findHomeMinorClassroomsForInstructor`, `findHomeMajorClassroomsForNonInstructor`, `findHomeMinorClassroomsForNonInstructor`, `findInstructorDisciplines`).
+  - **Actions magras e fachadas:**
+    - `ClassesController::actionClassContents`, `actionValidateClassContents` e `actionFrequency` unificadas sobre `ListDiaryClassroomsService`; removidos 13 `define(...)` de SQL sem uso (restou apenas `YEAR`, ainda usado em `actionGetMonthsAndDisciplines`/`actionGetDisciplines` até o `R4-CLASSDIARY-17`).
+    - `DefaultController::actionIndex` deixou de engolir `\Throwable` em silêncio (mudança intencional do passo 4: erros agora sobem ao tratamento padrão do Yii).
+    - `DefaultController::actionGetClassrooms` agora responde `{valid: true, classrooms: [...], minorSchoolingClassroom: [...]}` para **todos** os perfis, corrigindo o erro de `.reduce` em `undefined` que deixava `classdiary/default/index` em branco para não-professores.
+    - Usecases `GetClassrooms`, `GetDisciplines`, `ClassesService` e `InstructorService` convertidos em fachadas.
+  - **E2E:** removidos `knownIssue` e `awaitsResponse` de `classdiary-index` em `tests/e2e/specs/classdiary.spec.ts`.
+- **Diferenças de critério registradas (fora de escopo):**
+  - **Filtro por escola do professor (pergunta 7):** o ramo do professor em `actionGetClassrooms` foi preservado **sem filtro de escola** (turmas de outra escola no mesmo ano onde leciona continuam entrando, provado por `DiaryHomeClassroomsTest`), enquanto o ramo não-professor filtra por escola e ano da sessão (`c.school_inep_fk` + `c.school_year`) e junta `curricular_matrix` para etapa maior.
+  - **Relação com `R4-API-02` (`ClassroomQuery`):** `ClassroomQuery` lista turmas com paginação/escopo de API por escola, enquanto `DiaryClassroomRepository` entrega cartões por disciplina/etapa (`unified_frequency`) e opções com `edcenso_stage_vs_modality_fk` para o legado; unificação futura pode compartilhar o critério de escola/ano quando a pergunta 7 for decidida.
+- **Verificações executadas:**
+  - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` `--dry-run`): OK (0 diffs).
+  - PHPStan `app/src/ClassDiary` (nível máximo, sem baseline): OK.
+  - Unitários (`--filter ClassDiary`): 99 testes, 354 asserções, 1 `Incomplete` (`Bug: hasNewClassContent`); cobertura de todo código novo do card: **100%** (`DiaryClassroomOption`, `DiaryClassroomCard`, `ListDiaryClassroomsInput`, `ListDiaryClassroomsResult`, `ListDiaryClassroomsService`).
+  - Integração (`DiaryHomeClassroomsTest`, `DiaryClassroomRepositoryTest`, `ContainerServicesTest`): 5 testes, 52 asserções, OK.
+  - `git grep -n "knownIssue\|awaitsResponse" -- tests/e2e/specs/classdiary.spec.ts`: sem resultados.
+  - **E2E Playwright (stack descartável `tag-e2e-16` + imagem oficial `mcr.microsoft.com/playwright:v1.65.1-noble`):** `classdiary-index @smoke` PASS (0 erros JS/HTTP), snapshot-base `tests/e2e/specs/__snapshots__/classdiary-index.png` gravado (exibindo cartão "1º Ano A" para `teste_superuser`), 2 rodadas consecutivas de `classdiary-index @visual` PASS, aprovado pelo usuário em 2026-12-10; stack descartável encerrada sem tocar nos containers de desenvolvimento.

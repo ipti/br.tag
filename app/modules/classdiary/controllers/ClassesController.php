@@ -14,6 +14,8 @@ use Tag\ClassDiary\Application\GetMonthClassContentsInput;
 use Tag\ClassDiary\Application\GetMonthClassContentsService;
 use Tag\ClassDiary\Application\LegacyClassContentsPresenter;
 use Tag\ClassDiary\Application\LegacyFrequencyPresenter;
+use Tag\ClassDiary\Application\ListDiaryClassroomsInput;
+use Tag\ClassDiary\Application\ListDiaryClassroomsService;
 use Tag\ClassDiary\Application\SaveClassContentsInput;
 use Tag\ClassDiary\Application\SaveClassContentsService;
 use Tag\ClassDiary\Application\SaveFrequencyInput;
@@ -27,20 +29,7 @@ use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
 use Tag\Shared\Http\ExceptionMapper;
 
-define('SCHOOL_YEAR_FILTER', 'school_year = :school_year and school_inep_fk = :school_inep_fk order by name');
-define('INSTRUCTOR_TEACHING_JOIN', ' join instructor_teaching_data on instructor_teaching_data.classroom_id_fk = c.id ');
-define('INSTRUCTOR_IDENTIFICATION_JOIN', ' join instructor_identification on instructor_teaching_data.instructor_fk = instructor_identification.id ');
-define('INSTRUCTOR_FILTER', 'c.school_year = :school_year and c.school_inep_fk = :school_inep_fk and instructor_identification.users_fk = :users_fk');
-define('SCHOOL_YEAR', ':school_year');
-define('SCHOOL_INEP_FK', ':school_inep_fk');
-define('MODALITY_FK', ':modality_fk');
-define('DISCIPLINE_FK', ':discipline_fk');
-define('USERS_FK', ':users_fk');
 define('YEAR', ':year');
-define('CLASSROOM', ':classroom');
-define('MONTH', ':month');
-define('GROUP_ORDER_BY_DAY', ' group by day order by day, schedule');
-define('SCHEDULE_STUDENT_FILTER', 'schedule_fk = :schedule_fk and student_fk = :student_fk');
 
 class ClassesController extends Controller
 {
@@ -130,70 +119,20 @@ class ClassesController extends Controller
      */
     public function actionClassContents()
     {
-        if (Yii::app()->getAuthManager()->checkAccess('instructor', Yii::app()->user->loginInfos->id)) {
-            $criteria = new CDbCriteria();
-            $criteria->alias = 'c';
-            $criteria->join = ''
-                . INSTRUCTOR_TEACHING_JOIN
-                . INSTRUCTOR_IDENTIFICATION_JOIN;
-            $criteria->condition = INSTRUCTOR_FILTER;
-            $criteria->order = 'name';
-            $criteria->params = [
-                SCHOOL_YEAR => Yii::app()->user->year,
-                SCHOOL_INEP_FK => Yii::app()->user->school,
-                USERS_FK => Yii::app()->user->loginInfos->id
-            ];
+        $classrooms = $this->service(ListDiaryClassroomsService::class)
+            ->handle(ListDiaryClassroomsInput::forPage(), $this->userContext())
+            ->options;
 
-            $classrooms = Classroom::model()->findAll($criteria);
-        } else {
-            $classrooms = Classroom::model()->findAll(
-                SCHOOL_YEAR_FILTER,
-                [
-                    'school_year' => Yii::app()->user->year,
-                    'school_inep_fk' => Yii::app()->user->school
-                ]
-            );
-        }
-        $this->render(
-            'classContents',
-            [
-                'classrooms' => $classrooms
-            ]
-        );
+        $this->render('classContents', ['classrooms' => $classrooms]);
     }
 
     public function actionValidateClassContents()
     {
-        if (Yii::app()->getAuthManager()->checkAccess('instructor', Yii::app()->user->loginInfos->id)) {
-            $criteria = new CDbCriteria();
-            $criteria->alias = 'c';
-            $criteria->join = ''
-                . INSTRUCTOR_TEACHING_JOIN
-                . INSTRUCTOR_IDENTIFICATION_JOIN;
-            $criteria->condition = INSTRUCTOR_FILTER;
-            $criteria->order = 'name';
-            $criteria->params = [
-                SCHOOL_YEAR => Yii::app()->user->year,
-                SCHOOL_INEP_FK => Yii::app()->user->school,
-                USERS_FK => Yii::app()->user->loginInfos->id
-            ];
+        $classrooms = $this->service(ListDiaryClassroomsService::class)
+            ->handle(ListDiaryClassroomsInput::forPage(), $this->userContext())
+            ->options;
 
-            $classrooms = Classroom::model()->findAll($criteria);
-        } else {
-            $classrooms = Classroom::model()->findAll(
-                SCHOOL_YEAR_FILTER,
-                [
-                    'school_year' => Yii::app()->user->year,
-                    'school_inep_fk' => Yii::app()->user->school
-                ]
-            );
-        }
-        $this->render(
-            'validateClassContents',
-            [
-                'classrooms' => $classrooms
-            ]
-        );
+        $this->render('validateClassContents', ['classrooms' => $classrooms]);
     }
 
     /**
@@ -232,31 +171,13 @@ class ClassesController extends Controller
      */
     public function actionFrequency()
     {
-        if (Yii::app()->getAuthManager()->checkAccess('instructor', Yii::app()->user->loginInfos->id)) {
-            $criteria = new CDbCriteria();
-            $criteria->alias = 'c';
-            $criteria->join = ''
-                . INSTRUCTOR_TEACHING_JOIN
-                . INSTRUCTOR_IDENTIFICATION_JOIN;
-            $criteria->condition = INSTRUCTOR_FILTER;
-            $criteria->order = 'name';
-            $criteria->params = [SCHOOL_YEAR => Yii::app()->user->year, SCHOOL_INEP_FK => Yii::app()->user->school, USERS_FK => Yii::app()->user->loginInfos->id];
-            $classrooms = Classroom::model()->findAll($criteria);
-            $this->render(
-                'frequencyInstructor',
-                [
-                    'classrooms' => $classrooms
-                ]
-            );
-        } else {
-            $classrooms = Classroom::model()->findAll(SCHOOL_YEAR_FILTER, ['school_year' => Yii::app()->user->year, 'school_inep_fk' => Yii::app()->user->school]);
-            $this->render(
-                'frequency',
-                [
-                    'classrooms' => $classrooms
-                ]
-            );
-        }
+        $user = $this->userContext();
+        $classrooms = $this->service(ListDiaryClassroomsService::class)
+            ->handle(ListDiaryClassroomsInput::forPage(), $user)
+            ->options;
+
+        $view = $user->hasRole('instructor') ? 'frequencyInstructor' : 'frequency';
+        $this->render($view, ['classrooms' => $classrooms]);
     }
 
     /**

@@ -1,0 +1,76 @@
+{
+    "instructor_all": {
+        "valid": true,
+        "classrooms": [
+            {
+                "id": "<majorClassroom>",
+                "stage_fk": 19,
+                "instructor_name": "PROFESSOR TESTE DIARIO",
+                "edcenso_discipline_fk": 3,
+                "discipline_name": "Matemática",
+                "stage_name": "Ensino Fundamental de 9 anos - 6º Ano",
+                "name": "TURMA 6 ANO MAIOR GM"
+            }
+        ],
+        "minorSchoolingClassroom": [
+            {
+                "id": "<minorClassroom>",
+                "stage_name": "Ensino Fundamental de 9 anos - 1º Ano",
+                "name": "TURMA 1 ANO MENOR GM",
+                "stage_fk": "14"
+            },
+            {
+                "id": "<otherSchoolClassroom>",
+                "stage_name": "Ensino Fundamental de 9 anos - 1º Ano",
+                "name": "TURMA OUTRA ESCOLA GM",
+                "stage_fk": "14"
+            }
+        ]
+    },
+    "instructor_discipline_mat": {
+        "valid": true,
+        "classrooms": [
+            {
+                "id": "<majorClassroom>",
+                "stage_fk": 19,
+                "instructor_name": "PROFESSOR TESTE DIARIO",
+                "edcenso_discipline_fk": 3,
+                "discipline_name": "Matemática",
+                "stage_name": "Ensino Fundamental de 9 anos - 6º Ano",
+                "name": "TURMA 6 ANO MAIOR GM"
+            }
+        ],
+        "minorSchoolingClassroom": [
+            {
+                "id": "<minorClassroom>",
+                "stage_name": "Ensino Fundamental de 9 anos - 1º Ano",
+                "name": "TURMA 1 ANO MENOR GM",
+                "stage_fk": "14"
+            },
+            {
+                "id": "<otherSchoolClassroom>",
+                "stage_name": "Ensino Fundamental de 9 anos - 1º Ano",
+                "name": "TURMA OUTRA ESCOLA GM",
+                "stage_fk": "14"
+            }
+        ]
+    },
+    "instructor_discipline_cie": {
+        "valid": true,
+        "classrooms": [],
+        "minorSchoolingClassroom": [
+            {
+                "id": "<minorClassroom>",
+                "stage_name": "Ensino Fundamental de 9 anos - 1º Ano",
+                "name": "TURMA 1 ANO MENOR GM",
+                "stage_fk": "14"
+            },
+            {
+                "id": "<otherSchoolClassroom>",
+                "stage_name": "Ensino Fundamental de 9 anos - 1º Ano",
+                "name": "TURMA OUTRA ESCOLA GM",
+                "stage_fk": "14"
+            }
+        ]
+    }
+}
