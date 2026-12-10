@@ -12,22 +12,15 @@
         "exception_class": null
     },
     "read_classes_get_contents_future_2099": {
-        "warnings": [
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect",
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
-        ],
+        "warnings": [],
         "exception_class": null
     },
     "read_classes_get_contents_major_admin": {
-        "warnings": [
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
-        ],
+        "warnings": [],
         "exception_class": null
     },
     "read_classes_get_contents_major_instructor": {
-        "warnings": [
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
-        ],
+        "warnings": [],
         "exception_class": null
     },
     "read_classes_get_contents_major_no_discipline": {
@@ -35,17 +28,11 @@
         "exception_class": null
     },
     "read_classes_get_contents_minor_admin": {
-        "warnings": [
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect",
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
-        ],
+        "warnings": [],
         "exception_class": null
     },
     "read_classes_get_contents_minor_instructor": {
-        "warnings": [
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect",
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
-        ],
+        "warnings": [],
         "exception_class": null
     },
     "read_classes_get_contents_other_school_403": {
@@ -65,22 +52,15 @@
         "exception_class": null
     },
     "read_default_get_contents_major_instructor": {
-        "warnings": [
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
-        ],
+        "warnings": [],
         "exception_class": null
     },
     "read_default_get_contents_minor_instructor": {
-        "warnings": [
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect",
-            "[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect"
-        ],
+        "warnings": [],
         "exception_class": null
     },
     "read_default_get_contents_minor_non_instructor": {
-        "warnings": [
-            "[WARNING] Undefined variable $courseClasses"
-        ],
+        "warnings": [],
         "exception_class": null
     },
     "read_render_accordion_consecutive": {
