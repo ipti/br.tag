@@ -6,7 +6,7 @@ module: classdiary
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R4-CLASSDIARY-13, R4-CLASSDIARY-09]
 size: M
 risk: alto
