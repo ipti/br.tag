@@ -144,14 +144,21 @@ final class FaultEligibilityPolicyTest extends TestCase
         );
     }
 
-    public function testEnrollmentWindowIgnoresMalformedDates(): void
+    public function testEnrollmentWindowAcceptsNonZeroPaddedDatesAndIgnoresMalformedDates(): void
     {
-        $window = EnrollmentWindow::fromRaw(' 1 ', 'not-a-date', '', '99/99/9999', 123);
+        $validUnpadded = EnrollmentWindow::fromRaw(13, '2020-3-9', '2020-3-10', '20/3/2020', '5/3/2020');
+        self::assertSame('2020-03-09', $validUnpadded->enrollmentDate?->format('Y-m-d'));
+        self::assertSame('2020-03-10', $validUnpadded->transferDate?->format('Y-m-d'));
+        self::assertSame('2020-03-20', $validUnpadded->schoolReadmissionDate?->format('Y-m-d'));
+        self::assertSame('2020-03-05', $validUnpadded->classTransferDate?->format('Y-m-d'));
+        self::assertTrue($this->policy->isEligible($validUnpadded, new DateTimeImmutable('2020-03-10'), true));
 
-        self::assertSame('1', $window->status);
-        self::assertNull($window->enrollmentDate);
-        self::assertNull($window->transferDate);
-        self::assertNull($window->schoolReadmissionDate);
-        self::assertNull($window->classTransferDate);
+        $malformed = EnrollmentWindow::fromRaw(' 1 ', 'not-a-date', '', '99/99/9999', 123);
+
+        self::assertSame('1', $malformed->status);
+        self::assertNull($malformed->enrollmentDate);
+        self::assertNull($malformed->transferDate);
+        self::assertNull($malformed->schoolReadmissionDate);
+        self::assertNull($malformed->classTransferDate);
     }
 }

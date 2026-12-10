@@ -28,6 +28,7 @@ write_scope:
   - phpstan/baseline/classdiary.neon
   - tests/Unit/ClassDiary/**
   - tests/Integration/ClassDiary/Infrastructure/**
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencySaveKnownBugsTest.php
   - tests/_data/classdiary-golden-master/frequency-save-diagnostics.json
 read_only:
   - tests/Integration/ClassDiary/GoldenMaster/**
@@ -44,7 +45,8 @@ forbidden:
   - sass/scss/main.scss
   - .github/workflows/**
   - app/models/**
-  - tests/Integration/ClassDiary/GoldenMaster/**
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencySaveGoldenMasterTest.php
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencyEligibilityGoldenMasterTest.php
   - tests/_data/classdiary-golden-master/frequency-save.json
   - tests/_data/classdiary-golden-master/frequency-eligibility.json
 acceptance:
@@ -142,7 +144,8 @@ Pré-requisito: contêiner `tag-app` e o banco de teste.
   - Eliminados os avisos `[DEPRECATED] DateTime::createFromFormat(): Passing null...` nos cenários em lote (`classes_save_frequencies_major_all_day_fault_1`, `classes_save_frequencies_minor_all_empty_student_fault_1`, `classes_save_frequencies_minor_all_missing_student_fault_1`, `classes_save_frequency_major_all_schedule_2_fault_1`, `classes_save_frequency_minor_all_empty_student_fault_1`, `classes_save_frequency_minor_all_missing_student_fault_1`).
   - Eliminados `[WARNING] Undefined array key "studentId"` nos cenários com `studentId` ausente (`classes_save_frequencies_minor_all_missing_student_fault_1`, `classes_save_frequency_minor_all_missing_student_fault_1`, `default_save_fresquency_minor_missing_student_fault_1`).
   - Eliminados `[WARNING] Attempt to read property "id" on null` nos cenários com `schedule` inexistente (`classes_save_frequency_major_missing_schedule`, `default_save_fresquency_major_missing_schedule`).
-  - Os snapshots de comportamento (`frequency-save.json` e `frequency-eligibility.json`) e os testes do golden master **não foram alterados**.
+  - Os snapshots de comportamento (`frequency-save.json` e `frequency-eligibility.json`) e os testes do golden master (`FrequencySaveGoldenMasterTest`, `FrequencyEligibilityGoldenMasterTest`) **não foram alterados**.
+  - **Atualização aprovada em `FrequencySaveKnownBugsTest.php`:** com a unificação do filtro por ano no `SaveFrequencyService` (passo 3 do card, resolvendo `#1377`) e a eliminação dos warnings PHP em `schedule` inexistente (`#1379`), os dois testes de caracterização correspondentes em `FrequencySaveKnownBugsTest.php` foram atualizados para afirmar o comportamento corrigido (com aprovação explícita do usuário).
 
 ### Gates
 | Comando / Verificação | Resultado |

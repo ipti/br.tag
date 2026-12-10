@@ -62,7 +62,11 @@ final readonly class EnrollmentWindow
 
         $trimmed = trim($raw);
         $parsed = DateTimeImmutable::createFromFormat('!' . $format, $trimmed);
-        if ($parsed === false || $parsed->format($format) !== $trimmed) {
+        $errors = DateTimeImmutable::getLastErrors();
+        if (
+            $parsed === false
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+        ) {
             return null;
         }
 
