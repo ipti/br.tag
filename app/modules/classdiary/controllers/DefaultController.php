@@ -13,6 +13,8 @@ use Tag\ClassDiary\Application\GetStudentDiaryService;
 use Tag\ClassDiary\Application\LegacyClassContentsPresenter;
 use Tag\ClassDiary\Application\ListCourseAbilitiesService;
 use Tag\ClassDiary\Application\ListCoursePlansService;
+use Tag\ClassDiary\Application\ListDiaryClassroomsInput;
+use Tag\ClassDiary\Application\ListDiaryClassroomsService;
 use Tag\ClassDiary\Application\SaveClassContentsInput;
 use Tag\ClassDiary\Application\SaveClassContentsService;
 use Tag\ClassDiary\Application\SaveFrequencyInput;
@@ -123,23 +125,23 @@ class DefaultController extends Controller
 
     public function actionIndex()
     {
-        try {
-            $getDisciplines = new GetDisciplines();
-            $disciplines = $getDisciplines->exec();
-            $this->render('index', [
-                'disciplines' => $disciplines
-            ]);
-        } catch (\Throwable $th) {
-            Yii::app()->user->setFlash('error', Yii::t('default', 'Ocorreu um erro ao carregar as turmas.'));
-        }
+        $disciplines = $this->service(ListDiaryClassroomsService::class)
+            ->listInstructorDisciplines($this->userContext());
+
+        $this->render('index', [
+            'disciplines' => $disciplines,
+        ]);
     }
 
     public function actionGetClassrooms()
     {
-        $getClassrooms = new GetClassrooms();
-        $isInstructor = Yii::app()->getAuthManager()->checkAccess('instructor', Yii::app()->user->loginInfos->id);
-        $discipline = $_POST['discipline'];
-        $classrooms = $getClassrooms->exec($isInstructor, $discipline);
+        $discipline = $_POST['discipline'] ?? null;
+        $classrooms = $this->service(ListDiaryClassroomsService::class)
+            ->handle(
+                ListDiaryClassroomsInput::forHome(is_string($discipline) ? $discipline : null),
+                $this->userContext(),
+            )
+            ->toHomeArray();
         echo json_encode($classrooms, JSON_OBJECT_AS_ARRAY | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
     }
 
