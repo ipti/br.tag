@@ -6,7 +6,7 @@ module: plataforma
 type: fundacao
 skill: tag-e2e-testing
 agents: [tag-qa, tag-e2e-env, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R1-TEST-02, R4-CLASSDIARY-05]
 size: P
 risk: medio
@@ -69,7 +69,7 @@ Um comando sobe, semeia, testa e derruba uma stack E2E descartável, isolada da 
 1. `docker-compose.e2e.yml` (projeto `tag-e2e`):
    - `tag-e2e-mysql`: `mysql:8.0`, `--sql_mode=""`, `--max_allowed_packet=536870912`, dados em `tmpfs`, sem portas publicadas;
    - `tag-e2e-app`: a imagem `brtag-tag` (a mesma do `docker-compose.yml`, `target: dev`), `HOST_DB_TAG=tag-e2e-mysql`, `ACCESS_POLICY_MODE=log`, `CSRF_MODE=log`, `YII_DEBUG=1`, sem portas publicadas;
-   - o código vem de uma variável (`TAG_E2E_CODE_DIR`, padrão o diretório do repositório), com volumes anônimos para `/app/vendor`, `/app/app/vendor`, `/app/assets` e `/app/db`, **sem** `/app/.git`;
+   - o código vem do diretório indicado por `TAG_E2E_CODE_DIR` (padrão o repositório) e é **copiado para o volume `tag-e2e-code`** pelo script (`tar` → `docker cp`), sem bind mount (decisão registrada no Handoff: o bind dá EIO no Docker Desktop do Windows), com volumes anônimos para `/app/vendor`, `/app/app/vendor`, `/app/assets` e `/app/db`, **sem** `/app/.git`;
    - rede própria, com o alias `demo` no `tag-e2e-app`.
 2. `scripts/e2e-stack.sh` com os subcomandos:
    - `up`: sobe a stack e faz o bootstrap: `composer install --no-interaction` como root dentro do `tag-e2e-app` e `npm ci && npm run build` num container `node:26-alpine` (com `node_modules` em volume nomeado `tag-e2e-node-modules`, para não sujar o diretório de código). Espera o MySQL aceitar conexão pelo TCP e a app devolver a tela de login;
@@ -91,12 +91,12 @@ Um comando sobe, semeia, testa e derruba uma stack E2E descartável, isolada da 
 - Escrever ou alterar specs e snapshots.
 
 ## Critérios de aceite
-- [ ] `docker compose -f docker-compose.e2e.yml config` é válido, sem porta publicada e com todos os nomes `tag-e2e-*`.
-- [ ] `up`, `seed` e `test --project=smoke` funcionam do zero num checkout limpo **e** num worktree, com a stack de desenvolvimento rodando ao mesmo tempo e sem ser alterada (mesmos containers, mesmos volumes, mesmos dados em `demo.tag.ong.br`).
-- [ ] `down` deixa só os containers de desenvolvimento no `docker ps` e nenhum volume `tag-e2e-*`.
-- [ ] A trava recusa um nome fora do padrão `tag-e2e*` (testado com `DB_CONTAINER=mysql scripts/e2e-stack.sh seed`, que deve sair com erro sem tocar em nada).
-- [ ] A senha descartável nunca aparece no log nem fica versionada.
-- [ ] README, agente e skill apontam para o script, e `php scripts/sync-agent-skills --check` passa.
+- [x] `docker compose -f docker-compose.e2e.yml config` é válido, sem porta publicada e com todos os nomes `tag-e2e-*`.
+- [x] `up`, `seed` e `test --project=smoke` funcionam do zero num checkout limpo **e** num worktree, com a stack de desenvolvimento rodando ao mesmo tempo e sem ser alterada (mesmos containers, mesmos volumes, mesmos dados em `demo.tag.ong.br`).
+- [x] `down` deixa só os containers de desenvolvimento no `docker ps` e nenhum volume `tag-e2e-*`.
+- [x] A trava recusa um nome fora do padrão `tag-e2e*` (testado com `DB_CONTAINER=mysql scripts/e2e-stack.sh seed`, que deve sair com erro sem tocar em nada).
+- [x] A senha descartável nunca aparece no log nem fica versionada.
+- [x] README, agente e skill apontam para o script, e `php scripts/sync-agent-skills --check` passa.
 
 ## Como verificar
 ```bash
@@ -114,9 +114,9 @@ php scripts/sync-agent-skills --check
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação do plano. Aqui a URL é sempre `http://demo` dentro da rede da stack, e a credencial é a senha descartável que o próprio script gera.
 
 ## Handoff
-_Preenchido por quem executar o card:_
-- _o que foi feito;_
-- _decisões tomadas;_
-- _gates rodados (comando → resultado);_
-- _pendências;_
-- _riscos._
+- **Feito:** `scripts/e2e-stack.sh` (`up`, `seed [--recreate]`, `test [args]`, `sync`, `status`, `down`) e `docker-compose.e2e.yml` (projeto `tag-e2e`, sem portas, alias `demo`); docs do `tag-e2e-env`, da skill `tag-e2e-testing` e do `tests/e2e/README.md`; `tests/e2e/.stack/` no `.gitignore`.
+- **Decisões:** (1) trava: só toca em nomes `tag-e2e*` e recusa `DB_CONTAINER`/`APP_CONTAINER` externos; (2) **sem bind mount**: código e specs vão por `tar` no host → `docker cp` para os volumes `tag-e2e-code` e `tag-e2e-pw-work`, porque no Docker Desktop do Windows o bind mount deu EIO intermitente (`os error 5`) em `npm ci`, Vite, php-fpm e Playwright; (3) marcador `up-ok`: `seed` e `test` recusam se o `up` não terminou; (4) `composer install` com 3 tentativas, timeout de 30 min e cache no volume `tag-e2e-composer-cache`; (5) `mkdir tests/providers` no container, pois o sync não envia `tests/` e o `composer.json` faz classmap dela.
+- **Gates (do zero, com a stack de dev rodando):** `bash -n` OK; `docker compose -f docker-compose.e2e.yml config` OK, sem `ports`; `up` exit 0 e app 200; `seed` exit 0; `test --project=smoke` → **150 passed**, 0 EIO; `status` OK; `DB_CONTAINER=mysql ... seed` → exit 1 (recusado); `down` → 0 containers, volumes e redes `tag-e2e*`; containers de dev (`tag-app`, `mysql`, `mysql-test`, `brtag-adminer-1`) com os mesmos IDs de antes. `php scripts/sync-agent-skills --check` OK.
+- **Não verificado:** `shellcheck` (não instalado) e `scripts/check-task-scope` (worktree sem `vendor/`; escopo conferido por diff e pelo validador de cards).
+- **Pendências:** o `sync` só sobrepõe (arquivo apagado no checkout permanece até `down`/`up`). Fora do escopo: `scripts/e2e-seed.sh` segue apontando para o banco de dev se rodado sozinho (aviso no README).
+- **Riscos:** o `up` baixa dependências do GitHub e pode falhar por rede lenta (retentativas e cache mitigam). `status` mostra a revisão do código como "desconhecido" em worktree.

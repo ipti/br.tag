@@ -39,6 +39,8 @@ scripts/e2e-stack.sh status
 scripts/e2e-stack.sh down                  # containers, volumes e rede tag-e2e*
 ```
 
+O `up` só grava o marcador `tests/e2e/.stack/up-ok` quando termina inteiro; `seed` e `test` recusam sem ele. O `composer install` tem retentativas e cache em volume.
+
 O script traz a trava da regra zero: só toca em nomes `tag-e2e*` e sai com erro se `DB_CONTAINER`/`APP_CONTAINER` vierem de fora com outro valor. Se ele recusar algo, **não contorne**: o pedido está errado.
 
 O que o script monta, e por quê (para diagnosticar quando algo falhar):
@@ -47,7 +49,7 @@ O que o script monta, e por quê (para diagnosticar quando algo falhar):
 |---|---|
 | MySQL | `tag-e2e-mysql`: `mysql:8.0`, `--sql_mode=""`, dados em `tmpfs`, **sem portas publicadas** |
 | App | `tag-e2e-app`: imagem `brtag-tag` (a mesma do `docker-compose.yml`), `HOST_DB_TAG=tag-e2e-mysql`, `ACCESS_POLICY_MODE=log`, `CSRF_MODE=log`, **sem portas publicadas** |
-| Código | bind do checkout ou worktree em `/app`, com volumes anônimos para `/app/vendor`, `/app/app/vendor`, `/app/assets`, `/app/db`. **Sem** `/app/.git` (em worktree o `.git` é um arquivo) |
+| Código | volume `tag-e2e-code` em `/app`, copiado do checkout ou worktree pelo script (`tar` no host → `docker cp`, **sem bind mount**: no Docker Desktop do Windows ele dá EIO intermitente). Volumes anônimos para `/app/vendor`, `/app/app/vendor`, `/app/assets`, `/app/db`. Sem `/app/.git`. Depois de editar PHP, rode `scripts/e2e-stack.sh sync` (só sobrepõe, não apaga) |
 | Rede | `tag-e2e-net`, com o **alias `demo`** na app |
 
 Por que o alias `demo`: o `instance.php` usa o primeiro rótulo de `HTTP_HOST` como nome do tenant. `http://demo/` vira `demo.tag.ong.br`. Um host como `localhost:8081` ou `tag-e2e-app` cairia num banco que não existe.

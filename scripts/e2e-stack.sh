@@ -17,6 +17,14 @@ DB_C="tag-e2e-mysql"
 APP_C="tag-e2e-app"
 NET="tag-e2e-net"
 NODE_VOL="tag-e2e-node-modules"
+PW_NM_VOL="tag-e2e-pw-node-modules"
+PW_RES_VOL="tag-e2e-pw-results"
+PW_REP_VOL="tag-e2e-pw-report"
+PW_AUTH_VOL="tag-e2e-pw-auth"
+PW_C="tag-e2e-playwright"
+CODE_VOL="tag-e2e-code"
+PW_WORK_VOL="tag-e2e-pw-work"
+SYNC_C="tag-e2e-sync"
 PW_IMAGE_BASE="mcr.microsoft.com/playwright"
 APP_IMAGE="brtag-tag"
 NODE_IMAGE="node:26-alpine"
@@ -51,7 +59,7 @@ guard_env() {
   if [ -n "${APP_CONTAINER:-}" ] && [ "$APP_CONTAINER" != "$APP_C" ]; then
     die "TRAVA: APP_CONTAINER='${APP_CONTAINER}' recusado; so '${APP_C}' e aceito."
   fi
-  guard_name "$PROJECT"; guard_name "$DB_C"; guard_name "$APP_C"; guard_name "$NET"; guard_name "$NODE_VOL"
+  guard_name "$PROJECT"; guard_name "$DB_C"; guard_name "$APP_C"; guard_name "$NET"; guard_name "$NODE_VOL"; guard_name "$PW_NM_VOL"; guard_name "$PW_RES_VOL"; guard_name "$PW_C"; guard_name "$CODE_VOL"; guard_name "$PW_WORK_VOL"; guard_name "$SYNC_C"
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -64,6 +72,7 @@ CODE_NATIVE="$(native_path "$CODE_DIR")"
 COMPOSE_NATIVE="$(native_path "$ROOT_DIR")/docker-compose.e2e.yml"
 STACK_DIR="$ROOT_DIR/tests/e2e/.stack"
 PW_FILE="$STACK_DIR/password"
+UP_OK="$STACK_DIR/up-ok"   # marcador: so existe depois que o up terminou todo o bootstrap
 
 dc() { guard_name "$PROJECT"; TAG_E2E_CODE_DIR="$CODE_NATIVE" docker compose -p "$PROJECT" -f "$COMPOSE_NATIVE" "$@"; }
 
@@ -74,14 +83,16 @@ Stack E2E descartavel do TAG (projeto tag-e2e, paralela a de desenvolvimento).
 Uso: scripts/e2e-stack.sh <comando> [argumentos]
 
 Comandos:
-  up               Sobe tag-e2e-mysql (tmpfs) e tag-e2e-app, roda composer install (root, no container) e
-                   npm ci && npm run build (node:26-alpine, node_modules no volume tag-e2e-node-modules) e
-                   espera o MySQL (TCP) e a app responderem.
+  up               Copia o codigo para o volume tag-e2e-code, sobe tag-e2e-mysql (tmpfs) e tag-e2e-app, roda
+                   composer install (root, no container) e npm ci && npm run build (node:26-alpine, sobre o
+                   volume do codigo; node_modules no volume tag-e2e-node-modules) e espera o MySQL (TCP) e a
+                   app responderem.
+  sync             Recopia o codigo do host para o volume tag-e2e-code (depois de editar o worktree).
   seed [--recreate]
                    Gera a senha descartavel (tests/e2e/.stack/password, nunca impressa) e chama
                    scripts/e2e-seed.sh sempre com DB_CONTAINER=tag-e2e-mysql e APP_CONTAINER=tag-e2e-app.
-  test [args]      Roda o Playwright na imagem oficial (versao do @playwright/test), na rede da stack, em
-                   http://demo, como teste_superuser. Os argumentos vao ao playwright
+  test [args]      Envia tests/e2e para um volume e roda o Playwright na imagem oficial (versao do
+                   @playwright/test), na rede da stack, em http://demo, como teste_superuser. Os argumentos vao ao playwright
                    (--project=smoke, -g ..., --update-snapshots).
   status           Mostra os containers tag-e2e-*, o commit montado e se a app responde.
   down             Derruba a stack, os volumes tag-e2e* e a rede. So mexe em nomes tag-e2e*.
@@ -102,6 +113,7 @@ is_running() { [ "$(docker inspect -f '{{.State.Running}}' "$1" 2>/dev/null || e
 
 require_stack() {
   is_running "$DB_C" && is_running "$APP_C" || die "a stack nao esta no ar. Rode: scripts/e2e-stack.sh up"
+  [ -f "$UP_OK" ] || die "o bootstrap da stack nao terminou (o up falhou ou foi interrompido). Rode de novo: scripts/e2e-stack.sh up"
 }
 
 # Devolve o codigo HTTP de /?r=site/login visto de dentro da app, com Host: demo (000 se nao responde).
@@ -171,33 +183,97 @@ ensure_password() {
 # ---------------------------------------------------------------------------------------------
 # Comandos
 # ---------------------------------------------------------------------------------------------
+# Envia um diretorio do host para um volume Docker SEM bind mount.
+# No Docker Desktop do Windows o bind mount devolve EIO de forma intermitente (php-fpm sob carga, Rolldown, npm,
+# Playwright e ate o tar de dentro do container, em arquivos diferentes a cada tentativa). Aqui o tar roda no HOST
+# (leitura nativa do sistema de arquivos) e o fluxo entra no volume por `docker cp -`, sem passar pelo
+# compartilhamento de arquivos da VM. $1 = diretorio, $2 = volume, $3 = regex (grep -E) dos nomes a NAO enviar.
+# A copia sobrepoe os arquivos (nao apaga o que saiu do repositorio): para uma copia limpa, down e up.
+push_dir() {
+  local src="$1" vol="$2" exclude="$3" keep attempt rc
+  guard_name "$vol"; guard_name "$SYNC_C"
+  docker volume inspect "$vol" >/dev/null 2>&1 || docker volume create "$vol" >/dev/null
+  keep="$(cd "$src" && ls -A | grep -vxE "$exclude" || true)"
+  for attempt in 1 2 3; do
+    docker rm -f "$SYNC_C" >/dev/null 2>&1 || true
+    docker create --name "$SYNC_C" -v "${vol}:/dst" "$NODE_IMAGE" true >/dev/null
+    # pipefail (ligado no topo do script): a falha do tar nao se perde.
+    # shellcheck disable=SC2086
+    if tar -C "$src" -cf - $keep | docker cp - "${SYNC_C}:/dst" >/dev/null; then
+      docker rm -f "$SYNC_C" >/dev/null 2>&1 || true
+      return 0
+    fi
+    rc=$?
+    docker rm -f "$SYNC_C" >/dev/null 2>&1 || true
+    echo "    o envio para ${vol} falhou (tentativa ${attempt}/3, rc=${rc}); tentando de novo..." >&2
+    sleep 3
+  done
+  die "nao consegui enviar ${src} para o volume ${vol} (3 tentativas). Rode de novo: scripts/e2e-stack.sh up"
+}
+
+CODE_EXCLUDE='node_modules|\.git|vendor|db|docs|releases|assets|docker|tests|\.claude|\.qwen|\.codex|\.gemini|\.agents|\.github|\.semgrep|metrics|phpstan|build'
+sync_code() {
+  log "Enviando o codigo para o volume ${CODE_VOL} (${CODE_NATIVE})"
+  push_dir "$CODE_DIR" "$CODE_VOL" "$CODE_EXCLUDE"
+}
+
 cmd_up() {
   docker image inspect "$APP_IMAGE" >/dev/null 2>&1 \
     || die "a imagem '${APP_IMAGE}' nao existe. Construa a de desenvolvimento antes (docker compose build tag, no repositorio principal)."
   [ -f "$CODE_DIR/composer.json" ] || die "TAG_E2E_CODE_DIR='${CODE_DIR}' nao parece o repositorio do TAG (sem composer.json)."
 
-  log "Subindo a stack ${PROJECT} (codigo: ${CODE_NATIVE})"
+  rm -f "$UP_OK"   # so volta a existir quando este up terminar com sucesso
+  sync_code
+  log "Subindo a stack ${PROJECT}"
   dc up -d
 
   wait_mysql
 
   log "composer install no ${APP_C} (root; o vendor da imagem pode ser mais velho que o composer.lock)"
   guard_name "$APP_C"
-  docker exec -u root -e COMPOSER_ALLOW_SUPERUSER=1 "$APP_C" sh -c \
-    "cd /app && composer install --no-interaction --no-progress"
+  # Download de pacote grande pode estourar o timeout da rede (padrao do Composer: 300 s, aqui 30 min). O cache do
+  # Composer vive no volume tag-e2e-composer-cache, entao cada nova tentativa retoma o que ja foi baixado.
+  local attempt composer_ok=0
+  for attempt in 1 2 3; do
+    if docker exec -u root -e COMPOSER_ALLOW_SUPERUSER=1 "$APP_C" sh -c \
+      "mkdir -p /app/tests/providers && cd /app && php -d default_socket_timeout=1800 /usr/local/bin/composer install --no-interaction --no-progress"; then
+      composer_ok=1
+      break
+    fi
+    echo "    composer install falhou (tentativa ${attempt}/3); tentando de novo..." >&2
+  done
+  [ "$composer_ok" -eq 1 ] || die "composer install falhou 3 vezes (rede?). Rode de novo: scripts/e2e-stack.sh up"
   # Pastas gravaveis pelo php-fpm (www-data), como o e2e.yml faz no CI
   docker exec -u root "$APP_C" sh -c \
     "mkdir -p /app/app/runtime /app/app/export /app/app/import /app/assets && chmod -R a+rwX /app/app/runtime /app/app/export /app/app/import /app/assets" || true
 
-  log "Build do front (npm ci && npm run build em ${NODE_IMAGE}; node_modules no volume ${NODE_VOL})"
+  log "Build do front (npm ci && npm run build em ${NODE_IMAGE}, sobre o volume ${CODE_VOL}; node_modules em ${NODE_VOL})"
   guard_name "$NODE_VOL"
-  docker run --rm --name "tag-e2e-node-build" \
-    -v "${CODE_NATIVE}:/app" -v "${NODE_VOL}:/app/node_modules" -w /app \
-    "$NODE_IMAGE" sh -c "npm ci --no-audit --no-fund && npm run build"
+  local build_ok=0
+  for attempt in 1 2 3; do
+    guard_name "tag-e2e-node-build"; docker rm -f "tag-e2e-node-build" >/dev/null 2>&1 || true
+    # O build le e escreve no volume do codigo (o build/ ja fica onde a app o serve), sem bind mount.
+    if docker run --rm --name "tag-e2e-node-build" \
+      -v "${CODE_VOL}:/app" -v "${NODE_VOL}:/app/node_modules" -w /app \
+      "$NODE_IMAGE" sh -c "npm ci --no-audit --no-fund && npm run build"; then
+      build_ok=1
+      break
+    fi
+    echo "    build do front falhou (tentativa ${attempt}/3); tentando de novo..." >&2
+  done
+  [ "$build_ok" -eq 1 ] || die "o build do front falhou 3 vezes. Rode de novo: scripts/e2e-stack.sh up"
 
   # Antes do seed o banco demo.tag.ong.br ainda nao existe: aqui basta o servidor web responder.
   wait_app any
+  mkdir -p "$STACK_DIR" && : > "$UP_OK"
   echo "Stack no ar. Proximo passo: scripts/e2e-stack.sh seed"
+}
+
+# Recopia o codigo do host para o volume (depois de editar o worktree) sem recriar a stack.
+cmd_sync() {
+  require_stack
+  sync_code
+  echo "Codigo recopiado. Se mudou o frontend/, rode o build de novo: scripts/e2e-stack.sh up"
 }
 
 cmd_seed() {
@@ -233,12 +309,38 @@ cmd_test() {
   log "Playwright ${ver} (${image}) em http://demo, rede ${NET}"
   # A senha entra pelo ambiente (-e NOME sem valor), nunca na linha de comando. Sem --network host
   # (nao funciona no Docker Desktop do Windows): a app e alcancada pelo alias de rede "demo".
-  TAG_TEST_PASSWORD="$(cat "$PW_FILE")" docker run --rm --ipc=host --name "tag-e2e-playwright" \
+  # Nada passa por bind mount: no Docker Desktop do Windows ele dava EIO intermitente (npm ci, artefatos, .auth).
+  # node_modules, test-results, playwright-report e .auth ficam em volumes; os specs vao por push_dir.
+  guard_name "$PW_NM_VOL"; guard_name "$PW_RES_VOL"; guard_name "$PW_REP_VOL"; guard_name "$PW_AUTH_VOL"; guard_name "$PW_C"; guard_name "$PW_WORK_VOL"
+  docker rm -f "$PW_C" >/dev/null 2>&1 || true
+  # Specs, suporte e snapshots vao para um volume (sem bind mount, ver push_dir).
+  log "Enviando tests/e2e para o volume ${PW_WORK_VOL}"
+  push_dir "$CODE_DIR/tests/e2e" "$PW_WORK_VOL" 'node_modules|test-results|playwright-report|\.auth|\.stack'
+  local rc=0
+  TAG_TEST_PASSWORD="$(cat "$PW_FILE")" docker run --ipc=host --name "$PW_C" \
     --network "$NET" \
     -e TAG_BASE_URL=http://demo -e TAG_TEST_USER=teste_superuser -e TAG_TEST_PASSWORD \
-    -v "${CODE_NATIVE}/tests/e2e:/work" -w /work \
+    -v "${PW_WORK_VOL}:/work" -v "${PW_NM_VOL}:/work/node_modules" -v "${PW_RES_VOL}:/work/test-results" \
+    -v "${PW_REP_VOL}:/work/playwright-report" -v "${PW_AUTH_VOL}:/work/.auth" -w /work \
     "$image" \
-    sh -c 'npm ci --no-audit --no-fund && npx playwright test "$@"' sh "$@"
+    sh -c 'npm ci --no-audit --no-fund && npx playwright test "$@"' sh "$@" || rc=$?
+  # Traz os artefatos (diffs, capturas) para o host, mesmo quando o teste falha.
+  rm -rf "$CODE_DIR/tests/e2e/test-results" "$CODE_DIR/tests/e2e/playwright-report"
+  docker cp "${PW_C}:/work/test-results" "$CODE_DIR/tests/e2e/test-results" >/dev/null 2>&1 \
+    && echo "Artefatos em tests/e2e/test-results (diffs de imagem, capturas)." || true
+  docker cp "${PW_C}:/work/playwright-report" "$CODE_DIR/tests/e2e/playwright-report" >/dev/null 2>&1 \
+    && echo "Relatorio HTML em tests/e2e/playwright-report." || true
+  # --update-snapshots: os snapshots novos estavam no volume; grava de volta no repositorio.
+  local a
+  for a in "$@"; do
+    if [ "$a" = "--update-snapshots" ] || [ "$a" = "-u" ]; then
+      docker cp "${PW_C}:/work/specs/__snapshots__/." "$CODE_DIR/tests/e2e/specs/__snapshots__/" >/dev/null 2>&1 \
+        && echo "Snapshots atualizados em tests/e2e/specs/__snapshots__ (revise o diff antes de commitar)." || true
+      break
+    fi
+  done
+  docker rm -f "$PW_C" >/dev/null 2>&1 || true
+  return "$rc"
 }
 
 cmd_status() {
@@ -257,6 +359,7 @@ cmd_status() {
 cmd_down() {
   local names n v
   log "Derrubando a stack ${PROJECT}"
+  rm -f "$UP_OK"
   # Confere cada container do projeto antes de qualquer remocao.
   names="$(docker ps -a --filter "label=com.docker.compose.project=${PROJECT}" --format '{{.Names}}' || true)"
   for n in $names; do guard_name "$n"; done
@@ -285,6 +388,7 @@ main() {
   guard_env
   case "$sub" in
     up) cmd_up "$@" ;;
+    sync) cmd_sync "$@" ;;
     seed) cmd_seed "$@" ;;
     test) cmd_test "$@" ;;
     status) cmd_status "$@" ;;

@@ -37,12 +37,15 @@ Use o `scripts/e2e-stack.sh` (Linux, macOS e Git Bash no Windows). Ele sobe uma 
 scripts/e2e-stack.sh up                       # sobe, composer install, build do front, espera MySQL e app
 scripts/e2e-stack.sh seed                     # senha descartável em tests/e2e/.stack/password (ignorada pelo git)
 scripts/e2e-stack.sh test --project=smoke     # Playwright na imagem oficial; aceita -g, --update-snapshots, etc.
+scripts/e2e-stack.sh sync                     # recopia o código para a stack (depois de editar PHP, sem recriar)
 scripts/e2e-stack.sh status
 scripts/e2e-stack.sh down                     # remove containers, volumes e rede tag-e2e*
 ```
 
 - Pré-requisito: a imagem `brtag-tag` (a do `docker-compose.yml` de desenvolvimento) já construída.
 - Para testar outro checkout ou worktree, aponte `TAG_E2E_CODE_DIR=<diretório>`.
+- O código e os specs **não são montados por bind mount**: o script os copia (`tar` no host → `docker cp`) para os volumes `tag-e2e-code` e `tag-e2e-pw-work`. No Docker Desktop do Windows o bind mount devolve EIO intermitente (`os error 5`, `npm ci`, Vite, php-fpm). A cópia só sobrepõe, não apaga: arquivo removido no checkout continua na stack até o `down`/`up`.
+- O `up` só grava o marcador `tests/e2e/.stack/up-ok` quando termina inteiro; `seed` e `test` recusam rodar sem ele. O `composer install` tem 3 tentativas, timeout de 30 min e cache no volume `tag-e2e-composer-cache`.
 - `seed --recreate` apaga e recria só o banco da stack descartável. Se `DB_CONTAINER`/`APP_CONTAINER` vierem de fora com outro valor, o script recusa e sai com erro.
 - Os snapshots-base são gerados e comparados na imagem oficial do Playwright (versão do `@playwright/test` do `package.json`), para não variarem por máquina. O `test` já usa essa imagem, na rede da stack, com `TAG_BASE_URL=http://demo`. Não existe `--network host` no Docker Desktop do Windows.
 - Fora do Docker (só `--list` e `typecheck`): `npm ci && npx playwright test --list && npm run typecheck`.

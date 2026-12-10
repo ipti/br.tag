@@ -5,8 +5,9 @@
 # - Nenhuma porta publicada: a app so e alcancada de dentro da rede, pelo alias "demo"
 #   (o instance.php usa o primeiro rotulo do host como nome do tenant: http://demo/ vira demo.tag.ong.br).
 # - MySQL em tmpfs: o banco morre com o container.
-# - O codigo vem de TAG_E2E_CODE_DIR (padrao: o diretorio do repositorio; funciona em worktree, onde .git e um
-#   arquivo, por isso /app/.git nao e montado).
+# - O codigo vive no volume tag-e2e-code, copiado pelo scripts/e2e-stack.sh a partir de TAG_E2E_CODE_DIR (padrao: o
+#   diretorio do repositorio; funciona em worktree). A app NAO le do bind mount: no Docker Desktop do Windows ele
+#   devolve EIO de forma intermitente sob carga.
 name: tag-e2e
 
 services:
@@ -45,7 +46,8 @@ services:
       ACCESS_POLICY_MODE: 'log'
       CSRF_MODE: 'log'
     volumes:
-      - ${TAG_E2E_CODE_DIR:-.}:/app
+      - tag-e2e-code:/app
+      - tag-e2e-composer-cache:/root/.composer/cache
       - /app/vendor
       - /app/app/vendor
       - /app/assets
@@ -58,3 +60,9 @@ services:
 networks:
   e2e:
     name: tag-e2e-net
+
+volumes:
+  tag-e2e-code:
+    name: tag-e2e-code
+  tag-e2e-composer-cache:
+    name: tag-e2e-composer-cache
