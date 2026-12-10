@@ -359,12 +359,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": true
                         }
                     ],
@@ -377,12 +377,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": true
                         }
                     ],
@@ -395,12 +395,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": false
                         }
                     ],
@@ -413,12 +413,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": false
                         }
                     ],
@@ -431,12 +431,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": false
                         }
                     ],
@@ -449,12 +449,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": false
                         }
                     ],
@@ -467,12 +467,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": true
                         }
                     ],
@@ -482,8 +482,8 @@
             ],
             "scheduleDays": [
                 {
-                    "day": 10,
-                    "date": "10/03/2099"
+                    "day": 20,
+                    "date": "20/03/2099"
                 }
             ],
             "schedulePerDays": [
@@ -491,7 +491,7 @@
                     "schedulePerDays": [
                         1
                     ],
-                    "date": "10/03/2099"
+                    "date": "20/03/2099"
                 }
             ],
             "isMinor": false
@@ -756,12 +756,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": true
                         }
                     ],
@@ -774,12 +774,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": true
                         }
                     ],
@@ -792,12 +792,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": false
                         }
                     ],
@@ -810,12 +810,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": false
                         }
                     ],
@@ -828,12 +828,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": false
                         }
                     ],
@@ -846,12 +846,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": false
                         }
                     ],
@@ -864,12 +864,12 @@
                     "schedules": [
                         {
                             "available": false,
-                            "day": 10,
+                            "day": 20,
                             "week_day": "Terça",
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "date": "10/03/2099",
+                            "date": "20/03/2099",
                             "valid": true
                         }
                     ],
@@ -879,8 +879,8 @@
             ],
             "scheduleDays": [
                 {
-                    "day": 10,
-                    "date": "10/03/2099"
+                    "day": 20,
+                    "date": "20/03/2099"
                 }
             ],
             "schedulePerDays": [
@@ -888,7 +888,7 @@
                     "schedulePerDays": [
                         1
                     ],
-                    "date": "10/03/2099"
+                    "date": "20/03/2099"
                 }
             ],
             "isMinor": true
@@ -1070,7 +1070,7 @@
             "date": "10/03/2020"
         },
         "outcome": "ok",
-        "html": "<div class=\"t-badge-info t-margin-none--left\"><span class=\"t-info_positive t-badge-info__icon\"></span>Para justificar falta e avaliação de Aluno clique no ícone \"<span class=\"t-icon-annotation t-icon\"></span>\" </div> <table aria-label=\"Tabela de alunos\" class=\"column clearfix tag-table-secondary js-table-frequency\"> <thead> <tr> <th class=\"text-align--left\"> Nome </th> <th class=\"text-align--right\"> Faltas </th> </tr> </thead> <tbody> <tr> <td> <label class=\"t-badge-info t-margin-none--left hide\"> MATRICULADO </label> ALUNO 01 MATRICULADO ANTES </td> <td class='justify-content--end'> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:matriculado_antes>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:matriculado_antes>\" type='checkbox' data-studentId='<student:matriculado_antes>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:matriculado_antes>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:matriculado_antes>\" type='checkbox' data-studentId='<student:matriculado_antes>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left hide\"> MATRICULADO </label> ALUNO 02 MATRICULADO DEPOIS </td> <td class='justify-content--end'> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:matriculado_depois>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:matriculado_depois>\" type='checkbox' data-studentId='<student:matriculado_depois>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:matriculado_depois>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:matriculado_depois>\" type='checkbox' data-studentId='<student:matriculado_depois>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left \"> TRANSFERIDO </label> ALUNO 03 TRANSFERIDO ANTES </td> <td class='justify-content--end'> <a class=\"js-justification disabled\" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:transferido_antes>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:transferido_antes>\" type='checkbox' disabled data-studentId='<student:transferido_antes>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification disabled\" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:transferido_antes>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:transferido_antes>\" type='checkbox' disabled data-studentId='<student:transferido_antes>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left \"> TRANSFERIDO </label> ALUNO 04 TRANSFERIDO DEPOIS </td> <td class='justify-content--end'> <a class=\"js-justification disabled\" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:transferido_depois>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:transferido_depois>\" type='checkbox' disabled data-studentId='<student:transferido_depois>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:transferido_depois>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:transferido_depois>\" type='checkbox' data-studentId='<student:transferido_depois>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left \"> OBITO </label> ALUNO 05 FALECIDO </td> <td class='justify-content--end'> <a class=\"js-justification disabled\" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:falecido>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:falecido>\" type='checkbox' disabled data-studentId='<student:falecido>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification disabled\" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:falecido>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:falecido>\" type='checkbox' disabled data-studentId='<student:falecido>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left \"> REINTEGRADO </label> ALUNO 06 SAIU RETORNOU </td> <td class='justify-content--end'> <a class=\"js-justification disabled\" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:saiu_retornou>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:saiu_retornou>\" type='checkbox' disabled data-studentId='<student:saiu_retornou>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:saiu_retornou>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:saiu_retornou>\" type='checkbox' data-studentId='<student:saiu_retornou>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left \"> APROVADO </label> ALUNO 07 OUTRO STATUS </td> <td class='justify-content--end'> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:outro_status>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:outro_status>\" type='checkbox' data-studentId='<student:outro_status>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:outro_status>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:outro_status>\" type='checkbox' data-studentId='<student:outro_status>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> </tbody> </table>"
+        "html": "<div class=\"t-badge-info t-margin-none--left\"><span class=\"t-info_positive t-badge-info__icon\"></span>Para justificar falta e avaliação de Aluno clique no ícone \"<span class=\"t-icon-annotation t-icon\"></span>\" </div> <table aria-label=\"Tabela de alunos\" class=\"column clearfix tag-table-secondary js-table-frequency\"> <thead> <tr> <th class=\"text-align--left\"> Nome </th> <th class=\"text-align--right\"> Faltas </th> </tr> </thead> <tbody> <tr> <td> <label class=\"t-badge-info t-margin-none--left hide\"> MATRICULADO </label> ALUNO 01 MATRICULADO ANTES </td> <td class='justify-content--end'> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:matriculado_antes>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:matriculado_antes>\" type='checkbox' checked data-studentId='<student:matriculado_antes>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:matriculado_antes>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:matriculado_antes>\" type='checkbox' data-studentId='<student:matriculado_antes>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left hide\"> MATRICULADO </label> ALUNO 02 MATRICULADO DEPOIS </td> <td class='justify-content--end'> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:matriculado_depois>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:matriculado_depois>\" type='checkbox' data-studentId='<student:matriculado_depois>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:matriculado_depois>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:matriculado_depois>\" type='checkbox' data-studentId='<student:matriculado_depois>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left \"> TRANSFERIDO </label> ALUNO 03 TRANSFERIDO ANTES </td> <td class='justify-content--end'> <a class=\"js-justification disabled\" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:transferido_antes>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:transferido_antes>\" type='checkbox' disabled data-studentId='<student:transferido_antes>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification disabled\" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:transferido_antes>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:transferido_antes>\" type='checkbox' disabled data-studentId='<student:transferido_antes>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left \"> TRANSFERIDO </label> ALUNO 04 TRANSFERIDO DEPOIS </td> <td class='justify-content--end'> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:transferido_depois>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification=Atestado+m%C3%A9dico'><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:transferido_depois>\" type='checkbox' checked data-studentId='<student:transferido_depois>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:transferido_depois>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:transferido_depois>\" type='checkbox' data-studentId='<student:transferido_depois>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left \"> OBITO </label> ALUNO 05 FALECIDO </td> <td class='justify-content--end'> <a class=\"js-justification disabled\" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:falecido>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:falecido>\" type='checkbox' disabled data-studentId='<student:falecido>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification disabled\" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:falecido>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:falecido>\" type='checkbox' disabled data-studentId='<student:falecido>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left \"> REINTEGRADO </label> ALUNO 06 SAIU RETORNOU </td> <td class='justify-content--end'> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:saiu_retornou>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:saiu_retornou>\" type='checkbox' data-studentId='<student:saiu_retornou>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:saiu_retornou>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:saiu_retornou>\" type='checkbox' data-studentId='<student:saiu_retornou>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> <tr> <td> <label class=\"t-badge-info t-margin-none--left \"> APROVADO </label> ALUNO 07 OUTRO STATUS </td> <td class='justify-content--end'> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:outro_status>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=1&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>1° <input class='js-frequency-checkbox' id=\"<student:outro_status>\" type='checkbox' data-studentId='<student:outro_status>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='1' /> <a class=\"js-justification \" href='/?r=classdiary/default/StudentClassDiary&amp;studentId=<student:outro_status>&amp;stageFk=19&amp;classroomId=<majorClassroom>&amp;schedule=3&amp;date=10%2F03%2F2020&amp;disciplineFk=3&amp;justification='><span class=\"t-icon-annotation t-icon\" style=\"margin:0px 5px 0px 10px;\"></span></a>3° <input class='js-frequency-checkbox' id=\"<student:outro_status>\" type='checkbox' data-studentId='<student:outro_status>' data-classroom_id='<majorClassroom>' data-stage_fk='19' data-schedule='3' /> </td> </tr> </tbody> </table>"
     },
     "default_render_frequency_mobile_minor": {
         "entry": "DefaultController::actionRenderFrequencyElementMobile",
@@ -1136,7 +1136,7 @@
                             "available": true,
                             "day": 10,
                             "schedule": 1,
-                            "fault": false,
+                            "fault": true,
                             "justification": null,
                             "valid": true
                         },
@@ -1208,9 +1208,9 @@
                             "available": true,
                             "day": 10,
                             "schedule": 1,
-                            "fault": false,
-                            "justification": null,
-                            "valid": false
+                            "fault": true,
+                            "justification": "Atestado médico",
+                            "valid": true
                         },
                         "3": {
                             "available": true,
@@ -1258,7 +1258,7 @@
                             "schedule": 1,
                             "fault": false,
                             "justification": null,
-                            "valid": false
+                            "valid": true
                         },
                         "3": {
                             "available": true,

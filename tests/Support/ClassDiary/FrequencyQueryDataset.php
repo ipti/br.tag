@@ -20,6 +20,7 @@ use function sprintf;
 final class FrequencyQueryDataset
 {
     public const int FUTURE_YEAR = 2099;
+    public const int FUTURE_DAY = 20;
     public const int EMPTY_MONTH = 11;
 
     private int $extraStudentSeq = 1000;
@@ -70,11 +71,11 @@ final class FrequencyQueryDataset
             1,
         );
 
-        // Aulas no futuro (2099) para testar available = false sem depender do relogio
+        // Aulas no futuro (20/03/2099) em dia distinto de DAY_ONE (10) para evitar colisao em StudentService::getFrequency (sem filtro de year)
         $minorFuture = $baseBuilder->addSchedule(
             $base['minorClassroomId'],
             ClassDiaryDatasetBuilder::DISCIPLINE_MATEMATICA,
-            ClassDiaryDatasetBuilder::DAY_ONE,
+            self::FUTURE_DAY,
             ClassDiaryDatasetBuilder::MONTH_ONE,
             self::FUTURE_YEAR,
             1,
@@ -82,7 +83,7 @@ final class FrequencyQueryDataset
         $majorFuture = $baseBuilder->addSchedule(
             $base['majorClassroomId'],
             ClassDiaryDatasetBuilder::DISCIPLINE_MATEMATICA,
-            ClassDiaryDatasetBuilder::DAY_ONE,
+            self::FUTURE_DAY,
             ClassDiaryDatasetBuilder::MONTH_ONE,
             self::FUTURE_YEAR,
             1,

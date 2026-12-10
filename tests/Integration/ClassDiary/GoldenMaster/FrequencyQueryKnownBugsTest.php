@@ -100,22 +100,43 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
 
     public function testNullJustificationPropertyReadEmitsWarningCurrentBehavior(): void
     {
+        $base = $this->dataset['base'];
         $captured = $this->runner->run(ClassesController::class, 'actionGetFrequency', [
-            'classroom' => (string) $this->dataset['base']['minorClassroomId'],
+            'classroom' => (string) $base['minorClassroomId'],
             'year' => (string) ClassDiaryDatasetBuilder::SCHOOL_YEAR,
             'month' => (string) ClassDiaryDatasetBuilder::MONTH_ONE,
             'discipline' => '',
         ]);
 
-        $hasJustificationWarning = false;
+        $hasWebWarning = false;
         foreach ($captured->warnings as $warning) {
             if (str_contains($warning, 'Attempt to read property "justification" on null')) {
-                $hasJustificationWarning = true;
+                $hasWebWarning = true;
                 break;
             }
         }
+        self::assertTrue($hasWebWarning);
 
-        self::assertTrue($hasJustificationWarning);
+        $dateBr = sprintf('%02d/%02d/%04d', ClassDiaryDatasetBuilder::DAY_ONE, ClassDiaryDatasetBuilder::MONTH_ONE, ClassDiaryDatasetBuilder::SCHOOL_YEAR);
+        $hasMobileWarning = false;
+        set_error_handler(static function (int $severity, string $message) use (&$hasMobileWarning): bool {
+            if (str_contains($message, 'Attempt to read property "justification" on null')) {
+                $hasMobileWarning = true;
+            }
+
+            return ($severity & (E_WARNING | E_NOTICE | E_DEPRECATED)) !== 0;
+        });
+        try {
+            (new GetFrequency())->exec(
+                $base['minorClassroomId'],
+                ClassDiaryDatasetBuilder::STAGE_MINOR_1_ANO,
+                ClassDiaryDatasetBuilder::DISCIPLINE_MATEMATICA,
+                $dateBr,
+            );
+        } finally {
+            restore_error_handler();
+        }
+        self::assertTrue($hasMobileWarning);
     }
 
     public function testNullJustificationShouldNotEmitPhpWarningExpectedBehavior(): void
