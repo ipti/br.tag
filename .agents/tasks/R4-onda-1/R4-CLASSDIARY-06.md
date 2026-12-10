@@ -113,8 +113,8 @@ Pré-requisito: contêiner `tag-app` e o banco de teste (`tests/_data/schema.sql
   - `LegacyClassDiaryRunner.php`: executa actions legadas com isolamento de `$_POST`/`$_GET`, `ob_start()` e `set_error_handler` (normalizando avisos sem caminho absoluto nem número de linha).
   - `ClassDiaryDatasetBuilder.php`: dataset sintético com semente fixa (`SEED = 20260406`) e datas no passado (2020, dois dias em março/abril, aulas 1 e 2, sem dependência de relógio): duas escolas, calendário 2020, professor com vínculo, turma etapa menor (14), etapa maior (19) e 7 alunos cobrindo todos os status de matrícula (`1` antes/depois, `2` antes/depois, `11`, `13`, `6`).
 - **Golden master (`tests/Integration/ClassDiary/GoldenMaster/FrequencySaveGoldenMasterTest.php`):**
-  - 23 cenários isolados por `SAVEPOINT`, cobrindo `ClassesController::actionSaveFrequency`, `ClassesController::actionSaveFrequencies` e `DefaultController::actionSaveFresquency`.
-  - Snapshots gravados em `tests/_data/classdiary-golden-master/frequency-save.json` (comportamento: `entry`, `post` com tokens simbólicos, `output`, `outcome`, `class_faults` por chave natural e `logs`) e `tests/_data/classdiary-golden-master/frequency-save-diagnostics.json` (`warnings` e `exception_class`), comparados em métodos de teste separados.
+  - 28 cenários isolados por `SAVEPOINT`, cobrindo `ClassesController::actionSaveFrequency`, `ClassesController::actionSaveFrequencies` e `DefaultController::actionSaveFresquency` (incluindo `studentId` vazio e ausente nas três entradas).
+  - Snapshots gravados em `tests/_data/classdiary-golden-master/frequency-save.json` (comportamento: `entry`, `post` com tokens simbólicos, `output`, `outcome`, `class_faults` por chave natural com token `classroom` e `logs`) e `tests/_data/classdiary-golden-master/frequency-save-diagnostics.json` (`warnings` e `exception_class`), comparados em métodos de teste separados.
 - **Bugs conhecidos (`tests/Integration/ClassDiary/GoldenMaster/FrequencySaveKnownBugsTest.php`):**
   - 5 testes de caracterização (verdes) + 5 testes de comportamento esperado marcados com `markTestIncomplete`.
 

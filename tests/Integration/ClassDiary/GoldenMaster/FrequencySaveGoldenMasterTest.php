@@ -424,6 +424,56 @@ final class FrequencySaveGoldenMasterTest extends IntegrationTestCase
                     ],
                 ]],
             ],
+            'classes_save_frequencies_minor_all_empty_student_fault_1' => [
+                'setup' => function () use ($studentEligible): void {
+                    $this->insertFault($this->dataset['schedules']['minor_d1_s1'], $studentEligible);
+                },
+                'calls' => [[
+                    'controller' => ClassesController::class,
+                    'action' => 'actionSaveFrequencies',
+                    'post' => [
+                        'classroomId' => (string) $minorId,
+                        'day' => $day,
+                        'month' => $month,
+                        'year' => $year,
+                        'studentId' => '',
+                        'fault' => '1',
+                    ],
+                ]],
+            ],
+            'classes_save_frequencies_minor_all_missing_student_fault_1' => [
+                'calls' => [[
+                    'controller' => ClassesController::class,
+                    'action' => 'actionSaveFrequencies',
+                    'post' => [
+                        'classroomId' => (string) $minorId,
+                        'day' => $day,
+                        'month' => $month,
+                        'year' => $year,
+                        'fault' => '1',
+                    ],
+                ]],
+            ],
+            'classes_save_frequencies_minor_all_fault_0' => [
+                'setup' => function (): void {
+                    foreach ($this->dataset['students'] as $student) {
+                        $this->insertFault($this->dataset['schedules']['minor_d1_s1'], $student['id']);
+                        $this->insertFault($this->dataset['schedules']['minor_d1_s2'], $student['id']);
+                    }
+                },
+                'calls' => [[
+                    'controller' => ClassesController::class,
+                    'action' => 'actionSaveFrequencies',
+                    'post' => [
+                        'classroomId' => (string) $minorId,
+                        'day' => $day,
+                        'month' => $month,
+                        'year' => $year,
+                        'studentId' => '',
+                        'fault' => '0',
+                    ],
+                ]],
+            ],
             'classes_save_frequencies_major_all_day_fault_1' => [
                 'calls' => [[
                     'controller' => ClassesController::class,
@@ -497,6 +547,33 @@ final class FrequencySaveGoldenMasterTest extends IntegrationTestCase
                         'schedule' => '1',
                         'studentId' => (string) $studentEligible,
                         'fault' => '0',
+                    ],
+                ]],
+            ],
+            'default_save_fresquency_minor_empty_student_fault_1' => [
+                'calls' => [[
+                    'controller' => DefaultController::class,
+                    'action' => 'actionSaveFresquency',
+                    'post' => [
+                        'classroom_id' => (string) $minorId,
+                        'stageFk' => (string) ClassDiaryDatasetBuilder::STAGE_MINOR_1_ANO,
+                        'date' => $dateBr,
+                        'schedule' => '1',
+                        'studentId' => '',
+                        'fault' => '1',
+                    ],
+                ]],
+            ],
+            'default_save_fresquency_minor_missing_student_fault_1' => [
+                'calls' => [[
+                    'controller' => DefaultController::class,
+                    'action' => 'actionSaveFresquency',
+                    'post' => [
+                        'classroom_id' => (string) $minorId,
+                        'stageFk' => (string) ClassDiaryDatasetBuilder::STAGE_MINOR_1_ANO,
+                        'date' => $dateBr,
+                        'schedule' => '1',
+                        'fault' => '1',
                     ],
                 ]],
             ],
@@ -602,7 +679,7 @@ final class FrequencySaveGoldenMasterTest extends IntegrationTestCase
     }
 
     /**
-     * @return list<array{day: int, month: int, year: int, schedule: int, student_name: string, justification: ?string}>
+     * @return list<array{classroom: string, day: int, month: int, year: int, schedule: int, student_name: string, justification: ?string}>
      */
     private function snapshotClassFaults(): array
     {
@@ -615,21 +692,28 @@ final class FrequencySaveGoldenMasterTest extends IntegrationTestCase
             $params[$key] = $id;
         }
 
+        $classroomTokens = [
+            $this->dataset['minorClassroomId'] => '<minorClassroom>',
+            $this->dataset['majorClassroomId'] => '<majorClassroom>',
+            $this->dataset['otherSchoolClassroomId'] => '<otherSchoolClassroom>',
+        ];
+
         $sql = sprintf(
-            'SELECT s.day, s.month, s.year, s.schedule, st.name AS student_name, cf.justification
+            'SELECT s.classroom_fk, s.day, s.month, s.year, s.schedule, st.name AS student_name, cf.justification
              FROM class_faults cf
              JOIN schedule s ON s.id = cf.schedule_fk
              JOIN student_identification st ON st.id = cf.student_fk
              WHERE cf.schedule_fk IN (%s)
-             ORDER BY s.year ASC, s.month ASC, s.day ASC, s.schedule ASC, st.name ASC, cf.id ASC',
+             ORDER BY s.classroom_fk ASC, s.year ASC, s.month ASC, s.day ASC, s.schedule ASC, st.name ASC, cf.id ASC',
             implode(', ', $placeholders),
         );
 
-        /** @var list<array{day: string|int, month: string|int, year: string|int, schedule: string|int, student_name: string, justification: ?string}> $rows */
+        /** @var list<array{classroom_fk: string|int, day: string|int, month: string|int, year: string|int, schedule: string|int, student_name: string, justification: ?string}> $rows */
         $rows = $this->db()->createCommand($sql)->queryAll(true, $params);
 
         return array_map(
             static fn (array $row): array => [
+                'classroom' => $classroomTokens[(int) $row['classroom_fk']] ?? sprintf('<classroom:%d>', (int) $row['classroom_fk']),
                 'day' => (int) $row['day'],
                 'month' => (int) $row['month'],
                 'year' => (int) $row['year'],
