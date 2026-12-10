@@ -142,7 +142,7 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
     public function testNullJustificationShouldNotEmitPhpWarningExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: ClassesController::actionGetFrequency e StudentService::getFrequency acessam $classFault->justification quando $classFault e null, emitindo warning PHP 8.3.'
+            'Bug #1386 (https://github.com/ipti/br.tag/issues/1386): ClassesController::actionGetFrequency e StudentService::getFrequency acessam $classFault->justification quando $classFault e null, emitindo warning PHP 8.3.'
         );
     }
 
@@ -193,7 +193,7 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
     public function testStatus1ShouldAgreeBetweenWebAndMobileExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: ClassesController::verifyStatusEnrollment valida enrollment_date para status=1, mas StudentService::verifyStatusEnrollment omite o case 1 e sempre retorna true.'
+            'Bug #1387 (https://github.com/ipti/br.tag/issues/1387): ClassesController::verifyStatusEnrollment valida enrollment_date para status=1, mas StudentService::verifyStatusEnrollment omite o case 1 e sempre retorna true.'
         );
     }
 
@@ -239,7 +239,7 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
     public function testAvailableShouldUseConsistentFullScheduleDateExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: StudentService::getFrequency calcula available comparando date(Y-m-d) com "<user->year>-<month>", ignorando o dia e o ano do schedule.'
+            'Bug #1388 (https://github.com/ipti/br.tag/issues/1388): StudentService::getFrequency calcula available comparando date(Y-m-d) com "<user->year>-<month>", ignorando o dia e o ano do schedule.'
         );
     }
 
@@ -267,7 +267,7 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
     public function testStatus13WindowRuleShouldBeConfirmedByProductExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: status 13 (saiu e retornou) exige $scheduleDate < school_readmission_date && $scheduleDate > class_transfer_date, liberando apenas uma janela estreita (decisao de produto pendente).'
+            'Bug #1389 (https://github.com/ipti/br.tag/issues/1389): status 13 (saiu e retornou) exige $scheduleDate < school_readmission_date && $scheduleDate > class_transfer_date, liberando apenas uma janela estreita (decisao de produto pendente).'
         );
     }
 
@@ -303,7 +303,7 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
     public function testEmptyEnrollmentsErrorMessageShouldBeUnifiedExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: mensagem de turma sem matriculas diverge em capitalizacao entre ClassesController ("Quadro de Frequência.") e StudentService ("quadro de frequência.").'
+            'Bug #1390 (https://github.com/ipti/br.tag/issues/1390): mensagem de turma sem matriculas diverge em capitalizacao entre ClassesController ("Quadro de Frequência.") e StudentService ("quadro de frequência.").'
         );
     }
 }

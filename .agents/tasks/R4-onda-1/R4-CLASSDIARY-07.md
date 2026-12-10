@@ -125,12 +125,12 @@ composer run test:integration -- --filter FrequencyQueryKnownBugs
 | `FrequencyQueryKnownBugs` | PASS (`10 tests, 15 assertions, 5 incomplete`) |
 | `git diff --stat origin/docs/plano-modernizacao -- app themes` | PASS (vazio: nenhum arquivo de produção alterado) |
 
-### Issues sugeridas (5 bugs conhecidos — decisão de produto)
-1. **Leitura de `$classFault->justification` em `null`:** `ClassesController::actionGetFrequency` e `StudentService::getFrequency` emitem `[WARNING] Attempt to read property "justification" on null` quando o aluno não tem falta. *Esperado:* acesso seguro (`$classFault?->justification`).
-2. **Divergência no status `1` (MATRICULADO):** `ClassesController::verifyStatusEnrollment` rejeita aula com data `<= enrollment_date`, enquanto `StudentService::verifyStatusEnrollment` omite o `case '1'` e sempre devolve `true`. *Esperado:* decisão de produto unificando web e mobile.
-3. **`available` por mês da sessão (`StudentService`) × por data da aula (`ClassesController`):** `StudentService::getFrequency` compara `date('Y-m-d') >= "<user->year>-<month>"`, ignorando o ano e o dia reais do `schedule`. *Esperado:* usar a data completa do `schedule`.
-4. **Regra do status `13` (saiu e retornou):** exige `$scheduleDate < school_readmission_date && $scheduleDate > class_transfer_date`, liberando apenas uma janela estreita (e aceitando `class_transfer_date` nulo por coerção `DateTime > false` no PHP). *Esperado:* confirmar regra com produto (pergunta 5 do épico).
-5. **Mensagem de erro divergente para turma sem matrículas:** `ClassesController` devolve `"Quadro de Frequência."` e `StudentService` devolve `"quadro de frequência."`. *Esperado:* mensagem unificada.
+### Issues abertas (5 bugs conhecidos — decisão de produto)
+1. **#1386** (https://github.com/ipti/br.tag/issues/1386) — **Leitura de `$classFault->justification` em `null`:** `ClassesController::actionGetFrequency` e `StudentService::getFrequency` emitem `[WARNING] Attempt to read property "justification" on null` quando o aluno não tem falta. *Esperado:* acesso seguro (`$classFault?->justification`).
+2. **#1387** (https://github.com/ipti/br.tag/issues/1387) — **Divergência no status `1` (MATRICULADO):** `ClassesController::verifyStatusEnrollment` rejeita aula com data `<= enrollment_date`, enquanto `StudentService::verifyStatusEnrollment` omite o `case '1'` e sempre devolve `true`. *Esperado:* decisão de produto unificando web e mobile.
+3. **#1388** (https://github.com/ipti/br.tag/issues/1388) — **`available` por mês da sessão (`StudentService`) × por data da aula (`ClassesController`):** `StudentService::getFrequency` compara `date('Y-m-d') >= "<user->year>-<month>"`, ignorando o ano e o dia reais do `schedule`. *Esperado:* usar a data completa do `schedule`.
+4. **#1389** (https://github.com/ipti/br.tag/issues/1389) — **Regra do status `13` (saiu e retornou):** exige `$scheduleDate < school_readmission_date && $scheduleDate > class_transfer_date`, liberando apenas uma janela estreita (e aceitando `class_transfer_date` nulo por coerção `DateTime > false` no PHP). *Esperado:* confirmar regra com produto (pergunta 5 do épico).
+5. **#1390** (https://github.com/ipti/br.tag/issues/1390) — **Mensagem de erro divergente para turma sem matrículas:** `ClassesController` devolve `"Quadro de Frequência."` e `StudentService` devolve `"quadro de frequência."`. *Esperado:* mensagem unificada.
 
 ### Riscos e fora de escopo
 - Nenhum arquivo de produção foi alterado (`app/**`, `themes/**`, `composer.json` e base do `R4-CLASSDIARY-06` intocados).
