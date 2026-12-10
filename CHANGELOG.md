@@ -1,3 +1,6 @@
+## [Versão 3.15.15]
+- Aulas Ministradas (TCDA-1276): o botão Imprimir passa a abrir o relatório "Aulas Ministradas" (com os espaços de assinatura do professor e do coordenador) como um link comum em nova aba. Antes a aba era aberta por script e o bloqueador de pop-ups do navegador podia impedir a abertura: o usuário clicava e nada acontecia
+
 ## [Versão 3.15.13]
 - Impressão do histórico de vínculos do professor (TCDA-1278): a impressão completa e a impressão por ano voltaram a funcionar. Desde a reorganização dos relatórios (PR #1190), os cabeçalhos e rodapés dos relatórios foram movidos para o módulo de relatórios, mas essas duas telas continuavam buscando o caminho antigo e davam erro 500 para qualquer professor
 
