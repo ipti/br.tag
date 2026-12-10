@@ -25,12 +25,6 @@ parameters:
 			path: ../../app/modules/classdiary/controllers/ClassesController.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classdiary/controllers/ClassesController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$calendarFk\.$#'
 			identifier: property.notFound
 			count: 1
@@ -51,7 +45,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 2
 			path: ../../app/modules/classdiary/controllers/DefaultController.php
 
 		-
@@ -71,15 +65,3 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: ../../app/modules/classdiary/services/CourseClassService.php
-
-		-
-			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
-			identifier: class.nameCase
-			count: 1
-			path: ../../app/modules/classdiary/usecases/SaveClassContents.php
-
-		-
-			message: '#^Class Yii referenced with incorrect case\: yii\.$#'
-			identifier: class.nameCase
-			count: 1
-			path: ../../app/modules/classdiary/usecases/SaveNewClassContent.php

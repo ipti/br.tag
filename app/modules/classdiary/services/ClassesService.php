@@ -168,79 +168,14 @@
          */
         public function saveClassContents($stageFk, $date, $disciplineFk, $classroomFk, $classContent)
         {
-            // Fundamental menor
-            $classroom = Classroom::model()->findByPk($classroomFk);
-            $isMinorSchooling = $this->isMinorSchooling($classroom, $stageFk);
-            if ($isMinorSchooling) {
-                $schedule = Schedule::model()->find(
-                    'classroom_fk = :classroom_fk and month = :month and day = :day and unavailable = 0 group by day order by day, schedule',
-                    ['classroom_fk' => $classroomFk,
-                        'month' => DateTime::createFromFormat('d/m/Y', $date)->format('m'),
-                        'day' => DateTime::createFromFormat('d/m/Y', $date)->format('d')]
-                );
-            } else {
-                $schedule = Schedule::model()->find(
-                    'classroom_fk = :classroom_fk and month = :month and day = :day and discipline_fk = :discipline_fk group by day order by day, schedule',
-                    ['classroom_fk' => $classroomFk, 'month' => DateTime::createFromFormat('d/m/Y', $date)->format('m'),
-                        'day' => DateTime::createFromFormat('d/m/Y', $date)->format('d'), 'discipline_fk' => $disciplineFk]
-                );
-            }
-
-            $contentsToExclude = array_column(ClassContents::model()->with('courseClassFk.coursePlanFk')->findAll(
-                'schedule_fk = :schedule_fk and coursePlanFk.users_fk = :user_fk',
-                [
-                    'schedule_fk' => $schedule->id,
-                    'user_fk' => Yii::app()->user->loginInfos->id
-                ]
-            ), 'id');
-
-            if (!empty($contentsToExclude)) {
-                $criteria = new CDbCriteria();
-                $criteria->addInCondition('id', $contentsToExclude);
-                ClassContents::model()->deleteAll($criteria);
-            }
-
-            foreach ($classContent as $content) {
-                $classHasContent = new ClassContents();
-                $classHasContent->schedule_fk = $schedule->id;
-                $classHasContent->course_class_fk = $content;
-                $classHasContent->day = $schedule->day;
-                $classHasContent->month = $schedule->month;
-                $classHasContent->year = $schedule->year;
-                $classHasContent->classroom_fk = $schedule->classroom_fk;
-                $classHasContent->discipline_fk = $schedule->discipline_fk;
-
-                $classHasContent->save();
-            }
+            $facade = new SaveClassContents();
+            $facade->exec($stageFk, $date, $disciplineFk, $classroomFk, $classContent);
         }
 
         public function saveNewClassContent($coursePlanId, $content, $methodology, $abilities)
         {
-            $nextOrder = Yii::app()->db->createCommand('
-            SELECT MAX(`order`) AS max_order
-            FROM course_class
-            WHERE course_plan_fk = :coursePlanId
-        ')
-            ->bindParam(':coursePlanId', $coursePlanId, PDO::PARAM_INT)
-            ->queryRow();
-
-            $nextOrderValue = $nextOrder['max_order'] + 1;
-
-            $courseClass = new CourseClass();
-            $courseClass->course_plan_fk = $coursePlanId;
-            $courseClass->content = $content;
-            $courseClass->methodology = $methodology;
-            $courseClass->order = $nextOrderValue;
-            $courseClass->save();
-
-            foreach ($abilities as $ability) {
-                $courseClassAbility = new CourseClassHasClassAbility();
-                $courseClassAbility->course_class_fk = $courseClass->id;
-                $courseClassAbility->course_class_ability_fk = $ability;
-                $courseClassAbility->save();
-            }
-
-            return $courseClass->id;
+            $facade = new SaveNewClassContent();
+            return $facade->exec($coursePlanId, $content, $methodology, $abilities);
         }
 
         public function isMinorSchooling($classroom, $stageFk)

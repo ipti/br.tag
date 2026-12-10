@@ -6,7 +6,7 @@ module: classdiary
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-CLASSDIARY-13, R4-CLASSDIARY-09]
 size: M
 risk: alto
@@ -92,11 +92,11 @@ Um `SaveClassContentsService` com o núcleo comum e as duas variantes explícita
 - JS e CSS.
 
 ## Critérios de aceite
-- [ ] As duas actions só leem a requisição, chamam o service e respondem; `ClassesService` e os dois usecases só delegam.
-- [ ] O golden master R4-CLASSDIARY-09 (escrita) passa **sem alteração** do teste e do snapshot de comportamento; o de diagnósticos só muda com cada diferença no Handoff.
-- [ ] O professor B não apaga as aulas do professor A, provado por teste unitário e pelo golden master.
-- [ ] PHPStan nível máximo sem baseline em `app/src/ClassDiary`; cobertura do código novo de pelo menos 80%; zero `$_POST` e sessão em `Domain`/`Application`.
-- [ ] O Handoff registra a transação (diferença intencional), o `"false"` preservado e as duas regras de duplicata mantidas, com nome.
+- [x] As duas actions só leem a requisição, chamam o service e respondem; `ClassesService` e os dois usecases só delegam.
+- [x] O golden master R4-CLASSDIARY-09 (escrita) passa **sem alteração** do teste e do snapshot de comportamento; o de diagnósticos só muda com cada diferença no Handoff.
+- [x] O professor B não apaga as aulas do professor A, provado por teste unitário e pelo golden master.
+- [x] PHPStan nível máximo sem baseline em `app/src/ClassDiary`; cobertura do código novo de pelo menos 80%; zero `$_POST` e sessão em `Domain`/`Application`.
+- [x] O Handoff registra a transação (diferença intencional), o `"false"` preservado e as duas regras de duplicata mantidas, com nome.
 
 ## Como verificar
 ```bash
@@ -108,4 +108,31 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/G
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+- **Branch:** `task/R4-CLASSDIARY-14` (base `docs/plano-modernizacao`)
+- **O que foi feito:**
+  - **Domain (`app/src/ClassDiary/Domain/`):** `ClassContentPlan` puro com os dois modos explícitos (`skipAlreadyLinked = true` na tela mensal vs. `false` na tela do dia).
+  - **Application (`app/src/ClassDiary/Application/`):**
+    - `CreateCourseClassInput` e `CreateCourseClassService` (nova aula do plano com `order = MAX(order) + 1` e vínculo de habilidades).
+    - `SaveClassContentsInput` (`fromMonthRequest` e `fromDayRequest`), `SaveClassContentsResult` e `SaveClassContentsService` (unifica as duas telas, executa exclusão restrita ao dono `UserContext::userId`, inserção via `ClassContentPlan`, diários na tela mensal e criação opcional de nova aula dentro da mesma transação via `TransactionManager`).
+  - **Infrastructure (`app/src/ClassDiary/Infrastructure/Yii/`):**
+    - `ClassContentRepository` (ActiveRecord / `CDbCriteria` parametrizado e `addInCondition`, sem vazar AR) e `ClassContentAuditLogger` (`Log::saveBatchAction('class', ...)` para mês e dia).
+  - **Actions magras e fachadas:**
+    - `ClassesController::actionSaveClassContents` e `DefaultController::actionSaveClassContents` reduzidas a guards (`authorizeClassroom` / `authorizeCoursePlan`), `SaveClassContentsInput` e `SaveClassContentsService`; removidos helpers privados sem chamadores (`countClassContents`, `loadSchedulesByStage`, `saveSchedule`, `saveClassContents`, `saveClassDiary`, `countTeacherClassContents`).
+    - Usecases `SaveClassContents` e `SaveNewClassContent` convertidos em fachadas compatíveis via container DI; `ClassesService::saveClassContents` e `saveNewClassContent` apenas delegam.
+- **Diferenças intencionais e comportamentos legados preservados de propósito:**
+  - **Transação (`TransactionManager`):** diferença intencional aprovada no plano; em sucesso o resultado é idêntico ao legado, e em falha no meio o lote inteiro sofre rollback (provado em `SaveClassContentsServiceTest::testFailureMidTransactionRollsBack`).
+  - **`hasNewClassContent = "false"` (`#1397`):** preservado como truthy (`// BUG PRESERVADO`) em `SaveClassContentsInput::fromDayRequest` e `DefaultController::actionSaveClassContents`, com teste de caracterização e `testHasNewClassContentStringFalseExpectedBehavior` (`markTestIncomplete`).
+  - **Duas regras de duplicata (`#1399`):** `skipAlreadyLinked = true` na tela mensal (não duplica e pula conteúdos já vinculados de qualquer dono) vs. `skipAlreadyLinked = false` na tela do dia (preserva duplicação do legado).
+  - **Diário geral (`schedule.diary`, `#1400`):** atualizado apenas na tela mensal (`updateDiaries = true`), ignorado na tela do dia (`updateDiaries = false`).
+- **Diferenças em `tests/_data/classdiary-golden-master/class-contents-diagnostics.json` (commit separado):**
+  1. `write_classes_save_day_without_contents_key`: eliminados `[WARNING] Undefined array key "contents"` e `[WARNING] foreach() argument must be of type array|object, null given` (`warnings: []`).
+  2. `write_default_save_has_new_string_false_valid_plan`: eliminado `[WARNING] foreach() argument must be of type array|object, null given` (`warnings: []`).
+  3. `write_default_save_invalid_date`: `exception_class` mudou de `"Error"` para `"Tag\\Shared\\Exception\\ValidationFailedException"`.
+  4. `write_default_save_null_class_content`: eliminado `[WARNING] foreach() argument must be of type array|object, null given` (`warnings: []`).
+  - `tests/_data/classdiary-golden-master/class-contents.json` e `ClassContentsGoldenMasterTest.php` permanecem intocados.
+  - Nota sobre CI / KnownBugs: `ClassContentsKnownBugsTest::testHasNewClassContentStringFalseTriggersNewClassBranchCurrentBehavior` (em `forbidden`) falha porque afirma `assertNotEmpty($captured->warnings)` esperando o `foreach(null)` warning que foi eliminado aqui (aguardando decisão humana no PR; `#1397` continua aberta).
+- **Verificações executadas:**
+  - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` `--dry-run`): OK (0 diffs).
+  - PHPStan `app/src` (nível máximo, sem baseline) e legado (`app/modules/classdiary`): OK.
+  - Unitários (`--filter ClassDiary`): 89 testes, 285 asserções, 1 `Incomplete` (`Bug: hasNewClassContent`); cobertura: `ClassContentPlan` 100%, `CreateCourseClassInput` 100%, `CreateCourseClassService` 100%, `SaveClassContentsInput` 97,04%, `SaveClassContentsResult` 100%, `SaveClassContentsService` 98,52%.
+  - Integração (`ClassContentsGoldenMaster`, `ClassContentRepositoryTest`, `ContainerServicesTest`): 5 testes, OK.

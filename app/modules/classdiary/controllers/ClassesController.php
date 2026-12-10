@@ -11,6 +11,8 @@ use Tag\ClassDiary\Application\AuthorizeClassroomAccessService;
 use Tag\ClassDiary\Application\GetFrequencyInput;
 use Tag\ClassDiary\Application\GetFrequencyService;
 use Tag\ClassDiary\Application\LegacyFrequencyPresenter;
+use Tag\ClassDiary\Application\SaveClassContentsInput;
+use Tag\ClassDiary\Application\SaveClassContentsService;
 use Tag\ClassDiary\Application\SaveFrequencyInput;
 use Tag\ClassDiary\Application\SaveFrequencyService;
 use Tag\ClassDiary\Application\SaveJustificationInput;
@@ -501,143 +503,11 @@ class ClassesController extends Controller
      */
     public function actionSaveClassContents()
     {
-        $classContents = $_POST['classContents'];
-        $classroom = $_POST['classroom'];
-        $this->authorizeClassroom($classroom);
-        $month = $_POST['month'];
-        $year = $_POST['year'];
-        $discipline = $_POST['discipline'];
-
-        $modelClassroom = Classroom::model()->findByPk($classroom);
-        $isMinor = $modelClassroom->checkIsStageMinorEducation();
-        $isMajorStage = !$isMinor;
-
-        $schedules = $this->loadSchedulesByStage($isMajorStage, $classroom, $month, $year, $discipline);
-        $logDiscipline = $isMajorStage ? $discipline : null;
-        $contentsBefore = $this->countClassContents($classroom, $month, $year, $logDiscipline);
-
-        foreach ($classContents as $classContent) {
-            $scheduleKey = array_search($classContent['day'], array_column($schedules, 'day'));
-            if ($scheduleKey !== false) {
-                $this->saveSchedule($schedules[$scheduleKey], $classContent);
-            }
-        }
-
-        Log::saveBatchAction(
-            'class',
-            $classroom,
-            $contentsBefore,
-            $this->countClassContents($classroom, $month, $year, $logDiscipline),
-            $modelClassroom->name . '|' . Log::disciplineLabel($logDiscipline) . '|' . Log::monthName($month) . '/' . $year
+        $this->authorizeClassroom($_POST['classroom'] ?? null);
+        $this->service(SaveClassContentsService::class)->handle(
+            SaveClassContentsInput::fromMonthRequest($_POST),
+            $this->userContext(),
         );
-    }
-
-    private function countClassContents($classroom, $month, $year, $discipline)
-    {
-        $condition = 'classroom_fk = :classroom_fk and month = :month and year = :year';
-        $params = ['classroom_fk' => $classroom, 'month' => $month, 'year' => $year];
-        if ($discipline !== null) {
-            $condition .= ' and discipline_fk = :discipline_fk';
-            $params['discipline_fk'] = $discipline;
-        }
-
-        return (int) ClassContents::model()->count($condition, $params);
-    }
-
-    private function loadSchedulesByStage($isMajorStage, $classroom, $month, $year, $discipline)
-    {
-        if ($isMajorStage) {
-            return Schedule::model()->findAll(
-                'classroom_fk = :classroom_fk and month = :month and year = :year and discipline_fk = :discipline_fk and unavailable = 0 order by day, schedule',
-                [
-                    'classroom_fk' => $classroom,
-                    'month' => $month,
-                    'year' => $year,
-                    'discipline_fk' => $discipline
-                ]
-            );
-        }
-
-        return Schedule::model()->findAll(
-            'classroom_fk = :classroom_fk and month = :month and year = :year and unavailable = 0 group by day order by day, schedule',
-            [
-                'classroom_fk' => $classroom,
-                'month' => $month,
-                'year' => $year,
-            ]
-        );
-    }
-
-    /**
-     * Summary of saveSchedule
-     * @param Schedule $schedule
-     * @param mixed $classContent
-     * @return void
-     */
-    private function saveSchedule($schedule, $classContent)
-    {
-        $schedule->diary = $classContent['diary'] === '' ? null : $classContent['diary'];
-        $schedule->save();
-
-        foreach ($classContent['students'] as $student) {
-            $this->saveClassDiary($student, $schedule);
-        }
-
-        $contentsToExclude = array_column(ClassContents::model()->with('courseClassFk.coursePlanFk')->findAll(
-            'schedule_fk = :schedule_fk and coursePlanFk.users_fk = :user_fk',
-            [
-                'schedule_fk' => $schedule->id,
-                'user_fk' => Yii::app()->user->loginInfos->id
-            ]
-        ), 'id');
-
-        if (!empty($contentsToExclude)) {
-            $criteria = new CDbCriteria();
-            $criteria->addInCondition('id', $contentsToExclude);
-            ClassContents::model()->deleteAll($criteria);
-        }
-
-        foreach ($classContent['contents'] as $content) {
-            $existingContent = ClassContents::model()->findAll(
-                'schedule_fk = :schedule_fk and course_class_fk = :course_class_fk',
-                [
-                    'schedule_fk' => $schedule->id,
-                    'course_class_fk' => $content
-                ]
-            );
-            if (empty($existingContent)) {
-                $this->saveClassContents($content, $schedule);
-            }
-        }
-    }
-
-    private function saveClassContents($content, $schedule)
-    {
-        $classHasContent = new ClassContents();
-        $classHasContent->schedule_fk = $schedule->id;
-        $classHasContent->course_class_fk = $content;
-        $classHasContent->day = $schedule->day;
-        $classHasContent->month = $schedule->month;
-        $classHasContent->year = $schedule->year;
-        $classHasContent->classroom_fk = $schedule->classroom_fk;
-        $classHasContent->discipline_fk = $schedule->discipline_fk;
-        $classHasContent->save();
-    }
-
-    private function saveClassDiary($student, $schedule)
-    {
-        if ($student['diary'] != '') {
-            $classDiary = ClassDiaries::model()->find(SCHEDULE_STUDENT_FILTER, [':schedule_fk' => $schedule->id, ':student_fk' => $student['id']]);
-            if ($classDiary == null) {
-                $classDiary = new ClassDiaries();
-                $classDiary->schedule_fk = $schedule->id;
-                $classDiary->student_fk = $student['id'];
-            }
-            $classDiary->diary = $student['diary'] === '' ? null : $student['diary'];
-            $classDiary->save();
-        } else {
-            ClassDiaries::model()->deleteAll(SCHEDULE_STUDENT_FILTER, [':schedule_fk' => $schedule->id, ':student_fk' => $student['id']]);
-        }
     }
 
     ////////////
