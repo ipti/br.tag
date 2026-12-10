@@ -84,77 +84,8 @@
          */
         public function getClassContents($classroomFk, $stageFk, $date, $disciplineFk)
         {
-            // Fundamental menor
-            $classroom = Classroom::model()->findByPk($classroomFk);
-            $isMinorSchooling = $this->isMinorSchooling($classroom, $stageFk);
-            if ($isMinorSchooling) {
-                $schedule = Schedule::model()->find('classroom_fk = :classroom_fk and month = :month and day = :day and unavailable = 0 group by day order by day, schedule', ['classroom_fk' => $classroomFk,
-                    'month' => DateTime::createFromFormat('d/m/Y', $date)->format('m'),
-                    'day' => DateTime::createFromFormat('d/m/Y', $date)->format('d')]);
-            } else {
-                $schedule = Schedule::model()->find('classroom_fk = :classroom_fk and month = :month and day = :day  and discipline_fk = :discipline_fk and unavailable = 0 order by day, schedule', ['classroom_fk' => $classroomFk,
-                    'month' => DateTime::createFromFormat('d/m/Y', $date)->format('m'),
-                    'day' => DateTime::createFromFormat('d/m/Y', $date)->format('d'),
-                    'discipline_fk' => $disciplineFk]);
-            }
-            if (!empty($schedule)) {
-                if (Yii::app()->getAuthManager()->checkAccess('instructor', Yii::app()->user->loginInfos->id)) {
-                    if ($isMinorSchooling) {
-                        $courseClasses = Yii::app()->db->createCommand(
-                            'select cc.id, cp.name as cpname, ed.id as edid, ed.name as edname, cc.order, cc.content from course_class cc
-                            join course_plan cp on cp.id = cc.course_plan_fk
-                            join edcenso_discipline ed on cp.discipline_fk = ed.id
-                            where cp.school_inep_fk = :school_inep_fk and cp.modality_fk = :modality_fk and cp.users_fk = :users_fk
-                            order by ed.name, cp.name, cc.order'
-                        )
-                            ->bindParam(':school_inep_fk', Yii::app()->user->school)
-                            ->bindParam(':modality_fk', $schedule->classroomFk->edcenso_stage_vs_modality_fk)
-                            ->bindParam(':users_fk', Yii::app()->user->loginInfos->id)
-                            ->queryAll();
-
-                        $additionalClasses = Yii::app()->db->createCommand(
-                            'select cc.id, cp.name as cpname, cp.discipline_fk ,cc.order, cc.content, cp.id as cpid
-                            from course_class cc
-                            join course_plan cp on cp.id = cc.course_plan_fk
-                            where cp.school_inep_fk = :school_inep_fk and cp.modality_fk = :modality_fk and cp.users_fk = :users_fk and cp.discipline_fk IS NULL
-                            and YEAR(cp.start_date) = :year
-                            order by cp.name, cc.order'
-                        )
-                            ->bindParam(':school_inep_fk', Yii::app()->user->school)
-                            ->bindParam(':modality_fk', $schedule->classroomFk->edcenso_stage_vs_modality_fk)
-                            ->bindParam(':users_fk', Yii::app()->user->loginInfos->id)
-                            ->bindParam(':year', Yii::app()->user->year)
-                            ->queryAll();
-
-                        $courseClasses = array_merge($courseClasses, $additionalClasses);
-                    } else {
-                        $courseClasses = Yii::app()->db->createCommand(
-                            'select cc.id, cp.name as cpname, ed.id as edid, ed.name as edname, cc.order, cc.content from course_class cc
-                            join course_plan cp on cp.id = cc.course_plan_fk
-                            join edcenso_discipline ed on cp.discipline_fk = ed.id
-                            where cp.school_inep_fk = :school_inep_fk and cp.modality_fk = :modality_fk and cp.discipline_fk = :discipline_fk and cp.users_fk = :users_fk
-                            order by ed.name, cp.name, cc.order'
-                        )
-                            ->bindParam(':school_inep_fk', Yii::app()->user->school)
-                            ->bindParam(':modality_fk', $schedule->classroomFk->edcenso_stage_vs_modality_fk)
-                            ->bindParam(':discipline_fk', $disciplineFk)
-                            ->bindParam(':users_fk', Yii::app()->user->loginInfos->id)
-                            ->queryAll();
-                    }
-                }
-                $classContents = [];
-                foreach ($schedule->classContents as $classContent) {
-                    array_push($classContents, $classContent->courseClassFk->id);
-                }
-
-                return [
-                    'valid' => true,
-                    'courseClasses' => $courseClasses,
-                    'classContents' => $classContents,
-                ];
-            } else {
-                return ['valid' => false, 'error' => 'Não existe quadro de horário com dias letivos para o mês selecionado.'];
-            }
+            $facade = new GetClassContents();
+            return $facade->exec($classroomFk, $stageFk, $date, $disciplineFk);
         }
 
         /**

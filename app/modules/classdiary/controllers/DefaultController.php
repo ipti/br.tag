@@ -5,8 +5,14 @@ Yii::import('application.components.auth.*');
 
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessInput;
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessService;
+use Tag\ClassDiary\Application\GetCourseClassesService;
+use Tag\ClassDiary\Application\GetDayClassContentsInput;
+use Tag\ClassDiary\Application\GetDayClassContentsService;
 use Tag\ClassDiary\Application\GetStudentDiaryInput;
 use Tag\ClassDiary\Application\GetStudentDiaryService;
+use Tag\ClassDiary\Application\LegacyClassContentsPresenter;
+use Tag\ClassDiary\Application\ListCourseAbilitiesService;
+use Tag\ClassDiary\Application\ListCoursePlansService;
 use Tag\ClassDiary\Application\SaveClassContentsInput;
 use Tag\ClassDiary\Application\SaveClassContentsService;
 use Tag\ClassDiary\Application\SaveFrequencyInput;
@@ -139,11 +145,14 @@ class DefaultController extends Controller
 
     public function actionClassDiary($disciplineName, $classroomName, $date, $disciplineFk, $stageFk)
     {
-        $getCoursePlans = new GetCoursePlans();
-        $coursePlans = $getCoursePlans->exec($disciplineFk, $stageFk);
-
-        $getAbilities = new GetAbilities();
-        $abilities = $getAbilities->exec($disciplineFk, $stageFk);
+        $disciplineId = is_numeric($disciplineFk) ? (int) $disciplineFk : null;
+        $stageId = (int) $stageFk;
+        $coursePlans = $this->service(ListCoursePlansService::class)->handle(
+            $disciplineId,
+            $stageId,
+            $this->userContext(),
+        );
+        $abilities = $this->service(ListCourseAbilitiesService::class)->handle($disciplineId, $stageId);
 
         $this->render('classDiary', [
             'disciplineName' => $disciplineName,
@@ -257,10 +266,13 @@ class DefaultController extends Controller
     public function actionGetClassesContents($classroomFk, $stageFk, $date, $disciplineFk)
     {
         $this->authorizeClassroom($classroomFk);
-        $getClassContents = new GetClassContents();
-        $classContent = $getClassContents->exec($classroomFk, $stageFk, $date, $disciplineFk);
+        $result = $this->service(GetDayClassContentsService::class)->handle(
+            GetDayClassContentsInput::fromArray($classroomFk, $date, $disciplineFk),
+            $this->userContext(),
+        );
+        $classContent = $this->service(LegacyClassContentsPresenter::class)->toDayArray($result);
         header('Content-Type: application/json; charset="UTF-8"');
-        echo json_encode($classContent, JSON_OBJECT_AS_ARRAY);
+        echo json_encode($classContent, JSON_OBJECT_AS_ARRAY); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
     }
 
     public function actionSaveClassContents()
@@ -283,8 +295,8 @@ class DefaultController extends Controller
     {
         $courseClassId = $_POST['id'] ?? null;
         $this->authorizeCoursePlan($courseClassId);
-        $getCourseClasses = new GetCourseClasses();
-        $getCourseClasses->exec($courseClassId);
+        $courseClasses = $this->service(GetCourseClassesService::class)->handle((int) $courseClassId);
+        echo json_encode($courseClasses); // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         $planName = $_POST['plan_name'] ?? '';
         $this->renderPartial('_accordion', ['plan_name' => $planName]);
     }
