@@ -1,0 +1,58 @@
+{
+    "default_get_months_with_calendar": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "default_get_months_without_calendar": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "default_get_months_mid_month_cross_year": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "classes_get_months_disciplines_instructor_major": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "classes_get_months_disciplines_instructor_minor": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "classes_get_months_disciplines_without_calendar": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "classes_get_months_disciplines_mid_month_cross_year": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "default_get_dates_major_titular_instructor": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "default_get_dates_minor_empty_discipline": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "default_get_dates_major_no_schedules": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "default_get_dates_minor_no_schedules": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "default_get_dates_major_substitute_instructor": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "classes_get_months_disciplines_admin_major": {
+        "exceptionClass": null,
+        "warnings": []
+    },
+    "default_get_dates_major_admin": {
+        "exceptionClass": null,
+        "warnings": []
+    }
+}

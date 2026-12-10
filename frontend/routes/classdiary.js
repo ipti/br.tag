@@ -36,6 +36,7 @@ export const CLASSFAULTS_UPDATE = 'classdiary/classFaults/update';
 export const CLASSFAULTS_VIEW = 'classdiary/classFaults/view';
 
 // DefaultController
+export const DEFAULT_CLASSDAYS = 'classdiary/default/classDays';
 export const DEFAULT_CLASSDIARY = 'classdiary/default/classDiary';
 export const DEFAULT_GETCLASSESCONTENTS = 'classdiary/default/getClassesContents';
 export const DEFAULT_GETCLASSROOMS = 'classdiary/default/getClassrooms';
