@@ -377,6 +377,162 @@ class FrequencyRepository
     }
 
     /**
+     * @return list<array{id: int, disciplineFk: ?int}>
+     */
+    public function findSchedulesForDayWithoutYear(int $classroomId, int $day, int $month): array
+    {
+        $criteria = new CDbCriteria();
+        $criteria->select = 'id, discipline_fk';
+        $criteria->condition = 'classroom_fk = :classroom_fk AND day = :day AND month = :month';
+        $criteria->params = [
+            ':classroom_fk' => $classroomId,
+            ':day' => $day,
+            ':month' => $month,
+        ];
+
+        $rows = Schedule::model()->findAll($criteria);
+        $result = [];
+        foreach ($rows as $row) {
+            $rawDiscipline = $row->getAttribute('discipline_fk');
+            $result[] = [
+                'id' => $row->id,
+                'disciplineFk' => is_numeric($rawDiscipline) ? (int) $rawDiscipline : null,
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return array{id: int, disciplineFk: ?int}|null
+     */
+    public function findScheduleWithoutYear(int $classroomId, int $day, int $month, int $scheduleNumber): ?array
+    {
+        $criteria = new CDbCriteria();
+        $criteria->select = 'id, discipline_fk';
+        $criteria->condition = 'classroom_fk = :classroom_fk AND day = :day AND month = :month AND schedule = :schedule';
+        $criteria->params = [
+            ':classroom_fk' => $classroomId,
+            ':day' => $day,
+            ':month' => $month,
+            ':schedule' => $scheduleNumber,
+        ];
+
+        $row = Schedule::model()->find($criteria);
+        if (!$row instanceof Schedule) {
+            return null;
+        }
+
+        $rawDiscipline = $row->getAttribute('discipline_fk');
+
+        return [
+            'id' => $row->id,
+            'disciplineFk' => is_numeric($rawDiscipline) ? (int) $rawDiscipline : null,
+        ];
+    }
+
+    /**
+     * @return array{id: int, disciplineFk: ?int}|null
+     */
+    public function findFirstAvailableScheduleForDate(
+        int $classroomId,
+        int $day,
+        int $month,
+        ?int $disciplineId,
+        bool $isMinor,
+        bool $orderBySchedule = false,
+    ): ?array {
+        $criteria = new CDbCriteria();
+        $criteria->select = 'id, discipline_fk';
+        $conditions = [
+            'classroom_fk = :classroom_fk',
+            'day = :day',
+            'month = :month',
+            'unavailable = 0',
+        ];
+        $params = [
+            ':classroom_fk' => $classroomId,
+            ':day' => $day,
+            ':month' => $month,
+        ];
+
+        if (!$isMinor) {
+            $conditions[] = 'discipline_fk = :discipline_fk';
+            $params[':discipline_fk'] = $disciplineId ?? '';
+        }
+
+        $criteria->condition = implode(' AND ', $conditions);
+        $criteria->params = $params;
+        if ($isMinor || !$orderBySchedule) {
+            $criteria->group = 'day';
+        }
+        $criteria->order = $orderBySchedule ? 'schedule, schedule' : 'day, schedule';
+
+        $row = Schedule::model()->find($criteria);
+        if (!$row instanceof Schedule) {
+            return null;
+        }
+
+        $rawDiscipline = $row->getAttribute('discipline_fk');
+
+        return [
+            'id' => $row->id,
+            'disciplineFk' => is_numeric($rawDiscipline) ? (int) $rawDiscipline : null,
+        ];
+    }
+
+    /**
+     * @return array{id: int, disciplineFk: ?int}|null
+     */
+    public function findAvailableScheduleForFault(
+        int $classroomId,
+        int $day,
+        int $month,
+        ?int $disciplineId,
+        ?int $scheduleNumber,
+        bool $isMinor,
+    ): ?array {
+        $criteria = new CDbCriteria();
+        $criteria->select = 'id, discipline_fk';
+        $conditions = [
+            'classroom_fk = :classroom_fk',
+            'day = :day',
+            'month = :month',
+            'unavailable = 0',
+        ];
+        $params = [
+            ':classroom_fk' => $classroomId,
+            ':day' => $day,
+            ':month' => $month,
+        ];
+
+        if ($isMinor) {
+            $criteria->group = 'day';
+        } else {
+            $conditions[] = 'discipline_fk = :discipline_fk';
+            $conditions[] = 'schedule = :schedule';
+            $params[':discipline_fk'] = $disciplineId ?? '';
+            $params[':schedule'] = $scheduleNumber ?? '';
+        }
+
+        $criteria->condition = implode(' AND ', $conditions);
+        $criteria->params = $params;
+        $criteria->order = 'day, schedule';
+
+        $row = Schedule::model()->find($criteria);
+        if (!$row instanceof Schedule) {
+            return null;
+        }
+
+        $rawDiscipline = $row->getAttribute('discipline_fk');
+
+        return [
+            'id' => $row->id,
+            'disciplineFk' => is_numeric($rawDiscipline) ? (int) $rawDiscipline : null,
+        ];
+    }
+
+    /**
      * @param array<Schedule> $rows
      * @return list<array{id: int, day: int, month: int, year: int, weekDay: int, schedule: int}>
      */

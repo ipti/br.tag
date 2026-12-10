@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tag\Tests\Integration\ClassDiary\GoldenMaster;
 
 use ClassesController;
-use Error;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
+use Tag\Shared\Exception\NotFoundException;
 use Tag\Tests\Support\ClassDiary\CapturedAction;
 use Tag\Tests\Support\ClassDiary\ClassDiaryDatasetBuilder;
 use Tag\Tests\Support\ClassDiary\ClassDiaryWebHarness;
@@ -15,6 +15,8 @@ use Tag\Tests\Support\ClassDiary\JustificationDataset;
 use Tag\Tests\Support\ClassDiary\LegacyClassDiaryRunner;
 use Tag\Tests\Support\IntegrationTestCase;
 
+use function dirname;
+use function file_get_contents;
 use function str_repeat;
 
 /**
@@ -95,7 +97,7 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
         ]);
 
         self::assertSame(CapturedAction::OUTCOME_INTERNAL_ERROR, $captured->outcome);
-        self::assertSame(Error::class, $captured->exceptionClass);
+        self::assertSame(NotFoundException::class, $captured->exceptionClass);
     }
 
     public function testMissingFaultShouldReturnControlledErrorExpectedBehavior(): void
@@ -138,13 +140,23 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
         );
     }
 
-    // --- Bug (c): StudentService::saveStudentDiary chama var_dump($errors); exit(); ---
+    // --- Bug (c): var_dump/exit removido na gravacao da observacao (corrigido em R4-CLASSDIARY-13 passo 8, #1394) ---
 
-    public function testSaveStudentDiaryCallsVarDumpAndExitOnSaveFailureExpectedBehavior(): void
+    public function testSaveStudentDiaryNoLongerContainsVarDumpOrExitAfterStep8(): void
     {
-        self::markTestIncomplete(
-            'Bug #1394 (https://github.com/ipti/br.tag/issues/1394): StudentService::saveStudentDiary executa var_dump($errors); exit(); quando ClassDiaries::save() falha (nao executavel no PHPUnit; documentado como lacuna no Handoff).'
-        );
+        $files = [
+            dirname(__DIR__, 4) . '/app/modules/classdiary/usecases/SaveStudentDiary.php',
+            dirname(__DIR__, 4) . '/app/modules/classdiary/services/StudentService.php',
+            dirname(__DIR__, 4) . '/app/modules/classdiary/controllers/DefaultController.php',
+            dirname(__DIR__, 4) . '/app/src/ClassDiary/Application/SaveStudentObservationService.php',
+        ];
+
+        foreach ($files as $file) {
+            $source = file_get_contents($file);
+            self::assertIsString($source);
+            self::assertStringNotContainsString('var_dump(', $source);
+            self::assertStringNotContainsString('exit(', $source);
+        }
     }
 
     // --- Bug (d): etapa menor altera justificativa de todas as aulas do dia sem checar unavailable ---

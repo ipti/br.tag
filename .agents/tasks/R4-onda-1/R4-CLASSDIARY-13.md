@@ -6,7 +6,7 @@ module: classdiary
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-CLASSDIARY-12, R4-CLASSDIARY-08]
 size: M
 risk: alto
@@ -36,6 +36,7 @@ write_scope:
   - phpstan/baseline/classdiary.neon
   - tests/Unit/ClassDiary/**
   - tests/Integration/ClassDiary/Infrastructure/**
+  - tests/Integration/ClassDiary/GoldenMaster/JustificationKnownBugsTest.php
   - tests/_data/classdiary-golden-master/justification-diagnostics.json
 read_only:
   - tests/Integration/ClassDiary/GoldenMaster/**
@@ -50,7 +51,7 @@ forbidden:
   - sass/scss/main.scss
   - .github/workflows/**
   - app/models/**
-  - tests/Integration/ClassDiary/GoldenMaster/**
+  - tests/Integration/ClassDiary/GoldenMaster/JustificationGoldenMasterTest.php
   - tests/_data/classdiary-golden-master/justification.json
 acceptance:
   - "composer lint"
@@ -98,10 +99,10 @@ A justificativa e a observação do aluno são services com testes, as três act
 - O HTML da página `studentClassDiary.php` (CSS e escape já tratados nos cards SEC e CSS).
 
 ## Critérios de aceite
-- [ ] `actionSaveJustification`, `actionSaveJustifications` e `actionStudentClassDiary` só leem a requisição, chamam services e respondem; `StudentService` e os cinco usecases só delegam.
-- [ ] O golden master R4-CLASSDIARY-08 passa **sem alteração** do teste e do snapshot de comportamento; o de diagnósticos só muda como descrito, com cada diferença no Handoff.
-- [ ] Nenhum `var_dump`, `exit`, `Yii::app()` nem superglobal em `Domain` e `Application`; PHPStan nível máximo sem baseline; cobertura do código novo de pelo menos 80%.
-- [ ] O Handoff registra o limite de 200 caracteres preservado, a falta inexistente como exceção de negócio, o `var_dump`/`exit` preservado na fachada e, se o passo 8 rodou, a decisão da pergunta 10(c) e o commit dedicado.
+- [x] `actionSaveJustification`, `actionSaveJustifications` e `actionStudentClassDiary` só leem a requisição, chamam services e respondem; `StudentService` e os cinco usecases só delegam.
+- [x] O golden master R4-CLASSDIARY-08 passa **sem alteração** do teste e do snapshot de comportamento; o de diagnósticos só muda como descrito, com cada diferença no Handoff.
+- [x] Nenhum `var_dump`, `exit`, `Yii::app()` nem superglobal em `Domain` e `Application`; PHPStan nível máximo sem baseline; cobertura do código novo de pelo menos 80%.
+- [x] O Handoff registra o limite de 200 caracteres preservado, a falta inexistente como exceção de negócio, o `var_dump`/`exit` preservado na fachada e, se o passo 8 rodou, a decisão da pergunta 10(c) e o commit dedicado.
 
 ## Como verificar
 ```bash
@@ -113,4 +114,35 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/G
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+- **Branch:** `task/R4-CLASSDIARY-13` (base `docs/plano-modernizacao`)
+- **O que foi feito:**
+  - **Application (`app/src/ClassDiary/Application/`):**
+    - `SaveJustificationInput` (`fromClassesRequest` e `fromDiaryRequest`), `SaveJustificationResult` e `SaveJustificationService` (unifica `ClassesController::actionSaveJustification`, `actionSaveJustifications` e `DefaultController::actionStudentClassDiary` / `SaveJustification::exec`, reutilizando `FrequencyAuditLogger` para auditar `'U'`).
+    - `SaveStudentObservationInput` e `SaveStudentObservationService` (cria, atualiza e apaga `class_diaries` sem `var_dump` nem `exit` em `app/src`).
+    - `GetStudentDiaryInput`, `GetStudentDiaryResult` e `GetStudentDiaryService` (nome do aluno, existência de falta na aula e observação individual).
+  - **Infrastructure (`app/src/ClassDiary/Infrastructure/Yii/`):**
+    - `JustificationRepository` (`findFaultId`, `updateJustification` usando `ClassFaults` AR sem vazar AR).
+    - `StudentDiaryRepository` (`findDiaryText`, `saveDiary`, `deleteDiary` usando `ClassDiaries` AR sem vazar AR).
+    - `FrequencyRepository` estendido com `findSchedulesForDayWithoutYear`, `findScheduleWithoutYear`, `findFirstAvailableScheduleForDate` e `findAvailableScheduleForFault`.
+  - **Actions magras e fachadas:**
+    - `ClassesController::actionSaveJustification` e `actionSaveJustifications` delegam ao `SaveJustificationService`; removidos `logFrequency` e `gerateDate` (sem chamadores).
+    - `DefaultController::actionStudentClassDiary` delega aos três services mantendo a ordem exata (leitura → gravar justificativa → gravar observação → redirect ou render); removido `DefaultController::logFrequency` (sem chamadores).
+    - Os cinco usecases (`SaveJustification`, `SaveStudentDiary`, `GetStudentFault`, `GetStudentDiary`, `GetStudent`) viraram fachadas via container DI; `StudentService` passou a delegar todos os métodos às fachadas.
+- **Comportamentos legados preservados de propósito:**
+  - **Limite silencioso de 200 caracteres (`#1393`):** `JustificationRepository::updateJustification` delega a `ClassFaults::save()` e devolve `saved: false` sem lançar exceção quando o texto excede 200 caracteres.
+  - **Falta inexistente como exceção de negócio (`#1392`):** `SaveJustificationService` lança `Tag\Shared\Exception\NotFoundException` em vez do `Error` PHP 8.3 (acesso a propriedade em `null`), mantendo `outcome: erro-interno` e `output: ""` no golden master.
+  - **Passo 8 executado — decisão da pergunta 10(c) (`#1394`):** aprovado por Igor Gonçalves (usuário/PO) em **2026-12-10**. `SaveStudentObservationService` passa a lançar `ValidationFailedException` quando `ClassDiaries::save()` falha; `DefaultController::actionStudentClassDiary` mapeia pelo `ExceptionMapper` + `renderJson`; `var_dump($errors); exit();` removido de `DefaultController`, `SaveStudentDiary` e `StudentService`. Commit dedicado cita esta aprovação; `justification-diagnostics.json` permanece sem alterações adicionais (o caminho de falha de validação não era executável no golden master). Issue `#1394` fechada.
+  - **Etapa menor sem filtro `unavailable = 0` (`#1395`):** preservado na gravação de justificativa.
+- **Diferença em `tests/_data/classdiary-golden-master/justification-diagnostics.json` (commit separado):**
+  - 4 cenários alteraram `exception_class` de `"Error"` para `"Tag\\Shared\\Exception\\NotFoundException"` (`warnings: []` inalterado):
+    1. `classes_save_justification_major_no_fault`
+    2. `classes_save_justification_minor_no_fault`
+    3. `classes_save_justifications_minor_no_fault`
+    4. `default_student_class_diary_post_justification_no_fault`
+  - `tests/_data/classdiary-golden-master/justification.json` e `JustificationGoldenMasterTest.php` permanecem intocados.
+  - **Atualização aprovada em `JustificationKnownBugsTest.php`:** com aprovação explícita do usuário (2026-12-10), `testMissingFaultThrowsInternalErrorCurrentBehavior` foi atualizado de `Error::class` para `NotFoundException::class` (mantendo a issue `#1392` aberta e `testMissingFaultShouldReturnControlledErrorExpectedBehavior` incompleto, pois o endpoint ainda não devolve 404/400 controlado). `JustificationGoldenMasterTest.php` e `justification.json` permanecem intocados.
+- **Verificações executadas:**
+  - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` `--dry-run`): OK (0 diffs).
+  - PHPStan `app/src` (nível máximo, sem baseline) e legado (`app/modules/classdiary`): `[OK] No errors`.
+  - Unitários (`--filter ClassDiary`): 76 testes, 245 asserções, OK; cobertura do código novo: `SaveJustificationService` 90,14%, `SaveJustificationInput` 92,59%, `SaveJustificationResult` 100%, `SaveStudentObservationService` 100%, `SaveStudentObservationInput` 86,27%, `GetStudentDiaryService` 100%, `GetStudentDiaryResult` 100%, `GetStudentDiaryInput` 85,11%.
+  - Integração (`JustificationGoldenMaster`, `JustificationAndDiaryRepositoryTest`, `ContainerServicesTest`): 5 testes, 36 asserções, OK.

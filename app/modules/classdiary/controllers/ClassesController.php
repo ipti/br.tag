@@ -13,6 +13,8 @@ use Tag\ClassDiary\Application\GetFrequencyService;
 use Tag\ClassDiary\Application\LegacyFrequencyPresenter;
 use Tag\ClassDiary\Application\SaveFrequencyInput;
 use Tag\ClassDiary\Application\SaveFrequencyService;
+use Tag\ClassDiary\Application\SaveJustificationInput;
+use Tag\ClassDiary\Application\SaveJustificationService;
 use Tag\ClassDiary\Domain\EnrollmentWindow;
 use Tag\ClassDiary\Domain\FaultEligibilityPolicy;
 use Tag\Shared\Exception\AccessDeniedException;
@@ -542,34 +544,6 @@ class ClassesController extends Controller
         return (int) ClassContents::model()->count($condition, $params);
     }
 
-    /**
-     * Registra no log da Auditoria uma falta lançada (C), removida (D) ou
-     * a justificativa alterada (U) de um aluno, ou da turma toda.
-     */
-    private function logFrequency($classroom, $schedule, $crud)
-    {
-        if ($classroom === null || $schedule === null) {
-            return;
-        }
-
-        $studentId = $_POST['studentId'] ?? null;
-        if ($studentId !== null && $studentId !== '') {
-            $student = StudentIdentification::model()->findByPk($studentId);
-            $studentName = $student !== null ? $student->name : (string) $studentId;
-        } else {
-            $studentName = 'todos os alunos';
-        }
-
-        $isMinor = $classroom->checkIsStageMinorEducation();
-        Log::saveAction(
-            'frequency',
-            $classroom->id,
-            $crud,
-            $classroom->name . '|' . Log::disciplineLabel($isMinor ? null : $schedule->discipline_fk)
-                . '|' . $this->gerateDate($schedule->day, $schedule->month, $schedule->year, 0) . '|' . $studentName
-        );
-    }
-
     private function loadSchedulesByStage($isMajorStage, $classroom, $month, $year, $discipline)
     {
         if ($isMajorStage) {
@@ -745,22 +719,6 @@ class ClassesController extends Controller
         }
     }
 
-    private function gerateDate($day, $month, $year, $usecase)
-    {
-        switch ($usecase) {
-            case 0:
-                $day = ($day < 10) ? '0' . $day : $day;
-                $month = ($month < 10) ? '0' . $month : $month;
-                return $day . '/' . $month . '/' . $year;
-            case 1:
-                $day = ($day < 10) ? '0' . $day : $day;
-                $month = ($month < 10) ? '0' . $month : $month;
-                return $day . '-' . $month . '-' . $year;
-            default:
-                break;
-        }
-    }
-
     /**
      * Save the frequency for each student and class.
      */
@@ -797,38 +755,20 @@ class ClassesController extends Controller
 
     public function actionSaveJustifications()
     {
-        $this->authorizeClassroom($_POST['classroomId']);
-        $schedules = Schedule::model()->findAll('classroom_fk = :classroom_fk and day = :day and month = :month and year = :year ', ['classroom_fk' => $_POST['classroomId'], 'day' => $_POST['day'], 'month' => $_POST['month'], 'year' => $_POST['year']]);
-        foreach ($schedules as $schedule) {
-            $classFault = ClassFaults::model()->find(SCHEDULE_STUDENT_FILTER, ['schedule_fk' => $schedule->id, 'student_fk' => $_POST['studentId']]);
-            $classFault->justification = $_POST['justification'] == '' ? null : $_POST['justification'];
-            $classFault->save();
-        }
-        if (!empty($schedules)) {
-            $this->logFrequency(Classroom::model()->findByPk($_POST['classroomId']), $schedules[0], 'U');
-        }
+        $this->authorizeClassroom($_POST['classroomId'] ?? null);
+        $this->service(SaveJustificationService::class)->handle(
+            SaveJustificationInput::fromClassesRequest($_POST, true),
+            $this->userContext(),
+        );
     }
 
     public function actionSaveJustification()
     {
-        $this->authorizeClassroom($_POST['classroomId']);
-        $classroom = Classroom::model()->findByPk($_POST['classroomId']);
-        $isMinor = $classroom->checkIsStageMinorEducation();
-        if ($isMinor === false) {
-            $schedule = Schedule::model()->find('classroom_fk = :classroom_fk and day = :day and month = :month and year = :year and schedule = :schedule', ['classroom_fk' => $_POST['classroomId'], 'day' => $_POST['day'], 'month' => $_POST['month'], 'year' => $_POST['year'], 'schedule' => $_POST['schedule']]);
-            $classFault = ClassFaults::model()->find(SCHEDULE_STUDENT_FILTER, ['schedule_fk' => $schedule->id, 'student_fk' => $_POST['studentId']]);
-            $classFault->justification = $_POST['justification'] == '' ? null : $_POST['justification'];
-            $classFault->save();
-        } else {
-            $schedules = Schedule::model()->findAll('classroom_fk = :classroom_fk and day = :day and month = :month and year = :year ', ['classroom_fk' => $_POST['classroomId'], 'day' => $_POST['day'], 'month' => $_POST['month'], 'year' => $_POST['year']]);
-            foreach ($schedules as $schedule) {
-                $classFault = ClassFaults::model()->find(SCHEDULE_STUDENT_FILTER, ['schedule_fk' => $schedule->id, 'student_fk' => $_POST['studentId']]);
-                $classFault->justification = $_POST['justification'] == '' ? null : $_POST['justification'];
-                $classFault->save();
-            }
-            $schedule = $schedules[0] ?? null;
-        }
-        $this->logFrequency($classroom, $schedule, 'U');
+        $this->authorizeClassroom($_POST['classroomId'] ?? null);
+        $this->service(SaveJustificationService::class)->handle(
+            SaveJustificationInput::fromClassesRequest($_POST, false),
+            $this->userContext(),
+        );
     }
 
     /**
