@@ -161,6 +161,7 @@ function initDatatable() {
                     $table.DataTable({
                         language: getLanguagePtbr(),
                         serverSide: true,
+                        searchDelay: 500,
                         responsive: true,
                         ajax: $.fn.dataTable.pipeline({
                             url: `?r=student/student/getstudentajax`,
