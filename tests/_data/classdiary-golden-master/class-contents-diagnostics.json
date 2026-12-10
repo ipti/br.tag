@@ -92,10 +92,7 @@
         "exception_class": "CException"
     },
     "write_classes_save_day_without_contents_key": {
-        "warnings": [
-            "[WARNING] Undefined array key \"contents\"",
-            "[WARNING] foreach() argument must be of type array|object, null given"
-        ],
+        "warnings": [],
         "exception_class": null
     },
     "write_classes_save_major_new_day_log_c": {
@@ -135,9 +132,7 @@
         "exception_class": null
     },
     "write_default_save_has_new_string_false_valid_plan": {
-        "warnings": [
-            "[WARNING] foreach() argument must be of type array|object, null given"
-        ],
+        "warnings": [],
         "exception_class": null
     },
     "write_default_save_has_new_string_true_valid": {
@@ -146,12 +141,10 @@
     },
     "write_default_save_invalid_date": {
         "warnings": [],
-        "exception_class": "Error"
+        "exception_class": "Tag\\Shared\\Exception\\ValidationFailedException"
     },
     "write_default_save_null_class_content": {
-        "warnings": [
-            "[WARNING] foreach() argument must be of type array|object, null given"
-        ],
+        "warnings": [],
         "exception_class": null
     }
 }

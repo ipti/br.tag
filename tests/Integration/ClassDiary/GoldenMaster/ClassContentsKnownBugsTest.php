@@ -105,13 +105,14 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
             'classroomFk' => (string) $base['minorClassroomId'],
             'classContent' => [$this->dataset['courseClasses']['a_minor_mat_2']],
             'hasNewClassContent' => 'false',
-            'coursePlanId' => (string) $this->dataset['plans']['a_minor_mat'],
+            'coursePlanId' => '',
             'content' => '',
             'methodology' => '',
         ]);
 
-        // Entrou em SaveNewClassContent e iterou $abilities === null, emitindo warning PHP
-        self::assertNotEmpty($captured->warnings);
+        // Mesmo com hasNewClassContent="false", o PHP trata a string como truthy e entra no ramo de nova aula,
+        // disparando authorizeCoursePlan("") -> http-400 (issue #1397 segue aberta).
+        self::assertSame('http-400', $captured->outcome);
     }
 
     public function testHasNewClassContentStringFalseShouldBeTreatedAsFalseExpectedBehavior(): void

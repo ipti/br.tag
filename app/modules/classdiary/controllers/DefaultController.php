@@ -7,6 +7,8 @@ use Tag\ClassDiary\Application\AuthorizeClassroomAccessInput;
 use Tag\ClassDiary\Application\AuthorizeClassroomAccessService;
 use Tag\ClassDiary\Application\GetStudentDiaryInput;
 use Tag\ClassDiary\Application\GetStudentDiaryService;
+use Tag\ClassDiary\Application\SaveClassContentsInput;
+use Tag\ClassDiary\Application\SaveClassContentsService;
 use Tag\ClassDiary\Application\SaveFrequencyInput;
 use Tag\ClassDiary\Application\SaveFrequencyService;
 use Tag\ClassDiary\Application\SaveJustificationInput;
@@ -263,64 +265,17 @@ class DefaultController extends Controller
 
     public function actionSaveClassContents()
     {
-        $stageFk = Yii::app()->request->getPost('stageFk');
-        $date = Yii::app()->request->getPost('date');
-        $disciplineFk = Yii::app()->request->getPost('disciplineFk');
         $classroomFk = Yii::app()->request->getPost('classroomFk');
         $this->authorizeClassroom($classroomFk);
-        $classContent = Yii::app()->request->getPost('classContent');
-        $hasNewClassContent = Yii::app()->request->getPost('hasNewClassContent');
-        $content = Yii::app()->request->getPost('content');
-        $methodology = Yii::app()->request->getPost('methodology');
-        $coursePlanId = Yii::app()->request->getPost('coursePlanId');
-        $abilities = Yii::app()->request->getPost('abilities');
 
-        if ($hasNewClassContent) {
-            $this->authorizeCoursePlan($coursePlanId);
-            $saveNewClassContent = new SaveNewClassContent();
-            $newClassContentId = $saveNewClassContent->exec($coursePlanId, $content, $methodology, $abilities);
-            if ($classContent != null) {
-                $classContent[] = $newClassContentId;
-            } else {
-                $classContent = [$newClassContentId];
-            }
-        }
-        $contentsBefore = $this->countTeacherClassContents($classroomFk, $date);
-        $saveClassContent = new SaveClassContents();
-        $saveClassContent->exec($stageFk, $date, $disciplineFk, $classroomFk, $classContent);
-
-        $classroom = Classroom::model()->findByPk($classroomFk);
-        if ($classroom !== null) {
-            Log::saveBatchAction(
-                'class',
-                $classroomFk,
-                $contentsBefore,
-                $this->countTeacherClassContents($classroomFk, $date),
-                $classroom->name . '|' . Log::disciplineLabel($classroom->checkIsStageMinorEducation() ? null : $disciplineFk) . '|' . $date
-            );
-        }
-    }
-
-    /**
-     * Aulas ministradas do professor logado na turma e no dia (d/m/Y): é o
-     * que o SaveClassContents apaga e grava de novo a cada salvamento.
-     */
-    private function countTeacherClassContents($classroomFk, $date)
-    {
-        $day = DateTime::createFromFormat('d/m/Y', $date);
-        if ($day === false) {
-            return 0;
+        // BUG PRESERVADO (#1397): string "false" e truthy no PHP.
+        if (Yii::app()->request->getPost('hasNewClassContent')) {
+            $this->authorizeCoursePlan(Yii::app()->request->getPost('coursePlanId'));
         }
 
-        return (int) ClassContents::model()->with('courseClassFk.coursePlanFk')->count(
-            't.classroom_fk = :classroom_fk and t.day = :day and t.month = :month and t.year = :year and coursePlanFk.users_fk = :user_fk',
-            [
-                'classroom_fk' => $classroomFk,
-                'day' => (int) $day->format('d'),
-                'month' => (int) $day->format('m'),
-                'year' => (int) $day->format('Y'),
-                'user_fk' => Yii::app()->user->loginInfos->id,
-            ]
+        $this->service(SaveClassContentsService::class)->handle(
+            SaveClassContentsInput::fromDayRequest($_POST),
+            $this->userContext(),
         );
     }
 
