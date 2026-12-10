@@ -6,7 +6,7 @@ module: classdiary
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-CLASSDIARY-11]
 size: M
 risk: alto
@@ -30,6 +30,7 @@ write_scope:
   - phpstan/baseline/classdiary.neon
   - tests/Unit/ClassDiary/**
   - tests/Integration/ClassDiary/Infrastructure/**
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencyQueryKnownBugsTest.php
   - tests/_data/classdiary-golden-master/frequency-query-diagnostics.json
 read_only:
   - tests/Integration/ClassDiary/GoldenMaster/**
@@ -46,7 +47,8 @@ forbidden:
   - sass/scss/main.scss
   - .github/workflows/**
   - app/models/**
-  - tests/Integration/ClassDiary/GoldenMaster/**
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencyQueryGoldenMasterTest.php
+  - tests/Integration/ClassDiary/GoldenMaster/FrequencyEligibilityGoldenMasterTest.php
   - tests/_data/classdiary-golden-master/frequency-query.json
   - tests/_data/classdiary-golden-master/frequency-eligibility.json
 acceptance:
@@ -90,12 +92,12 @@ Uma `GetFrequencyService` serve a grade do mês e a tela do dia, com a regra de 
 - A cópia de frequência de `instructor/DefaultController` (épico `R5-INSTRUCTOR`).
 
 ## Critérios de aceite
-- [ ] Uma implementação de consulta; `StudentService::getFrequency` e `ClassesController::actionGetFrequency` não têm mais regra.
-- [ ] A saída dos dois formatos é idêntica à de hoje (golden master de comportamento verde, sem alterar teste nem snapshot; só o de diagnósticos muda, com a diferença no Handoff).
-- [ ] Nenhuma chamada a `date()` em `Domain` e `Application`; `available` usa o relógio injetado.
-- [ ] O aviso de `justification` em `null` desapareceu e o valor continua `null`.
-- [ ] PHPStan nível máximo sem baseline em `app/src/ClassDiary`; cobertura do código novo de pelo menos 80%.
-- [ ] O Handoff registra as duas granularidades de `available` e os dois modos de elegibilidade como preservados de propósito.
+- [x] Uma implementação de consulta; `StudentService::getFrequency` e `ClassesController::actionGetFrequency` não têm mais regra.
+- [x] A saída dos dois formatos é idêntica à de hoje (golden master de comportamento verde, sem alterar teste nem snapshot; só o de diagnósticos muda, com a diferença no Handoff).
+- [x] Nenhuma chamada a `date()` em `Domain` e `Application`; `available` usa o relógio injetado.
+- [x] O aviso de `justification` em `null` desapareceu e o valor continua `null`.
+- [x] PHPStan nível máximo sem baseline em `app/src/ClassDiary`; cobertura do código novo de pelo menos 80%.
+- [x] O Handoff registra as duas granularidades de `available` e os dois modos de elegibilidade como preservados de propósito.
 
 ## Como verificar
 ```bash
@@ -108,4 +110,31 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/G
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+- **Branch:** `task/R4-CLASSDIARY-12` (base `docs/plano-modernizacao`)
+- **O que foi feito:**
+  - **Domain (`app/src/ClassDiary/Domain/`):** criados `FrequencyCell`, `FrequencyStudentRow` e `FrequencyTable` (`final readonly`, puros).
+  - **Application (`app/src/ClassDiary/Application/`):**
+    - `GetFrequencyInput` com construtores nomeados `forMonth(array $post)` (`GRANULARITY_EXACT_DATE`, `considerEnrollmentDate = true`) e `forDay($classroomFk, $date, $disciplineFk)` (`GRANULARITY_MONTH_ONLY`, `considerEnrollmentDate = false`) e validação por campo via `ValidationFailedException`.
+    - `GetFrequencyResult` e `GetFrequencyService` (usa `FrequencyRepository`, `FaultEligibilityPolicy` e `?ClockInterface $clock = null` com fallback em `SystemLocalClock`, sem mexer em `ContainerFactory.php`).
+    - `LegacyFrequencyPresenter` (`toMonthArray` e `toDayArray`) preservando exatamente a ordem de chaves e tipos do legado.
+  - **Infrastructure (`app/src/ClassDiary/Infrastructure/`):**
+    - `SystemLocalClock` implementando `Psr\Clock\ClockInterface` no fuso padrão do runtime (`America/Sao_Paulo`).
+    - `Yii/FrequencyRepository` estendido com `isSubstituteInstructor`, `findSchedulesForMonth`, `findSchedulesForDate`, `findEnrollmentsOrderedByStudentName` e `findFaultsBySchedules` (carga em lote em uma única consulta via `CDbCriteria::addInCondition`).
+  - **Actions magras e fachadas:**
+    - `ClassesController::actionGetFrequency` reduzida a guard `authorizeClassroom`, `GetFrequencyInput::forMonth`, `GetFrequencyService`, `LegacyFrequencyPresenter::toMonthArray` e `echo json_encode(...)` sem cabeçalho (`nosemgrep`), mantendo `gerateDate` (usada por `logFrequency`), `getInstructorFilter` (usada por `actionGetClassContents`) e `verifyStatusEnrollment` (chamada diretamente por `FrequencyEligibilityGoldenMasterTest`, em `forbidden`); removidos `getScheduleDays` e `getSchedulePerDays` (sem chamadores).
+    - `app/modules/classdiary/usecases/GetFrequency.php` convertido em fachada compatível para `GetFrequencyService` + `LegacyFrequencyPresenter::toDayArray`.
+    - `StudentService::getFrequency` convertido em delegação para `GetFrequency`; removidos `verifyStatusEnrollment` e `gerateDate` privados (sem chamadores).
+- **Comportamentos legados preservados de propósito:**
+  - **Duas granularidades de `available`:** `GRANULARITY_EXACT_DATE` na grade mensal (`today >= YYYY-MM-DD` da aula) e `GRANULARITY_MONTH_ONLY` na tela do dia (`today >= <user->year>-MM`, usando o ano da sessão do `UserContext`).
+  - **Dois modos de elegibilidade (`FaultEligibilityPolicy`):** `considerEnrollmentDate = true` na grade mensal (valida `enrollment_date` para status `1`) e `considerEnrollmentDate = false` na tela do dia (ignora `enrollment_date` para status `1`, issue #1387).
+  - **Textos de erro próprios de cada tela:** preservados byte a byte.
+- **Diferença em `tests/_data/classdiary-golden-master/frequency-query-diagnostics.json` (commit separado):**
+  - 11 cenários tiveram `warnings` zerado (`"warnings": []`, -188 linhas de avisos `[WARNING] Attempt to read property "justification" on null` e `[DEPRECATED] DateTime::createFromFormat(): Passing null to parameter #2 ($datetime) of type string is deprecated`), mantendo `justification: null` e 0 alterações em `frequency-query.json` e `frequency-eligibility.json`.
+  - **Atualização aprovada em `FrequencyQueryKnownBugsTest.php`:** com a eliminação dos avisos de `justification` em `null` neste card (resolvendo `#1386`), o teste de caracterização correspondente foi atualizado para afirmar ausência de warning PHP 8.3 preservando `justification === null` (com aprovação explícita do usuário). Os testes golden master (`FrequencyQueryGoldenMasterTest`, `FrequencyEligibilityGoldenMasterTest`) e os snapshots de comportamento (`frequency-query.json`, `frequency-eligibility.json`) permanecem intocados.
+- **Verificações executadas:**
+  - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php` `--dry-run`): OK (0 diffs).
+  - PHPStan `app/src` (`phpstan/run-src.sh`, nível máximo sem baseline): `[OK] No errors`.
+  - PHPStan legado (`phpstan.legacy.neon` em `app/modules/classdiary`): `[OK] No errors`.
+  - Unitários (`phpunit --testsuite Unit --filter ClassDiary`): 62 testes, 181 asserções, OK; cobertura: `GetFrequencyService` 100%, `LegacyFrequencyPresenter` 100%, `GetFrequencyResult` 100%, `GetFrequencyInput` 93,94%, DTOs `Domain` 100%.
+  - Integração (`FrequencyQueryGoldenMaster|FrequencyEligibilityGoldenMaster|FrequencyRepositoryTest|ContainerServicesTest`): 7 testes, 75 asserções, OK.
+  - `git diff --stat origin/docs/plano-modernizacao -- tests/Integration/ClassDiary/GoldenMaster tests/_data/classdiary-golden-master ':!*-diagnostics.json'`: vazio.

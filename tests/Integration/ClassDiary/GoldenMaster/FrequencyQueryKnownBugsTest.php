@@ -96,9 +96,9 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
         }
     }
 
-    // --- Bug (a): justification lido de null nas duas consultas ---
+    // --- Bug (a): justification em null nao emite mais warning PHP 8.3 (corrigido em R4-CLASSDIARY-12, #1386) ---
 
-    public function testNullJustificationPropertyReadEmitsWarningCurrentBehavior(): void
+    public function testNullJustificationDoesNotEmitPhpWarningAfterExtraction(): void
     {
         $base = $this->dataset['base'];
         $captured = $this->runner->run(ClassesController::class, 'actionGetFrequency', [
@@ -115,7 +115,12 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
                 break;
             }
         }
-        self::assertTrue($hasWebWarning);
+        self::assertFalse($hasWebWarning);
+
+        /** @var array<string, mixed> $webPayload */
+        $webPayload = json_decode($captured->output, true, 512, JSON_THROW_ON_ERROR);
+        self::assertTrue($webPayload['valid']);
+        self::assertNull($webPayload['students'][0]['schedules'][0]['justification']);
 
         $dateBr = sprintf('%02d/%02d/%04d', ClassDiaryDatasetBuilder::DAY_ONE, ClassDiaryDatasetBuilder::MONTH_ONE, ClassDiaryDatasetBuilder::SCHOOL_YEAR);
         $hasMobileWarning = false;
@@ -127,7 +132,7 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
             return ($severity & (E_WARNING | E_NOTICE | E_DEPRECATED)) !== 0;
         });
         try {
-            (new GetFrequency())->exec(
+            $mobilePayload = (new GetFrequency())->exec(
                 $base['minorClassroomId'],
                 ClassDiaryDatasetBuilder::STAGE_MINOR_1_ANO,
                 ClassDiaryDatasetBuilder::DISCIPLINE_MATEMATICA,
@@ -136,14 +141,9 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
         } finally {
             restore_error_handler();
         }
-        self::assertTrue($hasMobileWarning);
-    }
-
-    public function testNullJustificationShouldNotEmitPhpWarningExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1386 (https://github.com/ipti/br.tag/issues/1386): ClassesController::actionGetFrequency e StudentService::getFrequency acessam $classFault->justification quando $classFault e null, emitindo warning PHP 8.3.'
-        );
+        self::assertFalse($hasMobileWarning);
+        self::assertTrue($mobilePayload['valid']);
+        self::assertNull($mobilePayload['students'][0]['schedule'][1]['justification']);
     }
 
     // --- Bug (b): divergencia no status 1 (MATRICULADO) entre ClassesController e StudentService ---
