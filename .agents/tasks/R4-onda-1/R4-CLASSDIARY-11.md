@@ -30,6 +30,7 @@ write_scope:
   - tests/Integration/ClassDiary/Infrastructure/**
   - tests/Integration/ClassDiary/GoldenMaster/FrequencySaveKnownBugsTest.php
   - tests/_data/classdiary-golden-master/frequency-save-diagnostics.json
+  - tests/_data/classdiary-golden-master/frequency-query-diagnostics.json
 read_only:
   - tests/Integration/ClassDiary/GoldenMaster/**
   - tests/_data/classdiary-golden-master/frequency-save.json
