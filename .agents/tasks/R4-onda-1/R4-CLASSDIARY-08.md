@@ -128,11 +128,11 @@ composer run test:integration -- --filter JustificationKnownBugs
 | `JustificationKnownBugs` | PASS (`7 tests, 5 assertions, 4 incomplete`) |
 | `git diff --stat origin/docs/plano-modernizacao -- app themes` | PASS (vazio: nenhum arquivo de produção alterado) |
 
-### Issues sugeridas (4 bugs conhecidos — decisão de produto)
-1. **Justificar falta inexistente derruba a action com `Error` (500):** `ClassesController::actionSaveJustification`, `actionSaveJustifications` e `StudentService::saveJustification` atribuem `$classFault->justification = ...` sobre `null`. *Esperado:* erro controlado (`404`/`400`).
-2. **Limite silencioso entre 201 e 500 caracteres:** `views/default/studentClassDiary.php` aceita `maxlength=500`, mas `ClassFaults::rules()` limita `justification` a 200 caracteres e o `save()` falha em silêncio sem avisar o usuário. *Esperado:* alinhar limite entre UI e model ou retornar erro de validação.
-3. **`StudentService::saveStudentDiary` executa `var_dump($errors); exit();` em erro de `save()`:** vazamento de erro e interrupção abrupta do processo PHP. *Esperado:* lançar exceção de domínio/validação (`R4-CLASSDIARY-13`).
-4. **Etapa menor altera justificativa de aulas indisponíveis (`unavailable = 1`):** `actionSaveJustification` e `StudentService::saveJustification` buscam todos os `schedule` do dia sem filtrar `unavailable = 0`. *Esperado:* filtrar `unavailable = 0`.
+### Issues abertas (4 bugs conhecidos — decisão de produto)
+1. **#1392** (https://github.com/ipti/br.tag/issues/1392) — **Justificar falta inexistente derruba a action com `Error` (500):** `ClassesController::actionSaveJustification`, `actionSaveJustifications` e `StudentService::saveJustification` atribuem `$classFault->justification = ...` sobre `null`. *Esperado:* erro controlado (`404`/`400`).
+2. **#1393** (https://github.com/ipti/br.tag/issues/1393) — **Limite silencioso entre 201 e 500 caracteres:** `views/default/studentClassDiary.php` aceita `maxlength=500`, mas `ClassFaults::rules()` limita `justification` a 200 caracteres e o `save()` falha em silêncio sem avisar o usuário. *Esperado:* alinhar limite entre UI e model ou retornar erro de validação.
+3. **#1394** (https://github.com/ipti/br.tag/issues/1394) — **`StudentService::saveStudentDiary` executa `var_dump($errors); exit();` em erro de `save()`:** vazamento de erro e interrupção abrupta do processo PHP. *Esperado:* lançar exceção de domínio/validação (`R4-CLASSDIARY-13`).
+4. **#1395** (https://github.com/ipti/br.tag/issues/1395) — **Etapa menor altera justificativa de aulas indisponíveis (`unavailable = 1`):** `actionSaveJustification` e `StudentService::saveJustification` buscam todos os `schedule` do dia sem filtrar `unavailable = 0`. *Esperado:* filtrar `unavailable = 0`.
 
 ### Riscos e fora de escopo
 - Nenhum arquivo de produção foi alterado (`app/**`, `themes/**`, `composer.json` e base do `R4-CLASSDIARY-06` intocados).

@@ -101,7 +101,7 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
     public function testMissingFaultShouldReturnControlledErrorExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: justificar falta inexistente lanca Error (Attempt to assign property "justification" on null -> 500) em vez de retornar 404/400 controlado.'
+            'Bug #1392 (https://github.com/ipti/br.tag/issues/1392): justificar falta inexistente lanca Error (Attempt to assign property "justification" on null -> 500) em vez de retornar 404/400 controlado.'
         );
     }
 
@@ -134,7 +134,7 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
     public function testJustificationOver200CharsShouldMatchUiLimitOrReturnErrorExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: views/default/studentClassDiary.php permite maxlength=500, mas ClassFaults::rules() limita justification a 200 caracteres e save() falha silenciosamente sem avisar o usuario.'
+            'Bug #1393 (https://github.com/ipti/br.tag/issues/1393): views/default/studentClassDiary.php permite maxlength=500, mas ClassFaults::rules() limita justification a 200 caracteres e save() falha silenciosamente sem avisar o usuario.'
         );
     }
 
@@ -143,7 +143,7 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
     public function testSaveStudentDiaryCallsVarDumpAndExitOnSaveFailureExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: StudentService::saveStudentDiary executa var_dump($errors); exit(); quando ClassDiaries::save() falha (nao executavel no PHPUnit; documentado como lacuna no Handoff).'
+            'Bug #1394 (https://github.com/ipti/br.tag/issues/1394): StudentService::saveStudentDiary executa var_dump($errors); exit(); quando ClassDiaries::save() falha (nao executavel no PHPUnit; documentado como lacuna no Handoff).'
         );
     }
 
@@ -175,7 +175,7 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
     public function testMinorStageJustificationShouldIgnoreUnavailableSchedulesExpectedBehavior(): void
     {
         self::markTestIncomplete(
-            'Bug: na etapa menor, actionSaveJustification e StudentService::saveJustification atualizam justificativa de todas as aulas do dia sem filtrar unavailable = 0.'
+            'Bug #1395 (https://github.com/ipti/br.tag/issues/1395): na etapa menor, actionSaveJustification e StudentService::saveJustification atualizam justificativa de todas as aulas do dia sem filtrar unavailable = 0.'
         );
     }
 }
