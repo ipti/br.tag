@@ -37,3 +37,6 @@ app/import/*
 # Caches locais do php-cs-fixer
 .php-cs-fixer.cache
 .php-cs-fixer.*.cache
+
+# Stack E2E descartavel (R4-INFRA-01): senha gerada por scripts/e2e-stack.sh seed
+tests/e2e/.stack/

@@ -26,27 +26,38 @@ Pelo `e2e-testing.md`, peça e espere a resposta de:
 - o plano de testes (direto, correlato e pré-requisitos);
 - a aprovação para rodar.
 
-A senha dos usuários `teste_*` **não vem da pessoa nem de um container**: gere uma descartável, guarde no scratchpad da sessão e informe o caminho. Nunca leia segredo de dentro de um container (por exemplo, `MYSQL_ROOT_PASSWORD`); use o `root`/`root` documentado da stack descartável.
+A senha dos usuários `teste_*` **não vem da pessoa nem de um container**: o `scripts/e2e-stack.sh seed` gera uma descartável em `tests/e2e/.stack/password` (ignorada pelo git, nunca impressa); informe só o caminho. Nunca leia segredo de dentro de um container (por exemplo, `MYSQL_ROOT_PASSWORD`); use o `root`/`root` documentado da stack descartável.
 
-## Receita da stack descartável
-Arquivo de compose **fora do repositório** (scratchpad), com projeto `tag-e2e`:
+## A stack descartável: use o script
+A receita está versionada. **Não monte a stack à mão**: use `scripts/e2e-stack.sh` (compose em `docker-compose.e2e.yml`, projeto `tag-e2e`). Aponte `TAG_E2E_CODE_DIR` para o checkout ou worktree do card.
+
+```bash
+scripts/e2e-stack.sh up                    # sobe, composer install, build do front, espera MySQL e app
+scripts/e2e-stack.sh seed [--recreate]     # senha descartável em tests/e2e/.stack/password (gitignored)
+scripts/e2e-stack.sh test [args]           # Playwright na imagem oficial; --project=smoke, -g ..., etc.
+scripts/e2e-stack.sh status
+scripts/e2e-stack.sh down                  # containers, volumes e rede tag-e2e*
+```
+
+O script traz a trava da regra zero: só toca em nomes `tag-e2e*` e sai com erro se `DB_CONTAINER`/`APP_CONTAINER` vierem de fora com outro valor. Se ele recusar algo, **não contorne**: o pedido está errado.
+
+O que o script monta, e por quê (para diagnosticar quando algo falhar):
 
 | Peça | Como |
 |---|---|
-| MySQL | imagem `mysql:8.0`, `container_name: tag-e2e-mysql`, `--sql_mode=""`, dados em `tmpfs`, **sem portas publicadas** |
-| App | imagem `brtag-tag` (a mesma do `docker-compose.yml`), `container_name: tag-e2e-app`, `HOST_DB_TAG=tag-e2e-mysql`, `ACCESS_POLICY_MODE=log`, `CSRF_MODE=log`, **sem portas publicadas** |
-| Código | bind do checkout ou worktree do card em `/app`. Volumes anônimos para `/app/vendor`, `/app/app/vendor`, `/app/assets`, `/app/db`. **Não** monte `/app/.git` se o código vier de um worktree (lá o `.git` é um arquivo) |
-| Rede | rede própria, com o **alias `demo`** no container da app |
+| MySQL | `tag-e2e-mysql`: `mysql:8.0`, `--sql_mode=""`, dados em `tmpfs`, **sem portas publicadas** |
+| App | `tag-e2e-app`: imagem `brtag-tag` (a mesma do `docker-compose.yml`), `HOST_DB_TAG=tag-e2e-mysql`, `ACCESS_POLICY_MODE=log`, `CSRF_MODE=log`, **sem portas publicadas** |
+| Código | bind do checkout ou worktree em `/app`, com volumes anônimos para `/app/vendor`, `/app/app/vendor`, `/app/assets`, `/app/db`. **Sem** `/app/.git` (em worktree o `.git` é um arquivo) |
+| Rede | `tag-e2e-net`, com o **alias `demo`** na app |
 
 Por que o alias `demo`: o `instance.php` usa o primeiro rótulo de `HTTP_HOST` como nome do tenant. `http://demo/` vira `demo.tag.ong.br`. Um host como `localhost:8081` ou `tag-e2e-app` cairia num banco que não existe.
 
-## Passos de bootstrap (cada um já deu problema)
-1. **`vendor` velho.** O volume anônimo nasce da imagem, que pode não ter o autoload `Tag\\`. Sintoma: `Alias "Tag.Shared.Infrastructure.Yii" é inválido`. Correção, dentro do container, como root: `docker exec -u root -e COMPOSER_ALLOW_SUPERUSER=1 tag-e2e-app sh -c "cd /app && composer install --no-interaction --no-progress"`.
-2. **`build/` velho ou ausente.** O worktree não traz o `build/` (ignorado pelo git), e uma cópia de outro checkout pode estar desatualizada. Sintoma: `ViteManifestException: A entrada "pages/..." não existe no manifest`, que vira HTTP 500 em várias páginas. Correção: reconstruir com `node:26-alpine` (`npm ci && npm run build`), com `node_modules` em volume nomeado para não sujar o worktree.
-3. **Seed em banco novo:** `DB_CONTAINER=tag-e2e-mysql APP_CONTAINER=tag-e2e-app TAG_TEST_PASSWORD=<descartável> scripts/e2e-seed.sh`. Depois confira por SQL o que o card promete.
+## Armadilhas que o script já cobre (cada uma já deu problema)
+1. **`vendor` velho.** O volume anônimo nasce da imagem, que pode não ter o autoload `Tag\\`. Sintoma: `Alias "Tag.Shared.Infrastructure.Yii" é inválido`. O `up` roda `composer install` como root dentro do container.
+2. **`build/` velho ou ausente.** O worktree não traz o `build/` (ignorado pelo git), e uma cópia de outro checkout pode estar desatualizada. Sintoma: `ViteManifestException: A entrada "pages/..." não existe no manifest`, que vira HTTP 500 em várias páginas (parece regressão da mudança, mas é ambiente). O `up` reconstrói com `node:26-alpine`, com `node_modules` no volume `tag-e2e-node-modules`.
+3. **Seed:** o `scripts/e2e-seed.sh` sozinho aponta para o banco de desenvolvimento. O `seed` do script o chama sempre com `DB_CONTAINER=tag-e2e-mysql` e `APP_CONTAINER=tag-e2e-app`. Depois confira por SQL o que o card promete.
 4. **Efeito colateral do seed:** o `yiic seedtestusers` cria dados próprios (por exemplo, um professor "Teste Professor" para o `teste_instructor`). Qualquer vínculo que o card faça precisa considerar isso.
-5. **Playwright na imagem oficial**, na rede da stack: `docker run --rm --ipc=host --network tag-e2e_e2e -e TAG_BASE_URL=http://demo ... mcr.microsoft.com/playwright:v<versão do package.json>-noble sh -c "npm ci && npx playwright test"`. Não use `--network host` (não funciona no Docker Desktop do Windows).
-6. No Git Bash do Windows, exporte `MSYS_NO_PATHCONV=1` e use `$(pwd -W)` nos volumes.
+5. **Windows:** o `--network host` não funciona no Docker Desktop. O `test` roda na rede da stack com `TAG_BASE_URL=http://demo`. O script exporta `MSYS_NO_PATHCONV=1` e usa `pwd -W` nos volumes.
 
 ## Como rodar e classificar o resultado
 1. **Linha de base primeiro**, quando o card muda dados ou código que a suíte exercita: semeie com o que está na base (`git archive origin/<base> scripts/e2e-seed.sh tests/e2e/seed` numa pasta temporária) e rode os testes suspeitos. Se passam na base e falham com a mudança, a causa é a mudança.
@@ -62,7 +73,7 @@ Por que o alias `demo`: o `instance.php` usa o primeiro rótulo de `HTTP_HOST` c
 - Faltam URL, plano aprovado ou o plano mudou.
 
 ## Encerramento
-- Pergunte antes de derrubar a stack, se a pessoa pode querer reaproveitá-la. Se ela já disse para derrubar: `docker compose -f <arquivo> -p tag-e2e down -v`, apague o volume nomeado do Node e confirme com `docker ps` que só sobraram os containers de desenvolvimento.
+- Pergunte antes de derrubar a stack, se a pessoa pode querer reaproveitá-la. Se ela já disse para derrubar: `scripts/e2e-stack.sh down` (remove containers, volumes e rede `tag-e2e*`) e confirme com `docker ps` que só sobraram os containers de desenvolvimento.
 - Não deixe `test-results/` nem `build/` dentro do worktree que vai ser commitado (são ignorados, mas conte isso no relatório).
 
 ## Relatório
