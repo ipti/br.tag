@@ -1,0 +1,1083 @@
+{
+    "classes_save_frequencies_major_all_day_fault_1": {
+        "entry": "ClassesController::actionSaveFrequencies",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "studentId": "",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|todos os alunos"
+            }
+        ]
+    },
+    "classes_save_frequencies_minor_all_empty_student_fault_1": {
+        "entry": "ClassesController::actionSaveFrequencies",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "studentId": "",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|todos os alunos"
+            }
+        ]
+    },
+    "classes_save_frequencies_minor_all_fault_0": {
+        "entry": "ClassesController::actionSaveFrequencies",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "fault": "0",
+            "month": "3",
+            "studentId": "",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "D",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|todos os alunos"
+            }
+        ]
+    },
+    "classes_save_frequencies_minor_all_missing_student_fault_1": {
+        "entry": "ClassesController::actionSaveFrequencies",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|todos os alunos"
+            }
+        ]
+    },
+    "classes_save_frequencies_minor_individual_fault_0": {
+        "entry": "ClassesController::actionSaveFrequencies",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "fault": "0",
+            "month": "3",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "D",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_frequencies_minor_individual_fault_1": {
+        "entry": "ClassesController::actionSaveFrequencies",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_frequencies_nonexistent_classroom_404": {
+        "entry": "ClassesController::actionSaveFrequencies",
+        "post": {
+            "classroomId": "<nonexistentClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "http-404",
+        "class_faults": [],
+        "logs": []
+    },
+    "classes_save_frequencies_other_school_403": {
+        "entry": "ClassesController::actionSaveFrequencies",
+        "post": {
+            "classroomId": "<otherSchoolClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "http-403",
+        "class_faults": [],
+        "logs": []
+    },
+    "classes_save_frequency_duplicate_fault_twice": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            },
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_frequency_major_all_schedule_2_fault_1": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "schedule": "2",
+            "studentId": "",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Ciências|10/03/2020|todos os alunos"
+            }
+        ]
+    },
+    "classes_save_frequency_major_individual_schedule_2_fault_1": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "schedule": "2",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Ciências|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_frequency_major_missing_schedule": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<majorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "schedule": "99",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [],
+        "logs": []
+    },
+    "classes_save_frequency_minor_all_empty_student_fault_1": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|todos os alunos"
+            }
+        ]
+    },
+    "classes_save_frequency_minor_all_fault_0": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "fault": "0",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "D",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|todos os alunos"
+            }
+        ]
+    },
+    "classes_save_frequency_minor_all_missing_student_fault_1": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "schedule": "1",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 06 SAIU RETORNOU",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 07 OUTRO STATUS",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|todos os alunos"
+            }
+        ]
+    },
+    "classes_save_frequency_minor_individual_fault_0": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "fault": "0",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "D",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_frequency_minor_individual_fault_1": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<minorClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "classes_save_frequency_nonexistent_classroom_404": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<nonexistentClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "http-404",
+        "class_faults": [],
+        "logs": []
+    },
+    "classes_save_frequency_other_school_403": {
+        "entry": "ClassesController::actionSaveFrequency",
+        "post": {
+            "classroomId": "<otherSchoolClassroom>",
+            "day": "10",
+            "fault": "1",
+            "month": "3",
+            "schedule": "1",
+            "studentId": "<student:matriculado_antes>",
+            "year": "2020"
+        },
+        "output": "",
+        "outcome": "http-403",
+        "class_faults": [],
+        "logs": []
+    },
+    "default_save_fresquency_duplicate_fault_twice": {
+        "entry": "DefaultController::actionSaveFresquency",
+        "post": {
+            "classroom_id": "<majorClassroom>",
+            "date": "10/03/2020",
+            "fault": "1",
+            "schedule": "1",
+            "stageFk": "19",
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            },
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "default_save_fresquency_major_individual_schedule_2_fault_1": {
+        "entry": "DefaultController::actionSaveFresquency",
+        "post": {
+            "classroom_id": "<majorClassroom>",
+            "date": "10/03/2020",
+            "fault": "1",
+            "schedule": "2",
+            "stageFk": "19",
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<majorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 6 ANO MAIOR GM|Ciências|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "default_save_fresquency_major_missing_schedule": {
+        "entry": "DefaultController::actionSaveFresquency",
+        "post": {
+            "classroom_id": "<majorClassroom>",
+            "date": "10/03/2020",
+            "fault": "1",
+            "schedule": "99",
+            "stageFk": "19",
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 6 ANO MAIOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "default_save_fresquency_minor_empty_student_fault_1": {
+        "entry": "DefaultController::actionSaveFresquency",
+        "post": {
+            "classroom_id": "<minorClassroom>",
+            "date": "10/03/2020",
+            "fault": "1",
+            "schedule": "1",
+            "stageFk": "14",
+            "studentId": ""
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|"
+            }
+        ]
+    },
+    "default_save_fresquency_minor_individual_fault_0": {
+        "entry": "DefaultController::actionSaveFresquency",
+        "post": {
+            "classroom_id": "<minorClassroom>",
+            "date": "10/03/2020",
+            "fault": "0",
+            "schedule": "1",
+            "stageFk": "14",
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "D",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "default_save_fresquency_minor_individual_fault_1": {
+        "entry": "DefaultController::actionSaveFresquency",
+        "post": {
+            "classroom_id": "<minorClassroom>",
+            "date": "10/03/2020",
+            "fault": "1",
+            "schedule": "1",
+            "stageFk": "14",
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 1,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            },
+            {
+                "classroom": "<minorClassroom>",
+                "day": 10,
+                "month": 3,
+                "year": 2020,
+                "schedule": 2,
+                "student_name": "ALUNO 01 MATRICULADO ANTES",
+                "justification": null
+            }
+        ],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
+            }
+        ]
+    },
+    "default_save_fresquency_minor_missing_student_fault_1": {
+        "entry": "DefaultController::actionSaveFresquency",
+        "post": {
+            "classroom_id": "<minorClassroom>",
+            "date": "10/03/2020",
+            "fault": "1",
+            "schedule": "1",
+            "stageFk": "14"
+        },
+        "output": "",
+        "outcome": "ok",
+        "class_faults": [],
+        "logs": [
+            {
+                "reference": "frequency",
+                "crud": "C",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|"
+            }
+        ]
+    },
+    "default_save_fresquency_nonexistent_classroom_404": {
+        "entry": "DefaultController::actionSaveFresquency",
+        "post": {
+            "classroom_id": "<nonexistentClassroom>",
+            "date": "10/03/2020",
+            "fault": "1",
+            "schedule": "1",
+            "stageFk": "14",
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "http-404",
+        "class_faults": [],
+        "logs": []
+    },
+    "default_save_fresquency_other_school_403": {
+        "entry": "DefaultController::actionSaveFresquency",
+        "post": {
+            "classroom_id": "<otherSchoolClassroom>",
+            "date": "10/03/2020",
+            "fault": "1",
+            "schedule": "1",
+            "stageFk": "14",
+            "studentId": "<student:matriculado_antes>"
+        },
+        "output": "",
+        "outcome": "http-403",
+        "class_faults": [],
+        "logs": []
+    }
+}

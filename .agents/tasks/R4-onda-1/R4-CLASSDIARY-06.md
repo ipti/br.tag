@@ -6,7 +6,7 @@ module: classdiary
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-CLASSDIARY-01, R4-CLASSDIARY-04]
 size: M
 risk: alto
@@ -105,4 +105,42 @@ git diff --stat origin/docs/plano-modernizacao -- app themes       # esperado: v
 Pré-requisito: contêiner `tag-app` e o banco de teste (`tests/_data/schema.sql`).
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- **Base reutilizável do diário (`tests/Support/ClassDiary/`, pronta para R4-CLASSDIARY-07..09):**
+  - `CapturedAction.php`: DTO `final readonly` separando comportamento (`output`, `outcome`: `ok` | `http-<status>` | `erro-interno`) de diagnósticos (`warnings`, `exceptionClass`).
+  - `ClassDiaryWebHarness.php`: monta `CWebApplication` mínima compartilhando a `CDbConnection` (transação aberta) do `IntegrationTestCase`, `ContainerComponent`, `authManager` configurável por papel (`checkAccess` + `getAuthItems` para `TagUtils` e `UserContextFactory`), `user` com `school`, `year` e `LoginInfo`, e `end()` no-op.
+  - `LegacyClassDiaryRunner.php`: executa actions legadas com isolamento de `$_POST`/`$_GET`, `ob_start()` e `set_error_handler` (normalizando avisos sem caminho absoluto nem número de linha).
+  - `ClassDiaryDatasetBuilder.php`: dataset sintético com semente fixa (`SEED = 20260406`) e datas no passado (2020, dois dias em março/abril, aulas 1 e 2, sem dependência de relógio): duas escolas, calendário 2020, professor com vínculo, turma etapa menor (14), etapa maior (19) e 7 alunos cobrindo todos os status de matrícula (`1` antes/depois, `2` antes/depois, `11`, `13`, `6`).
+- **Golden master (`tests/Integration/ClassDiary/GoldenMaster/FrequencySaveGoldenMasterTest.php`):**
+  - 28 cenários isolados por `SAVEPOINT`, cobrindo `ClassesController::actionSaveFrequency`, `ClassesController::actionSaveFrequencies` e `DefaultController::actionSaveFresquency` (incluindo `studentId` vazio e ausente nas três entradas).
+  - Snapshots gravados em `tests/_data/classdiary-golden-master/frequency-save.json` (comportamento: `entry`, `post` com tokens simbólicos, `output`, `outcome`, `class_faults` por chave natural com token `classroom` e `logs`) e `tests/_data/classdiary-golden-master/frequency-save-diagnostics.json` (`warnings` e `exception_class`), comparados em métodos de teste separados.
+- **Bugs conhecidos (`tests/Integration/ClassDiary/GoldenMaster/FrequencySaveKnownBugsTest.php`):**
+  - 5 testes de caracterização (verdes) + 5 testes de comportamento esperado marcados com `markTestIncomplete`.
+
+### Como rodar
+```bash
+composer run test:integration -- --filter FrequencySaveGoldenMaster
+composer run test:integration -- --filter FrequencySaveKnownBugs
+```
+*(Regravação de snapshot exige `GM_UPDATE=1` e aprovação humana explícita no card.)*
+
+### Gates
+| Comando / Verificação | Resultado |
+|---|---|
+| `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run --diff` (6 arquivos PHP novos) | PASS (`0` diffs) |
+| `composer run test:integration -- --filter FrequencySaveGoldenMaster` (execução 1, sem `GM_UPDATE`) | PASS (`2 tests, 6 assertions`) |
+| `composer run test:integration -- --filter FrequencySaveGoldenMaster` (execução 2, sem `GM_UPDATE`) | PASS (`2 tests, 6 assertions`, snapshots inalterados) |
+| `composer run test:integration -- --filter FrequencySaveKnownBugs` | PASS (`10 tests, 6 assertions, 5 incomplete`) |
+| `git diff --stat origin/docs/plano-modernizacao -- app themes` | PASS (vazio: nenhum arquivo de produção alterado) |
+
+### Issues abertas (5 bugs conhecidos — decisão de produto)
+1. **#1375** (https://github.com/ipti/br.tag/issues/1375) — **Falta duplicada ao lançar duas vezes (`fault=1`):** `ClassesController::saveFrequency` e `StudentService::saveFrequency` inserem novo `ClassFaults` sem checar duplicidade e `class_faults` não tem chave única em `(schedule_fk, student_fk)`. *Esperado:* lançamento idempotente (1 linha por aluno/aula).
+2. **#1376** (https://github.com/ipti/br.tag/issues/1376) — **Elegibilidade de matrícula ignorada no lançamento individual:** `ClassesController::saveFrequency` só chama `verifyStatusEnrollment` no lançamento em lote (`studentId` vazio); no individual, permite lançar falta para aluno falecido (`status=11`), transferido antes da aula ou matriculado depois. *Esperado:* aplicar a mesma regra de elegibilidade nos dois fluxos.
+3. **#1377** (https://github.com/ipti/br.tag/issues/1377) — **`DefaultController::actionSaveFresquency` não filtra o ano:** `StudentService::getSechedulesToSaveFrequency` consulta `schedule` apenas por `classroom_fk`, `day` e `month`, atingindo aulas de outros anos na mesma turma. *Esperado:* filtrar também `year`.
+4. **#1378** (https://github.com/ipti/br.tag/issues/1378) — **`ClassesController::actionSaveFrequencies` marca todas as disciplinas do dia na etapa maior:** sem filtro de disciplina e sem chamador no repositório (candidata à remoção no `R4-CLASSDIARY-26`). *Esperado:* filtrar disciplina ou remover a action morta.
+5. **#1379** (https://github.com/ipti/br.tag/issues/1379) — **Aula inexistente na etapa maior emite avisos PHP (`$schedule->id` em `null`) em vez de erro controlado:** `ClassesController::actionSaveFrequency` e `DefaultController::actionSaveFresquency` geram `Attempt to read property "id" on null` em vez de retornar `404`/`400`. *Esperado:* erro controlado sem warnings PHP.
+
+### Riscos e fora de escopo
+- Nenhum arquivo de produção foi alterado (`app/**`, `themes/**`, `composer.json` intocados).
+- `human_review: obrigatoria` (revisão dos snapshots iniciais de comportamento e diagnósticos antes do merge).
