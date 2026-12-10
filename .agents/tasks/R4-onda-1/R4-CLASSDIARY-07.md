@@ -6,7 +6,7 @@ module: classdiary
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-revisao
 depends_on: [R4-CLASSDIARY-06]
 size: M
 risk: alto
@@ -93,4 +93,45 @@ git diff --stat origin/docs/plano-modernizacao -- app themes             # esper
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Feito
+- **Dataset complementar (`tests/Support/ClassDiary/FrequencyQueryDataset.php`):**
+  - Reutiliza `ClassDiaryDatasetBuilder`, `ClassDiaryWebHarness`, `LegacyClassDiaryRunner` e `CapturedAction` do `R4-CLASSDIARY-06` sem editá-los.
+  - Acrescenta turma sem matrículas (`emptyClassroomId`), aulas no futuro (`2099`, `available=false`), aula de professor substituto (`substitute_instructor`), faltas com e sem justificativa, e a matriz completa de 20 cenários de elegibilidade por status.
+- **Golden master da consulta (`tests/Integration/ClassDiary/GoldenMaster/FrequencyQueryGoldenMasterTest.php`):**
+  - 17 cenários cobrindo `ClassesController::actionGetFrequency` (10 cenários: etapa menor/maior, com/sem disciplina, 2020/2099, turma vazia, mês sem aula, professor titular `role=1` e substituto `role=9`, outra escola `403`), `StudentService::getFrequency` via `GetFrequency::exec` (5 cenários: menor/maior, ano da sessão `2020`/`2099`, turma vazia, dia sem aula) e `DefaultController::actionRenderFrequencyElementMobile` (2 cenários: HTML normalizado para etapa menor e maior).
+  - Snapshots separados em `tests/_data/classdiary-golden-master/frequency-query.json` (comportamento com IDs normalizados em tokens simbólicos) e `tests/_data/classdiary-golden-master/frequency-query-diagnostics.json` (avisos PHP e exceções).
+- **Golden master da matriz de elegibilidade (`tests/Integration/ClassDiary/GoldenMaster/FrequencyEligibilityGoldenMasterTest.php`):**
+  - 20 linhas em `tests/_data/classdiary-golden-master/frequency-eligibility.json` comparando `ClassesController::verifyStatusEnrollment` × `StudentService::getFrequency` (`valid`), evidenciando `diverges: true` nos casos `status_01_enrollment_after` e `status_01_enrollment_equal`.
+- **Bugs conhecidos (`tests/Integration/ClassDiary/GoldenMaster/FrequencyQueryKnownBugsTest.php`):**
+  - 5 pares de testes (caracterização verde + comportamento esperado com `markTestIncomplete`).
+- **Isolamento de processo:** `#[RunTestsInSeparateProcesses]` + `#[PreserveGlobalState(false)]` para evitar colisão da classe global `DefaultController` entre `classdiary` e `grades`.
+
+### Como rodar
+```bash
+composer run test:integration -- --filter FrequencyQueryGoldenMaster
+composer run test:integration -- --filter FrequencyEligibilityGoldenMaster
+composer run test:integration -- --filter FrequencyQueryKnownBugs
+```
+*(Regravação de snapshots exige `GM_UPDATE=1` e aprovação humana explícita no card.)*
+
+### Gates
+| Comando / Verificação | Resultado |
+|---|---|
+| `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run --diff` (4 arquivos PHP novos) | PASS (`0` diffs) |
+| `phpstan/run-src.sh` | PASS (`[OK] No errors`) |
+| `FrequencyQueryGoldenMaster` + `FrequencyEligibilityGoldenMaster` (execução 1, sem `GM_UPDATE`) | PASS (`3 tests, 30 assertions`) |
+| `FrequencyQueryGoldenMaster` + `FrequencyEligibilityGoldenMaster` (execução 2, sem `GM_UPDATE`) | PASS (`3 tests, 30 assertions`, snapshots inalterados) |
+| `FrequencyQueryKnownBugs` | PASS (`10 tests, 15 assertions, 5 incomplete`) |
+| `git diff --stat origin/docs/plano-modernizacao -- app themes` | PASS (vazio: nenhum arquivo de produção alterado) |
+
+### Issues abertas (5 bugs conhecidos — decisão de produto)
+1. **#1386** (https://github.com/ipti/br.tag/issues/1386) — **Leitura de `$classFault->justification` em `null`:** `ClassesController::actionGetFrequency` e `StudentService::getFrequency` emitem `[WARNING] Attempt to read property "justification" on null` quando o aluno não tem falta. *Esperado:* acesso seguro (`$classFault?->justification`).
+2. **#1387** (https://github.com/ipti/br.tag/issues/1387) — **Divergência no status `1` (MATRICULADO):** `ClassesController::verifyStatusEnrollment` rejeita aula com data `<= enrollment_date`, enquanto `StudentService::verifyStatusEnrollment` omite o `case '1'` e sempre devolve `true`. *Esperado:* decisão de produto unificando web e mobile.
+3. **#1388** (https://github.com/ipti/br.tag/issues/1388) — **`available` por mês da sessão (`StudentService`) × por data da aula (`ClassesController`):** `StudentService::getFrequency` compara `date('Y-m-d') >= "<user->year>-<month>"`, ignorando o ano e o dia reais do `schedule`. *Esperado:* usar a data completa do `schedule`.
+4. **#1389** (https://github.com/ipti/br.tag/issues/1389) — **Regra do status `13` (saiu e retornou):** exige `$scheduleDate < school_readmission_date && $scheduleDate > class_transfer_date`, liberando apenas uma janela estreita (e aceitando `class_transfer_date` nulo por coerção `DateTime > false` no PHP). *Esperado:* confirmar regra com produto (pergunta 5 do épico).
+5. **#1390** (https://github.com/ipti/br.tag/issues/1390) — **Mensagem de erro divergente para turma sem matrículas:** `ClassesController` devolve `"Quadro de Frequência."` e `StudentService` devolve `"quadro de frequência."`. *Esperado:* mensagem unificada.
+
+### Riscos e fora de escopo
+- Nenhum arquivo de produção foi alterado (`app/**`, `themes/**`, `composer.json` e base do `R4-CLASSDIARY-06` intocados).
+- `human_review: obrigatoria` (revisão dos 3 snapshots iniciais antes do merge).
