@@ -2,7 +2,7 @@
 name: tag-plan-guardian
 description: "Guardião do Plano de Modernização do TAG. Use proativamente antes de todo merge e sempre que houver dúvida se uma mudança segue o plano. Revisa card, branch ou PR: escopo do card, anel app/src, segurança, golden master, testes, frontend, catracas e documentação. Só lê e roda verificações; nunca edita."
 tools: Read, Grep, Glob, Bash
-model: inherit
+model: opus
 color: purple
 ---
 

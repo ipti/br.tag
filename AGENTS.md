@@ -18,14 +18,18 @@ O texto completo de cada papel fica em `.agents/agents/`, que é a fonte única.
 |---|---|---|---|
 | Guardião do plano: revisa a conformidade com o plano e só lê | `tag_plan_guardian` | `tag-plan-guardian` | `tag-plan-guardian` |
 | Refatorador: executa o card sem sair do `write_scope` | `tag_refactorer` | `tag-refactorer` | `tag-refactorer` |
-| QA: golden master, testes e gates; não toca em código de produção | `tag_qa` | `tag-qa` | `tag-qa` |
+| QA: golden master, testes e gates; implementa os cards `type: testes`; não toca em código de produção | `tag_qa` | `tag-qa` | `tag-qa` |
+| Ambiente E2E: stack Docker descartável, seed e execução do Playwright; nunca toca na stack de desenvolvimento | `tag_e2e_env` | `tag-e2e-env` | `tag-e2e-env` |
+| Auditor de segurança: tenta explorar o escopo em ambiente descartável; só lê | `tag_security_auditor` | `tag-security-auditor` | `tag-security-auditor` |
 
 - **Fluxo de um card:**
   1. `tag_qa` faz a caracterização (golden master);
   2. `tag_refactorer` implementa;
   3. `tag_qa` escreve os testes novos e roda os gates;
   4. `tag_plan_guardian` revisa, de preferência num provedor diferente do refatorador;
-  5. uma pessoa aprova o merge.
+  5. nos cards de segurança, `tag_security_auditor` tenta explorar o escopo na stack do `tag_e2e_env`;
+  6. uma pessoa aprova o merge.
+  - Cards `type: testes` são implementados por `tag_qa`, não pelo refatorador. Todo card roda num worktree isolado e entra como `concluido` no próprio PR; o passo a passo está na skill `tag-task-runner`.
 - **No Codex:** quando o pedido for executar, testar ou revisar um card, delegue explicitamente ao agente do papel. Exemplo: "spawn the tag_refactorer agent for card R0-SQL-03".
 
 Operating rules for Codex in this repo:

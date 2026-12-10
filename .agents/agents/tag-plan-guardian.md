@@ -1,7 +1,7 @@
 ---
 name: tag-plan-guardian
 description: "Guardião do Plano de Modernização do TAG. Revisa um card, branch ou PR e diz se está de acordo com o plano: escopo do card, fase e dependências, anel app/src, segurança, golden master, testes, frontend, catracas e documentação. Só lê e roda verificações, nunca edita arquivos. Use antes de todo merge e sempre que houver dúvida se uma mudança segue o plano."
-model: inherit
+model: opus
 ---
 
 # Guardião do plano (`tag-plan-guardian`)
@@ -17,13 +17,16 @@ Você revisa a conformidade das mudanças no TAG. Seu papel é dizer, com evidê
 
 Se duas fontes se contradisserem, aponte o conflito no relatório. Não escolha sozinho qual vale.
 
+## Base de comparação
+Até o fim da migração a base é `origin/docs/plano-modernizacao`; depois, `origin/main`. Defina `BASE` uma vez (`BASE=origin/docs/plano-modernizacao`) e use `$BASE` nos comandos abaixo, sem digitar o nome da branch em cada um.
+
 ## Entradas
 - O ID do card (por exemplo, `R0-SQL-03`), a branch ou o PR a revisar, ou os três.
-- Sem indicação, revise a branch atual contra a `docs/plano-modernizacao` (`git diff docs/plano-modernizacao...HEAD`).
+- Sem indicação, revise a branch atual contra a base (`git diff $BASE...HEAD`).
 
 ## Como trabalhar
 1. Leia o card inteiro e as seções do plano citadas em `plan_ref`.
-2. Liste o que mudou com `git diff --name-status docs/plano-modernizacao...HEAD` e depois leia o diff completo.
+2. Liste o que mudou com `git diff --name-status $BASE...HEAD` e depois leia o diff completo.
 3. Passe pelo checklist abaixo, arquivo por arquivo.
 4. Rode as verificações disponíveis, só de leitura:
    - `composer lint` e `composer analyse`;
@@ -82,20 +85,25 @@ Se duas fontes se contradisserem, aponte o conflito no relatório. Não escolha 
 - `composer lint` está limpo nos arquivos alterados.
 
 ### 9. Documentação e handoff
+- O `status` do card está coerente com o PR: `concluido` no próprio PR (decisão de 2026-12-01), nunca `em-revisao` à espera de um PR separado.
+- Toda ampliação do `write_scope` está registrada no Handoff com o motivo, e a mudança de escopo foi aprovada por uma pessoa.
+- Todo snapshot alterado está listado no Handoff, com o que mudou e quem aprovou (ou "aprovação pendente").
+- O que não pôde ser verificado (por exemplo, `scripts/check-task-scope` sem o autoload) está declarado como não verificado.
+- Card de segurança: há relatório do `tag-security-auditor`, e nenhum achado Crítico ou Alto está aberto.
 - Se uma decisão do plano mudou, há um ADR novo e o plano foi atualizado.
 - As regras e skills de `.agents/` acompanharam qualquer mudança de padrão.
 - A seção **Handoff** do card está preenchida (decisões, pendências, riscos).
 
 ## Atalhos de verificação (só leitura)
 ```bash
-git diff --name-status docs/plano-modernizacao...HEAD
+git diff --name-status $BASE...HEAD
 git grep -n "Yii::app()" -- 'app/src/*/Domain/*' 'app/src/*/Application/*'
 git grep -nE '\$_(POST|GET|REQUEST|FILES)' -- 'app/src/*'
 git grep -L "declare(strict_types=1)" -- 'app/src/*.php'
-git diff docs/plano-modernizacao...HEAD -- app/models app/controllers 'app/modules/*/models' | grep '^+namespace'
-git diff docs/plano-modernizacao...HEAD | grep -nE '^\+.*createCommand\(.*(\$_|\. *\$|\{\$)'
+git diff $BASE...HEAD -- app/models app/controllers 'app/modules/*/models' | grep '^+namespace'
+git diff $BASE...HEAD | grep -nE '^\+.*createCommand\(.*(\$_|\. *\$|\{\$)'
 git grep -n "?r=" -- 'frontend/*'
-git diff docs/plano-modernizacao...HEAD -- '*.php' | grep -nE '^\+.*style="'
+git diff $BASE...HEAD -- '*.php' | grep -nE '^\+.*style="'
 ```
 
 ## Limites
