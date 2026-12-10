@@ -225,22 +225,30 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
         $totalFiltered = $totalData;
 
         if ($query !== '') {
-            $criteria->addCondition('(' .
-                't.id LIKE :search OR ' .
-                't.name LIKE :search OR ' .
-                't.filiation_1 LIKE :search OR ' .
-                't.birthday LIKE :search OR ' .
-                't.inep_id LIKE :search OR ' .
-                't.id IN (SELECT doc.id FROM student_documents_and_address doc WHERE doc.cpf LIKE :cpfSearch)' .
-                ')');
-
             $search = '%' . $query . '%';
-            $criteria->params = [':search' => $search, ':cpfSearch' => $search];
+            $conditions = [
+                't.name LIKE :search',
+                't.filiation_1 LIKE :search',
+            ];
+            $criteria->params = [':search' => $search];
+
+            // id, INEP, nascimento e CPF so contem digitos: um termo sem nenhum digito nunca casa com eles.
+            // Pular essas colunas evita LIKE '%x%' (full scan) e a subquery de CPF na busca por nome, que e a comum.
+            if (preg_match('/\d/', $query) === 1) {
+                $conditions[] = 't.id LIKE :search';
+                $conditions[] = 't.birthday LIKE :search';
+                $conditions[] = 't.inep_id LIKE :search';
+                $conditions[] = 't.id IN (SELECT doc.id FROM student_documents_and_address doc WHERE doc.cpf LIKE :cpfSearch)';
+                $criteria->params[':cpfSearch'] = $search;
+            }
+
+            $criteria->addCondition('(' . implode(' OR ', $conditions) . ')');
             $totalFiltered = StudentIdentification::model()->count($criteria);
         }
 
-        $start = $requestData['start'];
-        $length = $requestData['length'];
+        // O DataTables pede 5 paginas por vez (pipeline); o teto evita um length arbitrario do cliente.
+        $start = max(0, (int) $requestData['start']);
+        $length = min(500, max(1, (int) $requestData['length']));
 
         $criteria->offset = $start;
         $criteria->limit = $length;
