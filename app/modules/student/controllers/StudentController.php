@@ -219,45 +219,39 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
             $columns[6] = 'sedsp_sync';
         }
 
-        $criteria = new CDbCriteria();
         $query = trim($requestData['search']['value']);
         $totalData = StudentIdentification::model()->count();
-        $totalFiltered = $totalData;
-
-        if ($query !== '') {
-            $search = '%' . $query . '%';
-            $conditions = [
-                't.name LIKE :search',
-                't.filiation_1 LIKE :search',
-            ];
-            $criteria->params = [':search' => $search];
-
-            // id, INEP, nascimento e CPF so contem digitos: um termo sem nenhum digito nunca casa com eles.
-            // Pular essas colunas evita LIKE '%x%' (full scan) e a subquery de CPF na busca por nome, que e a comum.
-            if (preg_match('/\d/', $query) === 1) {
-                $conditions[] = 't.id LIKE :search';
-                $conditions[] = 't.birthday LIKE :search';
-                $conditions[] = 't.inep_id LIKE :search';
-                $conditions[] = 't.id IN (SELECT doc.id FROM student_documents_and_address doc WHERE doc.cpf LIKE :cpfSearch)';
-                $criteria->params[':cpfSearch'] = $search;
-            }
-
-            $criteria->addCondition('(' . implode(' OR ', $conditions) . ')');
-            $totalFiltered = StudentIdentification::model()->count($criteria);
-        }
 
         // O DataTables pede 5 paginas por vez (pipeline); o teto evita um length arbitrario do cliente.
         $start = max(0, (int) $requestData['start']);
         $length = min(500, max(1, (int) $requestData['length']));
 
-        $criteria->offset = $start;
-        $criteria->limit = $length;
-
         $sortColumn = $columns[$requestData['order'][0]['column']];
         $sortDirection = $requestData['order'][0]['dir'];
-        $criteria->order = $sortColumn . ' ' . $sortDirection . ', t.id';
+        $order = $sortColumn . ' ' . $sortDirection . ', t.id';
 
-        $students = StudentIdentification::model()->with('documentsFk')->findAll($criteria);
+        $fetch = function (?string $fulltext) use ($query, $totalData, $start, $length, $order) {
+            $criteria = $this->buildStudentSearchCriteria($query, $fulltext);
+            $totalFiltered = $query === '' ? $totalData : StudentIdentification::model()->count($criteria);
+
+            $criteria->offset = $start;
+            $criteria->limit = $length;
+            $criteria->order = $order;
+
+            return [$totalFiltered, StudentIdentification::model()->with('documentsFk')->findAll($criteria)];
+        };
+
+        $fulltext = $this->fulltextBooleanQuery($query);
+        try {
+            [$totalFiltered, $students] = $fetch($fulltext);
+        } catch (CDbException $e) {
+            // Banco que ainda nao recebeu a migration do indice FULLTEXT: volta para o LIKE.
+            if ($fulltext === null) {
+                throw $e;
+            }
+            Yii::log('Busca de alunos sem indice FULLTEXT, usando LIKE: ' . $e->getMessage(), CLogger::LEVEL_WARNING);
+            [$totalFiltered, $students] = $fetch(null);
+        }
 
         $data = [];
         foreach ($students as $student) {
@@ -294,6 +288,74 @@ class StudentController extends Controller implements AuthenticateSEDTokenInterf
         ];
 
         echo json_encode($jsonData);
+    }
+
+    /**
+     * Monta o criterio da busca da listagem de alunos.
+     *
+     * Com `$fulltext` usa o indice FULLTEXT (name, filiation_1); sem ele, LIKE '%x%'.
+     */
+    private function buildStudentSearchCriteria(string $query, ?string $fulltext): CDbCriteria
+    {
+        $criteria = new CDbCriteria();
+        if ($query === '') {
+            return $criteria;
+        }
+
+        if ($fulltext !== null) {
+            $criteria->addCondition('MATCH(t.name, t.filiation_1) AGAINST (:fulltext IN BOOLEAN MODE)');
+            $criteria->params = [':fulltext' => $fulltext];
+
+            return $criteria;
+        }
+
+        $search = '%' . $query . '%';
+        $conditions = [
+            't.name LIKE :search',
+            't.filiation_1 LIKE :search',
+        ];
+        $criteria->params = [':search' => $search];
+
+        // id, INEP, nascimento e CPF so contem digitos: um termo sem nenhum digito nunca casa com eles.
+        if (preg_match('/\d/', $query) === 1) {
+            $conditions[] = 't.id LIKE :search';
+            $conditions[] = 't.birthday LIKE :search';
+            $conditions[] = 't.inep_id LIKE :search';
+            $conditions[] = 't.id IN (SELECT doc.id FROM student_documents_and_address doc WHERE doc.cpf LIKE :cpfSearch)';
+            $criteria->params[':cpfSearch'] = $search;
+        }
+
+        $criteria->addCondition('(' . implode(' OR ', $conditions) . ')');
+
+        return $criteria;
+    }
+
+    /**
+     * Converte o termo em consulta BOOLEAN MODE de prefixo (`+mar* +silv*`), ou null quando o FULLTEXT nao serve.
+     *
+     * So vale para termo sem digito (id, INEP, CPF e nascimento seguem no LIKE) e com todas as palavras de pelo
+     * menos 3 letras, que e o tamanho minimo de token do InnoDB (innodb_ft_min_token_size).
+     */
+    private function fulltextBooleanQuery(string $query): ?string
+    {
+        if ($query === '' || preg_match('/\d/', $query) === 1) {
+            return null;
+        }
+
+        $words = preg_split('/[^\p{L}]+/u', $query, -1, PREG_SPLIT_NO_EMPTY);
+        if ($words === false || $words === []) {
+            return null;
+        }
+
+        $terms = [];
+        foreach ($words as $word) {
+            if (mb_strlen($word) < 3) {
+                return null;
+            }
+            $terms[] = '+' . $word . '*';
+        }
+
+        return implode(' ', $terms);
     }
 
     /**
