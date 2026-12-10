@@ -1,0 +1,393 @@
+{
+    "default_get_months_with_calendar": {
+        "outcome": "ok",
+        "payload": {
+            "months": [
+                {
+                    "id": "2020-2",
+                    "name": "Fevereiro/2020"
+                },
+                {
+                    "id": "2020-3",
+                    "name": "Março/2020"
+                },
+                {
+                    "id": "2020-4",
+                    "name": "Abril/2020"
+                },
+                {
+                    "id": "2020-5",
+                    "name": "Maio/2020"
+                },
+                {
+                    "id": "2020-6",
+                    "name": "Junho/2020"
+                },
+                {
+                    "id": "2020-7",
+                    "name": "Julho/2020"
+                },
+                {
+                    "id": "2020-8",
+                    "name": "Agosto/2020"
+                },
+                {
+                    "id": "2020-9",
+                    "name": "Setembro/2020"
+                },
+                {
+                    "id": "2020-10",
+                    "name": "Outubro/2020"
+                },
+                {
+                    "id": "2020-11",
+                    "name": "Novembro/2020"
+                },
+                {
+                    "id": "2020-12",
+                    "name": "Dezembro/2020"
+                }
+            ],
+            "valid": true
+        }
+    },
+    "default_get_months_without_calendar": {
+        "outcome": "ok",
+        "payload": {
+            "valid": false,
+            "error": "A Turma está sem Calendário Escolar vinculado."
+        }
+    },
+    "default_get_months_mid_month_cross_year": {
+        "outcome": "ok",
+        "payload": {
+            "months": [
+                {
+                    "id": "2020-11",
+                    "name": "Novembro/2020"
+                },
+                {
+                    "id": "2020-12",
+                    "name": "Dezembro/2020"
+                },
+                {
+                    "id": "2021-1",
+                    "name": "Janeiro/2021"
+                },
+                {
+                    "id": "2021-2",
+                    "name": "Fevereiro/2021"
+                }
+            ],
+            "valid": true
+        }
+    },
+    "classes_get_months_disciplines_instructor_major": {
+        "outcome": "ok",
+        "payload": {
+            "months": [
+                {
+                    "id": "2020-2",
+                    "name": "Fevereiro/2020"
+                },
+                {
+                    "id": "2020-3",
+                    "name": "Março/2020"
+                },
+                {
+                    "id": "2020-4",
+                    "name": "Abril/2020"
+                },
+                {
+                    "id": "2020-5",
+                    "name": "Maio/2020"
+                },
+                {
+                    "id": "2020-6",
+                    "name": "Junho/2020"
+                },
+                {
+                    "id": "2020-7",
+                    "name": "Julho/2020"
+                },
+                {
+                    "id": "2020-8",
+                    "name": "Agosto/2020"
+                },
+                {
+                    "id": "2020-9",
+                    "name": "Setembro/2020"
+                },
+                {
+                    "id": "2020-10",
+                    "name": "Outubro/2020"
+                },
+                {
+                    "id": "2020-11",
+                    "name": "Novembro/2020"
+                },
+                {
+                    "id": "2020-12",
+                    "name": "Dezembro/2020"
+                }
+            ],
+            "disciplines": [
+                {
+                    "id": 3,
+                    "name": "Matemática"
+                }
+            ],
+            "valid": true,
+            "isMinor": false
+        }
+    },
+    "classes_get_months_disciplines_instructor_minor": {
+        "outcome": "ok",
+        "payload": {
+            "months": [
+                {
+                    "id": "2020-2",
+                    "name": "Fevereiro/2020"
+                },
+                {
+                    "id": "2020-3",
+                    "name": "Março/2020"
+                },
+                {
+                    "id": "2020-4",
+                    "name": "Abril/2020"
+                },
+                {
+                    "id": "2020-5",
+                    "name": "Maio/2020"
+                },
+                {
+                    "id": "2020-6",
+                    "name": "Junho/2020"
+                },
+                {
+                    "id": "2020-7",
+                    "name": "Julho/2020"
+                },
+                {
+                    "id": "2020-8",
+                    "name": "Agosto/2020"
+                },
+                {
+                    "id": "2020-9",
+                    "name": "Setembro/2020"
+                },
+                {
+                    "id": "2020-10",
+                    "name": "Outubro/2020"
+                },
+                {
+                    "id": "2020-11",
+                    "name": "Novembro/2020"
+                },
+                {
+                    "id": "2020-12",
+                    "name": "Dezembro/2020"
+                }
+            ],
+            "disciplines": [],
+            "valid": true,
+            "isMinor": true
+        }
+    },
+    "classes_get_months_disciplines_without_calendar": {
+        "outcome": "ok",
+        "payload": {
+            "valid": false,
+            "error": "A Turma está sem Calendário Escolar vinculado.",
+            "isMinor": false
+        }
+    },
+    "classes_get_months_disciplines_mid_month_cross_year": {
+        "outcome": "ok",
+        "payload": {
+            "months": [
+                {
+                    "id": "2020-11",
+                    "name": "Novembro/2020"
+                },
+                {
+                    "id": "2020-12",
+                    "name": "Dezembro/2020"
+                },
+                {
+                    "id": "2021-1",
+                    "name": "Janeiro/2021"
+                },
+                {
+                    "id": "2021-2",
+                    "name": "Fevereiro/2021"
+                }
+            ],
+            "disciplines": [],
+            "valid": true,
+            "isMinor": false
+        }
+    },
+    "default_get_dates_major_titular_instructor": {
+        "outcome": "ok",
+        "payload": {
+            "valid": true,
+            "scheduleDays": [
+                {
+                    "day": 10,
+                    "date": "10/03/2020",
+                    "week_day": "Terça-feira"
+                }
+            ],
+            "classroom_fk": "<majorClassroom>",
+            "stage_fk": "19",
+            "discipline_fk": "3",
+            "discipline_name": "Matemática",
+            "classroom_name": "TURMA 6 ANO MAIOR GM"
+        }
+    },
+    "default_get_dates_minor_empty_discipline": {
+        "outcome": "ok",
+        "payload": {
+            "valid": true,
+            "scheduleDays": [
+                {
+                    "day": 10,
+                    "date": "10/03/2020",
+                    "week_day": "Terça-feira"
+                }
+            ],
+            "classroom_fk": "<minorClassroom>",
+            "stage_fk": "14",
+            "discipline_fk": "",
+            "discipline_name": null,
+            "classroom_name": "TURMA 1 ANO MENOR GM"
+        }
+    },
+    "default_get_dates_major_no_schedules": {
+        "outcome": "ok",
+        "payload": {
+            "valid": false,
+            "error": "Mês/Ano e Disciplina sem aula no Quadro de Horário."
+        }
+    },
+    "default_get_dates_minor_no_schedules": {
+        "outcome": "ok",
+        "payload": {
+            "valid": false,
+            "error": "Mês/Ano  sem aula no Quadro de Horário."
+        }
+    },
+    "default_class_days_render": {
+        "view": "classDays",
+        "data": {
+            "disciplineName": "Matemática",
+            "classroomName": "TURMA 6 ANO MAIOR GM"
+        }
+    },
+    "default_get_dates_major_substitute_instructor": {
+        "outcome": "ok",
+        "payload": {
+            "valid": true,
+            "scheduleDays": [
+                {
+                    "day": 11,
+                    "date": "11/03/2020",
+                    "week_day": "Quarta-feira"
+                }
+            ],
+            "classroom_fk": "<majorClassroom>",
+            "stage_fk": "19",
+            "discipline_fk": "3",
+            "discipline_name": "Matemática",
+            "classroom_name": "TURMA 6 ANO MAIOR GM"
+        }
+    },
+    "classes_get_months_disciplines_admin_major": {
+        "outcome": "ok",
+        "payload": {
+            "months": [
+                {
+                    "id": "2020-2",
+                    "name": "Fevereiro/2020"
+                },
+                {
+                    "id": "2020-3",
+                    "name": "Março/2020"
+                },
+                {
+                    "id": "2020-4",
+                    "name": "Abril/2020"
+                },
+                {
+                    "id": "2020-5",
+                    "name": "Maio/2020"
+                },
+                {
+                    "id": "2020-6",
+                    "name": "Junho/2020"
+                },
+                {
+                    "id": "2020-7",
+                    "name": "Julho/2020"
+                },
+                {
+                    "id": "2020-8",
+                    "name": "Agosto/2020"
+                },
+                {
+                    "id": "2020-9",
+                    "name": "Setembro/2020"
+                },
+                {
+                    "id": "2020-10",
+                    "name": "Outubro/2020"
+                },
+                {
+                    "id": "2020-11",
+                    "name": "Novembro/2020"
+                },
+                {
+                    "id": "2020-12",
+                    "name": "Dezembro/2020"
+                }
+            ],
+            "disciplines": [
+                {
+                    "id": 5,
+                    "name": "Ciências"
+                },
+                {
+                    "id": 3,
+                    "name": "Matemática"
+                }
+            ],
+            "valid": true,
+            "isMinor": false
+        }
+    },
+    "default_get_dates_major_admin": {
+        "outcome": "ok",
+        "payload": {
+            "valid": true,
+            "scheduleDays": [
+                {
+                    "day": 10,
+                    "date": "10/03/2020",
+                    "week_day": "Terça-feira"
+                },
+                {
+                    "day": 11,
+                    "date": "11/03/2020",
+                    "week_day": "Quarta-feira"
+                }
+            ],
+            "classroom_fk": "<majorClassroom>",
+            "stage_fk": "19",
+            "discipline_fk": "3",
+            "discipline_name": "Matemática",
+            "classroom_name": "TURMA 6 ANO MAIOR GM"
+        }
+    }
+}

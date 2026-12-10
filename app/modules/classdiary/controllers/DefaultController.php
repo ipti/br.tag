@@ -11,6 +11,11 @@ use Tag\ClassDiary\Application\GetDayClassContentsService;
 use Tag\ClassDiary\Application\GetStudentDiaryInput;
 use Tag\ClassDiary\Application\GetStudentDiaryService;
 use Tag\ClassDiary\Application\LegacyClassContentsPresenter;
+use Tag\ClassDiary\Application\LegacyNavigationPresenter;
+use Tag\ClassDiary\Application\ListCalendarMonthsInput;
+use Tag\ClassDiary\Application\ListCalendarMonthsService;
+use Tag\ClassDiary\Application\ListClassDaysInput;
+use Tag\ClassDiary\Application\ListClassDaysService;
 use Tag\ClassDiary\Application\ListCourseAbilitiesService;
 use Tag\ClassDiary\Application\ListCoursePlansService;
 use Tag\ClassDiary\Application\ListDiaryClassroomsInput;
@@ -165,7 +170,7 @@ class DefaultController extends Controller
         ]);
     }
 
-    public function actionclassDays($disciplineName, $classroomName)
+    public function actionClassDays($disciplineName, $classroomName)
     {
         $this->render('classDays', [
             'disciplineName' => $disciplineName,
@@ -177,92 +182,27 @@ class DefaultController extends Controller
     {
         $classroomId = $_POST['classroom'] ?? null;
         $this->authorizeClassroom($classroomId);
-        $result = [];
-        $classroom = Classroom::model()->findByPk($classroomId);
-        if ($classroom->calendar_fk != null) {
-            $result['months'] = [];
-            $calendar = $classroom->calendarFk;
-            $begin = new Datetime($calendar->start_date);
-            $begin->modify('first day of this month');
-            $end = new Datetime($calendar->end_date);
-            $end->modify('first day of next month');
-            $interval = DateInterval::createFromDateString('1 month');
-            $period = new DatePeriod($begin, $interval, $end);
-            $meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-            foreach ($period as $date) {
-                array_push($result['months'], ['id' => $date->format('Y') . '-' . $date->format('n'), 'name' => $meses[$date->format('n') - 1] . '/' . $date->format('Y')]);
-            }
-            $result['valid'] = true;
-        } else {
-            $result = ['valid' => false, 'error' => 'A Turma está sem Calendário Escolar vinculado.'];
-        }
-        echo json_encode($result);
-    }
-
-    private function getInstructorFilter($classroom)
-    {
-        if (!TagUtils::isInstructor()) {
-            return '';
-        }
-
-        $condition = TagUtils::isSubstituteInstructor($classroom) ? 'is not null' : 'is null';
-        return 'and substitute_instructor_fk ' . $condition;
+        $result = $this->service(ListCalendarMonthsService::class)->handle(
+            ListCalendarMonthsInput::fromArray($_POST),
+        );
+        echo json_encode( // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
+            $this->service(LegacyNavigationPresenter::class)->toMonthsArray($result),
+        );
     }
 
     public function actionGetDates()
     {
         $classroomId = $_POST['classroom'] ?? null;
         $this->authorizeClassroom($classroomId);
-        $year = $_POST['year'];
-        $month = $_POST['month'];
-        $disciplineId = $_POST['discipline'];
-        $classroom = Classroom::model()->findByPk($classroomId);
-        $discipline = EdcensoDiscipline::model()->findByPk($disciplineId);
-        $isMinor = $classroom->checkIsStageMinorEducation();
-        $instructorFilter = $this->getInstructorFilter($classroom);
-        if ($isMinor === false) {
-            $schedules = Schedule::model()->findAll(
-                'classroom_fk = :classroom_fk and year = :year and month = :month and discipline_fk = :discipline_fk and unavailable = 0 ' . $instructorFilter . ' order by day, schedule',
-                [
-                    'classroom_fk' => $classroomId,
-                    'year' => $year,
-                    'month' => $month,
-                    'discipline_fk' => $disciplineId
-                ]
-            );
-        } else {
-            $schedules = Schedule::model()->findAll(
-                'classroom_fk = :classroom_fk and year = :year and month = :month and unavailable = 0 ' . $instructorFilter . ' group by day order by day, schedule',
-                [
-                    'classroom_fk' => $classroomId,
-                    'year' => $year,
-                    'month' => $month
-                ]
-            );
-        }
-
-        $criteria = new CDbCriteria();
-        $criteria->with = ['studentFk'];
-        $criteria->together = true;
-        $criteria->order = 'name';
-
-        if ($schedules != null) {
-            $scheduleDays = $this->getScheduleDays($schedules);
-            echo json_encode( // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
-                [
-                    'valid' => true,
-                    'scheduleDays' => $scheduleDays,
-                    'classroom_fk' => $classroomId,
-                    'stage_fk' => $classroom->edcenso_stage_vs_modality_fk,
-                    'discipline_fk' => $disciplineId,
-                    'discipline_name' => $discipline->name,
-                    'classroom_name' => $classroom->name,
-                ],
-                JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-            );
-        } else {
-            echo json_encode(['valid' => false, 'error' => 'Mês/Ano ' . ($isMinor === false ? 'e Disciplina' : '') . ' sem aula no Quadro de Horário.']);
-        }
+        $result = $this->service(ListClassDaysService::class)->handle(
+            ListClassDaysInput::fromArray($_POST),
+            $this->userContext(),
+        );
+        $payload = $this->service(LegacyNavigationPresenter::class)->toClassDaysArray($result);
+        echo json_encode( // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
+            $payload,
+            $result['valid'] ? (JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) : 0,
+        );
     }
 
     public function actionGetClassesContents($classroomFk, $stageFk, $date, $disciplineFk)
@@ -387,25 +327,5 @@ class DefaultController extends Controller
         }
 
         $this->render('studentClassDiary', ['student' => $student, 'stageFk' => $stageFk, 'classroomId' => $classroomId, 'schedule' => $schedule, 'date' => $date, 'justification' => $justification, 'studentFault' => $studentFault, 'studentObservation' => $studentObservation]);
-    }
-
-    private function getScheduleDays($schedules)
-    {
-        $result = [];
-        $dayName = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
-        foreach ($schedules as $schedule) {
-            $day = ($schedule->day < 10) ? '0' . $schedule->day : $schedule->day;
-            $month = ($schedule->month < 10) ? '0' . $schedule->month : $schedule->month;
-            $date = $day . '/' . $month . '/' . $schedule->year;
-            $index = array_search($date, array_column($result, 'date'));
-            if ($index === false) {
-                array_push($result, [
-                    'day' => $schedule->day,
-                    'date' => $date,
-                    'week_day' => $dayName[$schedule->week_day],
-                ]);
-            }
-        }
-        return $result;
     }
 }

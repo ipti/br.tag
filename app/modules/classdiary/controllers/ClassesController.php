@@ -14,8 +14,11 @@ use Tag\ClassDiary\Application\GetMonthClassContentsInput;
 use Tag\ClassDiary\Application\GetMonthClassContentsService;
 use Tag\ClassDiary\Application\LegacyClassContentsPresenter;
 use Tag\ClassDiary\Application\LegacyFrequencyPresenter;
+use Tag\ClassDiary\Application\LegacyNavigationPresenter;
+use Tag\ClassDiary\Application\ListCalendarMonthsInput;
 use Tag\ClassDiary\Application\ListDiaryClassroomsInput;
 use Tag\ClassDiary\Application\ListDiaryClassroomsService;
+use Tag\ClassDiary\Application\ListMonthsAndDisciplinesService;
 use Tag\ClassDiary\Application\SaveClassContentsInput;
 use Tag\ClassDiary\Application\SaveClassContentsService;
 use Tag\ClassDiary\Application\SaveFrequencyInput;
@@ -270,49 +273,14 @@ class ClassesController extends Controller
      */
     public function actionGetMonthsAndDisciplines()
     {
-        $this->authorizeClassroom($_POST['classroom']);
-        $result = [];
-        $classroom = Classroom::model()->findByPk($_POST['classroom']);
-        $isMinor = $classroom->checkIsStageMinorEducation();
-        if ($classroom->calendar_fk != null) {
-            $result['months'] = [];
-            $calendar = $classroom->calendarFk;
-            $begin = new Datetime($calendar->start_date);
-            $begin->modify('first day of this month');
-            $end = new Datetime($calendar->end_date);
-            $end->modify('first day of next month');
-            $interval = DateInterval::createFromDateString('1 month');
-            $period = new DatePeriod($begin, $interval, $end);
-            $meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-            foreach ($period as $date) {
-                array_push($result['months'], ['id' => $date->format('Y') . '-' . $date->format('n'), 'name' => $meses[$date->format('n') - 1] . '/' . $date->format('Y')]);
-            }
-
-            $result['disciplines'] = [];
-            if ($isMinor === false) {
-                if (Yii::app()->getAuthManager()->checkAccess('instructor', Yii::app()->user->loginInfos->id)) {
-                    $disciplines = Yii::app()->db->createCommand(
-                        'select ed.id, ed.name from teaching_matrixes tm
-                join instructor_teaching_data itd on itd.id = tm.teaching_data_fk
-                join instructor_identification ii on ii.id = itd.instructor_fk
-                join curricular_matrix cm on cm.id = tm.curricular_matrix_fk
-                join edcenso_discipline ed on ed.id = cm.discipline_fk
-                where ii.users_fk = :userid and itd.classroom_id_fk = :crid order by ed.name'
-                    )->bindParam(':userid', Yii::app()->user->loginInfos->id)->bindParam(':crid', $classroom->id)->queryAll();
-                } else {
-                    $disciplines = Yii::app()->db->createCommand('select ed.id, ed.name from curricular_matrix join edcenso_discipline ed on ed.id = curricular_matrix.discipline_fk where stage_fk = :stage_fk and school_year = :year order by ed.name')->bindParam(':stage_fk', $classroom->edcenso_stage_vs_modality_fk)->bindParam(YEAR, Yii::app()->user->year)->queryAll();
-                }
-                foreach ($disciplines as $discipline) {
-                    array_push($result['disciplines'], ['id' => $discipline['id'], 'name' => $discipline['name']]);
-                }
-            }
-
-            $result['valid'] = true;
-        } else {
-            $result = ['valid' => false, 'error' => 'A Turma está sem Calendário Escolar vinculado.'];
-        }
-        $result['isMinor'] = $isMinor;
-        echo json_encode($result); // nosemgrep
+        $this->authorizeClassroom($_POST['classroom'] ?? null);
+        $result = $this->service(ListMonthsAndDisciplinesService::class)->handle(
+            ListCalendarMonthsInput::fromArray($_POST),
+            $this->userContext(),
+        );
+        echo json_encode( // nosemgrep
+            $this->service(LegacyNavigationPresenter::class)->toMonthsAndDisciplinesArray($result),
+        );
     }
 
     /**

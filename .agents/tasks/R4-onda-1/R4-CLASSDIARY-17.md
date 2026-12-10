@@ -6,7 +6,7 @@ module: classdiary
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-CLASSDIARY-16]
 size: M
 risk: medio
@@ -88,11 +88,11 @@ Meses, dias e disciplinas da navegação saem das actions: a lista de meses exis
 - JS e CSS.
 
 ## Critérios de aceite
-- [ ] A lista de meses, o filtro de substituto e a lista de dias existem uma única vez, em `app/src/ClassDiary` e em seus repositórios.
-- [ ] A caracterização do passo 1 passa antes e depois, sem alterar o snapshot de comportamento.
-- [ ] Nenhum `new DateTime`, `Yii::app()` nem superglobal em `Domain` e `Application`; PHPStan nível máximo sem baseline; cobertura do código novo de pelo menos 80%.
-- [ ] `actionGetDisciplines` continua como está (sem chamador, para o R4-CLASSDIARY-26).
-- [ ] `DEFAULT_CLASSDAYS` existe nos dois arquivos de rotas gerados, e a rota `classdiary/default/classDays` responde como antes.
+- [x] A lista de meses, o filtro de substituto e a lista de dias existem uma única vez, em `app/src/ClassDiary` e em seus repositórios.
+- [x] A caracterização do passo 1 passa antes e depois, sem alterar o snapshot de comportamento.
+- [x] Nenhum `new DateTime`, `Yii::app()` nem superglobal em `Domain` e `Application`; PHPStan nível máximo sem baseline; cobertura do código novo de pelo menos 80%.
+- [x] `actionGetDisciplines` continua como está (sem chamador, para o R4-CLASSDIARY-26).
+- [x] `DEFAULT_CLASSDAYS` existe nos dois arquivos de rotas gerados, e a rota `classdiary/default/classDays` responde como antes.
 
 ## Como verificar
 ```bash
@@ -104,4 +104,16 @@ git grep -n "function getInstructorFilter\|function getScheduleDays" -- app/modu
 ```
 
 ## Handoff
-_Preenchido por quem executar._
+- **Caracterização (`CalendarNavigationTest`):** criada antes da extração e validada verde no legado e após a extração **sem alterar** `tests/_data/classdiary-characterization/calendar-navigation.json`.
+- **Diferença em diagnósticos (`tests/_data/classdiary-characterization/calendar-navigation-diagnostics.json`):** 4 avisos/notices do legado foram eliminados pela extração (uso de `bindValue` em vez de `bindParam` em propriedades sobrecarregadas do ActiveRecord e leitura null-safe do nome da disciplina na etapa menor):
+  - `classes_get_months_disciplines_instructor_major`: eliminado `[NOTICE] Indirect modification of overloaded property Classroom::$id has no effect`.
+  - `classes_get_months_disciplines_mid_month_cross_year`: eliminado `[NOTICE] Indirect modification of overloaded property Classroom::$id has no effect`.
+  - `classes_get_months_disciplines_admin_major`: eliminado `[NOTICE] Indirect modification of overloaded property Classroom::$edcenso_stage_vs_modality_fk has no effect`.
+  - `default_get_dates_minor_empty_discipline`: eliminado `[WARNING] Attempt to read property "name" on null` (o payload continua devolvendo `discipline_name: null`).
+- **Domain/Application/Infrastructure:**
+  - `CalendarMonths::between(DateTimeImmutable, DateTimeImmutable)` + `MonthOption` (puros, sem `new DateTime` em `Domain`/`Application`).
+  - `ListCalendarMonthsInput` / `ListCalendarMonthsService`, `ListMonthsAndDisciplinesService`, `ListClassDaysInput` / `ListClassDaysService` (reusando `FrequencyRepository::isSubstituteInstructor` e `findSchedulesForMonth`), `LegacyNavigationPresenter`.
+  - `CalendarRepository` e extensões parametrizadas (`bindValue`) em `DiaryClassroomRepository` (`findClassroomDisciplinesForInstructor`, `findStageDisciplinesForYear`).
+- **Controllers e rotas:** `DefaultController::actionGetMonths`, `DefaultController::actionGetDates` e `ClassesController::actionGetMonthsAndDisciplines` ficaram magras (sem alterar cabeçalhos nem `actionGetDisciplines`); `getInstructorFilter` e `getScheduleDays` removidos de `DefaultController`; `actionclassDays` renomeada para `actionClassDays` e rotas regeneradas com `DEFAULT_CLASSDAYS` em `ClassdiaryRoutes.php` e `frontend/routes/classdiary.js`.
+- **Baseline PHPStan:** `phpstan/baseline/classdiary.neon` reduzido de 8 entradas (11 ocorrências) para 3 entradas (3 ocorrências, apenas `actionGetDisciplines` e `actionStudentClassDiary`).
+- **Gates locais:** lint OK nos arquivos alterados; PHPStan `phpstan.src.neon` (`app/src/ClassDiary`, nível máximo, sem baseline) OK; PHPStan `phpstan.legacy.neon` nos dois controllers OK; `phpunit --testsuite Unit --filter ClassDiary` (120 testes, 421 asserções) e `phpunit --testsuite Integration --filter "CalendarNavigation|CalendarRepository"` (4 testes, 18 asserções) OK.

@@ -241,6 +241,71 @@ class DiaryClassroomRepository
     }
 
     /**
+     * Disciplinas que o professor leciona na turma (matriz de ensino), ordenadas por nome.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public function findClassroomDisciplinesForInstructor(int $userId, int $classroomId): array
+    {
+        $sql = 'SELECT ed.id, ed.name
+            FROM teaching_matrixes tm
+            JOIN instructor_teaching_data itd ON itd.id = tm.teaching_data_fk
+            JOIN instructor_identification ii ON ii.id = itd.instructor_fk
+            JOIN curricular_matrix cm ON cm.id = tm.curricular_matrix_fk
+            JOIN edcenso_discipline ed ON ed.id = cm.discipline_fk
+            WHERE ii.users_fk = :userid AND itd.classroom_id_fk = :crid
+            ORDER BY ed.name';
+
+        $rows = Yii::app()->db->createCommand($sql)
+            ->bindValue(':userid', $userId, PDO::PARAM_INT)
+            ->bindValue(':crid', $classroomId, PDO::PARAM_INT)
+            ->queryAll();
+
+        return $this->mapDisciplineRows($rows);
+    }
+
+    /**
+     * Disciplinas da matriz curricular da etapa no ano letivo da sessao, ordenadas por nome.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public function findStageDisciplinesForYear(string $stageFk, int $year): array
+    {
+        $sql = 'SELECT ed.id, ed.name
+            FROM curricular_matrix
+            JOIN edcenso_discipline ed ON ed.id = curricular_matrix.discipline_fk
+            WHERE stage_fk = :stage_fk AND school_year = :year
+            ORDER BY ed.name';
+
+        $rows = Yii::app()->db->createCommand($sql)
+            ->bindValue(':stage_fk', $stageFk)
+            ->bindValue(':year', $year, PDO::PARAM_INT)
+            ->queryAll();
+
+        return $this->mapDisciplineRows($rows);
+    }
+
+    /**
+     * @param array<mixed> $rows
+     * @return list<array{id: int, name: string}>
+     */
+    private function mapDisciplineRows(array $rows): array
+    {
+        $disciplines = [];
+        foreach ($rows as $row) {
+            if (!is_array($row) || !is_numeric($row['id'] ?? null)) {
+                continue;
+            }
+            $disciplines[] = [
+                'id' => (int) $row['id'],
+                'name' => is_string($row['name'] ?? null) ? $row['name'] : '',
+            ];
+        }
+
+        return $disciplines;
+    }
+
+    /**
      * @param array<Classroom> $rows
      * @return list<DiaryClassroomOption>
      */

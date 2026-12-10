@@ -38,6 +38,7 @@ class ClassdiaryRoutes
     public const CLASSFAULTS_VIEW = 'classdiary/classFaults/view';
 
     // DefaultController
+    public const DEFAULT_CLASSDAYS = 'classdiary/default/classDays';
     public const DEFAULT_CLASSDIARY = 'classdiary/default/classDiary';
     public const DEFAULT_GETCLASSESCONTENTS = 'classdiary/default/getClassesContents';
     public const DEFAULT_GETCLASSROOMS = 'classdiary/default/getClassrooms';
