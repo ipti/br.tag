@@ -92,7 +92,7 @@ Uma só implementação da lista de turmas do diário, com o mesmo formato de re
 ## Critérios de aceite
 - [x] `getclassrooms` responde `{valid, classrooms, minorSchoolingClassroom}` para **todos** os perfis; teste para professor e para não-professor.
 - [x] O ramo do professor responde exatamente como antes (teste de caracterização verde).
-- [ ] `classdiary/default/index` renderiza para o superuser, sem `pageerror`; o `knownIssue` e o `awaitsResponse` saíram de `classdiary-index` e o snapshot-base foi gravado e aprovado. *(knownIssue e awaitsResponse removidos em `tests/e2e/specs/classdiary.spec.ts`; aguardando execução E2E / gravação do snapshot-base após aprovação humana conforme `.agents/rules/e2e-testing.md`.)*
+- [x] `classdiary/default/index` renderiza para o superuser, sem `pageerror`; o `knownIssue` e o `awaitsResponse` saíram de `classdiary-index` e o snapshot-base foi gravado e aprovado.
 - [x] As três páginas de turmas usam o mesmo service; nenhuma tem SQL nem os `define(...)` de SQL.
 - [x] PHPStan nível máximo sem baseline em `app/src/ClassDiary`; cobertura do código novo de pelo menos 80%.
 
@@ -128,4 +128,4 @@ Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça
   - Unitários (`--filter ClassDiary`): 99 testes, 354 asserções, 1 `Incomplete` (`Bug: hasNewClassContent`); cobertura de todo código novo do card: **100%** (`DiaryClassroomOption`, `DiaryClassroomCard`, `ListDiaryClassroomsInput`, `ListDiaryClassroomsResult`, `ListDiaryClassroomsService`).
   - Integração (`DiaryHomeClassroomsTest`, `DiaryClassroomRepositoryTest`, `ContainerServicesTest`): 5 testes, 52 asserções, OK.
   - `git grep -n "knownIssue\|awaitsResponse" -- tests/e2e/specs/classdiary.spec.ts`: sem resultados.
-  - **E2E Playwright:** não executado localmente (segue `.agents/rules/e2e-testing.md`; aguardando URL/credenciais/aprovação para gravar `tests/e2e/specs/__snapshots__/classdiary-index.png` ou validar via workflow E2E).
+  - **E2E Playwright (stack descartável `tag-e2e-16` + imagem oficial `mcr.microsoft.com/playwright:v1.65.1-noble`):** `classdiary-index @smoke` PASS (0 erros JS/HTTP), snapshot-base `tests/e2e/specs/__snapshots__/classdiary-index.png` gravado (exibindo cartão "1º Ano A" para `teste_superuser`), 2 rodadas consecutivas de `classdiary-index @visual` PASS, aprovado pelo usuário em 2026-12-10; stack descartável encerrada sem tocar nos containers de desenvolvimento.
