@@ -33,7 +33,8 @@ $form = $this->beginWidget('CActiveForm', array(
                             $criteria->alias = 'e';
                             $criteria->select = '*';
                             $criteria->join = 'JOIN student_identification s ON s.id = e.student_fk';
-                            $criteria->condition = "classroom_fk = $classroom";
+                            $criteria->condition = 'classroom_fk = :classroom_fk';
+                            $criteria->params = [':classroom_fk' => (int) $classroom];
                             $criteria->order = 's.name';
                             $enrollments = StudentEnrollment::model()->findAll($criteria);
                             ?>
@@ -52,7 +53,7 @@ $form = $this->beginWidget('CActiveForm', array(
                                      if(isset($enrollments)){
                                         foreach ($enrollments as $enr) {
                                             $namepublic = $enr->id.'[public_transport]';
-                                            echo "<tr><td>".$enr->studentFk->name."</a></td>";
+                                            echo "<tr><td>".CHtml::encode($enr->studentFk->name)."</a></td>";
                                             echo "<td>".CHtml::dropDownList($namepublic, $enr->public_transport, array('1'=>'SIM','0'=>'NÃO'))."</td></tr>";
                                         }
                                         echo "<tr><th>Total:</th><td>" . count($enrollments) . "</td></tr>";

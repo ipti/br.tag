@@ -33,7 +33,8 @@ $form = $this->beginWidget('CActiveForm', array(
                                 $criteria->alias = 'e';
                                 $criteria->select = '*';
                                 $criteria->join = 'JOIN student_identification s ON s.id = e.student_fk';
-                                $criteria->condition = "classroom_fk = $classroom";
+                                $criteria->condition = 'classroom_fk = :classroom_fk';
+                                $criteria->params = [':classroom_fk' => (int) $classroom];
                                 $criteria->order = 's.name';
                                 $enrollments = StudentEnrollment::model()->findAll($criteria);
                                 ?>
@@ -57,7 +58,7 @@ $form = $this->beginWidget('CActiveForm', array(
                                             foreach ($enrollments as $enr) {
                                                 $namestg = $enr->id . '[edcenso_stage_vs_modality_fk]';
                                                 $status = $enr->id . '[status]';
-                                                echo "<tr><td>" . $enr->studentFk->name . "</a></td>";
+                                                echo "<tr><td>" . CHtml::encode($enr->studentFk->name) . "</a></td>";
                                                 echo "<td>" . CHtml::dropDownList($namestg, $enr->edcenso_stage_vs_modality_fk, $optionsStage, ['class' => 'select-search-on t-field-select__input select2-container']) . "</td>";
                                                 echo "<td>" . CHtml::dropDownList($status, $enr->status, StudentEnrollment::getListStatus()) . "</td></tr>";
                                             }
