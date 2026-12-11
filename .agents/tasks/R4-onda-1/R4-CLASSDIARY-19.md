@@ -6,7 +6,7 @@ module: classdiary
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-CLASSDIARY-17, R4-CLASSDIARY-05]
 size: M
 risk: medio
@@ -87,11 +87,11 @@ Páginas (rotas `classdiary/default/index` e `classdiary/default/classDays`), co
 - CSS (R4-CLASSDIARY-25).
 
 ## Critérios de aceite
-- [ ] O spec de fluxos passa antes (JS antigo) e depois (JS novo) e o visual não mudou sem aprovação.
-- [ ] Nenhum `?r=`, `window.X =`, `.success(` nem `registerScriptFile` em `frontend/pages/classdiary/index.js`, `class-days.js` e nas duas views.
-- [ ] A catraca do módulo caiu como descrito, sem arquivo novo com métrica acima de zero.
-- [ ] Os globais `renderClasroomsCards`, `params`, `classroomFk` e `disciplineFk` não existem mais, e nenhum outro arquivo os usava.
-- [ ] O Handoff registra o que foi mantido de propósito, as mudanças aceitas e o roteiro (nomes, testes) para a skill.
+- [x] O spec de fluxos passa antes (JS antigo) e depois (JS novo) e o visual não mudou sem aprovação.
+- [x] Nenhum `?r=`, `window.X =`, `.success(` nem `registerScriptFile` em `frontend/pages/classdiary/index.js`, `class-days.js` e nas duas views.
+- [x] A catraca do módulo caiu como descrito, sem arquivo novo com métrica acima de zero.
+- [x] Os globais `renderClasroomsCards`, `params`, `classroomFk` e `disciplineFk` não existem mais, e nenhum outro arquivo os usava.
+- [x] O Handoff registra o que foi mantido de propósito, as mudanças aceitas e o roteiro (nomes, testes) para a skill.
 
 ## Como verificar
 ```bash
@@ -103,4 +103,31 @@ cd tests/e2e && npx playwright test classdiary   # esperado: smoke, fluxos e vis
 Rollback: reverter o PR (restaura os JS antigos e os `registerScriptFile`). Sem migration nem mudança de dado.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Inventário e globais (`git grep -nw` em `js themes app frontend`):**
+  - `renderClasroomsCards`: definido apenas em `app/modules/classdiary/resources/index/functions.js` e chamado em `index/_initialization.js` (há outra função homônima independente em `js/instructor/form/functions.js` de outra página). Removido como global; virou closure privada dentro de `initClassdiaryIndex`.
+  - `params`, `classroomFk`, `disciplineFk`: definidos no topo de `app/modules/classdiary/resources/classDays/_initialization.js`, sem uso fora do arquivo. Removidos como globais; agora são variáveis locais de `initClassdiaryClassDays`.
+  - Handlers inline `on*=`, `$.getScript` e `eval`: nenhum encontrado.
+- **Comportamento mantido de propósito:**
+  - `index.js` mantém `append` sem limpar o contêiner `.js-add-classrooms-cards`.
+  - `index.js` mantém o listener delegado em `.js-select-disciplines` (seletor ausente na view atual) e a chamada inicial com disciplina vazia.
+  - `minorClassroomCard` mantém o literal `disciplineFk=''` na etapa menor (passado via `url(DEFAULT_CLASSDAYS, { disciplineFk: "''", ... })`).
+- **Mudanças de comportamento aceitas:**
+  - Nomes de turma, disciplina e etapa com `<`, `&` ou aspas agora são escapados via `html\`...\`` (evitando XSS) e codificados com `encodeURIComponent` via `url()`.
+  - Erros de rede agora exibem o toast do `core/http` (em vez de falhar silenciosamente).
+  - Em `class-days.js`, respostas atrasadas de `getDates` ao trocar de mês rapidamente são descartadas por contador sequencial.
+- **Playwright (stack descartável `tag-e2e-19`, já derrubada):**
+  - Spec de fluxos `tests/e2e/specs/classdiary-navigation.spec.ts` (`teste_instructor` → `index` → cartão "1º Ano A" → `classDays` → "Março/2026" → 8 cartões de dia → `href` de `classDiary`) e `tests/e2e/specs/classdiary.spec.ts` (incluindo `classdiary-class-days`) passaram **antes** (JS legado) e **depois** (JS novo), com 0 `pageerror`/`console.error` e snapshot visual `tests/e2e/specs/__snapshots__/classdiary-class-days.png` idêntico pixel a pixel (aprovado).
+- **Catraca (`metrics/baseline/classdiary.json`):**
+  - `route_literal`: 23 → 17
+  - `js_toplevel`: 21 → 17
+  - `jquery_legacy`: 4 → 3
+  - `register_script_file`: 10 → 7
+  - Arquivos novos em `frontend/pages/classdiary/` com zero em todas as métricas.
+- **Arquivos legados removidos (com aprovação humana):**
+  - `app/modules/classdiary/resources/index/functions.js`
+  - `app/modules/classdiary/resources/index/_initialization.js`
+  - `app/modules/classdiary/resources/classDays/_initialization.js`
+  - Supressões órfãs removidas de `eslint-suppressions.json`.
+- **Roteiro/testes (referência para `tag-js-page-migration`):** `initClassdiaryIndex` + `majorClassroomCard`/`minorClassroomCard` (`frontend/pages/classdiary/index.js`, 6 testes em `index.test.js`); `initClassdiaryClassDays(root, search)` + `classDayCard` (`frontend/pages/classdiary/class-days.js`, 6 testes em `class-days.test.js`, com `loadPlugins()` real do select2).
+- **Gates finais:** `npm run lint`, `npm run typecheck`, `npm test` (51 arquivos / 947 testes), `npm run build`, `npm run entries:check` (21 chamadas), `php scripts/frontend-metrics --module=classdiary` e `php scripts/check-task-scope` todos verdes.
+- **Rollback:** reverter o PR (restaura os 3 arquivos em `resources/` e os `registerScriptFile` nas 2 views).

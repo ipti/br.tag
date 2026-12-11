@@ -1,18 +1,9 @@
 {
     "files": {
-        "app/modules/classdiary/resources/classDays/_initialization.js": {
-            "js_toplevel": 3,
-            "route_literal": 3
-        },
         "app/modules/classdiary/resources/classDiary/functions.js": {
             "jquery_legacy": 3,
             "js_toplevel": 6,
             "route_literal": 5
-        },
-        "app/modules/classdiary/resources/index/functions.js": {
-            "jquery_legacy": 1,
-            "js_toplevel": 1,
-            "route_literal": 3
         },
         "app/modules/classdiary/resources/legacy/classes/class-contents/_initialization.js": {
             "js_toplevel": 1,
@@ -59,15 +50,9 @@
         "app/modules/classdiary/views/default/_frequencyElementMobile.php": {
             "inline_style": 2
         },
-        "app/modules/classdiary/views/default/classDays.php": {
-            "register_script_file": 1
-        },
         "app/modules/classdiary/views/default/classDiary.php": {
             "inline_style": 1,
             "register_script_file": 1
-        },
-        "app/modules/classdiary/views/default/index.php": {
-            "register_script_file": 2
         }
     },
     "totals": {
@@ -81,9 +66,9 @@
         "inline_handler": 0,
         "inline_script": 0,
         "inline_style": 18,
-        "jquery_legacy": 4,
-        "js_toplevel": 21,
-        "register_script_file": 10,
-        "route_literal": 23
+        "jquery_legacy": 3,
+        "js_toplevel": 17,
+        "register_script_file": 7,
+        "route_literal": 17
     }
 }

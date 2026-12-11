@@ -12,27 +12,9 @@
       "count": 22
     }
   },
-  "app/modules/classdiary/resources/classDays/_initialization.js": {
-    "no-jquery/no-sizzle": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 6
-    }
-  },
   "app/modules/classdiary/resources/classDiary/functions.js": {
     "no-restricted-syntax": {
       "count": 11
-    }
-  },
-  "app/modules/classdiary/resources/index/_initialization.js": {
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
-    }
-  },
-  "app/modules/classdiary/resources/index/functions.js": {
-    "no-restricted-syntax": {
-      "count": 4
     }
   },
   "app/modules/classdiary/resources/legacy/classes/class-contents/_initialization.js": {
