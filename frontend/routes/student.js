@@ -49,6 +49,5 @@ export const STUDENT_GETTRANSFERCLASSROOMS = 'student/student/getTransferClassro
 export const STUDENT_INDEX = 'student/student/index';
 export const STUDENT_TRANSFER = 'student/student/transfer';
 export const STUDENT_UPDATE = 'student/student/update';
-export const STUDENT_VIEW = 'student/student/view';
 
 export const url = buildUrl;

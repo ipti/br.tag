@@ -67,12 +67,6 @@ parameters:
 			path: ../../app/modules/student/controllers/StudentController.php
 
 		-
-			message: '#^Variable \$search in empty\(\) always exists and is not falsy\.$#'
-			identifier: empty.variable
-			count: 1
-			path: ../../app/modules/student/controllers/StudentController.php
-
-		-
 			message: '#^Class StudentImc referenced with incorrect case\: StudentIMC\.$#'
 			identifier: class.nameCase
 			count: 7

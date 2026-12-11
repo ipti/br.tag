@@ -93,7 +93,16 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Student Identifications'));
         event.preventDefault();
         var confirmation = confirm("Tem certeza que deseja excluir? Essa ação não pode ser desfeita!");
         if (confirmation) {
-            window.location.href = event.currentTarget.href;
+            var form = document.createElement("form");
+            form.method = "POST";
+            form.action = event.currentTarget.href;
+            var csrfInput = document.createElement("input");
+            csrfInput.type = "hidden";
+            csrfInput.name = <?= json_encode(Yii::app()->request->csrfTokenName) ?>;
+            csrfInput.value = <?= json_encode(Yii::app()->request->csrfToken) ?>;
+            form.appendChild(csrfInput);
+            document.body.appendChild(form);
+            form.submit();
         }
     });
 
