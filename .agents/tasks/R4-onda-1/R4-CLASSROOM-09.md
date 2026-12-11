@@ -6,7 +6,7 @@ module: classroom
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R4-CLASSROOM-05, R4-CLASSROOM-01]
 size: P
 risk: medio
