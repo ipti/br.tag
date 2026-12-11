@@ -6,7 +6,7 @@ module: classroom
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-CLASSROOM-05, R4-CLASSROOM-01]
 size: P
 risk: medio
@@ -69,9 +69,9 @@ Um snapshot de cada consulta, nos casos de borda, para o service de consultas pr
 - Criar, atualizar, excluir e lotes (cards 05 a 08).
 
 ## Critérios de aceite
-- [ ] O teste passa duas vezes e o snapshot não muda.
-- [ ] As seis consultas têm cenário de borda; o texto devolvido está gravado **sem normalizar**.
-- [ ] Nenhum dado real ou id gerado no snapshot.
+- [x] O teste passa duas vezes e o snapshot não muda.
+- [x] As seis consultas têm cenário de borda; o texto devolvido está gravado **sem normalizar**.
+- [x] Nenhum dado real ou id gerado no snapshot.
 
 ## Como verificar
 ```bash
@@ -82,4 +82,27 @@ git diff --stat origin/docs/plano-modernizacao -- app themes                 # e
 Requer `tag-app` e `mysql-test`.
 
 ## Handoff
-_Preenchido por quem executar._
+
+**Feito:** golden master das 6 consultas AJAX do formulário da turma (`getGradesRulesClassroom`, `getAssistanceType`, `updateAssistanceTypeDependencies`, `updateComplementaryActivity`, `updateTime`, `updateDisciplinesAndCalendars`), 69 cenários (semente 20260406), texto cru gravado sem normalizar, mais rejeições do SEC-1 (400/404). Arquivos: `ClassroomFormLookupsGoldenMasterTest`, `LegacyFormLookupsRunner`, `form-lookups.snapshot.json`. Nada em `app/**`, `themes/**` nem nos cards 05–08.
+
+**Decisões / divergências do card:**
+- Única transformação no texto cru: os dígitos dos ids gerados (regras de nota e calendários) viram `<regra-N>`/`<calendario-N>`; por isso o `raw` desses cenários (a e f) não é JSON válido; o campo `decoded` traz o equivalente legível. Ids do catálogo `edcenso_*` ficam reais.
+- `SchoolConfiguration` ausente **não derruba** a action no PHP 8.3: 2 warnings e `{"first":null,"last":null}` com 200. O 500 em produção (error handler do Yii) é inferência, não testada.
+- Rótulos reais em maiúsculas ("Não se Aplica", "Atendimento Educacional Especializado (AEE)"); `updateComplementaryActivity` devolve HTML de `<option>` (não JSON) e não filtra `deprecated`.
+- Rejeições SEC-1: id inválido ou array 400; turma inexistente ou de outra escola 404; não há 403 nessas consultas.
+- Linhas atuais: getGradesRules L78-118, getAssistanceType L120-161, updateComplementaryActivity L163-190, updateAssistanceTypeDependencies L192-239, updateTime L860-881, updateDisciplinesAndCalendars L883-906.
+- As 3 consultas sem chamador conhecido (`getAssistanceType`, `updateAssistanceTypeDependencies`, `updateComplementaryActivity`) entram como estão; **decisão de remover continua pendente** (se removidas: tirar os cenários b, c e d do snapshot e regerar rotas).
+- Avisos de depreciação (E_DEPRECATED) não são gravados no snapshot.
+
+**Gates:**
+| Comando | Resultado |
+|---|---|
+| `GM_UPDATE=1` uma vez + suíte Integration 3x (MySQL descartável) | verde, md5 do snapshot igual |
+| Suíte Integration | 323 testes OK (2 skipped, 25 incomplete) |
+| php-cs-fixer (config src) | limpo |
+| Guardião | APROVADO COM RESSALVAS (sem bloqueante) |
+| `check-task-scope`, PHPStan | não rodados localmente (CI roda) |
+
+**Issues:** #1465 (`$modality` sempre verdadeiro), #1466 (`updateTime` sem SchoolConfiguration), #1467 (condição de etapa em texto e sql_mode), #1468 (`getAssistanceType` sem tipo e `deselected`).
+
+**Riscos:** listas sem `ORDER BY` na action (estáveis na prática em InnoDB); depende do catálogo `edcenso_*` de `tests/_data/schema.sql` e de `sql_mode=''` (CI usa); não cobertos: resposta por HTTP (filtros, papel), error handler do Yii, `sql_mode` diferente.
