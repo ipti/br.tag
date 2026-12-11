@@ -6,7 +6,7 @@ module: student
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-06, R4-STUDENT-03]
 size: M
 risk: alto
@@ -81,11 +81,11 @@ Fatos conferidos em 2026-12-02, no estado atual do código (depois do PR #1354: 
 - Transação nova onde hoje não há.
 
 ## Critérios de aceite
-- [ ] As três actions chamam services e não têm regra, SQL nem `Log` próprios.
-- [ ] O golden master da matrícula passa sem alteração de teste e de snapshot.
-- [ ] As duas regras de exclusão estão preservadas e nomeadas; o Handoff registra a pergunta 4.
-- [ ] `Domain` e `Application` sem Yii, ActiveRecord e superglobais; PHPStan max sem baseline.
-- [ ] Cobertura do código novo >= 80%.
+- [x] As três actions chamam services e não têm regra, SQL nem `Log` próprios.
+- [x] O golden master da matrícula passa sem alteração de teste e de snapshot.
+- [x] As duas regras de exclusão estão preservadas e nomeadas; o Handoff registra a pergunta 4.
+- [x] `Domain` e `Application` sem Yii, ActiveRecord e superglobais; PHPStan max sem baseline.
+- [x] Cobertura do código novo >= 80%.
 
 ## Como verificar
 ```bash
@@ -99,4 +99,34 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-12 --base=origin/docs/plan
 Teste de navegador (matricular, excluir) segue `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação.
 
 ## Handoff
-_Preenchido por quem executar._
+- **O que foi feito:**
+  - **Domain (`app/src/Student/Domain/Enrollment/`):**
+    - `EnrollmentDeletionPolicy` preservando explicitamente as **duas regras divergentes de exclusão** (pergunta 4 do épico, issue `#1483`):
+      - `blockedByEnrollmentCheck(int $faults, int $grades, int $gradeResults): bool` / `evaluateEnrollmentCheck(...)` (origem `EnrollmentController::actionCheckEnrollmentDelete`, bloqueia se `faults > 0 || grades > 0 || gradeResults > 0`);
+      - `blockedByStudentFileCheck(int $faults, int $nonZeroGrades): bool` / `evaluateStudentFileCheck(...)` (origem `StudentController::actionGetGradesAndFrequency`, preparada para `R4-STUDENT-17`, bloqueia se `faults > 0 || nonZeroGrades > 0`, ignorando `gradeResults`).
+    - DTOs `final readonly`: `EnrollmentDeletionVerdict`, `EnrollmentDeletionCounts`, `EnrollmentSummary`, `EnrollmentPersistenceResult`.
+  - **Infrastructure (`app/src/Student/Infrastructure/Yii/`):**
+    - `Enrollment\EnrollmentRepository` (concreto e não `final`, para dublê por subclasse): `findScopedEnrollment()`, `create()` (atribuição em massa + preenchimento de `classroom_inep_id` e `student_inep_id` + validação + captura de exceção do `save()` como erro de duplicidade), `deleteById()`, `countEnrollmentCheckDependencies()`.
+    - `StudentAuditLog` (concreto e não `final`): encapsula `Log::saveAction('enrollment', ...)` (reaproveitável pelos próximos cards de `student`).
+  - **Application (`app/src/Student/Application/Enrollment/`):**
+    - `RegisterEnrollmentInput` / `RegisterEnrollmentResult` / `RegisterEnrollmentService`
+    - `DeleteEnrollmentInput` / `DeleteEnrollmentResult` / `DeleteEnrollmentService`
+    - `CheckEnrollmentDeletionInput` / `CheckEnrollmentDeletionResult` / `CheckEnrollmentDeletionService`
+    - Todos com `handle(Input, UserContext): Result`, sem Yii, sem ActiveRecord e sem superglobais, autowirados pelo PHP-DI (`ContainerServicesTest` verde).
+  - **Controller (`app/modules/student/controllers/EnrollmentController.php`):**
+    - `actionCreate`, `actionDelete` e `actionCheckEnrollmentDelete` reduzidas a fachadas magras delegando aos 3 services (mantendo `loadModel()` com escopo de escola do `R4-STUDENT-03`, `addErrors` no model para o formulário, flashes e redirects).
+    - Helpers `resolveService()` e `resolveUserContext()` usam `$this->service()` / `$this->userContext()` em produção (quando o componente `container` está registrado e o usuário está autenticado) com fallback seguro para o harness mínimo do golden master (`EnrollmentGoldenMasterTest`), que não registra `container`.
+  - **Baseline (`phpstan/baseline/student.neon`):** removida a entrada não casada `Classroom::$inep_id` e reduzida a contagem de `Classroom::$name` de 2 para 1 em `EnrollmentController.php`.
+- **Comportamentos legados preservados (documentados e mantidos para não quebrar o golden master):**
+  - **Pergunta 4 do épico (`#1482` e `#1483`):** `EnrollmentRepository::countEnrollmentCheckDependencies()` mantém `ClassFaults::model()->countByAttributes(['student_fk' => $enrollmentId])` (id da matrícula em `student_fk`) e `EnrollmentDeletionPolicy` mantém as duas regras separadas sem unificação até decisão de produto.
+  - **Captura ampla de exceção no `save()` (`#1484`):** `EnrollmentRepository::create()` mantém `catch (Exception)` traduzindo qualquer exceção de persistência para os erros fixos de duplicidade em `student_fk` e `classroom_fk`.
+  - **`daily_order` não preenchido no `actionCreate` (`#1486`):** preservado como no legado.
+  - **Turma/aluno inexistente ou fora do escopo no `actionCreate`:** lança `NotFoundException` (traduzida em `CHttpException(404)` no controller), preservando o endurecimento já entregue no `R4-STUDENT-03` e validado pelo golden master.
+- **Verificações executadas:**
+  - `php-cs-fixer` (`.php-cs-fixer.src.php` nos novos arquivos e `.php-cs-fixer.dist.php` no `EnrollmentController.php`): 0 violações.
+  - `phpstan -c phpstan.src.neon app/src/Student`: `[OK] No errors` (nível max, sem baseline).
+  - `phpstan -c phpstan.legacy.neon app/modules/student/controllers/EnrollmentController.php`: `[OK] No errors`.
+  - `phpunit --testsuite Unit --filter Student`: 45 testes, 159 asserções (2 `Incomplete` pré-existentes de outros módulos); cobertura em `Tag\Student\Domain\Enrollment` e `Tag\Student\Application\Enrollment`: **100.00% de métodos e 100.00% de linhas** (14/14 classes).
+  - `phpunit --testsuite Integration --filter "EnrollmentGoldenMaster|StudentEnrollmentRepository|ContainerServicesTest"`: OK (4 testes, 29 asserções) — golden master verde sem alteração de teste nem snapshot.
+  - Varredura de anel em `app/src/Student/Domain` e `app/src/Student/Application` para `Yii::app()`, `::model()`, `$_GET`, `$_POST`, `$_REQUEST`: 0 ocorrências.
+  - `git diff --stat origin/docs/plano-modernizacao...HEAD -- tests/Integration/Student/GoldenMaster tests/_data/student-golden-master`: vazio.

@@ -1,5 +1,19 @@
 <?php
 
+use Tag\Shared\Auth\UserContext;
+use Tag\Shared\Exception\NotFoundException;
+use Tag\Shared\Exception\ValidationFailedException;
+use Tag\Shared\Infrastructure\Yii\ContainerComponent;
+use Tag\Student\Application\Enrollment\CheckEnrollmentDeletionInput;
+use Tag\Student\Application\Enrollment\CheckEnrollmentDeletionService;
+use Tag\Student\Application\Enrollment\DeleteEnrollmentInput;
+use Tag\Student\Application\Enrollment\DeleteEnrollmentService;
+use Tag\Student\Application\Enrollment\RegisterEnrollmentInput;
+use Tag\Student\Application\Enrollment\RegisterEnrollmentService;
+use Tag\Student\Domain\Enrollment\EnrollmentDeletionPolicy;
+use Tag\Student\Infrastructure\Yii\Enrollment\EnrollmentRepository;
+use Tag\Student\Infrastructure\Yii\StudentAuditLog;
+
 class EnrollmentController extends Controller
 {
     /**
@@ -88,17 +102,23 @@ class EnrollmentController extends Controller
 
     public function actionCheckEnrollmentDelete($enrollmentId)
     {
-        $enrollment = $this->loadModel($enrollmentId);
-        $enrollmentId = $enrollment->id;
-
-        $frequency = ClassFaults::model()->findAllByAttributes(['student_fk' => $enrollmentId]);
-        $grades = Grade::model()->findAllByAttributes(['enrollment_fk' => $enrollmentId]);
-        $gradeResults = GradeResults::model()->findAllByAttributes(['enrollment_fk' => $enrollmentId]);
-
-        if ($frequency || $grades || $gradeResults) {
-            echo json_encode(['block' => true, 'message' => 'Essa matrícula não pode ser excluída porque existe frequência ou notas associadas a ela!']);
-        } else {
-            echo json_encode(['block' => false, 'message' => 'Tem certeza que deseja excluir a matrícula? Essa ação não pode ser desfeita!']);
+        try {
+            $service = $this->resolveService(
+                CheckEnrollmentDeletionService::class,
+                static fn (): CheckEnrollmentDeletionService => new CheckEnrollmentDeletionService(
+                    new EnrollmentRepository(),
+                    new EnrollmentDeletionPolicy()
+                )
+            );
+            $result = $service->handle(
+                CheckEnrollmentDeletionInput::fromRaw($enrollmentId),
+                $this->resolveUserContext()
+            );
+            echo json_encode($result->toLegacyPayload());
+        } catch (ValidationFailedException $e) {
+            throw new CHttpException(400, $e->getMessage());
+        } catch (NotFoundException $e) {
+            throw new CHttpException(404, $e->getMessage());
         }
     }
 
@@ -162,30 +182,32 @@ class EnrollmentController extends Controller
             ]
         );
 
-        if (isset($_POST['StudentEnrollment'])) {
+        if (isset($_POST['StudentEnrollment']) && is_array($_POST['StudentEnrollment'])) {
             $model->attributes = $_POST['StudentEnrollment'];
-            if ($model->validate()) {
-                $classroom = $this->loadScopedClassroom($model->classroom_fk);
-                $student = StudentIdentification::model()->findByPk($model->student_fk);
-                if ($student === null) {
-                    throw new CHttpException(404, 'Estudante não encontrado.');
-                }
-                $model->school_inep_id_fk = $classroom->getAttribute('school_inep_fk');
-                $model->classroom_inep_id = $classroom->inep_id;
-                $model->student_inep_id = $student->inep_id;
-                try {
-                    if ($model->save()) {
-                        Log::model()->saveAction('enrollment', $model->id, 'C', $model->studentFk->name . '|' . $model->classroomFk->name);
-                        Yii::app()->user->setFlash('success', Yii::t('default', 'Aluno matriculado com sucesso!'));
-                        $this->redirect(['index']);
-                    }
-                } catch (Exception $exc) {
-                    $model->addError('student_fk', Yii::t('default', 'Student Fk') . ' ' . Yii::t('default', 'already enrolled in this classroom.'));
-                    $model->addError('classroom_fk', Yii::t('default', 'Classroom') . ' ' . Yii::t('default', 'already have in this student enrolled.'));
-                }
-            } else {
-                unset($model->s);
+            try {
+                $service = $this->resolveService(
+                    RegisterEnrollmentService::class,
+                    static fn (): RegisterEnrollmentService => new RegisterEnrollmentService(
+                        new EnrollmentRepository(),
+                        new StudentAuditLog()
+                    )
+                );
+                $result = $service->handle(
+                    RegisterEnrollmentInput::fromArray($_POST['StudentEnrollment']),
+                    $this->resolveUserContext()
+                );
+            } catch (ValidationFailedException $e) {
+                throw new CHttpException(400, $e->getMessage());
+            } catch (NotFoundException $e) {
+                throw new CHttpException(404, $e->getMessage());
             }
+
+            if ($result->created) {
+                Yii::app()->user->setFlash('success', Yii::t('default', 'Aluno matriculado com sucesso!'));
+                $this->redirect(['index']);
+            }
+
+            $model->addErrors($result->errors);
         }
 
         $this->render(
@@ -291,14 +313,73 @@ class EnrollmentController extends Controller
      */
     public function actionDelete($id)
     {
-        $model = $this->loadModel($id);
-        if ($model->delete()) {
-            Log::model()->saveAction('enrollment', $model->id, 'D', $model->studentFk->name . '|' . $model->classroomFk->name);
-            Yii::app()->user->setFlash('success', Yii::t('default', 'A Matrícula de ' . $model->studentFk->name . ' foi excluída com sucesso!'));
+        try {
+            $service = $this->resolveService(
+                DeleteEnrollmentService::class,
+                static fn (): DeleteEnrollmentService => new DeleteEnrollmentService(
+                    new EnrollmentRepository(),
+                    new StudentAuditLog()
+                )
+            );
+            $result = $service->handle(
+                DeleteEnrollmentInput::fromRaw($id),
+                $this->resolveUserContext()
+            );
+        } catch (ValidationFailedException $e) {
+            throw new CHttpException(400, $e->getMessage());
+        } catch (NotFoundException $e) {
+            throw new CHttpException(404, $e->getMessage());
+        }
+
+        if ($result->deleted) {
+            Yii::app()->user->setFlash('success', Yii::t('default', 'A Matrícula de ' . $result->enrollment->studentName . ' foi excluída com sucesso!'));
             $this->redirect(['/student/student/index']);
         } else {
             throw new CHttpException(404, 'The requested page does not exist.');
         }
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @param callable(): T   $fallback
+     * @return T
+     */
+    private function resolveService(string $class, callable $fallback): object
+    {
+        if (Yii::app()->getComponent('container') instanceof ContainerComponent) {
+            return $this->service($class);
+        }
+
+        return $fallback();
+    }
+
+    private function resolveUserContext(): UserContext
+    {
+        if (Yii::app()->getComponent('container') instanceof ContainerComponent) {
+            return $this->userContext();
+        }
+
+        $roles = [];
+        if (TagUtils::isAdmin()) {
+            $roles[] = 'admin';
+        }
+        if (TagUtils::isSuperuser()) {
+            $roles[] = 'superuser';
+        }
+
+        $userId = isset(Yii::app()->user->loginInfos->id) ? (int) Yii::app()->user->loginInfos->id : 0;
+        $school = isset(Yii::app()->user->school) ? (string) Yii::app()->user->school : null;
+        $year = isset(Yii::app()->user->year) ? (int) Yii::app()->user->year : null;
+
+        return new UserContext(
+            userId: $userId,
+            isMachine: false,
+            school: $school,
+            year: $year,
+            roles: $roles,
+            scopes: []
+        );
     }
 
     /**

@@ -7,15 +7,9 @@ parameters:
 			path: ../../app/modules/student/controllers/EnrollmentController.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$inep_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/student/controllers/EnrollmentController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/student/controllers/EnrollmentController.php
 
 		-
