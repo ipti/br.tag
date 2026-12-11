@@ -146,9 +146,9 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
         self::assertNull($mobilePayload['students'][0]['schedule'][1]['justification']);
     }
 
-    // --- Bug (b): divergencia no status 1 (MATRICULADO) entre ClassesController e StudentService ---
+    // --- Bug (b): status 1 (MATRICULADO) unificado entre web e mobile (#1387) ---
 
-    public function testStatus1DivergesBetweenClassesControllerAndStudentServiceCurrentBehavior(): void
+    public function testStatus1AgreesBetweenClassesControllerAndStudentService(): void
     {
         $base = $this->dataset['base'];
         $studentAfterId = $base['students']['matriculado_depois']['id'];
@@ -187,24 +187,17 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
         }
 
         self::assertFalse($classesValid);
-        self::assertTrue($serviceValid);
+        self::assertFalse($serviceValid);
     }
 
-    public function testStatus1ShouldAgreeBetweenWebAndMobileExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1387 (https://github.com/ipti/br.tag/issues/1387): ClassesController::verifyStatusEnrollment valida enrollment_date para status=1, mas StudentService::verifyStatusEnrollment omite o case 1 e sempre retorna true.'
-        );
-    }
+    // --- Bug (c): available usa data completa do schedule nas duas entradas (#1388) ---
 
-    // --- Bug (c): available por mes da sessao (StudentService) vs por data da aula (ClassesController) ---
-
-    public function testAvailableComparisonDiffersBetweenMonthAndFullDateCurrentBehavior(): void
+    public function testAvailableUsesFullScheduleDateConsistently(): void
     {
         $base = $this->dataset['base'];
         $dateBr = sprintf('%02d/%02d/%04d', ClassDiaryDatasetBuilder::DAY_ONE, ClassDiaryDatasetBuilder::MONTH_ONE, ClassDiaryDatasetBuilder::SCHOOL_YEAR);
 
-        // Na consulta web (ClassesController), aula de 2099 tem available=false mesmo com ano de sessao 2020
+        // Na consulta web (ClassesController), aula de 2099 tem available=false
         $captured = $this->runner->run(ClassesController::class, 'actionGetFrequency', [
             'classroom' => (string) $base['minorClassroomId'],
             'year' => (string) FrequencyQueryDataset::FUTURE_YEAR,
@@ -215,7 +208,7 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
         $webRes = json_decode($captured->output, true, 512, JSON_THROW_ON_ERROR);
         self::assertFalse($webRes['students'][0]['schedules'][0]['available']);
 
-        // Em StudentService::getFrequency, available depende de Yii::app()->user->year + month (ignora ano/dia do schedule)
+        // Em StudentService::getFrequency, aula real de 2020 continua available=true mesmo com sessao em 2099
         $previousYear = Yii::app()->user->year;
         Yii::app()->user->year = FrequencyQueryDataset::FUTURE_YEAR;
         set_error_handler(static fn (int $severity): bool => ($severity & (E_WARNING | E_NOTICE | E_DEPRECATED)) !== 0);
@@ -232,48 +225,33 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
             Yii::app()->user->year = $previousYear;
         }
 
-        // Aula real de 2020 vira available=false porque a sessao esta em 2099
-        self::assertFalse($mobileRes['students'][0]['schedule'][1]['available']);
+        self::assertTrue($mobileRes['students'][0]['schedule'][1]['available']);
     }
 
-    public function testAvailableShouldUseConsistentFullScheduleDateExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1388 (https://github.com/ipti/br.tag/issues/1388): StudentService::getFrequency calcula available comparando date(Y-m-d) com "<user->year>-<month>", ignorando o dia e o ano do schedule.'
-        );
-    }
+    // --- Bug (d): status 13 elegivel fora do periodo de ausencia (#1389) ---
 
-    // --- Bug (d): status 13 usa janela estreita (scheduleDate < readmission && scheduleDate > class_transfer) ---
-
-    public function testStatus13OnlyValidBetweenTransferAndReadmissionCurrentBehavior(): void
+    public function testStatus13IsEligibleOutsideAbsenceWindow(): void
     {
         $base = $this->dataset['base'];
         $studentId = $base['students']['saiu_retornou']['id'];
-        $scheduleInside = Schedule::model()->findByPk($base['schedules']['minor_d1_s1']);
-        $scheduleAfter = Schedule::model()->findByPk($base['schedules']['minor_d2_s1']);
+        $scheduleInsideAbsence = Schedule::model()->findByPk($base['schedules']['minor_d1_s1']);
+        $scheduleAfterReadmission = Schedule::model()->findByPk($base['schedules']['minor_d2_s1']);
         $enrollment = StudentEnrollment::model()->findByAttributes([
             'classroom_fk' => $base['minorClassroomId'],
             'student_fk' => $studentId,
         ]);
-        self::assertNotNull($scheduleInside);
-        self::assertNotNull($scheduleAfter);
+        self::assertNotNull($scheduleInsideAbsence);
+        self::assertNotNull($scheduleAfterReadmission);
         self::assertNotNull($enrollment);
 
         $controller = new ClassesController('classes', new CWebModule('classdiary', null));
-        self::assertTrue((bool) $controller->verifyStatusEnrollment($enrollment, $scheduleInside));
-        self::assertFalse((bool) $controller->verifyStatusEnrollment($enrollment, $scheduleAfter));
+        self::assertFalse((bool) $controller->verifyStatusEnrollment($enrollment, $scheduleInsideAbsence));
+        self::assertTrue((bool) $controller->verifyStatusEnrollment($enrollment, $scheduleAfterReadmission));
     }
 
-    public function testStatus13WindowRuleShouldBeConfirmedByProductExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1389 (https://github.com/ipti/br.tag/issues/1389): status 13 (saiu e retornou) exige $scheduleDate < school_readmission_date && $scheduleDate > class_transfer_date, liberando apenas uma janela estreita (decisao de produto pendente).'
-        );
-    }
+    // --- Bug (e): mensagem de turma sem matriculas unificada (#1390) ---
 
-    // --- Bug (e): texto de erro diferente para turma sem matriculas ---
-
-    public function testEmptyEnrollmentsErrorMessageDiffersBetweenEntriesCurrentBehavior(): void
+    public function testEmptyEnrollmentsErrorMessageIsUnifiedBetweenEntries(): void
     {
         $emptyId = $this->dataset['emptyClassroomId'];
         $dateBr = sprintf('%02d/%02d/%04d', ClassDiaryDatasetBuilder::DAY_ONE, ClassDiaryDatasetBuilder::MONTH_ONE, ClassDiaryDatasetBuilder::SCHOOL_YEAR);
@@ -295,15 +273,7 @@ final class FrequencyQueryKnownBugsTest extends IntegrationTestCase
             $dateBr,
         );
 
-        self::assertSame('Matricule alunos nesta turma para trazer o Quadro de Frequência.', $webRes['error']);
+        self::assertSame('Matricule alunos nesta turma para trazer o quadro de frequência.', $webRes['error']);
         self::assertSame('Matricule alunos nesta turma para trazer o quadro de frequência.', $mobileRes['error']);
-        self::assertNotSame($webRes['error'], $mobileRes['error']);
-    }
-
-    public function testEmptyEnrollmentsErrorMessageShouldBeUnifiedExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1390 (https://github.com/ipti/br.tag/issues/1390): mensagem de turma sem matriculas diverge em capitalizacao entre ClassesController ("Quadro de Frequência.") e StudentService ("quadro de frequência.").'
-        );
     }
 }

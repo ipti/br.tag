@@ -119,11 +119,11 @@ final class GetFrequencyServiceTest extends TestCase
     public function testDayModeAvailabilityUsesSessionYearAndMonthOnlyBoundary(): void
     {
         $repo = $this->createInMemoryRepository();
-        // Relogio fixo em 2020-03-01:
-        // - sessao 2020 + mes 02 (anterior): "2020-03-01" >= "2020-02" => true
-        // - sessao 2020 + mes 03 (igual):    "2020-03-01" >= "2020-03" => true (mesmo que aula seja dia 10!)
-        // - sessao 2020 + mes 04 (posterior):"2020-03-01" >= "2020-04" => false
-        // - sessao 2021 + mes 03 (ano futuro):"2020-03-01" >= "2021-03" => false
+        // Relogio fixo em 2020-03-01 (#1388: sempre compara data completa do schedule YYYY-MM-DD <= hoje):
+        // - 2020-02-10 <= 2020-03-01 => true
+        // - 2020-03-10 <= 2020-03-01 => false (mesmo mes, mas dia futuro!)
+        // - 2020-04-10 <= 2020-03-01 => false
+        // - 2020-02-10 com sessao 2021 => true (ignora ano da sessao, usa data real do schedule)
         $clock = new FixedClock('2020-03-01T12:00:00+00:00');
         $service = new GetFrequencyService($repo, new FaultEligibilityPolicy(), $clock);
 
@@ -135,7 +135,7 @@ final class GetFrequencyServiceTest extends TestCase
         $sameMonthFutureDay = $service->handle(GetFrequencyInput::forDay(2, '10/03/2020', 3), $this->adminUser);
         self::assertTrue($sameMonthFutureDay->valid);
         self::assertNotNull($sameMonthFutureDay->table);
-        self::assertTrue($sameMonthFutureDay->table->students[0]->cells[0]->available);
+        self::assertFalse($sameMonthFutureDay->table->students[0]->cells[0]->available);
 
         $nextMonth = $service->handle(GetFrequencyInput::forDay(2, '10/04/2020', 3), $this->adminUser);
         self::assertTrue($nextMonth->valid);
@@ -150,18 +150,17 @@ final class GetFrequencyServiceTest extends TestCase
             roles: ['admin'],
             scopes: [],
         );
-        $futureSession = $service->handle(GetFrequencyInput::forDay(2, '10/03/2020', 3), $futureSessionUser);
+        $futureSession = $service->handle(GetFrequencyInput::forDay(2, '10/02/2020', 3), $futureSessionUser);
         self::assertTrue($futureSession->valid);
         self::assertNotNull($futureSession->table);
-        self::assertFalse($futureSession->table->students[0]->cells[0]->available);
+        self::assertTrue($futureSession->table->students[0]->cells[0]->available);
     }
 
     /**
-     * Divergencia preservada de proposito entre grade mensal e tela do dia:
-     * para status 1 (MATRICULADO) com enrollment_date posterior a aula,
-     * a grade mensal considera enrollment_date (valid=false) e a tela do dia ignora (valid=true).
+     * #1387: status 1 (MATRICULADO) unificado entre grade mensal e tela do dia
+     * (ambas respeitam enrollment_date).
      */
-    public function testStatus1DivergenceBetweenMonthAndDayModesIsExplicit(): void
+    public function testStatus1IsUnifiedBetweenMonthAndDayModes(): void
     {
         $repo = $this->createInMemoryRepository();
         $clock = new FixedClock('2020-03-20T12:00:00+00:00');
@@ -186,7 +185,7 @@ final class GetFrequencyServiceTest extends TestCase
         self::assertSame(102, $monthStudentAfter->studentId);
         self::assertSame(102, $dayStudentAfter->studentId);
         self::assertFalse($monthStudentAfter->cells[0]->valid);
-        self::assertTrue($dayStudentAfter->cells[0]->valid);
+        self::assertFalse($dayStudentAfter->cells[0]->valid);
     }
 
     public function testInstructorRoleAppliesTitularAndSubstituteFilterOnMonthMode(): void
@@ -264,13 +263,13 @@ final class GetFrequencyServiceTest extends TestCase
             $noSchedulesDay->error,
         );
 
-        // Sem matriculas: grade mensal vs tela do dia (diferenca de maiusculas em Quadro de Frequencia)
+        // Sem matriculas: mensagem unificada entre grade mensal e tela do dia (#1390)
         $noEnrollmentsMonth = $service->handle(
             GetFrequencyInput::forMonth(['classroom' => 3, 'year' => 2020, 'month' => 3, 'discipline' => '']),
             $this->adminUser,
         );
         self::assertFalse($noEnrollmentsMonth->valid);
-        self::assertSame('Matricule alunos nesta turma para trazer o Quadro de Frequência.', $noEnrollmentsMonth->error);
+        self::assertSame('Matricule alunos nesta turma para trazer o quadro de frequência.', $noEnrollmentsMonth->error);
 
         $noEnrollmentsDay = $service->handle(
             GetFrequencyInput::forDay(3, '10/03/2020', null),

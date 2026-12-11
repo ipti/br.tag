@@ -29,6 +29,7 @@ final class FaultEligibilityPolicyTest extends TestCase
     public static function eligibilityMatrixProvider(): iterable
     {
         // Data da aula de referencia: 10/03/2020
+        // #1387: status 1 unificado (elegivel se enrollment_date nula ou classDate >= enrollment_date)
         yield 'status 1 matricula antes' => [
             EnrollmentWindow::fromRaw(1, '2020-03-09', null, null, null),
             true,
@@ -36,13 +37,13 @@ final class FaultEligibilityPolicyTest extends TestCase
         ];
         yield 'status 1 matricula igual' => [
             EnrollmentWindow::fromRaw(1, '2020-03-10', null, null, null),
-            false,
+            true,
             true,
         ];
         yield 'status 1 matricula depois' => [
             EnrollmentWindow::fromRaw(1, '2020-03-11', null, null, null),
             false,
-            true,
+            false,
         ];
         yield 'status 1 sem enrollment_date' => [
             EnrollmentWindow::fromRaw(1, null, null, null, null),
@@ -74,32 +75,33 @@ final class FaultEligibilityPolicyTest extends TestCase
             false,
             false,
         ];
+        // #1389: status 13 elegivel fora do periodo de ausencia (classDate < transfer OU classDate >= readmission)
         yield 'status 13 ambas nulas' => [
             EnrollmentWindow::fromRaw(13, null, null, null, null),
-            false,
-            false,
+            true,
+            true,
         ];
-        yield 'status 13 dentro da janela' => [
+        yield 'status 13 dentro do periodo de ausencia' => [
             EnrollmentWindow::fromRaw(13, null, null, '20/03/2020', '05/03/2020'),
-            true,
-            true,
+            false,
+            false,
         ];
         yield 'status 13 antes da transferencia e readmissao' => [
             EnrollmentWindow::fromRaw(13, null, null, '20/03/2020', '15/03/2020'),
-            false,
-            false,
+            true,
+            true,
         ];
         yield 'status 13 depois da readmissao e transferencia' => [
             EnrollmentWindow::fromRaw(13, null, null, '05/03/2020', '01/03/2020'),
-            false,
-            false,
+            true,
+            true,
         ];
-        yield 'status 13 somente readmissao' => [
+        yield 'status 13 somente readmissao futura' => [
             EnrollmentWindow::fromRaw(13, null, null, '20/03/2020', null),
-            true,
-            true,
+            false,
+            false,
         ];
-        yield 'status 13 somente transferencia' => [
+        yield 'status 13 somente transferencia passada' => [
             EnrollmentWindow::fromRaw(13, null, null, null, '05/03/2020'),
             false,
             false,
@@ -151,7 +153,8 @@ final class FaultEligibilityPolicyTest extends TestCase
         self::assertSame('2020-03-10', $validUnpadded->transferDate?->format('Y-m-d'));
         self::assertSame('2020-03-20', $validUnpadded->schoolReadmissionDate?->format('Y-m-d'));
         self::assertSame('2020-03-05', $validUnpadded->classTransferDate?->format('Y-m-d'));
-        self::assertTrue($this->policy->isEligible($validUnpadded, new DateTimeImmutable('2020-03-10'), true));
+        self::assertFalse($this->policy->isEligible($validUnpadded, new DateTimeImmutable('2020-03-10'), true));
+        self::assertTrue($this->policy->isEligible($validUnpadded, new DateTimeImmutable('2020-03-20'), true));
 
         $malformed = EnrollmentWindow::fromRaw(' 1 ', 'not-a-date', '', '99/99/9999', 123);
 
