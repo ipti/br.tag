@@ -26,7 +26,6 @@ class StudentRoutes
     public const ENROLLMENT_VIEW = 'student/enrollment/view';
 
     // StudentimcController
-    public const STUDENTIMC_ADMIN = 'student/studentimc/admin';
     public const STUDENTIMC_CREATE = 'student/studentimc/create';
     public const STUDENTIMC_DELETE = 'student/studentimc/delete';
     public const STUDENTIMC_INDEX = 'student/studentimc/index';
@@ -34,7 +33,6 @@ class StudentRoutes
     public const STUDENTIMC_STUDENTIMCREPORT = 'student/studentimc/studentIMCReport';
     public const STUDENTIMC_STUDENTINDEX = 'student/studentimc/studentIndex';
     public const STUDENTIMC_UPDATE = 'student/studentimc/update';
-    public const STUDENTIMC_VIEW = 'student/studentimc/view';
 
     // StudentController
     public const STUDENT_COMPARESTUDENTCERTIFICATE = 'student/student/compareStudentCertificate';
