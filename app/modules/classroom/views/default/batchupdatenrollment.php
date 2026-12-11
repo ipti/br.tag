@@ -33,7 +33,7 @@ $form = $this->beginWidget('CActiveForm', array(
                                 }
                             </style>
                             <table id="StudentsList" class="table table-bordered table-striped" style="display: table;">
-                                <sumary>Turma <?php echo $modelClassroom->name ?></sumary>
+                                <sumary>Turma <?= CHtml::encode($modelClassroom->name) ?></sumary>
                                 <thead>
                                     <tr><th>Nome</th><th>Rematricula</th></tr>
                                 </thead>

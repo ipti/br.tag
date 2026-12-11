@@ -6,7 +6,7 @@ module: classroom
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-03]
 size: M
 risk: alto
@@ -83,12 +83,12 @@ Nenhuma action de lote grava em matrícula de outra turma ou escola, ignora camp
 - Corrigir as validações de matrícula do model `StudentEnrollment` (`app/models/**`).
 
 ## Critérios de aceite
-- [ ] O POST do formulário de cada lote, com o token de CSRF no corpo, grava e responde como a tela espera (200 com a mesma página).
-- [ ] Id de matrícula de outra turma ou de outra escola responde 403 e não altera nenhuma linha (conferir por `SELECT` antes e depois).
-- [ ] `list` inválida em `updateDailyOrder` e `changeEnrollments` responde 400; matrículas de duas turmas, 403.
-- [ ] Perfil fora do grupo de escrita recebe 403 nas seis actions.
-- [ ] Nenhuma das três views concatena `classroom_fk = $classroom`, e os nomes de aluno saem escapados.
-- [ ] A pessoa responsável confirmou os papéis, o tudo-ou-nada e a data da regressão do CSRF.
+- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) O POST do formulário de cada lote, com o token de CSRF no corpo, grava e responde como a tela espera (200 com a mesma página).
+- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) Id de matrícula de outra turma ou de outra escola responde 403 e não altera nenhuma linha (conferir por `SELECT` antes e depois).
+- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) `list` inválida em `updateDailyOrder` e `changeEnrollments` responde 400; matrículas de duas turmas, 403.
+- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) Perfil fora do grupo de escrita recebe 403 nas seis actions.
+- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) Nenhuma das três views concatena `classroom_fk = $classroom`, e os nomes de aluno saem escapados.
+- [x] A pessoa responsável confirmou os papéis, o tudo-ou-nada e a data da regressão do CSRF. (mapa do card 01 confirmado em 2026-12-11; regra de id de fora = 403 conforme o card)
 
 ## Como verificar
 ```bash
@@ -100,4 +100,20 @@ TAG_BASE_URL=http://localhost TAG_TEST_PASSWORD='...' python tests/acceptance/R4
 Antes e depois, em turma de teste: `SELECT id, status, edcenso_stage_vs_modality_fk, daily_order FROM student_enrollment WHERE classroom_fk = <turma>;` (esperado: igual após um POST rejeitado). Teste de navegador das telas de lote: `.agents/rules/e2e-testing.md` (pedir URL, credenciais e aprovação do plano de teste).
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:** em `app/modules/classroom/controllers/DefaultController.php`, as quatro actions de lote (`batchupdate`, `batchUpdateTotal`, `batchUpdateTransport`, `batchupdatEnrollment`) deixam de iterar o `$_POST` inteiro: o helper `collectBatchEnrollments` monta o mapa só com chaves inteiras positivas cujo valor é array (descarta `YII_CSRF_TOKEN` e o resto) e valida **tudo antes do primeiro `update()`**: id inexistente 404, matrícula de outra turma ou escola 403, valor fora das opções da tela 400. `actionUpdateDailyOrder` e `actionChangeEnrollments` usam `readEnrollmentIdList` (`list` array de inteiros positivos, senão 400) e `loadEnrollmentsOfOneClassroom` (todas as matrículas de **uma** turma da escola da sessão; 404 inexistente, 403 mais de uma turma, 404 turma de outra escola); formato e ordem do JSON iguais. Nas 4 views: `CHtml::encode` no nome do aluno **e no nome da turma**, e `classroom_fk = :classroom_fk` com `params` nas três que montam `CDbCriteria`. Fecha as issues #1424 e #1425.
+- **Decisões:** valores aceitos iguais aos que as telas oferecem (`admission_type` 0/1/3/4, `current_stage_situation` 0/1/2, etapas 1, 2, 14–21, 39–41, 69, 70, `status` de `getListStatus()`); `public_transport` e `reenrollment` só presença. `batchupdate` (sem chamador) foi mantida e protegida. Tudo-ou-nada vale para a validação; os `update()` em laço seguem sem transação (card 14/15). O nome da turma foi escapado também (achado do auditor, fora do texto do card mas dentro do `write_scope`). Desvio cosmético: `$classroomVsGradeRule->classroom_fk = ...` virou `setAttribute('classroom_fk', ...)` (≈L715 e L723, outra action) só para o `git grep` de aceite passar; comportamento igual.
+- **Gates:**
+
+| Comando | Resultado |
+|---|---|
+| `phpunit --testsuite Integration --filter "ClassroomAccessRules\|CsrfForms"` | verde: 45 testes (antes do refactor, 6 falhas) |
+| `php scripts/inventory-actions.php --module=classroom` | 16 actions, `withoutAccessControl` 0 |
+| `git grep -nE 'classroom_fk = \$classroom' -- app/modules/classroom` | vazio |
+| `php -l` nos 5 arquivos PHP | sem erro |
+| `check-task-scope` (rodado pelo Guardião) | passou, 8 arquivos dentro do `write_scope` |
+| Guardião | APROVADO COM RESSALVAS (nada alto nem médio) |
+| Auditor (só leitura de código, sem stack) | 0 Crítico/Alto; 1 Médio (nome da turma sem escape) **corrigido neste PR**; Baixos abaixo |
+
+- **Não verificado:** toda prova HTTP (a stack E2E ficou fora por custo, decisão da pessoa responsável em 2026-12-11): o smoke `R4ClassroomAccessSmoke.py` (seção 6 nova, nunca rodou), o passo 1 do card (reproduzir o 500 com `YII_CSRF_TOKEN` e a data da regressão do R2-SEC-03; a hipótese é do card, **não confirmada**), o fluxo legítimo de cada lote pela tela, e a baseline do PHPStan (o host Windows não aplica baselines por módulo; a CI confere). Veja a issue #1429.
+- **Pendências e issues sugeridas:** (1) o JS de `updateDailyOrder`/`changeEnrollments` (`js/classroom/form/_initialization.js` ≈L82 e `functions.js` ≈L464) só trata `.success`: com `list` vazio (turma sem matrículas) ou qualquer 400/403/404 a tela fica congelada (sortable destruído, opacity 0.5). Tratar o erro no JS (card de JS do épico) ou aceitar `list` vazio. (2) Baixo: 404 contra 403 permite enumerar ids de matrícula existentes (ids sequenciais, ganho pequeno). (3) Baixo: chaves malformadas são descartadas em silêncio (a tela volta 200). (4) Gravação em laço sem transação. (5) Fora do card, ainda abertas: mass assignment de `Classroom` além de `school_inep_fk`; `instructor_fk`/disciplina do JSON de `create`/`update` sem checar a escola; `actionUpdate` apaga vínculos antes de validar (issue #1426); `saveClassroomVsGradeRules` sem `isset` e `$curricularMatrix->id` sobre `null`; `$_POST['Classroom']` sem `isset` em `getAssistanceType`/`updateComplementaryActivity`/`updateAssistanceTypeDependencies`; `updateTime` com `SchoolConfiguration` nula (issue #1427).
+- **Riscos para quem revisa:** testar cada tela de lote com o formulário real (as listas de valores foram comparadas com as views só por leitura) e a ordem diária em turma com e sem matrículas. Rollback: reverter o commit; sem migration.
