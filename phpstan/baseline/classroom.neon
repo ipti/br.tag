@@ -71,9 +71,3 @@ parameters:
 			identifier: property.notFound
 			count: 2
 			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Variable \$transaction in isset\(\) always exists and is not nullable\.$#'
-			identifier: isset.variable
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
