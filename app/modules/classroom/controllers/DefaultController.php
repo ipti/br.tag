@@ -1,5 +1,7 @@
 <?php
 
+use Tag\Shared\Auth\SchoolScope;
+
 class DefaultController extends Controller
 {
     public $modelClassroom = 'Classroom';
@@ -397,6 +399,10 @@ class DefaultController extends Controller
 
         if (isset($_POST['Classroom']) && isset($_POST['teachingData']) && isset($_POST['disciplines']) && isset($_POST['events'])) {
             $disciplines = json_decode($_POST['disciplines'], true);
+            $teachingData = json_decode($_POST['teachingData']);
+            if (!is_array($disciplines) || !is_array($teachingData)) {
+                throw new CHttpException(400, 'Dados da turma inválidos.');
+            }
             $this->setDisciplines($modelClassroom, $disciplines);
 
             if (isset($_POST['Classroom']['complementary_activity_type_1'])) {
@@ -409,7 +415,11 @@ class DefaultController extends Controller
             $_POST['Classroom']['complementary_activity_type_5'] = isset($compActs[4]) ? $compActs[4] : null;
             $_POST['Classroom']['complementary_activity_type_6'] = isset($compActs[5]) ? $compActs[5] : null;
 
+            // A escola vem sempre da sessão; o valor postado é descartado (SEC-2).
+            $postedSchool = is_string($_POST['Classroom']['school_inep_fk'] ?? null) ? $_POST['Classroom']['school_inep_fk'] : null;
+            unset($_POST['Classroom']['school_inep_fk']);
             $modelClassroom->attributes = $_POST['Classroom'];
+            $modelClassroom->setAttribute('school_inep_fk', SchoolScope::resolve(true, Yii::app()->user->school, $postedSchool));
             $modelClassroom->calendar_fk = $_POST['calendar_fk'];
             $modelClassroom->assistance_type = $this->defineAssistanceType($modelClassroom);
 
@@ -418,8 +428,6 @@ class DefaultController extends Controller
                     $saved = true;
                     $this->saveClassroomVsGradeRules($modelClassroom);
                     $teachingDataValidated = true;
-
-                    $teachingData = json_decode($_POST['teachingData']);
 
                     foreach ($teachingData as $key => $td) {
                         $modelTeachingData[$key] = new InstructorTeachingData();
@@ -511,6 +519,12 @@ class DefaultController extends Controller
         $edcensoStageVsModalities = $this->getSchoolStagesModels();
 
         if (isset($_POST['Classroom']) && isset($_POST['teachingData']) && isset($_POST['disciplines'])) {
+            $disciplines = json_decode($_POST['disciplines'], true);
+            $teachingData = json_decode($_POST['teachingData']);
+            if (!is_array($disciplines) || !is_array($teachingData)) {
+                throw new CHttpException(400, 'Dados da turma inválidos.');
+            }
+
             foreach ($modelTeachingData as $key => $td) {
                 $td->delete();
             }
@@ -527,11 +541,12 @@ class DefaultController extends Controller
 
             $beforeChangeClassroom = new Classroom();
             $beforeChangeClassroom->attributes = $modelClassroom->attributes;
+            // A escola gravada da turma não muda pelo POST (SEC-2): o campo é descartado e o valor gravado fica.
+            unset($_POST['Classroom']['school_inep_fk']);
             $modelClassroom->attributes = $_POST['Classroom'];
             $modelClassroom->calendar_fk = $_POST['calendar_fk'];
             $modelClassroom->assistance_type = $this->defineAssistanceType($modelClassroom);
 
-            $disciplines = json_decode($_POST['disciplines'], true);
             $this->setDisciplines($modelClassroom, $disciplines);
             $hasWeekDaySelected = $modelClassroom->week_days_sunday ||
                 $modelClassroom->week_days_monday ||
@@ -561,8 +576,6 @@ class DefaultController extends Controller
                 }
 
                 $teachingDataValidated = true;
-
-                $teachingData = json_decode($_POST['teachingData']);
 
                 foreach ($teachingData as $key => $td) {
                     $modelTeachingData[$key] = new InstructorTeachingData();
