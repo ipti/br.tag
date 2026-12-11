@@ -6,7 +6,7 @@ module: classroom
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R0-SQL-08, R2-SEC-01, R2-SEC-02, R4-REFINE-01]
 size: M
 risk: alto
