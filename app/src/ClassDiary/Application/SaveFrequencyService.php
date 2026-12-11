@@ -11,6 +11,7 @@ use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Db\TransactionManager;
 use Tag\Shared\Exception\AccessDeniedException;
 use Tag\Shared\Exception\NotFoundException;
+use Tag\Shared\Exception\ValidationFailedException;
 
 use function count;
 
@@ -33,8 +34,9 @@ final class SaveFrequencyService
     }
 
     /**
-     * @throws AccessDeniedException quando o contexto de usuario nao tem id valido
-     * @throws NotFoundException     quando a turma nao existe
+     * @throws AccessDeniedException     quando o contexto de usuario nao tem id valido
+     * @throws NotFoundException         quando a turma ou a aula nao existe
+     * @throws ValidationFailedException quando falta disciplina obrigatoria na etapa maior
      */
     public function handle(SaveFrequencyInput $input, UserContext $user): SaveFrequencyResult
     {
@@ -48,6 +50,9 @@ final class SaveFrequencyService
         }
 
         $schedules = $this->resolveTargetSchedules($input, $classroom['isMinor']);
+        if (!$classroom['isMinor'] && $schedules === []) {
+            throw new NotFoundException('Aula nao encontrada no quadro de horario.');
+        }
 
         return $this->transactionManager->transactional(
             fn (): SaveFrequencyResult => $this->persistAndLog($input, $classroom, $schedules),
@@ -56,15 +61,33 @@ final class SaveFrequencyService
 
     /**
      * @return list<array{id: int, disciplineFk: ?int}>
+     * @throws ValidationFailedException
      */
     private function resolveTargetSchedules(SaveFrequencyInput $input, bool $isMinor): array
     {
-        if ($input->allSchedulesOfDay || $isMinor) {
+        if ($isMinor) {
             return $this->repository->findSchedulesForDay(
                 $input->classroomId,
                 $input->day,
                 $input->month,
                 $input->year,
+            );
+        }
+
+        if ($input->allSchedulesOfDay) {
+            if ($input->disciplineId === null) {
+                throw new ValidationFailedException(
+                    ['discipline' => ['Disciplina obrigatoria para lancar frequencia em lote na etapa maior.']],
+                    'Disciplina obrigatoria na etapa maior.',
+                );
+            }
+
+            return $this->repository->findSchedulesForDay(
+                $input->classroomId,
+                $input->day,
+                $input->month,
+                $input->year,
+                $input->disciplineId,
             );
         }
 
@@ -129,7 +152,7 @@ final class SaveFrequencyService
         }
 
         if ($input->studentId !== null) {
-            return $this->applyForIndividualStudent($schedules, $input->studentId, $input->fault);
+            return $this->applyForIndividualStudent($input, $schedules, $input->studentId, $input->fault);
         }
 
         if (!$input->batchWhenStudentMissing) {
@@ -140,20 +163,44 @@ final class SaveFrequencyService
     }
 
     /**
-     * Preserva o comportamento atual do legado: lancamento individual com `fault = true`
-     * cria sempre uma nova falta sem consultar elegibilidade nem deduplicar.
+     * Lancamento individual idempotente (#1375) com validacao de elegibilidade da matricula (#1376).
      *
      * @param list<array{id: int, disciplineFk: ?int}> $schedules
      */
-    private function applyForIndividualStudent(array $schedules, int $studentId, bool $fault): int
-    {
+    private function applyForIndividualStudent(
+        SaveFrequencyInput $input,
+        array $schedules,
+        int $studentId,
+        bool $fault,
+    ): int {
+        if (!$fault) {
+            foreach ($schedules as $schedule) {
+                $this->repository->deleteStudentFaults($schedule['id'], $studentId);
+            }
+
+            return 0;
+        }
+
+        $enrollment = null;
+        foreach ($this->repository->findEnrollments($input->classroomId) as $candidate) {
+            if ($candidate['studentId'] === $studentId) {
+                $enrollment = $candidate;
+                break;
+            }
+        }
+
+        if (
+            $enrollment === null
+            || !$this->eligibilityPolicy->isEligible($enrollment['window'], $input->classDate(), true)
+        ) {
+            return 0;
+        }
+
         $created = 0;
         foreach ($schedules as $schedule) {
-            if ($fault) {
+            if (!$this->repository->hasFault($schedule['id'], $studentId)) {
                 $this->repository->insertFault($schedule['id'], $studentId);
                 $created++;
-            } else {
-                $this->repository->deleteStudentFaults($schedule['id'], $studentId);
             }
         }
 

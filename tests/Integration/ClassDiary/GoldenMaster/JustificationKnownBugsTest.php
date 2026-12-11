@@ -7,7 +7,6 @@ namespace Tag\Tests\Integration\ClassDiary\GoldenMaster;
 use ClassesController;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
-use Tag\Shared\Exception\NotFoundException;
 use Tag\Tests\Support\ClassDiary\CapturedAction;
 use Tag\Tests\Support\ClassDiary\ClassDiaryDatasetBuilder;
 use Tag\Tests\Support\ClassDiary\ClassDiaryWebHarness;
@@ -81,9 +80,9 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
         }
     }
 
-    // --- Bug (a): falta inexistente derruba a action com Error (500) ---
+    // --- Bug (a): falta inexistente retorna erro controlado not_found (#1392) ---
 
-    public function testMissingFaultThrowsInternalErrorCurrentBehavior(): void
+    public function testMissingFaultReturnsControlledNotFoundError(): void
     {
         $base = $this->dataset['base'];
         $captured = $this->runner->run(ClassesController::class, 'actionSaveJustification', [
@@ -96,20 +95,13 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
             'justification' => 'Aluno sem falta',
         ]);
 
-        self::assertSame(CapturedAction::OUTCOME_INTERNAL_ERROR, $captured->outcome);
-        self::assertSame(NotFoundException::class, $captured->exceptionClass);
+        self::assertSame(CapturedAction::OUTCOME_OK, $captured->outcome);
+        self::assertStringContainsString('not_found', $captured->output);
     }
 
-    public function testMissingFaultShouldReturnControlledErrorExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1392 (https://github.com/ipti/br.tag/issues/1392): justificar falta inexistente lanca Error (Attempt to assign property "justification" on null -> 500) em vez de retornar 404/400 controlado.'
-        );
-    }
+    // --- Bug (b): texto acima de 200 caracteres retorna erro explicito de validacao (#1393) ---
 
-    // --- Bug (b): texto entre 201 e 500 caracteres falha silenciosamente no save() ---
-
-    public function testJustificationOver200CharsFailsSilentlyCurrentBehavior(): void
+    public function testJustificationOver200CharsReturnsValidationError(): void
     {
         $base = $this->dataset['base'];
         $studentId = $base['students']['matriculado_antes']['id'];
@@ -124,6 +116,7 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
         ]);
 
         self::assertSame(CapturedAction::OUTCOME_OK, $captured->outcome);
+        self::assertStringContainsString('validation_failed', $captured->output);
         $saved = $this->db()->createCommand(
             'SELECT justification FROM class_faults WHERE schedule_fk = :s AND student_fk = :st'
         )->queryScalar([
@@ -131,13 +124,6 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
             ':st' => $studentId,
         ]);
         self::assertNull($saved);
-    }
-
-    public function testJustificationOver200CharsShouldMatchUiLimitOrReturnErrorExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1393 (https://github.com/ipti/br.tag/issues/1393): views/default/studentClassDiary.php permite maxlength=500, mas ClassFaults::rules() limita justification a 200 caracteres e save() falha silenciosamente sem avisar o usuario.'
-        );
     }
 
     // --- Bug (c): var_dump/exit removido na gravacao da observacao (corrigido em R4-CLASSDIARY-13 passo 8, #1394) ---
@@ -159,9 +145,9 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
         }
     }
 
-    // --- Bug (d): etapa menor altera justificativa de todas as aulas do dia sem checar unavailable ---
+    // --- Bug (d): etapa menor ignora aulas indisponiveis (unavailable = 1) (#1395) ---
 
-    public function testMinorStageJustificationUpdatesUnavailableSchedulesCurrentBehavior(): void
+    public function testMinorStageJustificationIgnoresUnavailableSchedules(): void
     {
         $base = $this->dataset['base'];
         $studentId = $base['students']['matriculado_antes']['id'];
@@ -172,7 +158,7 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
             'year' => (string) ClassDiaryDatasetBuilder::SCHOOL_YEAR,
             'schedule' => '1',
             'studentId' => (string) $studentId,
-            'justification' => 'Afeta aula indisponivel',
+            'justification' => 'Nao afeta aula indisponivel',
         ]);
 
         $savedOnUnavailable = $this->db()->createCommand(
@@ -181,13 +167,6 @@ final class JustificationKnownBugsTest extends IntegrationTestCase
             ':s' => $this->dataset['minorUnavailableScheduleId'],
             ':st' => $studentId,
         ]);
-        self::assertSame('Afeta aula indisponivel', $savedOnUnavailable);
-    }
-
-    public function testMinorStageJustificationShouldIgnoreUnavailableSchedulesExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1395 (https://github.com/ipti/br.tag/issues/1395): na etapa menor, actionSaveJustification e StudentService::saveJustification atualizam justificativa de todas as aulas do dia sem filtrar unavailable = 0.'
-        );
+        self::assertNull($savedOnUnavailable);
     }
 }

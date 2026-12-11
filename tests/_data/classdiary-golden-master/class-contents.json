@@ -735,11 +735,44 @@
             "coursePlanId": "<plan:a_major_mat>",
             "plan_name": "PLANO A MAIOR MAT"
         },
-        "outcome": "erro-interno",
+        "outcome": "ok",
         "output": {
-            "json_is_list": false,
-            "json_payload": null,
-            "has_accordion_header": false
+            "json_is_list": true,
+            "json_payload": {
+                "data": [
+                    {
+                        "class": 1,
+                        "courseClassId": "<cc:a_major_mat_1>",
+                        "content": "Conteudo A Maior Mat 1",
+                        "methodology": "Metodologia padrao",
+                        "types": [],
+                        "resources": [],
+                        "abilities": [],
+                        "deleteButton": "js-unavailable"
+                    },
+                    {
+                        "class": 2,
+                        "courseClassId": "<cc:a_major_mat_2>",
+                        "content": "Conteudo A Maior Mat 2",
+                        "methodology": "Metodologia padrao",
+                        "types": [],
+                        "resources": [],
+                        "abilities": [],
+                        "deleteButton": ""
+                    },
+                    {
+                        "class": 3,
+                        "courseClassId": "<cc:a_major_mat_3>",
+                        "content": "Conteudo A Maior Mat 3",
+                        "methodology": "Metodologia padrao",
+                        "types": [],
+                        "resources": [],
+                        "abilities": [],
+                        "deleteButton": ""
+                    }
+                ]
+            },
+            "has_accordion_header": true
         }
     },
     "read_render_accordion_sparse": {
@@ -749,11 +782,34 @@
             "coursePlanId": "<plan:a_sparse>",
             "plan_name": "PLANO A SALTO ORDEM"
         },
-        "outcome": "erro-interno",
+        "outcome": "ok",
         "output": {
-            "json_is_list": false,
-            "json_payload": null,
-            "has_accordion_header": false
+            "json_is_list": true,
+            "json_payload": {
+                "data": [
+                    {
+                        "class": 1,
+                        "courseClassId": "<cc:a_sparse_1>",
+                        "content": "Conteudo Salto 1",
+                        "methodology": "Metodologia padrao",
+                        "types": [],
+                        "resources": [],
+                        "abilities": [],
+                        "deleteButton": ""
+                    },
+                    {
+                        "class": 3,
+                        "courseClassId": "<cc:a_sparse_3>",
+                        "content": "Conteudo Salto 3",
+                        "methodology": "Metodologia padrao",
+                        "types": [],
+                        "resources": [],
+                        "abilities": [],
+                        "deleteButton": ""
+                    }
+                ]
+            },
+            "has_accordion_header": true
         }
     },
     "write_classes_save_day_without_contents_key": {
@@ -2656,7 +2712,7 @@
             "content": "",
             "methodology": ""
         },
-        "outcome": "http-400",
+        "outcome": "ok",
         "output": "",
         "class_contents": [
             {
@@ -2666,8 +2722,8 @@
                 "year": 2020,
                 "schedule": 1,
                 "plan_name": "PLANO A MENOR MAT",
-                "order": 1,
-                "content": "Conteudo A Menor Mat 1"
+                "order": 2,
+                "content": "Conteudo A Menor Mat 2"
             },
             {
                 "classroom": "<minorClassroom>",
@@ -2837,7 +2893,13 @@
             }
         ],
         "course_class_abilities": [],
-        "logs": []
+        "logs": [
+            {
+                "reference": "class",
+                "crud": "U",
+                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020"
+            }
+        ]
     },
     "write_default_save_has_new_string_false_valid_plan": {
         "kind": "write",

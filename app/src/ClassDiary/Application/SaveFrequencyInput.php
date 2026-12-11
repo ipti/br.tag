@@ -33,6 +33,7 @@ final readonly class SaveFrequencyInput
         public bool $allSchedulesOfDay,
         public bool $batchWhenStudentMissing,
         public bool $logWhenScheduleMissing,
+        public ?int $disciplineId = null,
     ) {
     }
 
@@ -58,6 +59,7 @@ final readonly class SaveFrequencyInput
 
         $schedule = self::parseOptionalPositiveInt($post['schedule'] ?? null, 'schedule', 'Horario invalido.', $errors);
         $studentId = self::parseOptionalPositiveInt($post['studentId'] ?? null, 'studentId', 'Aluno invalido.', $errors);
+        $disciplineId = self::parseOptionalPositiveInt($post['discipline'] ?? null, 'discipline', 'Disciplina invalida.', $errors);
 
         if ($errors !== []) {
             throw new ValidationFailedException($errors, 'Dados invalidos para salvar frequencia.');
@@ -78,6 +80,7 @@ final readonly class SaveFrequencyInput
             allSchedulesOfDay: $allSchedulesOfDay,
             batchWhenStudentMissing: true,
             logWhenScheduleMissing: false,
+            disciplineId: $disciplineId,
         );
     }
 

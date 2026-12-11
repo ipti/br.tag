@@ -223,7 +223,7 @@
             "year": "2020"
         },
         "get": [],
-        "output": "",
+        "output": "{\"code\":\"validation_failed\",\"message\":\"Dados invalidos para salvar justificativa.\",\"errors\":{\"justification\":[\"A justificativa deve ter no maximo 200 caracteres.\"]}}",
         "outcome": "ok",
         "redirect": null,
         "class_faults": [
@@ -309,13 +309,7 @@
             }
         ],
         "class_diaries": [],
-        "logs": [
-            {
-                "reference": "frequency",
-                "crud": "U",
-                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|ALUNO 01 MATRICULADO ANTES"
-            }
-        ]
+        "logs": []
     },
     "classes_save_justification_major_new_text": {
         "entry": "ClassesController::actionSaveJustification",
@@ -435,8 +429,8 @@
             "year": "2020"
         },
         "get": [],
-        "output": "",
-        "outcome": "erro-interno",
+        "output": "{\"code\":\"not_found\",\"message\":\"Falta nao encontrada para o aluno na aula informada.\"}",
+        "outcome": "ok",
         "redirect": null,
         "class_faults": [
             {
@@ -703,7 +697,7 @@
                 "schedule": 3,
                 "unavailable": 1,
                 "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
-                "justification": null
+                "justification": "Justificativa anterior"
             },
             {
                 "classroom": "<majorClassroom>",
@@ -799,7 +793,7 @@
                 "schedule": 3,
                 "unavailable": 1,
                 "student_name": "ALUNO 01 MATRICULADO ANTES",
-                "justification": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                "justification": null
             },
             {
                 "classroom": "<minorClassroom>",
@@ -853,7 +847,7 @@
             "year": "2020"
         },
         "get": [],
-        "output": "",
+        "output": "{\"code\":\"validation_failed\",\"message\":\"Dados invalidos para salvar justificativa.\",\"errors\":{\"justification\":[\"A justificativa deve ter no maximo 200 caracteres.\"]}}",
         "outcome": "ok",
         "redirect": null,
         "class_faults": [
@@ -939,13 +933,7 @@
             }
         ],
         "class_diaries": [],
-        "logs": [
-            {
-                "reference": "frequency",
-                "crud": "U",
-                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
-            }
-        ]
+        "logs": []
     },
     "classes_save_justification_minor_new_text": {
         "entry": "ClassesController::actionSaveJustification",
@@ -1011,7 +999,7 @@
                 "schedule": 3,
                 "unavailable": 1,
                 "student_name": "ALUNO 01 MATRICULADO ANTES",
-                "justification": "Atestado médico"
+                "justification": null
             },
             {
                 "classroom": "<minorClassroom>",
@@ -1065,8 +1053,8 @@
             "year": "2020"
         },
         "get": [],
-        "output": "",
-        "outcome": "erro-interno",
+        "output": "{\"code\":\"not_found\",\"message\":\"Falta nao encontrada para o aluno na aula informada.\"}",
+        "outcome": "ok",
         "redirect": null,
         "class_faults": [
             {
@@ -1227,7 +1215,7 @@
                 "schedule": 3,
                 "unavailable": 1,
                 "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
-                "justification": "Justificativa atualizada"
+                "justification": "Justificativa anterior"
             },
             {
                 "classroom": "<majorClassroom>",
@@ -1370,8 +1358,8 @@
             "year": "2020"
         },
         "get": [],
-        "output": "",
-        "outcome": "erro-interno",
+        "output": "{\"code\":\"not_found\",\"message\":\"Falta nao encontrada para o aluno na aula informada.\"}",
+        "outcome": "ok",
         "redirect": null,
         "class_faults": [
             {
@@ -1521,7 +1509,7 @@
                 "schedule": 3,
                 "unavailable": 1,
                 "student_name": "ALUNO 01 MATRICULADO ANTES",
-                "justification": "Justificativa dia inteiro"
+                "justification": null
             },
             {
                 "classroom": "<minorClassroom>",
@@ -2139,7 +2127,7 @@
                 "schedule": 3,
                 "unavailable": 1,
                 "student_name": "ALUNO 01 MATRICULADO ANTES",
-                "justification": "Atestado combinado"
+                "justification": null
             },
             {
                 "classroom": "<minorClassroom>",
@@ -2205,9 +2193,9 @@
             "stageFk": 14,
             "studentId": "<student:matriculado_antes>"
         },
-        "output": "",
-        "outcome": "redirect",
-        "redirect": "/?r=classdiary/default/classDiary&classroomFk=<minorClassroom>&stageFk=14&disciplineFk=3&disciplineName=Matem%C3%A1tica&classroomName=TURMA+1+ANO+MENOR+GM&date=10%2F03%2F2020",
+        "output": "{\"code\":\"validation_failed\",\"message\":\"Dados invalidos para salvar justificativa.\",\"errors\":{\"justification\":[\"A justificativa deve ter no maximo 200 caracteres.\"]}}",
+        "outcome": "ok",
+        "redirect": null,
         "class_faults": [
             {
                 "classroom": "<minorClassroom>",
@@ -2291,13 +2279,7 @@
             }
         ],
         "class_diaries": [],
-        "logs": [
-            {
-                "reference": "frequency",
-                "crud": "U",
-                "additional_info": "TURMA 1 ANO MENOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
-            }
-        ]
+        "logs": []
     },
     "default_student_class_diary_post_justification_no_fault": {
         "entry": "DefaultController::actionStudentClassDiary",
@@ -2313,8 +2295,8 @@
             "stageFk": 14,
             "studentId": "<student:outro_status>"
         },
-        "output": "",
-        "outcome": "erro-interno",
+        "output": "{\"code\":\"not_found\",\"message\":\"Falta nao encontrada para o aluno na aula informada.\"}",
+        "outcome": "ok",
         "redirect": null,
         "class_faults": [
             {
@@ -2467,7 +2449,7 @@
                 "schedule": 3,
                 "unavailable": 1,
                 "student_name": "ALUNO 01 MATRICULADO ANTES",
-                "justification": "Atestado pelo diario"
+                "justification": null
             },
             {
                 "classroom": "<minorClassroom>",

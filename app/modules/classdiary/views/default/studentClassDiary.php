@@ -22,7 +22,7 @@ $disabled = ($studentFault === true) ? '' : 'disabled';
         <div class="column is-half clearfix">
             <div class="t-field-tarea clear-margin--bottom">
                     <?= chtml::label('Justificativa de falta', 'title'); ?>
-                    <?php echo CHtml::textArea('justification', $justification, ['maxlength' => 500, 'disabled' => $disabled]); ?>
+                    <?php echo CHtml::textArea('justification', $justification, ['maxlength' => 200, 'disabled' => $disabled]); ?>
             </div>
         </div>
     </div>

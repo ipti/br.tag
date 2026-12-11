@@ -137,7 +137,7 @@ final class SaveClassContentsServiceTest extends TestCase
         self::assertNull($repo->scheduleDiaries[11]);
     }
 
-    public function testDayModeCreatesNewCourseClassInSameTransactionAndAllowsDuplicates(): void
+    public function testDayModeCreatesNewCourseClassInSameTransactionAndDeduplicates(): void
     {
         $repo = new InMemoryClassContentRepository();
         $repo->nextCourseClassOrder = 4;
@@ -167,28 +167,29 @@ final class SaveClassContentsServiceTest extends TestCase
 
         self::assertSame(1, $result->daysProcessed);
         self::assertSame(500, $result->createdCourseClassId);
-        self::assertSame(3, $result->contentsInserted);
+        // Deduplica [101, 101] + nova aula 500 = 2 insercoes (#1399)
+        self::assertSame(2, $result->contentsInserted);
         self::assertSame(5, $repo->createdCourseClasses[0]['order']);
         self::assertSame([701, 702], $repo->createdCourseClasses[0]['abilities']);
         self::assertSame(1, $tx->commits);
         self::assertCount(1, $logger->dayCalls);
     }
 
-    public function testHasNewClassContentStringFalseBugPreservedAndAbsentIsFalse(): void
+    public function testHasNewClassContentStringFalseAndAbsentAreTreatedAsFalse(): void
     {
-        // BUG PRESERVADO (#1397): string "false" e truthy no PHP
+        // Corrigido (#1397): string "false" e tratada como false
         $withStringFalse = SaveClassContentsInput::fromDayRequest([
             'classroomFk' => '1',
             'date' => '10/03/2020',
             'disciplineFk' => '3',
             'classContent' => [101],
             'hasNewClassContent' => 'false',
-            'coursePlanId' => '50',
+            'coursePlanId' => '',
             'content' => '',
             'methodology' => '',
         ]);
-        self::assertTrue($withStringFalse->hasNewClassContent);
-        self::assertNotNull($withStringFalse->newCourseClass);
+        self::assertFalse($withStringFalse->hasNewClassContent);
+        self::assertNull($withStringFalse->newCourseClass);
 
         // Ausente -> false
         $withoutFlag = SaveClassContentsInput::fromDayRequest([
@@ -199,11 +200,6 @@ final class SaveClassContentsServiceTest extends TestCase
         ]);
         self::assertFalse($withoutFlag->hasNewClassContent);
         self::assertNull($withoutFlag->newCourseClass);
-    }
-
-    public function testHasNewClassContentStringFalseExpectedBehavior(): void
-    {
-        self::markTestIncomplete('Bug: hasNewClassContent (issue #1397) - string "false" deve ser tratada como false apos decisao da pergunta 10.');
     }
 
     public function testFailureMidTransactionRollsBack(): void
@@ -382,6 +378,22 @@ final class InMemoryClassContentRepository extends ClassContentRepository
         ));
 
         return $before - count($this->classContents);
+    }
+
+    /** @var array<int, int> mapa courseClassId => ownerId (ausente => assume dono atual) */
+    public array $courseClassOwners = [];
+
+    public function filterOwnedCourseClassIds(array $courseClassIds, int $userId): array
+    {
+        $filtered = [];
+        foreach ($courseClassIds as $courseClassId) {
+            $owner = $this->courseClassOwners[$courseClassId] ?? $userId;
+            if ($owner === $userId) {
+                $filtered[] = $courseClassId;
+            }
+        }
+
+        return $filtered;
     }
 
     public function findLinkedCourseClassIdsForSchedule(int $scheduleId): array

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tag\Tests\Integration\ClassDiary\GoldenMaster;
 
-use CException;
 use ClassesController;
 use DefaultController;
 use GetCourseClasses;
@@ -91,9 +90,9 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
         }
     }
 
-    // --- Bug (a): hasNewClassContent = "false" e truthy no PHP e aciona SaveNewClassContent ---
+    // --- Bug (a): hasNewClassContent = "false" tratado como false (#1397) ---
 
-    public function testHasNewClassContentStringFalseTriggersNewClassBranchCurrentBehavior(): void
+    public function testHasNewClassContentStringFalseIsTreatedAsFalse(): void
     {
         $base = $this->dataset['base'];
         $dateBr = sprintf('%02d/%02d/%04d', ClassDiaryDatasetBuilder::DAY_ONE, ClassDiaryDatasetBuilder::MONTH_ONE, ClassDiaryDatasetBuilder::SCHOOL_YEAR);
@@ -110,16 +109,7 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
             'methodology' => '',
         ]);
 
-        // Mesmo com hasNewClassContent="false", o PHP trata a string como truthy e entra no ramo de nova aula,
-        // disparando authorizeCoursePlan("") -> http-400 (issue #1397 segue aberta).
-        self::assertSame('http-400', $captured->outcome);
-    }
-
-    public function testHasNewClassContentStringFalseShouldBeTreatedAsFalseExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1397 (https://github.com/ipti/br.tag/issues/1397): jQuery serializa hasNewClassContent=false como string "false", que e truthy no PHP, acionando SaveNewClassContent em gravacoes normais.'
-        );
+        self::assertSame('ok', $captured->outcome);
     }
 
     // --- Bug (b): $courseClasses agora inicializado como [] para nao professor (corrigido em R4-CLASSDIARY-15, #1398) ---
@@ -150,9 +140,9 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
         self::assertSame([], $decoded['courseClasses']);
     }
 
-    // --- Bug (c): ClassesService::saveClassContents insere duplicatas (ClassesController nao duplica) ---
+    // --- Bug (c): DefaultController::actionSaveClassContents deduplica class_contents (#1399) ---
 
-    public function testDefaultSaveClassContentsAllowsDuplicatesCurrentBehavior(): void
+    public function testDefaultSaveClassContentsDeduplicatesConsistently(): void
     {
         $base = $this->dataset['base'];
         $ccId = $this->dataset['courseClasses']['a_minor_mat_2'];
@@ -172,14 +162,7 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
             ':s' => $base['schedules']['minor_d1_s1'],
             ':cc' => $ccId,
         ]);
-        self::assertSame(2, $count);
-    }
-
-    public function testSaveClassContentsShouldDeduplicateConsistentlyExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1399 (https://github.com/ipti/br.tag/issues/1399): ClassesController::saveSchedule evita duplicatas em class_contents, mas ClassesService::saveClassContents insere toda a lista recebida sem checar duplicidade.'
-        );
+        self::assertSame(1, $count);
     }
 
     // --- Bug (d): schedule.diary e gravado por ClassesController mas nao por DefaultController ---
@@ -210,58 +193,46 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
         );
     }
 
-    // --- Bug (e): GetCourseClasses imprime direto e le propriedade inexistente CourseClass::$objective ---
+    // --- Bug (e): GetCourseClasses retorna lista sequencial sem acessar $objective (#1401) ---
 
-    public function testGetCourseClassesThrowsOnMissingObjectivePropertyCurrentBehavior(): void
+    public function testGetCourseClassesReturnsSequentialListWithRealColumns(): void
     {
-        $this->expectException(CException::class);
-        $this->expectExceptionMessage('objective');
-
-        (new GetCourseClasses())->exec($this->dataset['plans']['a_sparse']);
+        $result = (new GetCourseClasses())->exec($this->dataset['plans']['a_sparse']);
+        self::assertIsArray($result);
+        self::assertArrayHasKey('data', $result);
+        self::assertIsList($result['data']);
+        self::assertNotEmpty($result['data']);
+        self::assertArrayHasKey('content', $result['data'][0]);
+        self::assertArrayNotHasKey('objective', $result['data'][0]);
     }
 
-    public function testGetCourseClassesShouldReturnListInsteadOfEchoingSparseObjectExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1401 (https://github.com/ipti/br.tag/issues/1401): CourseClassService::getCourseClasses faz echo json_encode direto em vez de retornar array, le propriedade inexistente CourseClass::$objective e usa indice ($order - 1).'
-        );
-    }
+    // --- Bug (f): insercao respeita propriedade do plano assim como o delete (#1402) ---
 
-    // --- Bug (f): delete filtra por dono do plano, mas duplicata olha todos os donos ---
-
-    public function testDuplicateCheckLooksAcrossAllOwnersWhileDeleteFiltersByOwnerCurrentBehavior(): void
+    public function testClassContentsOwnershipIsConsistentBetweenDeleteAndInsert(): void
     {
         $base = $this->dataset['base'];
         $ccB = $this->dataset['courseClasses']['b_minor_mat_1'];
 
-        // Teacher A tenta salvar um course_class pertencente a Teacher B que ja esta em class_contents
+        // Teacher A tenta inserir um course_class pertencente a Teacher B no dia 2 (onde B ainda nao tem link)
         $this->runner->run(ClassesController::class, 'actionSaveClassContents', [
             'classroom' => (string) $base['minorClassroomId'],
             'month' => (string) ClassDiaryDatasetBuilder::MONTH_ONE,
             'year' => (string) ClassDiaryDatasetBuilder::SCHOOL_YEAR,
             'discipline' => '',
             'classContents' => [[
-                'day' => ClassDiaryDatasetBuilder::DAY_ONE,
+                'day' => ClassDiaryDatasetBuilder::DAY_TWO,
                 'diary' => 'Diario',
                 'contents' => [$ccB],
                 'students' => [],
             ]],
         ]);
 
-        // Nao duplicou porque a checagem olha todos os donos, mas Teacher A tambem nao deveria poder manipular plano de B
-        $count = (int) $this->db()->createCommand(
+        $countOnDay2 = (int) $this->db()->createCommand(
             'SELECT COUNT(*) FROM class_contents WHERE schedule_fk = :s AND course_class_fk = :cc'
         )->queryScalar([
-            ':s' => $base['schedules']['minor_d1_s1'],
+            ':s' => $base['schedules']['minor_d2_s1'],
             ':cc' => $ccB,
         ]);
-        self::assertSame(1, $count);
-    }
-
-    public function testClassContentsOwnershipShouldBeConsistentBetweenDeleteAndInsertExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1402 (https://github.com/ipti/br.tag/issues/1402): ClassesController::saveSchedule apaga class_contents filtrando coursePlanFk.users_fk, mas a verificacao de duplicata e a insercao nao validam propriedade do plano.'
-        );
+        self::assertSame(0, $countOnDay2);
     }
 }

@@ -665,10 +665,10 @@ class ClassContentQueryRepository
     }
 
     /**
-     * Origem: `CourseClassService::getCourseClasses`.
-     * Preserva indice `order - 1` e o acesso a `objective` (issue #1401) para manter o golden master intocado.
+     * Origem: `CourseClassService::getCourseClasses` (#1401).
+     * Usa colunas reais do schema (`content`, `methodology`) e devolve lista sequencial.
      *
-     * @return array<int, array<string, mixed>>
+     * @return list<array<string, mixed>>
      */
     public function findCourseClassesForAccordion(int $coursePlanId): array
     {
@@ -679,10 +679,6 @@ class ClassContentQueryRepository
 
         $courseClasses = [];
         foreach ($coursePlan->courseClasses as $courseClass) {
-            $order = $courseClass->order - 1;
-            // BUG PRESERVADO (#1401): acessa propriedade inexistente `objective` em CourseClass (lanca CException no legado).
-            $objective = $courseClass->__get('objective');
-
             $resources = [];
             foreach ($courseClass->courseClassHasClassResources as $resourceLink) {
                 $resources[] = [
@@ -691,11 +687,6 @@ class ClassContentQueryRepository
                     'description' => $resourceLink->courseClassResourceFk->name,
                     'amount' => $resourceLink->amount,
                 ];
-            }
-
-            $types = [];
-            foreach ($courseClass->courseClassHasClassTypes as $typeLink) {
-                $types[] = $typeLink->course_class_type_fk;
             }
 
             $abilities = [];
@@ -707,11 +698,12 @@ class ClassContentQueryRepository
                 ];
             }
 
-            $courseClasses[$order] = [
+            $courseClasses[] = [
                 'class' => $courseClass->order,
                 'courseClassId' => $courseClass->id,
-                'objective' => $objective,
-                'types' => $types,
+                'content' => $courseClass->content,
+                'methodology' => $courseClass->methodology,
+                'types' => [],
                 'resources' => $resources,
                 'abilities' => $abilities,
                 'deleteButton' => $courseClass->classContents === [] ? '' : 'js-unavailable',

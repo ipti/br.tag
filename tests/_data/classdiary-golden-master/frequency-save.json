@@ -9,89 +9,10 @@
             "studentId": "",
             "year": "2020"
         },
-        "output": "",
+        "output": "{\"code\":\"validation_failed\",\"message\":\"Disciplina obrigatoria na etapa maior.\",\"errors\":{\"discipline\":[\"Disciplina obrigatoria para lancar frequencia em lote na etapa maior.\"]}}",
         "outcome": "ok",
-        "class_faults": [
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 1,
-                "student_name": "ALUNO 01 MATRICULADO ANTES",
-                "justification": null
-            },
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 1,
-                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
-                "justification": null
-            },
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 1,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
-                "justification": null
-            },
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 1,
-                "student_name": "ALUNO 07 OUTRO STATUS",
-                "justification": null
-            },
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 2,
-                "student_name": "ALUNO 01 MATRICULADO ANTES",
-                "justification": null
-            },
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 2,
-                "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
-                "justification": null
-            },
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 2,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
-                "justification": null
-            },
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 2,
-                "student_name": "ALUNO 07 OUTRO STATUS",
-                "justification": null
-            }
-        ],
-        "logs": [
-            {
-                "reference": "frequency",
-                "crud": "C",
-                "additional_info": "TURMA 6 ANO MAIOR GM|Matemática|10/03/2020|todos os alunos"
-            }
-        ]
+        "class_faults": [],
+        "logs": []
     },
     "classes_save_frequencies_minor_all_empty_student_fault_1": {
         "entry": "ClassesController::actionSaveFrequencies",
@@ -414,15 +335,6 @@
                 "schedule": 1,
                 "student_name": "ALUNO 01 MATRICULADO ANTES",
                 "justification": null
-            },
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 1,
-                "student_name": "ALUNO 01 MATRICULADO ANTES",
-                "justification": null
             }
         ],
         "logs": [
@@ -540,7 +452,7 @@
             "studentId": "<student:matriculado_antes>",
             "year": "2020"
         },
-        "output": "",
+        "output": "{\"code\":\"not_found\",\"message\":\"Aula nao encontrada no quadro de horario.\"}",
         "outcome": "ok",
         "class_faults": [],
         "logs": []
@@ -872,15 +784,6 @@
                 "schedule": 1,
                 "student_name": "ALUNO 01 MATRICULADO ANTES",
                 "justification": null
-            },
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 1,
-                "student_name": "ALUNO 01 MATRICULADO ANTES",
-                "justification": null
             }
         ],
         "logs": [
@@ -937,16 +840,10 @@
             "stageFk": "19",
             "studentId": "<student:matriculado_antes>"
         },
-        "output": "",
+        "output": "{\"code\":\"not_found\",\"message\":\"Aula nao encontrada no quadro de horario.\"}",
         "outcome": "ok",
         "class_faults": [],
-        "logs": [
-            {
-                "reference": "frequency",
-                "crud": "C",
-                "additional_info": "TURMA 6 ANO MAIOR GM|todos os componentes|10/03/2020|ALUNO 01 MATRICULADO ANTES"
-            }
-        ]
+        "logs": []
     },
     "default_save_fresquency_minor_empty_student_fault_1": {
         "entry": "DefaultController::actionSaveFresquency",

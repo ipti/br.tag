@@ -65,11 +65,11 @@
     },
     "read_render_accordion_consecutive": {
         "warnings": [],
-        "exception_class": "CException"
+        "exception_class": null
     },
     "read_render_accordion_sparse": {
         "warnings": [],
-        "exception_class": "CException"
+        "exception_class": null
     },
     "write_classes_save_day_without_contents_key": {
         "warnings": [],
