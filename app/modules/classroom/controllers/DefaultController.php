@@ -2,6 +2,8 @@
 
 use Tag\Classroom\Application\CreateClassroomInput;
 use Tag\Classroom\Application\CreateClassroomService;
+use Tag\Classroom\Application\DeleteClassroomInput;
+use Tag\Classroom\Application\DeleteClassroomService;
 use Tag\Classroom\Application\TeachingAssignmentInput;
 use Tag\Classroom\Application\UpdateClassroomInput;
 use Tag\Classroom\Application\UpdateClassroomService;
@@ -564,36 +566,22 @@ class DefaultController extends Controller
 
     public function actionDelete($id)
     {
-        $classroom = $this->loadModel($id, $this->modelClassroom);
-        $teachingDatas = $this->loadModel($id, $this->modelTeachingData);
-        $transaction = Yii::app()->db->beginTransaction();
+        // Só para o 400 (id malformado) e o 404 (turma inexistente ou de outra escola); o service confere a escola de novo.
+        $this->loadClassroomOfSession($id);
+
         try {
-            $enrollments = StudentEnrollment::model()->findAllByAttributes(['classroom_fk' => $classroom->id]);
-
-            if (count($enrollments) > 0) {
-                throw new Exception('Não foi possível excluir a turma porque existem alunos matriculados.');
-            }
-
-            if (count($teachingDatas) > 0) {
-                throw new Exception('Não se pode remover turma com professores vinculados.');
-            }
-
-            StudentAeeRecord::model()->deleteAllByAttributes(['classroom_fk' => $classroom->id]);
-
-            if ($classroom->delete()) {
-                Log::model()->saveAction('classroom', $id, 'D', $classroom->name);
-                $transaction->commit();
-                echo json_encode(['valid' => true, 'message' => 'Turma excluída com sucesso!']);
-            } else {
-                throw new Exception('Falha ao excluir a turma.');
-            }
-        } catch (Exception $e) {
-            if (isset($transaction)) {
-                $transaction->rollback();
-            }
-            Yii::log("Exception: {$e->getMessage()}", CLogger::LEVEL_ERROR, 'system.controllers.ClassroomController');
-            echo json_encode(['valid' => false, 'message' => $e->getMessage()]);
+            $result = $this->service(DeleteClassroomService::class)->handle(
+                new DeleteClassroomInput((int) $id),
+                $this->userContext(),
+            );
+        } catch (NotFoundException) {
+            throw new CHttpException(404, 'The requested page does not exist.');
         }
+
+        if (!$result->valid) {
+            Yii::log("Exception: {$result->message}", CLogger::LEVEL_ERROR, 'system.controllers.ClassroomController');
+        }
+        echo json_encode(['valid' => $result->valid, 'message' => $result->message]);
     }
 
     public function actionIndex()

@@ -609,8 +609,27 @@ final class ClassroomAccessRulesTest extends TestCase
             'o filtro postOnly cita uma action que precisa existir'
         );
 
+        // R4-CLASSROOM-12: a action só carrega a turma da escola da sessão (400 id malformado, 404 outra escola), delega ao
+        // service com o contexto da sessão e não grava; o service confere a escola de novo (SEC-2) antes de qualquer escrita.
         $delete = $this->methodBody('actionDelete');
-        self::assertStringContainsString('loadModel($id, $this->modelClassroom)', $delete, 'a turma vem do loadModel (escola da sessão)');
+        $load = strpos($delete, '$this->loadClassroomOfSession($id)');
+        $handle = strpos($delete, '->handle(');
+        self::assertNotFalse($load, 'a turma vem do loadClassroomOfSession (escola da sessão)');
+        self::assertNotFalse($handle, 'actionDelete chama o service');
+        self::assertLessThan($handle, $load, 'A turma da escola da sessão é carregada ANTES de chamar o service que apaga.');
+        self::assertStringContainsString('new DeleteClassroomInput((int) $id)', $delete);
+        self::assertStringContainsString('$this->userContext()', $delete, 'o service recebe o contexto da sessão');
+        self::assertNull($this->firstWritePosition($delete), 'actionDelete não grava: delete e transação ficam no service.');
+        self::assertStringNotContainsString('beginTransaction', $delete, 'actionDelete não abre transação.');
+        self::assertSame(1, preg_match('/catch\s*\(\s*NotFoundException\b/', $delete), 'turma de outra escola no service vira 404.');
+
+        $service = (string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Application/DeleteClassroomService.php');
+        self::assertStringContainsString('(string) $classroom[\'school\'] !== (string) $user->school', $service, 'A turma de outra escola vira 404 também no service (SEC-2).');
+        $guard = strpos($service, 'NotFoundException(');
+        $write = strpos($service, 'transactional(');
+        self::assertNotFalse($guard);
+        self::assertNotFalse($write);
+        self::assertLessThan($write, $guard, 'A escola é conferida ANTES da transação que apaga.');
     }
 
     // ---- R4-CLASSROOM-04 (SEC-4): lotes de matrícula e ordem diária só sobre matrículas da turma da escola ----
