@@ -6,7 +6,7 @@ module: classroom
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R4-CLASSROOM-04, R4-CLASSROOM-05, R4-API-02]
 size: M
 risk: alto
