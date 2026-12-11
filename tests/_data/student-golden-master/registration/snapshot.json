@@ -1,0 +1,869 @@
+{
+    "a_sem_matricula": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM A Sem Matricula foi criado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "sid": "<student_1>"
+            }
+        },
+        "rows": {
+            "log": [
+                {
+                    "additional_info": "Aluno GM A Sem Matricula",
+                    "crud": "C",
+                    "date": "<timestamp>",
+                    "id": "<log_1>",
+                    "reference": "student",
+                    "reference_ids": "<student_1>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": [
+                {
+                    "depressao": 0,
+                    "id": "<disorder_1>",
+                    "others": "",
+                    "student_fk": "<student_1>",
+                    "tab": 0,
+                    "tag": 0,
+                    "tcne": 0,
+                    "tdah": 0,
+                    "toc": 0,
+                    "tod": 0
+                }
+            ],
+            "student_documents_and_address": [
+                {
+                    "civil_certification_term_number": "TERM0002",
+                    "cpf": "94096757071",
+                    "id": "<student_1>",
+                    "residence_zone": 1,
+                    "school_inep_id_fk": "99000004",
+                    "student_fk": "990400000002"
+                }
+            ],
+            "student_enrollment": [],
+            "student_identification": [
+                {
+                    "birthday": "15/05/2018",
+                    "color_race": 3,
+                    "deficiency": 0,
+                    "edcenso_nation_fk": 76,
+                    "filiation": 1,
+                    "filiation_1": "Mae GM A Sem Matricula",
+                    "id": "<student_1>",
+                    "id_indigenous_people": null,
+                    "inep_id": "990400000002",
+                    "last_change": "<last_change>",
+                    "name": "Aluno GM A Sem Matricula",
+                    "nationality": 1,
+                    "school_inep_id_fk": "99000004",
+                    "send_year": 2026,
+                    "sex": 1
+                }
+            ],
+            "student_restrictions": [
+                {
+                    "celiac": 0,
+                    "diabetes": 0,
+                    "hypertension": 0,
+                    "id": "<restriction_1>",
+                    "iron_deficiency_anemia": 0,
+                    "lactose_intolerance": 0,
+                    "malnutrition": 0,
+                    "obesity": 0,
+                    "others": "",
+                    "sickle_cell_anemia": 0,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_vaccine": []
+        }
+    },
+    "b_com_matricula_status_1": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM B Matricula Status 1 foi criado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "sid": "<student_1>"
+            }
+        },
+        "rows": {
+            "log": [
+                {
+                    "additional_info": "Aluno GM B Matricula Status 1",
+                    "crud": "C",
+                    "date": "<timestamp>",
+                    "id": "<log_1>",
+                    "reference": "student",
+                    "reference_ids": "<student_1>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": [
+                {
+                    "depressao": 0,
+                    "id": "<disorder_1>",
+                    "others": "",
+                    "student_fk": "<student_1>",
+                    "tab": 0,
+                    "tag": 0,
+                    "tcne": 0,
+                    "tdah": 0,
+                    "toc": 0,
+                    "tod": 0
+                }
+            ],
+            "student_documents_and_address": [
+                {
+                    "civil_certification_term_number": "TERM0003",
+                    "cpf": "95809549411",
+                    "id": "<student_1>",
+                    "residence_zone": 1,
+                    "school_inep_id_fk": "99000004",
+                    "student_fk": "990400000003"
+                }
+            ],
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "<create_date>",
+                    "daily_order": 1,
+                    "enrollment_date": "<hoje>",
+                    "id": "<enrollment_1>",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_identification": [
+                {
+                    "birthday": "15/05/2018",
+                    "color_race": 3,
+                    "deficiency": 0,
+                    "edcenso_nation_fk": 76,
+                    "filiation": 1,
+                    "filiation_1": "Mae GM B Matricula Status 1",
+                    "id": "<student_1>",
+                    "id_indigenous_people": null,
+                    "inep_id": "990400000003",
+                    "last_change": "<last_change>",
+                    "name": "Aluno GM B Matricula Status 1",
+                    "nationality": 1,
+                    "school_inep_id_fk": "99000004",
+                    "send_year": 2026,
+                    "sex": 1
+                }
+            ],
+            "student_restrictions": [
+                {
+                    "celiac": 0,
+                    "diabetes": 0,
+                    "hypertension": 0,
+                    "id": "<restriction_1>",
+                    "iron_deficiency_anemia": 0,
+                    "lactose_intolerance": 0,
+                    "malnutrition": 0,
+                    "obesity": 0,
+                    "others": "",
+                    "sickle_cell_anemia": 0,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_vaccine": []
+        }
+    },
+    "c_com_matricula_status_outro_data_valida": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM C Matricula Data Valida foi criado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "sid": "<student_1>"
+            }
+        },
+        "rows": {
+            "log": [
+                {
+                    "additional_info": "Aluno GM C Matricula Data Valida",
+                    "crud": "C",
+                    "date": "<timestamp>",
+                    "id": "<log_1>",
+                    "reference": "student",
+                    "reference_ids": "<student_1>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": [
+                {
+                    "depressao": 0,
+                    "id": "<disorder_1>",
+                    "others": "",
+                    "student_fk": "<student_1>",
+                    "tab": 0,
+                    "tag": 0,
+                    "tcne": 0,
+                    "tdah": 0,
+                    "toc": 0,
+                    "tod": 0
+                }
+            ],
+            "student_documents_and_address": [
+                {
+                    "civil_certification_term_number": "TERM0004",
+                    "cpf": "72834856435",
+                    "id": "<student_1>",
+                    "residence_zone": 1,
+                    "school_inep_id_fk": "99000004",
+                    "student_fk": "990400000004"
+                }
+            ],
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "<create_date>",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-03-15",
+                    "id": "<enrollment_1>",
+                    "school_inep_id_fk": "99000004",
+                    "status": 2,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_identification": [
+                {
+                    "birthday": "15/05/2018",
+                    "color_race": 3,
+                    "deficiency": 0,
+                    "edcenso_nation_fk": 76,
+                    "filiation": 1,
+                    "filiation_1": "Mae GM C Matricula Data Valida",
+                    "id": "<student_1>",
+                    "id_indigenous_people": null,
+                    "inep_id": "990400000004",
+                    "last_change": "<last_change>",
+                    "name": "Aluno GM C Matricula Data Valida",
+                    "nationality": 1,
+                    "school_inep_id_fk": "99000004",
+                    "send_year": 2026,
+                    "sex": 1
+                }
+            ],
+            "student_restrictions": [
+                {
+                    "celiac": 0,
+                    "diabetes": 0,
+                    "hypertension": 0,
+                    "id": "<restriction_1>",
+                    "iron_deficiency_anemia": 0,
+                    "lactose_intolerance": 0,
+                    "malnutrition": 0,
+                    "obesity": 0,
+                    "others": "",
+                    "sickle_cell_anemia": 0,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_vaccine": []
+        }
+    },
+    "d1_com_matricula_status_outro_data_invalida": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM D1 Matricula Data Invalida foi criado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "sid": "<student_1>"
+            }
+        },
+        "rows": {
+            "log": [
+                {
+                    "additional_info": "Aluno GM D1 Matricula Data Invalida",
+                    "crud": "C",
+                    "date": "<timestamp>",
+                    "id": "<log_1>",
+                    "reference": "student",
+                    "reference_ids": "<student_1>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": [
+                {
+                    "depressao": 0,
+                    "id": "<disorder_1>",
+                    "others": "",
+                    "student_fk": "<student_1>",
+                    "tab": 0,
+                    "tag": 0,
+                    "tcne": 0,
+                    "tdah": 0,
+                    "toc": 0,
+                    "tod": 0
+                }
+            ],
+            "student_documents_and_address": [
+                {
+                    "civil_certification_term_number": "TERM0005",
+                    "cpf": "51489573100",
+                    "id": "<student_1>",
+                    "residence_zone": 1,
+                    "school_inep_id_fk": "99000004",
+                    "student_fk": "990400000005"
+                }
+            ],
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "<create_date>",
+                    "daily_order": 1,
+                    "enrollment_date": "<hoje>",
+                    "id": "<enrollment_1>",
+                    "school_inep_id_fk": "99000004",
+                    "status": 2,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_identification": [
+                {
+                    "birthday": "15/05/2018",
+                    "color_race": 3,
+                    "deficiency": 0,
+                    "edcenso_nation_fk": 76,
+                    "filiation": 1,
+                    "filiation_1": "Mae GM D1 Matricula Data Invalida",
+                    "id": "<student_1>",
+                    "id_indigenous_people": null,
+                    "inep_id": "990400000005",
+                    "last_change": "<last_change>",
+                    "name": "Aluno GM D1 Matricula Data Invalida",
+                    "nationality": 1,
+                    "school_inep_id_fk": "99000004",
+                    "send_year": 2026,
+                    "sex": 1
+                }
+            ],
+            "student_restrictions": [
+                {
+                    "celiac": 0,
+                    "diabetes": 0,
+                    "hypertension": 0,
+                    "id": "<restriction_1>",
+                    "iron_deficiency_anemia": 0,
+                    "lactose_intolerance": 0,
+                    "malnutrition": 0,
+                    "obesity": 0,
+                    "others": "",
+                    "sickle_cell_anemia": 0,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_vaccine": []
+        }
+    },
+    "d2_com_matricula_status_outro_data_vazia": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM D2 Matricula Data Vazia foi criado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "sid": "<student_1>"
+            }
+        },
+        "rows": {
+            "log": [
+                {
+                    "additional_info": "Aluno GM D2 Matricula Data Vazia",
+                    "crud": "C",
+                    "date": "<timestamp>",
+                    "id": "<log_1>",
+                    "reference": "student",
+                    "reference_ids": "<student_1>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": [
+                {
+                    "depressao": 0,
+                    "id": "<disorder_1>",
+                    "others": "",
+                    "student_fk": "<student_1>",
+                    "tab": 0,
+                    "tag": 0,
+                    "tcne": 0,
+                    "tdah": 0,
+                    "toc": 0,
+                    "tod": 0
+                }
+            ],
+            "student_documents_and_address": [
+                {
+                    "civil_certification_term_number": "TERM0006",
+                    "cpf": "60813643139",
+                    "id": "<student_1>",
+                    "residence_zone": 1,
+                    "school_inep_id_fk": "99000004",
+                    "student_fk": "990400000006"
+                }
+            ],
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "<create_date>",
+                    "daily_order": 1,
+                    "enrollment_date": "<hoje>",
+                    "id": "<enrollment_1>",
+                    "school_inep_id_fk": "99000004",
+                    "status": 2,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_identification": [
+                {
+                    "birthday": "15/05/2018",
+                    "color_race": 3,
+                    "deficiency": 0,
+                    "edcenso_nation_fk": 76,
+                    "filiation": 1,
+                    "filiation_1": "Mae GM D2 Matricula Data Vazia",
+                    "id": "<student_1>",
+                    "id_indigenous_people": null,
+                    "inep_id": "990400000006",
+                    "last_change": "<last_change>",
+                    "name": "Aluno GM D2 Matricula Data Vazia",
+                    "nationality": 1,
+                    "school_inep_id_fk": "99000004",
+                    "send_year": 2026,
+                    "sex": 1
+                }
+            ],
+            "student_restrictions": [
+                {
+                    "celiac": 0,
+                    "diabetes": 0,
+                    "hypertension": 0,
+                    "id": "<restriction_1>",
+                    "iron_deficiency_anemia": 0,
+                    "lactose_intolerance": 0,
+                    "malnutrition": 0,
+                    "obesity": 0,
+                    "others": "",
+                    "sickle_cell_anemia": 0,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_vaccine": []
+        }
+    },
+    "e_cpf_duplicado": {
+        "flashes": {
+            "error": "O CPF do responsável informado já está cadastrado"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": [
+                "index"
+            ]
+        },
+        "rows": {
+            "log": [],
+            "student_disorder": [],
+            "student_documents_and_address": [],
+            "student_enrollment": [],
+            "student_identification": [],
+            "student_restrictions": [],
+            "student_vaccine": []
+        }
+    },
+    "f_termo_certidao_duplicado": {
+        "flashes": {
+            "error": "O Nº do Termo da Certidão informado já está cadastrado"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": [
+                "index"
+            ]
+        },
+        "rows": {
+            "log": [],
+            "student_disorder": [],
+            "student_documents_and_address": [],
+            "student_enrollment": [],
+            "student_identification": [],
+            "student_restrictions": [],
+            "student_vaccine": []
+        }
+    },
+    "g_com_vacinas": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM G Com Vacinas foi criado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "sid": "<student_1>"
+            }
+        },
+        "rows": {
+            "log": [
+                {
+                    "additional_info": "Aluno GM G Com Vacinas",
+                    "crud": "C",
+                    "date": "<timestamp>",
+                    "id": "<log_1>",
+                    "reference": "student",
+                    "reference_ids": "<student_1>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": [
+                {
+                    "depressao": 0,
+                    "id": "<disorder_1>",
+                    "others": "",
+                    "student_fk": "<student_1>",
+                    "tab": 0,
+                    "tag": 0,
+                    "tcne": 0,
+                    "tdah": 0,
+                    "toc": 0,
+                    "tod": 0
+                }
+            ],
+            "student_documents_and_address": [
+                {
+                    "civil_certification_term_number": "TERM0009",
+                    "cpf": "65938994535",
+                    "id": "<student_1>",
+                    "residence_zone": 1,
+                    "school_inep_id_fk": "99000004",
+                    "student_fk": "990400000009"
+                }
+            ],
+            "student_enrollment": [],
+            "student_identification": [
+                {
+                    "birthday": "15/05/2018",
+                    "color_race": 3,
+                    "deficiency": 0,
+                    "edcenso_nation_fk": 76,
+                    "filiation": 1,
+                    "filiation_1": "Mae GM G Com Vacinas",
+                    "id": "<student_1>",
+                    "id_indigenous_people": null,
+                    "inep_id": "990400000009",
+                    "last_change": "<last_change>",
+                    "name": "Aluno GM G Com Vacinas",
+                    "nationality": 1,
+                    "school_inep_id_fk": "99000004",
+                    "send_year": 2026,
+                    "sex": 1
+                }
+            ],
+            "student_restrictions": [
+                {
+                    "celiac": 0,
+                    "diabetes": 0,
+                    "hypertension": 0,
+                    "id": "<restriction_1>",
+                    "iron_deficiency_anemia": 0,
+                    "lactose_intolerance": 0,
+                    "malnutrition": 0,
+                    "obesity": 0,
+                    "others": "",
+                    "sickle_cell_anemia": 0,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_vaccine": [
+                {
+                    "id": "<student_vaccine_1>",
+                    "student_id": "<student_1>",
+                    "vaccine_id": "<vacina-1>"
+                },
+                {
+                    "id": "<student_vaccine_2>",
+                    "student_id": "<student_1>",
+                    "vaccine_id": "<vacina-2>"
+                }
+            ]
+        }
+    },
+    "h_falta_campo_obrigatorio_ficha": {
+        "flashes": [],
+        "outcome": {
+            "errors": {
+                "modelStudentIdentification": {
+                    "name": [
+                        "Nome de Apresentação não pode ser vazio."
+                    ]
+                }
+            },
+            "type": "render",
+            "view": "create"
+        },
+        "rows": {
+            "log": [],
+            "student_disorder": [],
+            "student_documents_and_address": [],
+            "student_enrollment": [],
+            "student_identification": [],
+            "student_restrictions": [],
+            "student_vaccine": []
+        }
+    },
+    "i_matricula_invalida_com_vacinas": {
+        "flashes": [],
+        "outcome": {
+            "errors": {
+                "modelEnrollment": {
+                    "status": [
+                        "Situação da matrícula deve ser um número."
+                    ]
+                }
+            },
+            "type": "render",
+            "view": "create"
+        },
+        "rows": {
+            "log": [],
+            "student_disorder": [
+                {
+                    "depressao": 0,
+                    "id": "<disorder_1>",
+                    "others": "",
+                    "student_fk": "<student_1>",
+                    "tab": 0,
+                    "tag": 0,
+                    "tcne": 0,
+                    "tdah": 0,
+                    "toc": 0,
+                    "tod": 0
+                }
+            ],
+            "student_documents_and_address": [
+                {
+                    "civil_certification_term_number": "TERM0011",
+                    "cpf": "06537343798",
+                    "id": "<student_1>",
+                    "residence_zone": 1,
+                    "school_inep_id_fk": "99000004",
+                    "student_fk": "990400000011"
+                }
+            ],
+            "student_enrollment": [],
+            "student_identification": [
+                {
+                    "birthday": "15/05/2018",
+                    "color_race": 3,
+                    "deficiency": 0,
+                    "edcenso_nation_fk": 76,
+                    "filiation": 1,
+                    "filiation_1": "Mae GM I Matricula Invalida",
+                    "id": "<student_1>",
+                    "id_indigenous_people": null,
+                    "inep_id": "990400000011",
+                    "last_change": "<last_change>",
+                    "name": "Aluno GM I Matricula Invalida",
+                    "nationality": 1,
+                    "school_inep_id_fk": "99000004",
+                    "send_year": 2026,
+                    "sex": 1
+                }
+            ],
+            "student_restrictions": [
+                {
+                    "celiac": 0,
+                    "diabetes": 0,
+                    "hypertension": 0,
+                    "id": "<restriction_1>",
+                    "iron_deficiency_anemia": 0,
+                    "lactose_intolerance": 0,
+                    "malnutrition": 0,
+                    "obesity": 0,
+                    "others": "",
+                    "sickle_cell_anemia": 0,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_vaccine": [
+                {
+                    "id": "<student_vaccine_1>",
+                    "student_id": "<student_1>",
+                    "vaccine_id": "<vacina-1>"
+                },
+                {
+                    "id": "<student_vaccine_2>",
+                    "student_id": "<student_1>",
+                    "vaccine_id": "<vacina-2>"
+                }
+            ]
+        }
+    },
+    "j_id_indigenous_people_vazio": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM J Indigena Vazio foi criado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "sid": "<student_1>"
+            }
+        },
+        "rows": {
+            "log": [
+                {
+                    "additional_info": "Aluno GM J Indigena Vazio",
+                    "crud": "C",
+                    "date": "<timestamp>",
+                    "id": "<log_1>",
+                    "reference": "student",
+                    "reference_ids": "<student_1>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": [
+                {
+                    "depressao": 0,
+                    "id": "<disorder_1>",
+                    "others": "",
+                    "student_fk": "<student_1>",
+                    "tab": 0,
+                    "tag": 0,
+                    "tcne": 0,
+                    "tdah": 0,
+                    "toc": 0,
+                    "tod": 0
+                }
+            ],
+            "student_documents_and_address": [
+                {
+                    "civil_certification_term_number": "TERM0012",
+                    "cpf": "95852014532",
+                    "id": "<student_1>",
+                    "residence_zone": 1,
+                    "school_inep_id_fk": "99000004",
+                    "student_fk": "990400000012"
+                }
+            ],
+            "student_enrollment": [],
+            "student_identification": [
+                {
+                    "birthday": "15/05/2018",
+                    "color_race": 3,
+                    "deficiency": 0,
+                    "edcenso_nation_fk": 76,
+                    "filiation": 1,
+                    "filiation_1": "Mae GM J Indigena Vazio",
+                    "id": "<student_1>",
+                    "id_indigenous_people": null,
+                    "inep_id": "990400000012",
+                    "last_change": "<last_change>",
+                    "name": "Aluno GM J Indigena Vazio",
+                    "nationality": 1,
+                    "school_inep_id_fk": "99000004",
+                    "send_year": 2026,
+                    "sex": 1
+                }
+            ],
+            "student_restrictions": [
+                {
+                    "celiac": 0,
+                    "diabetes": 0,
+                    "hypertension": 0,
+                    "id": "<restriction_1>",
+                    "iron_deficiency_anemia": 0,
+                    "lactose_intolerance": 0,
+                    "malnutrition": 0,
+                    "obesity": 0,
+                    "others": "",
+                    "sickle_cell_anemia": 0,
+                    "student_fk": "<student_1>"
+                }
+            ],
+            "student_vaccine": []
+        }
+    },
+    "k_falha_restricoes_estado_parcial": {
+        "flashes": [],
+        "outcome": {
+            "errors": {
+                "modelStudentRestrictions": {
+                    "celiac": [
+                        "Doença celíaca deve ser um número."
+                    ]
+                }
+            },
+            "type": "render",
+            "view": "create"
+        },
+        "rows": {
+            "log": [],
+            "student_disorder": [],
+            "student_documents_and_address": [
+                {
+                    "civil_certification_term_number": "TERM0013",
+                    "cpf": "35080877600",
+                    "id": "<student_1>",
+                    "residence_zone": 1,
+                    "school_inep_id_fk": "99000004",
+                    "student_fk": "990400000013"
+                }
+            ],
+            "student_enrollment": [],
+            "student_identification": [
+                {
+                    "birthday": "15/05/2018",
+                    "color_race": 3,
+                    "deficiency": 0,
+                    "edcenso_nation_fk": 76,
+                    "filiation": 1,
+                    "filiation_1": "Mae GM K Falha Restricoes",
+                    "id": "<student_1>",
+                    "id_indigenous_people": null,
+                    "inep_id": "990400000013",
+                    "last_change": "<last_change>",
+                    "name": "Aluno GM K Falha Restricoes",
+                    "nationality": 1,
+                    "school_inep_id_fk": "99000004",
+                    "send_year": 2026,
+                    "sex": 1
+                }
+            ],
+            "student_restrictions": [],
+            "student_vaccine": []
+        }
+    }
+}
