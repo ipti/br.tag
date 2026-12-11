@@ -6,7 +6,7 @@ module: classdiary
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-CLASSDIARY-20]
 size: M
 risk: alto
@@ -95,11 +95,11 @@ A página `frequency` em `frontend/pages/classdiary/frequency.js`, com os módul
 - Os controllers.
 
 ## Critérios de aceite
-- [ ] O spec de fluxos passa antes e depois, com **os mesmos corpos de POST** e o visual `classdiary-frequency` sem diferença não aprovada.
-- [ ] Nenhum `?r=`, `window.X =`, `registerScriptFile` nem `console.log` nos arquivos novos e na view; `pad` não é mais global na página.
-- [ ] Justificativa, nome do aluno e rótulo de status saem escapados na tabela e no tooltip (teste com `<b>` e aspas).
-- [ ] Os módulos de `shared/` não têm nada específico da página de gestor (o R4-CLASSDIARY-22 os reutiliza).
-- [ ] A catraca do módulo caiu como descrito; o Handoff lista o que foi mantido de propósito e as mudanças aceitas.
+- [x] O spec de fluxos passa antes e depois, com **os mesmos corpos de POST** e o visual `classdiary-frequency` sem diferença não aprovada.
+- [x] Nenhum `?r=`, `window.X =`, `registerScriptFile` nem `console.log` nos arquivos novos e na view; `pad` não é mais global na página.
+- [x] Justificativa, nome do aluno e rótulo de status saem escapados na tabela e no tooltip (teste com `<b>` e aspas).
+- [x] Os módulos de `shared/` não têm nada específico da página de gestor (o R4-CLASSDIARY-22 os reutiliza).
+- [x] A catraca do módulo caiu como descrito; o Handoff lista o que foi mantido de propósito e as mudanças aceitas.
 
 ## Como verificar
 ```bash
@@ -111,4 +111,29 @@ cd tests/e2e && npx playwright test classdiary   # esperado: smoke, fluxos e vis
 Rollback: reverter o PR. Sem migration nem mudança de dado (o spec desfaz o que grava).
 
 ## Handoff
-_Preenchido por quem executar._
+- **Inventário e globais (`git grep -nw` em `js themes app frontend`):**
+  - `load` e `buildEnrollmentStatusLabel`: definidos apenas em `resources/legacy/classes/frequency/_initialization.js` (cópias independentes em `_initialization_instructor.js` e `grades/functions.js`). Removidos como globais.
+  - `pad`: vinha do global `window.pad` da ponte legada (`frontend/legacy-bridge/util-pure.js`); substituído pela função pura `padZero` em `frontend/pages/classdiary/shared/enrollment-badge.js`.
+  - Removido o `console.log(justification)` (L405). Plugins usados: Bootstrap 2 `modal` e `tooltip` (assinatura `tooltip({ container })` adicionada em `frontend/types/plugins.d.ts`) e `select2`.
+- **Módulos compartilhados (`frontend/pages/classdiary/shared/`, prontos para reuso no `R4-CLASSDIARY-22`):**
+  - `enrollment-badge.js`: `buildEnrollmentStatusLabel` (escapa rótulo, oculta em `status == 1`) e `padZero`.
+  - `classroom-filters.js`: `initClassroomFilters($root)` (carrega meses e disciplinas via `CLASSES_GETMONTHSANDDISCIPLINES`, `new Option`, loading e alertas).
+  - `justification-modal.js`: `initJustificationModal($root, { readInitialText, onSaved })` (parametriza as diferenças entre gestor e professor).
+- **Comportamento mantido de propósito:**
+  - `saveFrequency`: o bloco `finally` continua atualizando os checkboxes e o ícone de justificativa mesmo em erro de rede (comportamento do `complete` legado).
+  - `fundamentalMaior` continua sendo lido de `option[fundamentalmaior]` e enviado em `getFrequency` (ignorado pelo servidor).
+  - Texto do tooltip no gestor continua lido e gravado em `data-original-title`.
+- **Mudanças de comportamento aceitas:**
+  - `studentName`, `statusLabel` e `justification` (inclusive em `title="..."`) agora saem escapados via `html\`...\``, eliminando XSS/quebra de atributo.
+  - Mensagens de erro em `.alert-incomplete-data` agora usam `.text(...)` (escapado).
+  - Erros de rede exibem o toast do `core/http`; `console.log` removido.
+- **Playwright (stack descartável `tag-e2e` via `scripts/e2e-stack.sh`, já derrubada):**
+  - `tests/e2e/specs/classdiary-frequency-flows.spec.ts` passou **antes** (JS legado) e **depois** (JS novo), com os mesmos corpos de POST (`saveFrequency` individual/geral e `saveJustification`) e 0 `pageerror`/`console.error`.
+  - `tests/e2e/specs/classdiary.spec.ts`: 4/4 `@smoke` e 4/4 `@visual` verdes antes e depois (`classdiary-frequency.png` idêntico pixel a pixel).
+- **Catraca (`metrics/baseline/classdiary.json`):**
+  - `js_toplevel`: 11 → 9
+  - `route_literal`: 12 → 8
+  - `register_script_file`: 6 → 5
+  - Arquivos novos em `frontend/pages/classdiary/` com zero em todas as métricas.
+- **Arquivo legado removido (com aprovação humana):** `app/modules/classdiary/resources/legacy/classes/frequency/_initialization.js` e sua supressão órfã em `eslint-suppressions.json` (`_initialization_instructor.js` mantido intocado para o `R4-CLASSDIARY-22`).
+- **Rollback:** reverter o PR (restaura `_initialization.js` e o `registerScriptFile` em `views/classes/frequency.php`).
