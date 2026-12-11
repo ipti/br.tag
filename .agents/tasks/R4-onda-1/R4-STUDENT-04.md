@@ -6,7 +6,7 @@ module: student
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-02, R1-TEST-01]
 size: M
 risk: alto
@@ -82,11 +82,11 @@ O cadastro de aluno (com e sem matrícula, duplicidade, vacinas e falhas parciai
 - Corrigir os defeitos listados.
 
 ## Critérios de aceite
-- [ ] O golden master passa no código atual, duas vezes, sem alterar o snapshot.
-- [ ] Os 11 casos do passo 4 estão no snapshot, com ids, datas e IDs de linha normalizados.
-- [ ] Cada defeito tem teste incompleto com issue sugerida.
-- [ ] Nenhum arquivo de `app/` mudou.
-- [ ] `StudentGoldenMasterTestCase`, `TestableStudentController` e o builder estão documentados no Handoff para os próximos cards.
+- [x] O golden master passa no código atual, duas vezes, sem alterar o snapshot.
+- [x] Os 11 casos do passo 4 estão no snapshot, com ids, datas e IDs de linha normalizados.
+- [x] Cada defeito tem teste incompleto com issue sugerida.
+- [x] Nenhum arquivo de `app/` mudou.
+- [x] `StudentGoldenMasterTestCase`, `TestableStudentController` e o builder estão documentados no Handoff para os próximos cards.
 
 ## Como verificar
 ```bash
@@ -100,4 +100,52 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-04 --base=origin/docs/plan
 Requer os containers `tag-app` e `mysql-test` (mesmo ambiente do `R1-TEST-01`). Não há teste de navegador neste card.
 
 ## Handoff
-_Preenchido por quem executar._
+### Regras do fluxo caracterizado (`StudentController::actionCreate`)
+1. Pré-condição de payload (`StudentController::actionCreate`): só processa se os 4 grupos (`StudentIdentification`, `StudentDocumentsAndAddress`, `StudentRestrictions`, `StudentDisorder`) vierem em `$_POST`; caso contrário renderiza `create`.
+2. Normalização prévia (`StudentController::actionCreate`): `id_indigenous_people === ''` vira `null`; `name` passa por `trim()`.
+3. Duplicidade de CPF (`StudentController::actionCreate`): busca em `StudentDocumentsAndAddress` por `cpf`; se encontrado, grava flash `error` (`O CPF do responsável informado já está cadastrado`) e redireciona para `['index']` sem gravar nada.
+4. Duplicidade de termo da certidão (`StudentController::actionCreate`): busca em `StudentDocumentsAndAddress` por `civil_certification_term_number`; se encontrado, grava flash `error` (`O Nº do Termo da Certidão informado já está cadastrado`) e redireciona para `['index']` sem gravar nada.
+5. Gravação em sequência sem transação (`StudentController::actionCreate`): valida ficha e documentos, salva ficha (`last_change` em `America/Recife`), copia `id` para documentos (`student_fk = inep_id`) e `student_fk = id` para restrições e transtornos, salvando os 3 em sequência. Falha em restrições/transtornos deixa ficha e documentos gravados (estado parcial) e renderiza `create`.
+6. Matrícula inline (`StudentController::actionCreate`): se `StudentEnrollment[classroom_fk]` preenchido, cria matrícula com `create_date = hoje`, `daily_order = getDailyOrder()`, `enrollment_date = hoje` quando `status == 1` ou `d/m/Y` (caindo em `hoje` se inválida ou vazia). Se `validate()`/`save()` da matrícula falhar, `$saved = false`, ficha/docs/restrições/transtornos permanecem gravados, nenhum log/flash é gerado e renderiza `create`.
+7. Vacinas (`StudentController::actionCreate`): se `Vaccine[vaccine_id]` não vazio, executa `deleteAll('student_id = :id', ...)` e insere `StudentVaccine` **mesmo quando `$saved === false`**.
+8. Finalização (`StudentController::actionCreate`): quando `$saved === true`, registra `Log::saveAction('student', id, 'C', name)`, flash `success` e redireciona para `['index', 'sid' => id]`.
+
+### Base reutilizável para `R4-STUDENT-05` a `09`
+- `tests/Integration/Student/GoldenMaster/StudentGoldenMasterTestCase.php`: estende `IntegrationTestCase`; monta `CWebApplication` mínima compartilhando a transação ativa, com `end()` lançando `RuntimeException(END_EXCEPTION_MARKER)` (capturada por `runTerminableAction()`), `user` falso (`isGuest = true`, `school`, `year`, `loginInfos->id`, flashes em memória), `authManager` falso, restauração de `date_default_timezone_set()` e superglobais no `tearDown()`, e `assertMatchesSnapshot()` com ordenação recursiva de chaves.
+- `tests/Integration/Student/GoldenMaster/TestableStudentController.php`: subclasse de `StudentController` que registra `redirect()` (disparando `Yii::app()->end(0, false)` quando `$terminate = true`) e `render()`.
+- `tests/Support/Builders/StudentGoldenMasterDatasetBuilder.php`: Faker `pt_BR` com semente fixa (`20260404`), sem `ClassroomDataBuilder`; `seedBase()` cria `classroom_status`, escola `99000004`, usuário `gm.student`, 2 turmas (`turma-1`, `turma-2`) e 2 vacinas (`vacina-1`, `vacina-2`); oferece `buildValidRegistrationPost()` e `insertExistingStudent()`.
+
+### Casos cobertos no snapshot (`tests/_data/student-golden-master/registration/snapshot.json`)
+- `a_sem_matricula`, `b_com_matricula_status_1`, `c_com_matricula_status_outro_data_valida`, `d1_com_matricula_status_outro_data_invalida`, `d2_com_matricula_status_outro_data_vazia`, `e_cpf_duplicado`, `f_termo_certidao_duplicado`, `g_com_vacinas`, `h_falta_campo_obrigatorio_ficha`, `i_matricula_invalida_com_vacinas`, `j_id_indigenous_people_vazio`, `k_falha_restricoes_estado_parcial`.
+- **Fora do snapshot:** upload de arquivos, regras de acesso/escopo por escola (cobertos no `R4-STUDENT-02`) e regras detalhadas dos models (cobertas no `R4-STUDENT-08`).
+
+### Como rodar
+```bash
+composer test:integration -- --filter StudentRegistrationGoldenMaster
+composer test:integration -- --filter StudentRegistrationKnownBugs
+```
+
+### Issues sugeridas (defeitos caracterizados em `StudentRegistrationKnownBugsTest`)
+1. **Cadastro de aluno sem transação deixa ficha órfã quando matrícula inline ou restrições falham**
+   - Passos: enviar `POST` em `student/student/create` com ficha/documentos válidos e `StudentEnrollment[status] = 'invalido'` (ou `StudentRestrictions[celiac] = 'invalido'`).
+   - Atual: `student_identification` e `student_documents_and_address` permanecem gravados; formulário renderiza sem flash de erro.
+   - Esperado: transação única fazendo rollback completo em caso de falha de qualquer entidade do cadastro.
+2. **Vacinas do aluno são gravadas mesmo quando a matrícula inline falha (`$saved === false`)**
+   - Passos: enviar `POST` em `student/student/create` com `Vaccine[vaccine_id]` preenchido e matrícula inválida.
+   - Atual: `student_vaccine` recebe as linhas mesmo com `$saved === false`.
+   - Esperado: gravar vacinas apenas dentro da transação bem-sucedida do cadastro.
+3. **Divergência em `student_documents_and_address.student_fk` entre `actionCreate` e `actionUpdate`**
+   - Passos: criar aluno com `inep_id` preenchido via `actionCreate` e comparar `student_fk` gravado com o que `actionUpdate` grava.
+   - Atual: `actionCreate` grava `inep_id`; `actionUpdate` grava `id`.
+   - Esperado: contrato consistente entre criação e atualização.
+4. **Mensagem de CPF duplicado no cadastro de aluno menciona "do responsável"**
+   - Passos: tentar cadastrar aluno com `StudentDocumentsAndAddress[cpf]` já existente.
+   - Atual: flash diz `"O CPF do responsável informado já está cadastrado"`.
+   - Esperado: mensagem coerente com o campo verificado (CPF do aluno).
+
+### Verificações
+- `phpunit --testsuite Integration --filter StudentRegistrationGoldenMaster`: OK (1 test, 3 assertions) em 2 execuções seguidas, sem mudança no snapshot e sem vazamento de data atual.
+- `phpunit --testsuite Integration --filter StudentRegistrationKnownBugs`: 4/4 Incomplete.
+- `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run`: OK (0 violações).
+- `php -l` em todos os 5 arquivos PHP de teste: OK.
+- `git diff --stat origin/docs/plano-modernizacao...HEAD -- app/`: vazio (0 arquivos em `app/` tocados).
