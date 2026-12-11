@@ -11,9 +11,6 @@ use TeachingMatrixes;
 
 use function is_array;
 use function is_string;
-use function trigger_error;
-
-use const E_USER_WARNING;
 
 /**
  * Valida e grava os vínculos de professor da turma (`InstructorTeachingData`) e as linhas de matriz curricular
@@ -60,7 +57,7 @@ class TeachingDataWriteRepository
      * Grava os vínculos e, para cada componente curricular, a linha em `teaching_matrixes`.
      *
      * Como o legado, para de gravar vínculos ao primeiro que falhar e devolve `false`. Defeito preservado (issue
-     * #1438): componente sem matriz curricular na etapa e ano lê `->id` de `null` (aviso do PHP) e a linha de
+     * #1440): componente sem matriz curricular na etapa e ano lê `->id` de `null` (aviso do PHP) e a linha de
      * matriz é recusada em silêncio pela validação, sem derrubar o cadastro.
      *
      * @param list<TeachingAssignmentInput> $assignments
@@ -76,14 +73,11 @@ class TeachingDataWriteRepository
                     'stage_fk = :stage_fk and discipline_fk = :discipline_fk and school_year = :year',
                     [':stage_fk' => $stageFk, ':discipline_fk' => $disciplineId, ':year' => $year],
                 );
-                if ($curricularMatrix === null) {
-                    // Defeito preservado (issue #1438): o legado lia `$curricularMatrix->id` sobre `null`, o que no PHP 8
-                    // é um aviso (não uma exceção) e deixa o id nulo. O aviso, com o mesmo texto, segue sendo emitido.
-                    trigger_error('Attempt to read property "id" on null', E_USER_WARNING);
-                    $matrixId = null;
-                } else {
-                    $matrixId = $curricularMatrix->id;
-                }
+                // Preserva o defeito #1440 do legado; golden master do card 05; remover quando a issue for corrigida.
+                // Sem matriz curricular, `$curricularMatrix` é `null` e a leitura abaixo emite o E_WARNING nativo do PHP 8
+                // ('Attempt to read property "id" on null'), que o modo YII_DEBUG do config.php silencia, e o id fica nulo.
+                // @phpstan-ignore property.nonObject
+                $matrixId = $curricularMatrix->id;
                 $teachingMatrixes = new TeachingMatrixes();
                 $teachingMatrixes->setAttribute('curricular_matrix_fk', $matrixId);
                 $teachingMatrixes->setAttribute('teaching_data_fk', $teachingData->getPrimaryKey());

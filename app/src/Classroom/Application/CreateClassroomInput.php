@@ -22,12 +22,12 @@ use function preg_match;
 final readonly class CreateClassroomInput
 {
     /**
-     * @param array<string, mixed>            $classroom      `$_POST['Classroom']` sem `school_inep_fk` (a escola vem da sessão)
+     * @param array<string, mixed>            $classroom      campo `Classroom` do formulário, sem `school_inep_fk` (a escola vem da sessão)
      * @param string|null                     $postedSchool   `school_inep_fk` postado (descartado pela política da escola)
-     * @param string|null                     $calendarFk     `$_POST['calendar_fk']`
+     * @param string|null                     $calendarFk     campo `calendar_fk` do formulário
      * @param array<array-key, mixed>         $disciplines    o JSON de `disciplines`, indexado pelo id da disciplina
      * @param list<TeachingAssignmentInput>   $teachingData   os vínculos de professor
-     * @param string|null                     $gradeRule      `$_POST['grade_rules']` (regra de avaliação da turma)
+     * @param string|null                     $gradeRule      campo `grade_rules` do formulário (regra de avaliação da turma)
      * @param array<int, string>              $stageGradeRules `grade_rules_<id da etapa>` => regra de avaliação da etapa
      */
     public function __construct(

@@ -24,7 +24,6 @@ use function sort;
 use const E_ALL;
 use const E_DEPRECATED;
 use const E_NOTICE;
-use const E_USER_WARNING;
 use const E_WARNING;
 
 /**
@@ -208,24 +207,19 @@ final class CreateClassroomInfrastructureTest extends ClassroomGoldenMasterTestC
         );
     }
 
-    public function testComponentWithoutCurricularMatrixEmitsTheSameWarningTextAsTheLegacyAsAUserWarning(): void
+    public function testComponentWithoutCurricularMatrixEmitsTheNativeWarningOfTheLegacy(): void
     {
         $captured = $this->saveComponentWithoutMatrix();
 
-        self::assertSame([['severity' => E_USER_WARNING, 'message' => 'Attempt to read property "id" on null']], $captured);
+        self::assertSame([['severity' => E_WARNING, 'message' => 'Attempt to read property "id" on null']], $captured);
     }
 
     /**
-     * Comportamento esperado (bug de emulacao, sugerida a issue "classroom: o aviso emulado do componente sem matriz
-     * derruba a criacao de turma com YII_DEBUG ligado"): o legado emitia o aviso nativo E_WARNING, que o `config.php`
-     * em modo YII_DEBUG tira do `error_reporting` (`E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED`). O `trigger_error`
-     * com E_USER_WARNING NAO esta nessa mascara: o `CApplication::handleError` do Yii o trata como erro da requisicao
-     * (loga, renderiza a pagina de erro e chama `end(1)`), e a criacao deixa de concluir em desenvolvimento e homologacao.
+     * O aviso nativo (E_WARNING) sai do `error_reporting` do modo YII_DEBUG do `config.php`
+     * (`E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED`): como no legado, nao chega ao handler do Yii e nao derruba a criacao.
      */
-    public function testComponentWithoutCurricularMatrixShouldNotBeReportedByTheDevErrorReportingMask(): void
+    public function testComponentWithoutCurricularMatrixWarningIsSilencedByTheDevErrorReportingMask(): void
     {
-        self::markTestIncomplete('Bug: o aviso emulado (E_USER_WARNING) passa pela mascara de error_reporting do modo YII_DEBUG e aborta a requisicao; o aviso nativo (E_WARNING) era silenciado. Issue sugerida no relatorio do QA do R4-CLASSROOM-10.');
-
         $devMask = E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED;
         $reported = array_filter(
             $this->saveComponentWithoutMatrix(),
