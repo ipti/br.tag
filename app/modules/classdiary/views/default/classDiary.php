@@ -17,7 +17,7 @@ TFrontend::registerEntry('pages/classdiary/class-diary.js');
     </div>
     <div class="alert alert-error js-validate hide">
     </div>
-    <div class="row js-hide-is-not-valid" style="display:none;">
+    <div class="row js-hide-is-not-valid classdiary-hidden">
         <div class="column">
             <hr class="t-separator">
             <h2>Conteúdo ministrado em sala de aula</h2>
@@ -30,9 +30,8 @@ TFrontend::registerEntry('pages/classdiary/class-diary.js');
     [],
     [
         'multiple' => 'multiple',
-        'class' => 'select-search-on t-margin-none--top t-multiselect multiselect',
+        'class' => 'select-search-on t-margin-none--top t-multiselect multiselect classdiary-full-width',
         'id' => 'coursePlan',
-        'style' => 'width: 100%;'
     ]
 ); ?>
                 </div>
@@ -53,10 +52,9 @@ TFrontend::registerEntry('pages/classdiary/class-diary.js');
                         '',
                         $coursePlans,
                         [
-                            'class' => 'select-search-on t-margin-none--top js-course-plan-id t-field-select__input',
+                            'class' => 'select-search-on t-margin-none--top js-course-plan-id t-field-select__input classdiary-full-width',
                             'prompt' => 'Selecione um plano',
                             'id' => 'coursePlan',
-                            'style' => 'width: 100%;'
                         ]
                     ); ?>
                     </div>
@@ -86,10 +84,9 @@ TFrontend::registerEntry('pages/classdiary/class-diary.js');
                             '',
                             $abilities,
                             [
-                                'class' => 'select-search-on t-margin-none--top t-field-select__input js-add-abilities',
+                                'class' => 'select-search-on t-margin-none--top t-field-select__input js-add-abilities classdiary-full-width',
                                 'prompt' => 'Selecione um plano',
                                 'id' => 'coursePlan',
-                                'style' => 'width: 100%;'
                             ]
                         ); ?>
                     </div>

@@ -1,2 +1,84 @@
 // Escopo obrigatório: .tag-m-classdiary; o card do módulo é o dono deste arquivo (módulo classdiary).
 // Toda regra daqui fica dentro do seletor .tag-m-classdiary. Para usar os tokens e os mixins, carregue abstracts no topo do arquivo (@use, caminho ../abstracts, as *).
+@use '../abstracts' as *;
+
+.tag-m-classdiary {
+    .classdiary-hidden {
+        display: none;
+    }
+
+    .classdiary-contents-widget {
+        display: none;
+        background: $colorsBaseWhiteNormal;
+        margin: $SizeXSmall auto 10px; // 10px sem token em _tokens.scss (reproduz .widget + margin-top: 8px)
+        position: relative;
+    }
+
+    .classdiary-loading-frequency {
+        display: none;
+        margin: 10px 20px; // sem token em _tokens.scss
+    }
+
+    .classdiary-month-select {
+        min-width: 185px; // sem token em _tokens.scss
+    }
+
+    .classdiary-label-classroom {
+        width: 53px; // sem token em _tokens.scss
+    }
+
+    .classdiary-label-month {
+        width: 80px; // sem token em _tokens.scss
+    }
+
+    .classdiary-full-width {
+        width: 100%;
+    }
+
+    .classdiary-modal-close {
+        position: static;
+
+        img {
+            vertical-align: -webkit-baseline-middle; // sem token em _tokens.scss; legado do modal de justificativa
+        }
+    }
+
+    .classdiary-justification-icon {
+        margin: 0 5px 0 10px; // 5px e 10px sem token em _tokens.scss
+    }
+
+    &.tag-p-classdiary-classes-classcontents,
+    &.tag-p-classdiary-classes-validateclasscontents {
+        @media print {
+            .title1 {
+                padding-left: 30px; // sem token em _tokens.scss
+            }
+
+            .printButton,
+            .classroom-diary-button,
+            .tablet-row {
+                display: none;
+            }
+
+            .printSelect {
+                margin-left: 0;
+            }
+
+            .selectComponente {
+                padding-left: 0;
+            }
+
+            .classdiary-contents-widget {
+                border: 0;
+                margin: 0;
+            }
+        }
+    }
+
+    &.tag-p-classdiary-default-classdiary {
+        .js-justification.disabled {
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+    }
+}

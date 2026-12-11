@@ -28,8 +28,7 @@
                                 $isDisabled = ((!$s['available'] || !$s['valid']) ? 'disabled' : '');
                                 $urlLink = yii::app()->createUrl('classdiary/default/StudentClassDiary', ['studentId' => $f['studentId'], 'stageFk' => $stageFk, 'classroomId' => $classroomFk, 'schedule' => $s['schedule'], 'date' => $date, 'disciplineFk' => $disciplineFk, 'justification' => $s['justification']]);
                                 ?>
-                                <a class="<?= 'js-justification ' . $isDisabled ?>" href='<?= CHtml::encode($urlLink) ?>'><span class="t-icon-annotation t-icon"
-                                        style="margin:0px 5px 0px 10px;"></span></a><?php echo $frequency['isMinorEducation'] ? '' : CHtml::encode((string) $s['schedule']) . '°' ?>
+                                <a class="<?= 'js-justification ' . $isDisabled ?>" href='<?= CHtml::encode($urlLink) ?>'><span class="t-icon-annotation t-icon classdiary-justification-icon"></span></a><?php echo $frequency['isMinorEducation'] ? '' : CHtml::encode((string) $s['schedule']) . '°' ?>
                                 <input class='js-frequency-checkbox' id="<?php echo CHtml::encode((string) $f['studentId']) ?>" type='checkbox' <?= $isDisabled ?>
                                     <?php echo($s['fault'] ? 'checked' : '') ?> data-studentId='<?php echo CHtml::encode((string) $f['studentId']) ?>'
                                     data-classroom_id='<?php echo CHtml::encode((string) $classroomFk) ?>' data-stage_fk='<?php echo CHtml::encode((string) $stageFk) ?>'
@@ -44,9 +43,3 @@
         <div class="t-badge-critical"><span class="t-info_positive t-badge-critical__icon"></span><?= CHtml::encode((string) $frequency['error']); ?>
         </div>
     <?php endif ?>
-    <style>
-        .disabled {
-            pointer-events: none;
-            cursor: not-allowed;
-        }
-    </style>
