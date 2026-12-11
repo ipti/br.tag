@@ -406,8 +406,13 @@ else:
     # 5f. limpeza: so a turma criada aqui, so com TAG_SMOKE_CLEANUP=1
     if created_id:
         if CLEANUP:
-            status, _ = request(manager, url("delete&id=" + created_id), {})
+            # O POST precisa do token CSRF (falha com CSRF_MODE=enforce); ele vem do formulario da propria turma.
+            _, _, page = request_full(manager, url("update&id=" + created_id))
+            token = page_fields(page).get("YII_CSRF_TOKEN", "")
+            status, _ = request(manager, url("delete&id=" + created_id), {"YII_CSRF_TOKEN": token})
             print("LIMPEZA delete&id=%s -> %s" % (created_id, status))
+            # Limpeza que falha deixa a turma de teste (com o nome de XSS) para tras: conta como falha.
+            check("limpeza: turma %s apagada" % created_id, status in (200, 302), "status %s" % status)
         else:
             print("LIMPEZA PENDENTE: apague a turma %s (%s) no banco de teste ou rode com TAG_SMOKE_CLEANUP=1" % (created_id, smoke_name))
 
