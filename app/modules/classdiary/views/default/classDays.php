@@ -4,11 +4,9 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Diário de Classe'));
 $this->breadcrumbs = [
     $this->module->id,
 ];
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseScriptUrl . '/classDays/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/classdiary/class-days.js');
 ?>
-<div class="main">
+<div class="main" data-page="classdiary/class-days">
 <h1><?php echo CHtml::encode((string) $classroomName); ?></h1>
 <h2><?php echo CHtml::encode((string) ($disciplineName ?? '')); ?></h2>
 
