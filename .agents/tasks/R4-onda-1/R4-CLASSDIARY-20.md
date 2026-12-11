@@ -6,7 +6,7 @@ module: classdiary
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-CLASSDIARY-19]
 size: M
 risk: alto
@@ -90,11 +90,11 @@ A página `class-diary` em `frontend/pages/classdiary/class-diary.js`, no padrã
 - O `ClassdiaryModule` e o `common.js` (já substituído pela ponte).
 
 ## Critérios de aceite
-- [ ] O spec de fluxos passa antes e depois, com **o mesmo corpo de POST** capturado e o visual sem diferença não aprovada.
-- [ ] Nenhum `?r=`, `window.X =`, `registerScriptFile`, `.success(`, `debugger` nem `console.log` nos arquivos novos e na view.
-- [ ] `DOMPurify` global não é mais usado pela página; nenhum HTML de texto do banco entra sem `html` ou `sanitize`.
-- [ ] A catraca do módulo caiu como descrito.
-- [ ] O Handoff registra o que foi mantido de propósito, as mudanças aceitas e o roteiro para a skill.
+- [x] O spec de fluxos passa antes e depois, com **o mesmo corpo de POST** capturado e o visual sem diferença não aprovada.
+- [x] Nenhum `?r=`, `window.X =`, `registerScriptFile`, `.success(`, `debugger` nem `console.log` nos arquivos novos e na view.
+- [x] `DOMPurify` global não é mais usado pela página; nenhum HTML de texto do banco entra sem `html` ou `sanitize`.
+- [x] A catraca do módulo caiu como descrito.
+- [x] O Handoff registra o que foi mantido de propósito, as mudanças aceitas e o roteiro para a skill.
 
 ## Como verificar
 ```bash
@@ -106,4 +106,30 @@ cd tests/e2e && npx playwright test classdiary   # esperado: verde (só com URL,
 Rollback: reverter o PR. Sem migration nem mudança de dado.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Inventário e globais (`git grep -nw` em `js themes app frontend`):**
+  - `urlParams`, `date`, `renderFrequencyElement`, `updateClassesContents`, `validadeNewClassContent`, `widthWindow`: definidos apenas em `app/modules/classdiary/resources/classDiary/functions.js`, sem nenhum uso externo. Removidos como globais (encapsulados em `initClassDiary`).
+  - `DOMPurify` global: substituído por `sanitize` de `frontend/core/sanitize.js` (DOMPurify do npm).
+  - Removidos o `debugger;` esquecido (L225) e o `console.log(data.text)` em `formatResult` (L87).
+  - Handlers inline `on*=`, `$.getScript` e `eval`: nenhum encontrado.
+- **Comportamento mantido de propósito:**
+  - `renderFrequencyElement(_width)` e `widthWindow` mantidos sem uso de largura; continua carregando sempre o parcial mobile (`RenderFrequencyElementMobile`).
+  - `hasNewClassContent` continua booleano no corpo `$.param` do POST de `SaveClassContents` (preservando o comportamento de `"false"` no servidor, issue #1397).
+  - Separador `|` em `optionLabel` / `split('|')` em `formatSelection` e `formatResult` preservado (com teste de caracterização em `course-class-select.test.js` documentando que `|` no conteúdo trunca o campo).
+  - `id="coursePlan"` duplicado nos 3 selects de `views/default/classDiary.php` não alterado (o JS novo usa `select[name="coursePlan[]"], select#coursePlan` + `.first()` para atingir exatamente o mesmo select do legado).
+  - Resposta do acordeão (`RenderAccordion`) continua sendo sanitizada e anexada com o JSON antes do HTML.
+- **Mudanças de comportamento aceitas:**
+  - Todos os dados vindos do banco (plano, ordem, conteúdo, disciplina, habilidades) agora saem escapados via `html\`...\`` ou criação DOM (`new Option` + `setAttribute`), eliminando XSS nas opções, no `select2` e no painel de habilidades.
+  - Erros de rede agora exibem o toast do `core/http` (em vez de falhar silenciosamente).
+  - Inicialização de `select2({ formatSelection, formatResult })` agora ocorre antes de `select2('val', ...)`, funcionando também quando o select ainda não foi inicializado pela ponte.
+- **Playwright (stack descartável `tag-e2e` via `scripts/e2e-stack.sh`, já derrubada):**
+  - `tests/e2e/specs/classdiary-diary-day.spec.ts` (frequência real com reload e desmarcação + conteúdo/nova aula/validação/habilidades com stub e captura do corpo de POST) passou **antes** (JS legado) e **depois** (JS novo), com o mesmo corpo de POST e 0 `pageerror`/`console.error`.
+  - `tests/e2e/specs/classdiary.spec.ts` (`classdiary-class-diary` + demais telas do módulo): 4/4 `@smoke` e 4/4 `@visual` verdes antes e depois; snapshot `tests/e2e/specs/__snapshots__/classdiary-class-diary.png` aprovado (nota: o revisor manifestou preferência futura por snapshots de telas do diário com perfil `teste_instructor` em vez de `teste_superuser`).
+- **Catraca (`metrics/baseline/classdiary.json`):**
+  - `jquery_legacy`: 3 → 0
+  - `js_toplevel`: 17 → 11
+  - `route_literal`: 17 → 12
+  - `register_script_file`: 7 → 6
+  - Arquivos novos em `frontend/pages/classdiary/` com zero em todas as métricas.
+- **Arquivo legado removido (com aprovação humana):** `app/modules/classdiary/resources/classDiary/functions.js` e sua supressão órfã em `eslint-suppressions.json`.
+- **Roteiro/testes (referência para `tag-js-page-migration`):** helpers puros em `frontend/pages/classdiary/shared/course-class-select.js` (5 testes em `course-class-select.test.js`); página em `frontend/pages/classdiary/class-diary.js` (`initClassDiary(root, search)`, 6 testes em `class-diary.test.js`); assinatura `$.fn.accordion` declarada em `frontend/types/plugins.d.ts`.
+- **Rollback:** reverter o PR (restaura `resources/classDiary/functions.js` e o `registerScriptFile` em `views/default/classDiary.php`).

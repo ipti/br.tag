@@ -171,6 +171,14 @@ interface JQuery<TElement = HTMLElement> {
     modal(command?: Bootstrap2Command | { backdrop?: boolean | 'static'; keyboard?: boolean; show?: boolean }): this;
     tooltip(command?: Bootstrap2Command | { placement?: string; title?: string; trigger?: string }): this;
     collapse(command?: Bootstrap2Command | { toggle?: boolean; parent?: string }): this;
+
+    /** jQuery UI Accordion (usado no diário de classe). */
+    accordion(command: 'destroy'): this;
+    accordion(options?: {
+        active?: boolean | number;
+        collapsible?: boolean;
+        icons?: boolean | Record<string, string>;
+    }): this;
 }
 
 // Globais que o PHP injeta (TUrlBridge), SDKs de observabilidade (Sentry/Raven) e a ponte legada (R3-FRONT-04).

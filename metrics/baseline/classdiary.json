@@ -1,10 +1,5 @@
 {
     "files": {
-        "app/modules/classdiary/resources/classDiary/functions.js": {
-            "jquery_legacy": 3,
-            "js_toplevel": 6,
-            "route_literal": 5
-        },
         "app/modules/classdiary/resources/legacy/classes/class-contents/_initialization.js": {
             "js_toplevel": 1,
             "route_literal": 4
@@ -51,8 +46,7 @@
             "inline_style": 2
         },
         "app/modules/classdiary/views/default/classDiary.php": {
-            "inline_style": 1,
-            "register_script_file": 1
+            "inline_style": 1
         }
     },
     "totals": {
@@ -66,9 +60,9 @@
         "inline_handler": 0,
         "inline_script": 0,
         "inline_style": 18,
-        "jquery_legacy": 3,
-        "js_toplevel": 17,
-        "register_script_file": 7,
-        "route_literal": 17
+        "jquery_legacy": 0,
+        "js_toplevel": 11,
+        "register_script_file": 6,
+        "route_literal": 12
     }
 }

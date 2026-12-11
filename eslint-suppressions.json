@@ -12,11 +12,6 @@
       "count": 22
     }
   },
-  "app/modules/classdiary/resources/classDiary/functions.js": {
-    "no-restricted-syntax": {
-      "count": 11
-    }
-  },
   "app/modules/classdiary/resources/legacy/classes/class-contents/_initialization.js": {
     "no-jquery/no-parse-json": {
       "count": 1

@@ -5,12 +5,10 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Diário de Classe'));
 $this->breadcrumbs = [
     $this->module->id,
 ];
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseScriptUrl . '/classDiary/functions.js?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/classdiary/class-diary.js');
 
 ?>
-<div class="main">
+<div class="main" data-page="classdiary/class-diary">
     <div class="row">
         <div class="column">
             <h1><?php echo CHtml::encode((string) $classroomName . ' - ' . (string) $date); ?></h1>
