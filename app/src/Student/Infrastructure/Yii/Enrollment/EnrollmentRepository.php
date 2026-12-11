@@ -9,6 +9,7 @@ use Classroom;
 use Exception;
 use Grade;
 use GradeResults;
+use IAuthManager;
 use StudentEnrollment;
 use StudentIdentification;
 use Tag\Shared\Auth\UserContext;
@@ -156,7 +157,21 @@ class EnrollmentRepository
 
     private function canAccessAllSchools(UserContext $user): bool
     {
-        return $user->hasRole('admin') || $user->hasRole('superuser');
+        if ($user->hasRole('admin') || $user->hasRole('superuser')) {
+            return true;
+        }
+
+        if ($user->userId <= 0) {
+            return false;
+        }
+
+        $authManager = Yii::app()->getComponent('authManager');
+        if (!$authManager instanceof IAuthManager) {
+            return false;
+        }
+
+        return $authManager->checkAccess('admin', $user->userId)
+            || $authManager->checkAccess('superuser', $user->userId);
     }
 
     private function toSummary(StudentEnrollment $model): EnrollmentSummary
