@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tag\Tests\Integration\Classroom\Security;
 
 use PHPUnit\Framework\TestCase;
+use Tag\Classroom\Application\CreateClassroomInput;
+use Tag\Classroom\Domain\ClassroomSchoolPolicy;
 use Tag\Scripts\Inventory\AccessRuleEvaluator;
+use Tag\Shared\Exception\ValidationFailedException;
 
 use function array_diff;
 use function array_key_last;
@@ -244,33 +247,56 @@ final class ClassroomAccessRulesTest extends TestCase
 
     public function testCreateAndUpdateNeverLetThePostedSchoolReachTheModel(): void
     {
-        foreach (['actionCreate', 'actionUpdate'] as $method) {
-            $body = $this->methodBody($method);
-            $assign = strpos($body, "->attributes = \$_POST['Classroom']");
-            self::assertNotFalse($assign, "$method atribui os atributos do POST.");
+        // Criação (R4-CLASSROOM-10): o POST não é mais atribuído ao model pela action. O formulário vira
+        // CreateClassroomInput, que descarta a escola postada, e o service grava a escola da sessão.
+        $body = $this->methodBody('actionCreate');
+        self::assertStringNotContainsString("->attributes = \$_POST['Classroom']", $body, 'actionCreate não atribui o POST direto ao model.');
+        self::assertStringNotContainsString("\$_POST['Classroom']", $body, 'actionCreate não lê o campo Classroom do POST diretamente.');
+        self::assertStringContainsString('CreateClassroomInput::fromArray($_POST)', $body);
+        self::assertStringContainsString('setAttributes($result->formAttributes)', $body, 'O model recebe só os atributos devolvidos pelo service.');
+        self::assertStringNotContainsString('->school_inep_fk = $_POST', $body);
 
-            $before = substr($body, 0, (int) $assign);
-            $after = substr($body, (int) $assign);
-            $discardedBefore = preg_match("/unset\(\s*\\\$_POST\['Classroom'\]\['school_inep_fk'\]\s*\)|\\\$_POST\['Classroom'\]\['school_inep_fk'\]\s*=[^=]/", $before) === 1;
-            $forcedAfter = preg_match('/->school_inep_fk\s*=[^=]/', $after) === 1;
+        $input = (string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Application/CreateClassroomInput.php');
+        self::assertStringContainsString("unset(\$attributes['school_inep_fk'])", $input, 'CreateClassroomInput descarta school_inep_fk do formulário.');
 
-            self::assertTrue(
-                $discardedBefore || $forcedAfter,
-                "$method: school_inep_fk do POST precisa ser descartado (unset/forçado antes) ou sobrescrito depois do ->attributes = \$_POST['Classroom']."
-                . ' A escola vem sempre da sessão.',
-            );
-        }
+        $parsed = CreateClassroomInput::fromArray($this->createPost(['school_inep_fk' => '99999999', 'name' => 'Turma']));
+        self::assertArrayNotHasKey('school_inep_fk', $parsed->classroom, 'A escola postada não entra nos atributos do model.');
+        self::assertSame('99999999', $parsed->postedSchool, 'A escola postada só é guardada para a política a descartar.');
+        self::assertSame('11111111', ClassroomSchoolPolicy::forCreation('11111111', $parsed->postedSchool), 'A escola postada nunca vence a da sessão.');
+
+        // Atualização: continua valendo contra o corpo atual de actionUpdate.
+        $body = $this->methodBody('actionUpdate');
+        $assign = strpos($body, "->attributes = \$_POST['Classroom']");
+        self::assertNotFalse($assign, 'actionUpdate atribui os atributos do POST.');
+
+        $before = substr($body, 0, (int) $assign);
+        $after = substr($body, (int) $assign);
+        $discardedBefore = preg_match("/unset\(\s*\\\$_POST\['Classroom'\]\['school_inep_fk'\]\s*\)|\\\$_POST\['Classroom'\]\['school_inep_fk'\]\s*=[^=]/", $before) === 1;
+        $forcedAfter = preg_match('/->school_inep_fk\s*=[^=]/', $after) === 1;
+
+        self::assertTrue(
+            $discardedBefore || $forcedAfter,
+            "actionUpdate: school_inep_fk do POST precisa ser descartado (unset/forçado antes) ou sobrescrito depois do ->attributes = \$_POST['Classroom']."
+            . ' A escola vem sempre da sessão.',
+        );
     }
 
     public function testCreateWritesTheSchoolOfTheSession(): void
     {
-        $body = $this->methodBody('actionCreate');
+        $root = dirname(__DIR__, 4);
+        $service = (string) file_get_contents($root . '/app/src/Classroom/Application/CreateClassroomService.php');
+        $policy = (string) file_get_contents($root . '/app/src/Classroom/Domain/ClassroomSchoolPolicy.php');
 
-        self::assertSame(
-            1,
-            preg_match('/school_inep_fk[^;]*(?:SchoolScope::resolve\(|user->school)/', $body),
-            'actionCreate grava school_inep_fk = SchoolScope::resolve(...) ou Yii::app()->user->school.',
-        );
+        self::assertStringContainsString('ClassroomSchoolPolicy::forCreation($user->school, $input->postedSchool)', $service, 'O service decide a escola pela política, com a escola da sessão.');
+        self::assertSame(1, preg_match('/\'school_inep_fk\'\s*=>\s*\$school\b/', $service), "O service grava school_inep_fk = a escola resolvida pela política.");
+        self::assertStringContainsString('SchoolScope::resolve(true,', $policy, 'A política prende a criação à escola da sessão (SchoolScope::resolve).');
+
+        self::assertSame('11111111', ClassroomSchoolPolicy::forCreation('11111111', '22222222'));
+        self::assertSame('11111111', ClassroomSchoolPolicy::forCreation('11111111', null));
+        self::assertNull(ClassroomSchoolPolicy::forCreation(null, '22222222'), 'Sem escola na sessão, a postada não é usada.');
+
+        $body = $this->methodBody('actionCreate');
+        self::assertStringContainsString('->handle($input, $this->userContext())', $body, 'actionCreate delega a criação ao service com o contexto da sessão.');
     }
 
     public function testUpdateKeepsTheStoredSchoolInsteadOfThePostedOne(): void
@@ -311,12 +337,52 @@ final class ClassroomAccessRulesTest extends TestCase
     public function testCreateValidatesBothJsonPayloadsWith400BeforeSaving(): void
     {
         $body = $this->methodBody('actionCreate');
-        $firstWrite = $this->firstWritePosition($body);
-        self::assertNotNull($firstWrite);
+        $parse = strpos($body, 'CreateClassroomInput::fromArray(');
+        $handle = strpos($body, '->handle(');
+        self::assertNotFalse($parse, 'actionCreate monta o CreateClassroomInput (que valida os dois JSON).');
+        self::assertNotFalse($handle, 'actionCreate chama o service (a escrita).');
+        self::assertLessThan($handle, $parse, 'O JSON é validado ANTES de chamar o service que grava.');
 
-        $guard = substr($body, 0, $firstWrite);
-        self::assertSame(1, preg_match('/is_array\(/', $guard), 'actionCreate valida que o JSON vira array antes de salvar.');
-        self::assertSame(1, preg_match('/CHttpException\(\s*400/', $guard), 'actionCreate responde 400 para JSON inválido antes de salvar.');
+        $guard = substr($body, (int) $parse, (int) $handle - (int) $parse);
+        self::assertSame(1, preg_match('/catch\s*\(\s*ValidationFailedException\b/', $guard), 'A falha de validação do JSON é capturada antes de gravar.');
+        self::assertSame(1, preg_match('/CHttpException\(\s*400/', $guard), 'JSON inválido responde 400 antes de gravar.');
+
+        $input = (string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Application/CreateClassroomInput.php');
+        self::assertSame(1, preg_match('/is_array\(\s*\$disciplines\s*\)/', $input), 'disciplines que não vira array é rejeitado.');
+        self::assertSame(1, preg_match('/is_array\(\s*\$decoded\s*\)/', $input), 'teachingData que não vira array é rejeitado.');
+
+        foreach (['disciplines', 'teachingData'] as $field) {
+            foreach (['not json', '"texto"', '42', 'null'] as $invalid) {
+                $post = $this->createPost([]);
+                $post[$field] = $invalid;
+                try {
+                    CreateClassroomInput::fromArray($post);
+                    self::fail("$field = $invalid deveria ser rejeitado.");
+                } catch (ValidationFailedException $e) {
+                    self::assertArrayHasKey($field, $e->errors());
+                }
+            }
+        }
+
+        $post = $this->createPost([]);
+        $post['teachingData'] = '["texto"]';
+        $this->expectException(ValidationFailedException::class);
+        CreateClassroomInput::fromArray($post);
+    }
+
+    /**
+     * @param array<string, mixed> $classroom
+     *
+     * @return array<string, mixed>
+     */
+    private function createPost(array $classroom): array
+    {
+        return [
+            'Classroom' => $classroom,
+            'teachingData' => '[]',
+            'disciplines' => '{}',
+            'events' => '[]',
+        ];
     }
 
     public function testTheFormEncodesEveryNameLabelStageStudentStatusAndOrder(): void
