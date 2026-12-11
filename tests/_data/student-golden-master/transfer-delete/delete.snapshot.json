@@ -1,0 +1,136 @@
+{
+    "01_delete_aluno_sem_matricula": {
+        "documents_still_exists": false,
+        "enrollments_after": 0,
+        "enrollments_before": 0,
+        "faults_remaining": 0,
+        "flashes": {
+            "success": "Aluno excluído com sucesso!"
+        },
+        "grades_remaining": 0,
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": [
+                "index"
+            ]
+        },
+        "restrictions_still_exists": false,
+        "student_still_exists": false
+    },
+    "02_delete_aluno_com_matricula_sem_dependencia": {
+        "documents_still_exists": false,
+        "enrollments_after": 0,
+        "enrollments_before": 1,
+        "faults_remaining": 0,
+        "flashes": {
+            "success": "Aluno excluído com sucesso!"
+        },
+        "grades_remaining": 0,
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": [
+                "index"
+            ]
+        },
+        "restrictions_still_exists": false,
+        "student_still_exists": false
+    },
+    "03_delete_aluno_com_matricula_bloqueada_estado_parcial": {
+        "documents_still_exists": true,
+        "enrollments_after": 1,
+        "enrollments_before": 2,
+        "faults_remaining": 0,
+        "flashes": {
+            "error": "Esse aluno não pode ser excluído,\n                    pois existem dados de frequência, notas ou matrículadas vinculadas a ele!"
+        },
+        "grades_remaining": 0,
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": "?r=student/student"
+        },
+        "restrictions_still_exists": true,
+        "student_still_exists": true
+    },
+    "03b_delete_aluno_com_nota": {
+        "documents_still_exists": false,
+        "enrollments_after": 0,
+        "enrollments_before": 1,
+        "faults_remaining": 0,
+        "flashes": {
+            "success": "Aluno excluído com sucesso!"
+        },
+        "grades_remaining": 0,
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": [
+                "index"
+            ]
+        },
+        "restrictions_still_exists": false,
+        "student_still_exists": false
+    },
+    "03c_delete_aluno_com_falta": {
+        "documents_still_exists": false,
+        "enrollments_after": 0,
+        "enrollments_before": 1,
+        "faults_remaining": 0,
+        "flashes": {
+            "success": "Aluno excluído com sucesso!"
+        },
+        "grades_remaining": 0,
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": [
+                "index"
+            ]
+        },
+        "restrictions_still_exists": false,
+        "student_still_exists": false
+    },
+    "04_get_grades_and_frequency_sem_id": {
+        "exception": "CHttpException",
+        "message": "ID de matrícula inválido.",
+        "type": "exception"
+    },
+    "05_get_grades_and_frequency_sem_faltas_sem_notas_apaga": {
+        "enrollment_still_exists": false,
+        "history_remaining": 0,
+        "response": {
+            "message": "matricula excluida com sucesso",
+            "success": true
+        },
+        "type": "json"
+    },
+    "06_get_grades_and_frequency_com_falta": {
+        "enrollment_still_exists": true,
+        "history_remaining": 0,
+        "response": {
+            "message": "A matrícula não pode ser excluída, pois já contém notas e/ou frequência cadastradas.",
+            "success": false
+        },
+        "type": "json"
+    },
+    "07_get_grades_and_frequency_com_nota": {
+        "enrollment_still_exists": true,
+        "history_remaining": 0,
+        "response": {
+            "message": "A matrícula não pode ser excluída, pois já contém notas e/ou frequência cadastradas.",
+            "success": false
+        },
+        "type": "json"
+    },
+    "08_get_grades_and_frequency_so_grade_results_apaga": {
+        "enrollment_still_exists": false,
+        "history_remaining": 0,
+        "response": {
+            "message": "matricula excluida com sucesso",
+            "success": true
+        },
+        "type": "json"
+    }
+}
