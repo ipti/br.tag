@@ -18,9 +18,14 @@ use function preg_match_all;
 use function sort;
 use function sprintf;
 use function str_contains;
+use function max;
+use function min;
+use function str_ends_with;
 use function strlen;
+use function strpos;
 use function strtolower;
 use function substr;
+use function rtrim;
 use function token_get_all;
 
 use const PREG_OFFSET_CAPTURE;
@@ -233,6 +238,159 @@ final class ClassroomAccessRulesTest extends TestCase
             preg_match('/findByPk\(\$id\);\s*\$complementaryActivitiesArray/', $body),
             'findByPk não pode ser seguido da leitura de atributos sem checar nulo e escola.',
         );
+    }
+
+    // ---- R4-CLASSROOM-02 (SEC-2): escola da sessão, JSON validado antes de escrever, saída escapada ----
+
+    public function testCreateAndUpdateNeverLetThePostedSchoolReachTheModel(): void
+    {
+        foreach (['actionCreate', 'actionUpdate'] as $method) {
+            $body = $this->methodBody($method);
+            $assign = strpos($body, "->attributes = \$_POST['Classroom']");
+            self::assertNotFalse($assign, "$method atribui os atributos do POST.");
+
+            $before = substr($body, 0, (int) $assign);
+            $after = substr($body, (int) $assign);
+            $discardedBefore = preg_match("/unset\(\s*\\\$_POST\['Classroom'\]\['school_inep_fk'\]\s*\)|\\\$_POST\['Classroom'\]\['school_inep_fk'\]\s*=[^=]/", $before) === 1;
+            $forcedAfter = preg_match('/->school_inep_fk\s*=[^=]/', $after) === 1;
+
+            self::assertTrue(
+                $discardedBefore || $forcedAfter,
+                "$method: school_inep_fk do POST precisa ser descartado (unset/forçado antes) ou sobrescrito depois do ->attributes = \$_POST['Classroom']."
+                . ' A escola vem sempre da sessão.',
+            );
+        }
+    }
+
+    public function testCreateWritesTheSchoolOfTheSession(): void
+    {
+        $body = $this->methodBody('actionCreate');
+
+        self::assertSame(
+            1,
+            preg_match('/school_inep_fk[^;]*(?:SchoolScope::resolve\(|user->school)/', $body),
+            'actionCreate grava school_inep_fk = SchoolScope::resolve(...) ou Yii::app()->user->school.',
+        );
+    }
+
+    public function testUpdateKeepsTheStoredSchoolInsteadOfThePostedOne(): void
+    {
+        $body = $this->methodBody('actionUpdate');
+        $assign = strpos($body, "->attributes = \$_POST['Classroom']");
+        self::assertNotFalse($assign);
+
+        $before = substr($body, 0, (int) $assign);
+        $after = substr($body, (int) $assign);
+        $kept = preg_match('/unset\(\s*\$_POST\[\'Classroom\'\]\[\'school_inep_fk\'\]\s*\)/', $before) === 1
+            || preg_match('/->school_inep_fk\s*=\s*\$\w+(?:->school_inep_fk)?\s*;|->school_inep_fk\s*=\s*\$school\w*/', $after) === 1;
+
+        self::assertTrue($kept, 'actionUpdate mantém a escola gravada: unset do POST ou restaura o valor depois do ->attributes.');
+    }
+
+    public function testUpdateValidatesBothJsonPayloadsWith400BeforeAnyWrite(): void
+    {
+        $body = $this->methodBody('actionUpdate');
+        $firstWrite = $this->firstWritePosition($body);
+        self::assertNotNull($firstWrite, 'actionUpdate tem escrita (delete/save).');
+
+        foreach (['teachingData', 'disciplines'] as $field) {
+            $decode = strpos($body, "json_decode(\$_POST['$field']");
+            self::assertNotFalse($decode, "actionUpdate decodifica $field.");
+            self::assertLessThan(
+                $firstWrite,
+                (int) $decode,
+                "actionUpdate: o JSON de $field precisa ser decodificado e validado ANTES do primeiro delete()/save().",
+            );
+        }
+
+        $guard = substr($body, 0, $firstWrite);
+        self::assertSame(1, preg_match('/is_array\(/', $guard), 'JSON que não vira array é rejeitado antes de escrever.');
+        self::assertSame(1, preg_match('/CHttpException\(\s*400/', $guard), 'JSON inválido responde 400 antes de escrever.');
+    }
+
+    public function testCreateValidatesBothJsonPayloadsWith400BeforeSaving(): void
+    {
+        $body = $this->methodBody('actionCreate');
+        $firstWrite = $this->firstWritePosition($body);
+        self::assertNotNull($firstWrite);
+
+        $guard = substr($body, 0, $firstWrite);
+        self::assertSame(1, preg_match('/is_array\(/', $guard), 'actionCreate valida que o JSON vira array antes de salvar.');
+        self::assertSame(1, preg_match('/CHttpException\(\s*400/', $guard), 'actionCreate responde 400 para JSON inválido antes de salvar.');
+    }
+
+    public function testTheFormEncodesEveryNameLabelStageStudentStatusAndOrder(): void
+    {
+        $form = $this->formSource();
+
+        $needles = [
+            "\$model->instructorFk->name",
+            "\$teachingMatrix->curricularMatrixFk->disciplineFk->name",
+            "\$disciplinesLabels[\$disciplineId]",
+            "\$roleName[\$model->role]",
+            "\$stage->name",
+            "\$enrollment['studentName']",
+            "\$enrollment['status']",
+            "\$enrollment['daily_order']",
+            "\$enrollment['dailyOrder']",
+            "\$enrollment['enrollmentId']",
+        ];
+
+        $raw = [];
+        foreach ($needles as $needle) {
+            $offset = 0;
+            $found = 0;
+            while (($pos = strpos($form, $needle, $offset)) !== false) {
+                $found++;
+                $prefix = rtrim(substr($form, max(0, $pos - 60), min(60, $pos)));
+                // o id da matrícula em createUrl vira parâmetro de URL (codificado pelo Yii), não HTML
+                $isUrlParam = str_ends_with($prefix, "'enrollment_id' =>");
+                if (!str_ends_with($prefix, 'CHtml::encode(') && !$isUrlParam) {
+                    $raw[] = $needle . ' (offset ' . $pos . ')';
+                }
+                $offset = $pos + strlen($needle);
+            }
+            self::assertGreaterThan(0, $found, "O formulário imprime $needle; se saiu, ajuste a lista do teste.");
+        }
+
+        self::assertSame([], $raw, "Impressões sem CHtml::encode em _form.php:\n" . implode("\n", $raw));
+    }
+
+    public function testTheFormScriptBlockEncodesEveryJsonVariableWithTheHexFlags(): void
+    {
+        $form = $this->formSource();
+
+        foreach (['teachingData', 'disciplines', 'disciplinesLabels', 'teachingDataNames'] as $var) {
+            self::assertSame(
+                1,
+                preg_match(
+                    '/var\s+' . $var . '\s*=\s*<\?=\s*json_encode\([^;]*JSON_HEX_TAG\s*\|\s*JSON_HEX_AMP\s*\|\s*JSON_HEX_APOS\s*\|\s*JSON_HEX_QUOT/',
+                    $form,
+                ),
+                "var $var = json_encode(..., JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) no <script> do formulário.",
+            );
+        }
+    }
+
+    private function formSource(): string
+    {
+        return (string) file_get_contents(dirname(__DIR__, 4) . '/app/modules/classroom/views/default/_form.php');
+    }
+
+    /**
+     * Posição da primeira escrita (delete/save) no corpo de uma action.
+     */
+    private function firstWritePosition(string $body): ?int
+    {
+        $first = null;
+        foreach (['->delete()', '->save(', '->saveAttributes(', '->insert(', '->update('] as $call) {
+            $pos = strpos($body, $call);
+            if ($pos !== false && ($first === null || $pos < $first)) {
+                $first = $pos;
+            }
+        }
+
+        return $first;
     }
 
     private function source(): string

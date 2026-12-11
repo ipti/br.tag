@@ -1,4 +1,4 @@
-"""R4-CLASSROOM-01: smoke HTTP da guarda de acesso do modulo classroom (DefaultController).
+"""R4-CLASSROOM-01 e R4-CLASSROOM-02: smoke HTTP da guarda de acesso do modulo classroom (DefaultController).
 
 Mapa de papeis decidido (card R4-CLASSROOM-01):
     LEITURA = SUPERUSER, ADMIN, MANAGER, COORDINATOR, READER
@@ -15,18 +15,41 @@ papel (que a guarda barra antes de executar), e `update`/`delete` so por GET com
 escola (a action responde 400/404 antes de gravar). Rode contra ambiente de desenvolvimento semeado com
 `seedtestusers` (docs/seed_usuarios_teste.md).
 
+R4-CLASSROOM-02 (grupo create e update, secao 5): perfil sem papel de escrita -> 403 em GET e POST de create e
+update; POST de update com Classroom[school_inep_fk]=<outra escola> nao muda a escola da turma (verificado por HTTP:
+a turma continua abrindo 200 para o manager da escola e 404 na outra escola nao e alterada); POST de create com
+school_inep_fk de outra escola grava na escola da sessao (turma ZZ-SMOKE-<data>, depois localizada pelo manager);
+JSON invalido em teachingData/disciplines -> 400 e os vinculos de professores continuam os mesmos; payload XSS em
+Classroom[name] sai escapado no update e no index.
+
+ATENCAO (R4-CLASSROOM-02): a secao 5 FAZ POST de escrita. Rode so contra a stack DESCARTAVEL (E2E/dev semeada),
+nunca contra dados reais. Os POST sao de payload minimo e so atingem: (a) turma criada pelo proprio script
+(ZZ-SMOKE-<data>) e (b) a turma TAG_CLASSROOM_ID com os mesmos valores lidos do formulario (nada muda de proposito;
+os vinculos de professores sao reenviados como o formulario os envia). Sem as variaveis da secao 5 os casos saem como
+PULADO. NUNCA apaga turma que o script nao criou: a limpeza da turma ZZ-SMOKE so roda com TAG_SMOKE_CLEANUP=1 e so
+sobre o id encontrado pelo nome ZZ-SMOKE-<data> (o delete e protegido pelo card R4-CLASSROOM-03; sem ele, apague
+a turma no banco de teste e registre).
+
 Uso:
     TAG_BASE_URL=http://127.0.0.1:8095 TAG_TEST_PASSWORD='<senha dos usuarios teste_*>' \\
     TAG_CLASSROOM_ID=<turma da escola de teste_manager> \\
     TAG_OTHER_SCHOOL_CLASSROOM_ID=<turma de OUTRA escola> \\
     python tests/acceptance/R4ClassroomAccessSmoke.py
 Variaveis opcionais: TAG_HOST_HEADER (padrao localhost; o tenant sai do host).
+Secao 5 (create e update, R4-CLASSROOM-02):
+    TAG_OTHER_SCHOOL_INEP=<INEP de OUTRA escola, diferente da do teste_manager>
+    TAG_CREATE_EXTRA='{"Classroom[edcenso_stage_vs_modality_fk]":"1", ...}' (campos obrigatorios que o formulario
+        exige alem de name e school_inep_fk: etapa, turno, dias da semana etc.; JSON objeto plano chave->valor)
+    TAG_SMOKE_CLEANUP=1 (opcional) tenta apagar a turma ZZ-SMOKE criada, por POST em delete&id=<id criado>
 TAG_CLASSROOM_ID e TAG_OTHER_SCHOOL_CLASSROOM_ID: sem elas os casos que dependem de turma real saem como PULADO
 (o seed E2E, tests/e2e/seed/ids.json, so tem a escola 29999901 e a turma 9001; para "outra escola" crie uma segunda
 escola com uma turma, ou use `seedtestusers --school=<INEP>` para prender o manager a uma escola que nao seja a da turma).
 """
+import html.parser
 import http.cookiejar
+import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -39,6 +62,9 @@ PASSWORD = os.environ.get("TAG_TEST_PASSWORD", "")
 HOST = os.environ.get("TAG_HOST_HEADER", "localhost")
 CLASSROOM = os.environ.get("TAG_CLASSROOM_ID", "")
 OTHER_CLASSROOM = os.environ.get("TAG_OTHER_SCHOOL_CLASSROOM_ID", "")
+OTHER_SCHOOL = os.environ.get("TAG_OTHER_SCHOOL_INEP", "")
+CREATE_EXTRA = os.environ.get("TAG_CREATE_EXTRA", "")
+CLEANUP = os.environ.get("TAG_SMOKE_CLEANUP", "") == "1"
 if not BASE or not PASSWORD:
     sys.exit("Defina TAG_BASE_URL e TAG_TEST_PASSWORD.")
 
@@ -97,6 +123,81 @@ def request(opener, path, data=None):
         return response.status, response.headers.get("Location", "")
     except urllib.error.HTTPError as error:
         return error.code, error.headers.get("Location", "")
+
+
+def request_full(opener, path, data=None):
+    """Como request(), mas devolve tambem o corpo (texto)."""
+    body = urllib.parse.urlencode(data).encode() if data is not None else None
+    try:
+        response = opener.open(urllib.request.Request(BASE + path, data=body, headers={"Host": HOST}), timeout=120)
+        return response.status, response.headers.get("Location", ""), response.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as error:
+        return error.code, error.headers.get("Location", ""), error.read().decode("utf-8", "replace")
+
+
+class FormFields(html.parser.HTMLParser):
+    """Le os campos do formulario da turma como o navegador os enviaria (inputs, selects, textareas)."""
+
+    def __init__(self):
+        super().__init__()
+        self.fields = {}
+        self._select = None
+        self._textarea = None
+        self._first_option = None
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        name = a.get("name")
+        if tag == "input" and name:
+            kind = (a.get("type") or "text").lower()
+            if kind in ("checkbox", "radio"):
+                if "checked" in a:
+                    self.fields[name] = a.get("value", "on")
+            elif kind not in ("button", "submit", "file"):
+                self.fields[name] = a.get("value", "")
+        elif tag == "select" and name:
+            self._select, self._first_option = name, None
+            self.fields.setdefault(name, "")
+        elif tag == "option" and self._select:
+            value = a.get("value", "")
+            if self._first_option is None:
+                self._first_option = value
+                self.fields.setdefault("__first__" + self._select, value)
+            if "selected" in a:
+                self.fields[self._select] = value
+        elif tag == "textarea" and name:
+            self._textarea = name
+            self.fields[name] = ""
+
+    def handle_endtag(self, tag):
+        if tag == "select" and self._select:
+            if self.fields.get(self._select) == "":
+                self.fields[self._select] = self.fields.get("__first__" + self._select, "")
+            self.fields.pop("__first__" + self._select, None)
+            self._select = None
+        elif tag == "textarea":
+            self._textarea = None
+
+    def handle_data(self, data):
+        if self._textarea:
+            self.fields[self._textarea] += data
+
+
+def page_fields(page):
+    parser = FormFields()
+    parser.feed(page)
+    return parser.fields
+
+
+def js_var(page, name):
+    """Texto JSON da `var <name> = ...;` do <script> do formulario (o que o JS da pagina reenvia)."""
+    match = re.search(r"var\s+" + name + r"\s*=\s*(.*?);\s*\n", page)
+    return match.group(1) if match else None
+
+
+def teaching_links(page):
+    """Quantidade de vinculos professor/componente listados no formulario (nao depende de SQL)."""
+    return page.count("deleteTeachingData")
 
 
 def login(username):
@@ -182,6 +283,133 @@ else:
 
     status, _ = request(manager, url("updateDisciplinesAndCalendars"), {"id": "1 OR 1=1"})
     check("manager updateDisciplinesAndCalendars id nao inteiro -> 400", status == 400, "status %s" % status)
+
+# 5. R4-CLASSROOM-02: create e update (escrita). Stack DESCARTAVEL. Ver o cabecalho do script.
+# 5a. perfil sem papel de escrita: 403 em GET e POST de create e update (a guarda barra antes de executar)
+WRITE_PAYLOAD = {
+    "Classroom[name]": "ZZ-SMOKE-403",
+    "teachingData": "[]",
+    "disciplines": "[]",
+    "events": "[]",
+}
+for username, can_read, can_write in ROLES:
+    if can_write:
+        continue
+    opener = login(username)
+    if opener is None:
+        check("login de %s" % username, False, "falhou (rode seedtestusers?)")
+        continue
+    for action in ("create", "update&id=1"):
+        status, _ = request(opener, url(action))
+        check("%s GET %s -> 403" % (username, action), status == 403, "status %s" % status)
+        status, _ = request(opener, url(action), WRITE_PAYLOAD)
+        check("%s POST %s -> 403" % (username, action), status == 403, "status %s" % status)
+
+stamp = date.today().strftime("%Y%m%d")
+smoke_name = "ZZ-SMOKE-" + stamp
+created_id = None
+
+if manager is None:
+    skip("create/update com manager", "login do manager falhou")
+else:
+    # 5b. update: o school_inep_fk do POST e descartado (a turma fica na escola da sessao)
+    if CLASSROOM and OTHER_SCHOOL:
+        status, _, page = request_full(manager, url("update&id=" + CLASSROOM))
+        if status != 200:
+            check("manager GET update turma de teste", False, "status %s" % status)
+        else:
+            fields = page_fields(page)
+            before_links = teaching_links(page)
+            fields["Classroom[school_inep_fk]"] = OTHER_SCHOOL
+            fields["teachingData"] = js_var(page, "teachingData") or "[]"
+            fields["disciplines"] = js_var(page, "disciplines") or "[]"
+            fields.setdefault("calendar_fk", "")
+            status, _ = request(manager, url("update&id=" + CLASSROOM), fields)
+            check("manager POST update com school_inep_fk de outra escola nao e 403/500", status in (200, 302), "status %s" % status)
+            status, _, after = request_full(manager, url("update&id=" + CLASSROOM))
+            check("turma continua na escola da sessao (manager abre 200)", status == 200, "status %s" % status)
+            posted = page_fields(after).get("Classroom[school_inep_fk]")
+            check("school_inep_fk gravado nao virou a escola postada", posted != OTHER_SCHOOL, "gravado %s" % posted)
+            if OTHER_CLASSROOM:
+                status, _ = request(manager, url("update&id=" + OTHER_CLASSROOM))
+                check("turma de outra escola segue 404 para o manager", status == 404, "status %s" % status)
+    else:
+        skip("manager POST update com school_inep_fk de outra escola", "defina TAG_CLASSROOM_ID e TAG_OTHER_SCHOOL_INEP")
+
+    # 5c. update: JSON invalido -> 400 e os vinculos NAO sao apagados
+    if CLASSROOM:
+        status, _, page = request_full(manager, url("update&id=" + CLASSROOM))
+        if status == 200:
+            before_links = teaching_links(page)
+            fields = page_fields(page)
+            fields.setdefault("calendar_fk", "")
+            fields["events"] = fields.get("events", "[]") or "[]"
+            for label, bad in (("teachingData", {"teachingData": "{nao-json", "disciplines": "[]"}),
+                               ("disciplines", {"teachingData": "[]", "disciplines": "{nao-json"}),
+                               ("teachingData escalar", {"teachingData": "123", "disciplines": "[]"})):
+                payload = dict(fields)
+                payload.update(bad)
+                status, _ = request(manager, url("update&id=" + CLASSROOM), payload)
+                check("manager POST update com %s invalido -> 400" % label, status == 400, "status %s" % status)
+            status, _, after = request_full(manager, url("update&id=" + CLASSROOM))
+            check("vinculos de professores intactos depois do JSON invalido", status == 200 and teaching_links(after) == before_links,
+                  "antes %s depois %s" % (before_links, teaching_links(after)))
+        else:
+            check("manager GET update turma de teste", False, "status %s" % status)
+    else:
+        skip("manager POST update com JSON invalido -> 400", "defina TAG_CLASSROOM_ID")
+
+    # 5d. create: school_inep_fk de outra escola grava na escola da sessao
+    if OTHER_SCHOOL and CREATE_EXTRA:
+        status, _, page = request_full(manager, url("create"))
+        if status != 200:
+            check("manager GET create", False, "status %s" % status)
+        else:
+            fields = page_fields(page)
+            fields.update(json.loads(CREATE_EXTRA))
+            fields.update({"Classroom[name]": smoke_name, "Classroom[school_inep_fk]": OTHER_SCHOOL,
+                           "teachingData": "[]", "disciplines": "[]", "events": "[]"})
+            fields.setdefault("calendar_fk", "")
+            status, location = request(manager, url("create"), fields)
+            check("manager POST create com school_inep_fk de outra escola salva (302)", status == 302, "status %s %s" % (status, location[:50]))
+            # localiza a turma criada pelo nome, nas listagens da propria escola da sessao
+            _, _, index = request_full(manager, url("index"))
+            found = re.search(r"update(?:&amp;|&)id=(\d+)[^<]*[^>]*>\s*" + re.escape(smoke_name), index) \
+                or re.search(re.escape(smoke_name) + r".{0,400}?update(?:&amp;|&)id=(\d+)", index, re.S)
+            if found:
+                created_id = found.group(1)
+                status, _, page = request_full(manager, url("update&id=" + created_id))
+                check("turma criada aparece na escola da sessao (manager abre 200)", status == 200, "id %s status %s" % (created_id, status))
+                posted = page_fields(page).get("Classroom[school_inep_fk]")
+                check("turma criada nao ficou na escola postada", posted != OTHER_SCHOOL, "gravado %s" % posted)
+            else:
+                check("turma %s aparece na listagem da escola da sessao" % smoke_name, False, "nao achada no index (ou a listagem e carregada por AJAX)")
+    else:
+        skip("manager POST create com school_inep_fk de outra escola", "defina TAG_OTHER_SCHOOL_INEP e TAG_CREATE_EXTRA")
+
+    # 5e. XSS: so na turma que o script criou (nunca renomeia turma existente)
+    if created_id:
+        xss = "<script>alert('zzxss')</script>"
+        status, _, page = request_full(manager, url("update&id=" + created_id))
+        fields = page_fields(page)
+        fields["Classroom[name]"] = (smoke_name + xss)[:80]
+        fields["teachingData"] = js_var(page, "teachingData") or "[]"
+        fields["disciplines"] = js_var(page, "disciplines") or "[]"
+        fields.setdefault("calendar_fk", "")
+        request(manager, url("update&id=" + created_id), fields)
+        for label, path in (("update", url("update&id=" + created_id)), ("index", url("index"))):
+            status, _, page = request_full(manager, path)
+            check("XSS em Classroom[name] escapado no %s" % label, status == 200 and xss not in page, "status %s" % status)
+    else:
+        skip("XSS em Classroom[name]", "depende da turma criada em 5d")
+
+    # 5f. limpeza: so a turma criada aqui, so com TAG_SMOKE_CLEANUP=1
+    if created_id:
+        if CLEANUP:
+            status, _ = request(manager, url("delete&id=" + created_id), {})
+            print("LIMPEZA delete&id=%s -> %s" % (created_id, status))
+        else:
+            print("LIMPEZA PENDENTE: apague a turma %s (%s) no banco de teste ou rode com TAG_SMOKE_CLEANUP=1" % (created_id, smoke_name))
 
 print("\n%s: %d falha(s)" % ("REPROVADO" if failures else "APROVADO", failures))
 sys.exit(1 if failures else 0)
