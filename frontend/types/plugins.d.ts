@@ -181,7 +181,7 @@ interface JQuery<TElement = HTMLElement> {
     accordion(options?: {
         active?: boolean | number;
         collapsible?: boolean;
-        icons?: boolean | Record<string, string>;
+        icons?: boolean | null | Record<string, string>;
     }): this;
 }
 

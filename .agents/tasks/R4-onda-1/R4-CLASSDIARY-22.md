@@ -6,7 +6,7 @@ module: classdiary
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-CLASSDIARY-21]
 size: M
 risk: alto
@@ -94,11 +94,11 @@ A página `frequency-instructor` em `frontend/pages/classdiary/frequency-instruc
 - Os controllers e o `ClassdiaryModule`.
 
 ## Critérios de aceite
-- [ ] O spec de fluxos passa antes e depois, com **os mesmos corpos de POST** capturados.
-- [ ] Nenhum `?r=`, `window.X =`, `registerScriptFile` nem `console.log` nos arquivos novos e na view; `pad` não é global.
-- [ ] Justificativa, nome e rótulo saem escapados no acordeão, no `title` e no tooltip (teste com `<b>` e aspas), e os atributos HTML têm aspas.
-- [ ] A página só tem código específico dela; os módulos de `shared/` continuam passando nos testes das duas páginas.
-- [ ] A catraca do módulo caiu como descrito; o Handoff lista o que foi mantido de propósito e as mudanças aceitas.
+- [x] O spec de fluxos passa antes e depois, com **os mesmos corpos de POST** capturados.
+- [x] Nenhum `?r=`, `window.X =`, `registerScriptFile` nem `console.log` nos arquivos novos e na view; `pad` não é global.
+- [x] Justificativa, nome e rótulo saem escapados no acordeão, no `title` e no tooltip (teste com `<b>` e aspas), e os atributos HTML têm aspas.
+- [x] A página só tem código específico dela; os módulos de `shared/` continuam passando nos testes das duas páginas.
+- [x] A catraca do módulo caiu como descrito; o Handoff lista o que foi mantido de propósito e as mudanças aceitas.
 
 ## Como verificar
 ```bash
@@ -110,4 +110,26 @@ cd tests/e2e && npx playwright test classdiary   # esperado: smoke, fluxos e vis
 Rollback: reverter o PR. Sem migration nem mudança de dado (o spec desfaz o que grava).
 
 ## Handoff
-_Preenchido por quem executar._
+- **Inventário e globais (`git grep -nw` em `js themes app frontend`):**
+  - `generateCheckboxItems`, `generateStudentLines`, `buildEnrollmentStatusLabel`, `generateScheduleDays`, `load` e `pad`: definidos apenas em `resources/legacy/classes/frequency/_initialization_instructor.js`, sem usos externos. Removidos como globais (a função `pad` não era sequer chamada após o backend já devolver `scheduleDays.date` formatado).
+  - Reaproveitamento integral dos 3 módulos `shared/` criados no `R4-CLASSDIARY-21` (`classroom-filters.js`, `justification-modal.js`, `enrollment-badge.js`) sem nenhuma alteração na página de gestor (`frequency.js`).
+  - `frontend/types/plugins.d.ts`: opção `icons` de `$.fn.accordion` ampliada para aceitar `null`.
+- **Comportamento mantido de propósito:**
+  - Validação `classroomVal !== 'Selecione a turma'` preservada na função `load()`.
+  - `getFrequency` continua enviado sem `fundamentalMaior`; `saveFrequency` continua lendo `month` e `year` de `#month`.
+  - `toggleClass('hide')` do ícone de justificativa continua rodando no `finally` (ex-`complete`), inclusive em erro de rede.
+  - Justificativa continua lida e gravada no atributo `title` do checkbox e do ícone.
+- **Mudanças de comportamento aceitas:**
+  - `studentName`, `statusLabel` e `justification` (inclusive em `title="..."`) agora saem escapados via `html\`...\`` e todos os atributos HTML têm aspas.
+  - Mensagens de erro em `.alert-incomplete-data` agora usam `.text(...)` (escapado).
+  - Erros de rede exibem o toast do `core/http`; estilos inline no HTML gerado pelo acordeão não são mais emitidos (zero `inline_style` no arquivo novo).
+- **Playwright (stack descartável `tag-e2e` via `scripts/e2e-stack.sh`, já derrubada):**
+  - `tests/e2e/specs/classdiary-frequency-instructor-flows.spec.ts` passou **antes** (JS legado) e **depois** (JS novo), com os mesmos corpos de POST (`saveFrequency` e `saveJustification`) e 0 `pageerror`/`console.error`.
+  - Regressão: `classdiary-frequency-flows.spec.ts` (2/2) e `classdiary.spec.ts` (4/4 `@smoke`, 4/4 `@visual`) verdes.
+- **Catraca (`metrics/baseline/classdiary.json`):**
+  - `js_toplevel`: 9 → 3
+  - `route_literal`: 8 → 4
+  - `register_script_file`: 5 → 4
+  - Arquivo novo `frontend/pages/classdiary/frequency-instructor.js` com zero em todas as métricas.
+- **Arquivo legado removido (com aprovação humana):** `app/modules/classdiary/resources/legacy/classes/frequency/_initialization_instructor.js` (e a pasta vazia `resources/legacy/classes/frequency/`), além da supressão órfã em `eslint-suppressions.json`.
+- **Rollback:** reverter o PR (restaura `_initialization_instructor.js` e o `registerScriptFile` em `views/classes/frequencyInstructor.php`).
