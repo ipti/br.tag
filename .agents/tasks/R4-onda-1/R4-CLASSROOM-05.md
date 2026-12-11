@@ -6,7 +6,7 @@ module: classroom
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-02, R4-API-02]
 size: M
 risk: medio
@@ -80,11 +80,11 @@ Um snapshot JSON do que `actionCreate` grava e devolve em cada cenário, um test
 - Comparar com o service novo: o teste de **paridade** nasce no R4-CLASSROOM-10, lendo este snapshot sem alterá-lo.
 
 ## Critérios de aceite
-- [ ] O teste passa duas vezes seguidas no código atual e o snapshot não muda.
-- [ ] Os nove cenários do passo 2 estão no snapshot, cada um com a regra que o motivou citada no teste.
-- [ ] Nenhum dado real, nenhum timestamp e nenhum id gerado no snapshot.
-- [ ] `ClassroomGoldenMasterTestCase` e o construtor do dataset servem aos cards 06 a 09 sem alteração (conferido no Handoff deles).
-- [ ] Nenhum arquivo de produção mudou.
+- [x] O teste passa duas vezes seguidas no código atual e o snapshot não muda.
+- [x] Os nove cenários do passo 2 estão no snapshot, cada um com a regra que o motivou citada no teste.
+- [x] Nenhum dado real, nenhum timestamp e nenhum id gerado no snapshot.
+- [x] `ClassroomGoldenMasterTestCase` e o construtor do dataset servem aos cards 06 a 09 sem alteração (conferido no Handoff deles).
+- [x] Nenhum arquivo de produção mudou.
 
 ## Como verificar
 ```bash
@@ -97,4 +97,19 @@ composer lint
 Requer os contêineres `tag-app` e `mysql-test` (mesmo ambiente do R1-TEST-01). Não use a base de desenvolvimento.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:** base do módulo e golden master de `actionCreate` (só testes; nenhum arquivo de `app/**` nem `themes/**` mudou): `ClassroomGoldenMasterTestCase` (aplicação Yii mínima, controller e `user` falsos, `openSession`, `assertMatchesSnapshot` com `GM_UPDATE=1`), `ClassroomGoldenMasterDatasetBuilder` (semente 20260402; `seedBase()`, `createClassroom()` para os cards 06 a 09 e `buildCreateScenarios()`), `LegacyCreateClassroomRunner` (cópia literal da orquestração do `actionCreate` atual, com o SEC-2, mais `defineAssistanceType`, `setDisciplines`, `verifyDiscipline`, `saveClassroomVsGradeRules` e `getAllModalitys`; o redirect vira o registro `redirect => 'index'`; warnings e exceções são gravados), `ClassroomCreateGoldenMasterTest` (1 teste de snapshot e 4 de bug com `markTestIncomplete`) e `create.snapshot.json` (14 turmas nos 9 cenários a–i, sem ids, timestamps nem dados reais).
+- **Decisões:** o runner copia o controller **atual** (depois do SEC-2: escola da sessão e 400 para JSON inválido), não o texto do Contexto do card. O snapshot foi gerado uma vez com `GM_UPDATE=1` para criar a linha de base (aprovação: a pessoa responsável pediu o card em 2026-12-11).
+- **Divergências do Contexto do card:** (1) as linhas de `actionCreate` hoje são L446–553 (gravação L453–521); (2) **`setDisciplines` roda antes de `assistance_type` e a etapa serem atribuídos**, então no create as `discipline_*` **nunca** ficam nulas (0/1/2), ao contrário do que o card descreve; no `actionUpdate` a ordem está certa. O snapshot grava o comportamento atual.
+- **Gates:**
+
+| Comando | Resultado |
+|---|---|
+| `phpunit --testsuite Integration --filter ClassroomCreateGoldenMaster`, 2 execuções seguidas (MySQL 8.0 descartável com `sql_mode=""`, schema do CI, container `brtag-tag` com o código copiado) | verde nas duas: 5 testes, 19 asserções, 4 incompletos (bugs conhecidos); snapshot inalterado |
+| Suíte Integration inteira nesse ambiente | 319 testes OK, 2 skipped, 25 incompletos (os 4 novos entram), sem regressão |
+| php-cs-fixer (`.php-cs-fixer.src.php`) nos 4 arquivos PHP | `fix` aplicado e `--dry-run` limpo |
+| `git diff --stat origin/docs/plano-modernizacao -- app themes` | vazio |
+| Guardião | APROVADO COM RESSALVAS (nada bloqueante); runner conferido linha a linha com o controller |
+
+- **Não verificado:** `composer test:integration` literal (o QA usou o equivalente num MySQL descartável para não tocar em `tag-app`/`mysql-test`); `composer lint`, `analyse` e `check-task-scope` (a CI confere). O texto de erro "Week Days cannot be blank" no snapshot depende de `Yii::t` sem tradução no harness (idioma em inglês). O cenário (e) depende de `sql_mode=''`, o do CI.
+- **Pendências e issues sugeridas (criadas):** #1438 (`discipline_*` não nulas no create), #1439 (turma gravada sem professores quando o vínculo é inválido), #1440 (componente sem matriz lê `->id` de `null`), #1441 (`assistance_type` nulo sem tipo marcado). Ressalva do Guardião: o campo `rule` do snapshot é texto livre (mudar o texto muda o snapshot) e a descrição do cenário b diz "o update nulifica", o que não foi exercitado aqui; ajustar na próxima regravação com `GM_UPDATE`.
+- **Riscos:** o snapshot só é reproduzível com `sql_mode=''` (como no CI). O teste de **paridade** com o service novo nasce no R4-CLASSROOM-10, lendo este snapshot sem alterá-lo. Se o controller mudar o `actionCreate`, o runner precisa ser atualizado junto.
