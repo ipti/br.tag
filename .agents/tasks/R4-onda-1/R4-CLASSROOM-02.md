@@ -6,7 +6,7 @@ module: classroom
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-01]
 size: M
 risk: alto
@@ -73,12 +73,12 @@ Criar e atualizar turma exige papel de escrita, grava sempre na escola da sessã
 - Lotes e exclusão (cards 03 e 04).
 
 ## Critérios de aceite
-- [ ] Instrutor, responsável e leitor recebem 403 em `create` e `update`; gerente, coordenador, admin e superuser passam da guarda (conforme a pergunta 1).
-- [ ] POST de criação com `Classroom[school_inep_fk]=<outra escola>` grava na escola da sessão.
-- [ ] POST de edição não muda a escola da turma.
-- [ ] `teachingData` inválido responde 400 e **não** apaga os vínculos da turma.
-- [ ] Nome com `<script>` em professor ou aluno aparece como texto no formulário.
-- [ ] A pessoa responsável confirmou os papéis e a regra de escola.
+- [ ] (NÃO VERIFICADO em HTTP: só coberto por teste estático; ver Handoff) Instrutor, responsável e leitor recebem 403 em `create` e `update`; gerente, coordenador, admin e superuser passam da guarda (conforme a pergunta 1).
+- [ ] (NÃO VERIFICADO em HTTP: só coberto por teste estático; ver Handoff) POST de criação com `Classroom[school_inep_fk]=<outra escola>` grava na escola da sessão.
+- [ ] (NÃO VERIFICADO em HTTP: só coberto por teste estático; ver Handoff) POST de edição não muda a escola da turma.
+- [ ] (NÃO VERIFICADO em HTTP: só coberto por teste estático; ver Handoff) `teachingData` inválido responde 400 e **não** apaga os vínculos da turma.
+- [ ] (NÃO VERIFICADO em HTTP: só coberto por teste estático; ver Handoff) Nome com `<script>` em professor ou aluno aparece como texto no formulário.
+- [x] A pessoa responsável confirmou os papéis e a regra de escola. (mapa do card 01 e regra de escola da sessão para todos os papéis, confirmados em 2026-12-11)
 
 ## Como verificar
 ```bash
@@ -90,4 +90,21 @@ TAG_BASE_URL=http://localhost TAG_TEST_PASSWORD='...' python tests/acceptance/R4
 Compare, com o mesmo usuário, o HTML de `?r=classroom/default/update&id=<turma>` antes e depois (`diff` só nas linhas de escape). Teste de navegador do formulário: `.agents/rules/e2e-testing.md` (pedir URL, credenciais e aprovação; o spec de fluxos vem no R4-CLASSROOM-17).
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:** em `app/modules/classroom/controllers/DefaultController.php`, `actionCreate` grava sempre a escola da sessão (`SchoolScope::resolve(true, user->school, ...)`, valor postado descartado) e `actionUpdate` descarta `school_inep_fk` do POST e mantém a gravada; `teachingData` e `disciplines` são decodificados no início e, se não forem array, respondem 400 **antes** de qualquer `delete()`/`save()` (em `actionUpdate`, antes de apagar os vínculos). Em `_form.php`, `CHtml::encode` em nome de etapa, professor, papel, componente, rótulo, aluno, situação e ordem, e `json_encode` com `JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT` nos quatro `var` do `<script>`. Fecha os achados P3 (mass assignment de escola) e P4 (XSS armazenado) do auditor do card 01. `school_year` não mudou.
+- **Decisões:** `create` e `update` já estavam no grupo de escrita do card 01; a escola da sessão vale para todos os papéis, inclusive admin e superuser (como a listagem). `school_inep_fk` na edição é removido do POST em vez de restaurado (evita novo acesso à propriedade que aumentaria a baseline do PHPStan).
+- **Gates:**
+
+| Comando | Resultado |
+|---|---|
+| `phpunit --testsuite Integration --filter "ClassroomAccessRules\|CsrfForms"` | verde: 37 testes (20 do `ClassroomAccessRules`, antes 7 falhas; 17 do `CsrfForms`) |
+| `php scripts/inventory-actions.php --module=classroom` | 16 actions, `withoutAccessControl` 0, `publicRoutes` 0 |
+| `php -l` no controller e no `_form.php` | sem erro |
+| CSRF (passo 6) | por leitura do código: `CActiveForm` emite `YII_CSRF_TOKEN`; HTML renderizado **não** inspecionado |
+
+- **Não verificado (a stack E2E foi interrompida por custo; decisão da pessoa responsável em 2026-12-11):**
+  - O smoke HTTP `R4ClassroomAccessSmoke.py`, inclusive a seção 5 nova (create/update por perfil, escola da sessão, JSON inválido sem apagar vínculos, XSS). Os critérios de aceite correspondentes ficaram desmarcados. Esse script **nunca rodou** contra uma stack: pode precisar de ajuste (extração dos campos do formulário, `TAG_CREATE_EXTRA`, localização da turma criada).
+  - A matriz antes/depois do passo 1; o GET dos formulários sem warning; um `update` legítimo com o formulário real (risco abaixo).
+  - A baseline do PHPStan (`classroom.neon` não foi alterada; o host Windows não aplica as baselines por módulo): a CI confere.
+  - `composer lint`, `analyse:src`, `check-task-scope` (a CI confere).
+- **Pendências:** rodar o smoke na stack descartável (`scripts/e2e-stack.sh`) antes do merge ou logo depois; P1, P2 (lotes e `updateDailyOrder`/`changeEnrollments`, cards 03 e 04) e P5 seguem abertos. O `delete` ainda não é protegido (card 03), então a limpeza da turma `ZZ-SMOKE` do smoke é opt-in (`TAG_SMOKE_CLEANUP=1`).
+- **Riscos para quem revisa:** (1) `teachingData` agora precisa ser array JSON (`[]` ou lista); um corpo vazio ou o formato `{"0": {...}}`, que antes o `foreach` aceitava, passa a responder 400. O formulário só envia `CHtml::hiddenField('teachingData')`, mas isso não foi provado com o formulário real: é o ponto principal para testar. (2) Escape de saída: confira visualmente o formulário (nomes com acento e aspas). (3) Rollback: reverter o commit; sem migration.
