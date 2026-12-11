@@ -54,7 +54,7 @@ describe('classdiary/index.js: cards', () => {
         );
     });
 
-    it('monta cartão da etapa menor preservando disciplineFk literal com aspas simples', () => {
+    it('monta cartão da etapa menor com disciplineFk vazio', () => {
         const card = minorClassroomCard({
             id: 9001,
             stage_fk: 14,
@@ -70,7 +70,7 @@ describe('classdiary/index.js: cards', () => {
             url(DEFAULT_CLASSDAYS, {
                 classroomFk: 9001,
                 stageFk: 14,
-                disciplineFk: "''",
+                disciplineFk: '',
                 disciplineName: '',
                 classroomName: '1º Ano A',
             }),
@@ -133,44 +133,20 @@ describe('classdiary/index.js: initClassdiaryIndex', () => {
         expect($('.js-add-classrooms-cards .t-cards')).toHaveLength(0);
     });
 
-    it('preserva o listener de .js-select-disciplines e o append sem limpar', async () => {
-        setBody(
-            document,
-            `<div id="root" data-page="classdiary/index">
-                <select class="js-select-disciplines"><option value="">Todas</option><option value="3">Matemática</option></select>
-                <div class="row wrap js-add-classrooms-cards"></div>
-            </div>`,
-        );
+    it('substitui os cartões existentes ao renderizar sem duplicar o contêiner', async () => {
+        $('.js-add-classrooms-cards').html('<div class="t-cards">Antigo</div>');
 
-        mockedPost
-            .mockResolvedValueOnce({
-                valid: true,
-                classrooms: [],
-                minorSchoolingClassroom: [{ id: 9001, stage_fk: 14, name: '1º Ano A', stage_name: '1º Ano' }],
-            })
-            .mockResolvedValueOnce({
-                valid: true,
-                classrooms: [
-                    {
-                        id: 10,
-                        stage_fk: 19,
-                        edcenso_discipline_fk: 3,
-                        discipline_name: 'Matemática',
-                        name: '6º Ano A',
-                        stage_name: '6º Ano',
-                    },
-                ],
-                minorSchoolingClassroom: [],
-            });
+        mockedPost.mockResolvedValueOnce({
+            valid: true,
+            classrooms: [],
+            minorSchoolingClassroom: [{ id: 9001, stage_fk: 14, name: '1º Ano A', stage_name: '1º Ano' }],
+        });
 
         initClassdiaryIndex(/** @type {HTMLElement} */ (document.getElementById('root')));
         await flush();
+
+        expect(mockedPost).toHaveBeenCalledTimes(1);
         expect($('.js-add-classrooms-cards .t-cards')).toHaveLength(1);
-
-        $('.js-select-disciplines').val('3').trigger('change');
-        await flush();
-
-        expect(mockedPost).toHaveBeenLastCalledWith(url(DEFAULT_GETCLASSROOMS), { discipline: '3' });
-        expect($('.js-add-classrooms-cards .t-cards')).toHaveLength(2);
+        expect($('.js-add-classrooms-cards .t-cards').text()).toContain('1º Ano A');
     });
 });

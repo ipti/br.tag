@@ -23,7 +23,7 @@ TFrontend::registerEntry('pages/classdiary/class-days.js');
     </div>
     <hr class="row t-separator" />
     <div class="js-subtitle hide">
-        <h3>Selcione uma data para preencher o diário</h3>
+        <h3>Selecione uma data para preencher o diário</h3>
     </div>
     <div class="row wrap js-days-cards">
 

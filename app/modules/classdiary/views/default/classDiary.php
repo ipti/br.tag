@@ -54,7 +54,7 @@ TFrontend::registerEntry('pages/classdiary/class-diary.js');
                         [
                             'class' => 'select-search-on t-margin-none--top js-course-plan-id t-field-select__input classdiary-full-width',
                             'prompt' => 'Selecione um plano',
-                            'id' => 'coursePlan',
+                            'id' => 'coursePlanSelect',
                         ]
                     ); ?>
                     </div>
@@ -85,8 +85,8 @@ TFrontend::registerEntry('pages/classdiary/class-diary.js');
                             $abilities,
                             [
                                 'class' => 'select-search-on t-margin-none--top t-field-select__input js-add-abilities classdiary-full-width',
-                                'prompt' => 'Selecione um plano',
-                                'id' => 'coursePlan',
+                                'prompt' => 'Selecione uma habilidade',
+                                'id' => 'abilitiesSelect',
                             ]
                         ); ?>
                     </div>

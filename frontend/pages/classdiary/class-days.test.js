@@ -18,7 +18,7 @@ const PAGE = `
         <option value="">Selecione um mês</option>
     </select>
     <div class="js-subtitle hide">
-        <h3>Selcione uma data para preencher o diário</h3>
+        <h3>Selecione uma data para preencher o diário</h3>
     </div>
     <div class="row wrap js-days-cards"></div>
 </div>`;

@@ -231,6 +231,7 @@ export function initFrequencyInstructor(root) {
         const monthVal = String(monthSelect.val() ?? '');
         const [year = '', month = ''] = monthVal.split('-');
 
+        const isChecked = checkbox.is(':checked');
         setControlsBusy(true);
 
         try {
@@ -241,12 +242,12 @@ export function initFrequencyInstructor(root) {
                 year,
                 schedule: checkbox.attr('schedule') ?? '',
                 studentId: checkbox.attr('studentId') ?? '',
-                fault: checkbox.is(':checked') ? 1 : 0,
+                fault: isChecked ? 1 : 0,
             });
-        } catch {
-            // Comportamento preservado do legado: `toggleClass('hide')` roda mesmo em erro de rede.
-        } finally {
             checkbox.parent().parent().find('.frequency-justification-icon').toggleClass('hide');
+        } catch {
+            checkbox.prop('checked', !isChecked);
+        } finally {
             setControlsBusy(false);
         }
     });

@@ -4,8 +4,6 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Diário de Classe'));
 $this->breadcrumbs = [
     $this->module->id,
 ];
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$cs = Yii::app()->getClientScript();
 $form = $this->beginWidget(
     'CActiveForm',
     [
