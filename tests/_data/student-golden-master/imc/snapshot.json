@@ -1,0 +1,642 @@
+{
+    "01_create_crianca_masc_8_anos": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 15,
+                    "classification_fk": 4,
+                    "height": 130,
+                    "weight": 25.35
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Masc 8"
+            }
+        }
+    },
+    "02_create_crianca_fem_8_anos": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 18,
+                    "classification_fk": 5,
+                    "height": 130,
+                    "weight": 30.42
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Fem 8"
+            }
+        }
+    },
+    "03_create_fronteira_idade_4": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 18,
+                    "classification_fk": 3,
+                    "height": 105,
+                    "weight": 19.85
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Idade 4"
+            }
+        }
+    },
+    "04_create_fronteira_idade_5": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 18,
+                    "classification_fk": 5,
+                    "height": 110,
+                    "weight": 21.78
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Idade 5"
+            }
+        }
+    },
+    "05_create_fronteira_idade_18": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 26,
+                    "classification_fk": 5,
+                    "height": 165,
+                    "weight": 70.79
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Idade 18"
+            }
+        }
+    },
+    "06_create_fronteira_idade_19": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 26,
+                    "classification_fk": 5,
+                    "height": 170,
+                    "weight": 75.14
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Idade 19"
+            }
+        }
+    },
+    "07_create_adulto_25_anos": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 31,
+                    "classification_fk": 6,
+                    "height": 175,
+                    "weight": 94.94
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Adulto 25"
+            }
+        }
+    },
+    "08_create_alergias_nenhuma_marcada": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 15,
+                    "classification_fk": 4,
+                    "height": 130,
+                    "weight": 25.35
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Masc 8"
+            }
+        }
+    },
+    "09_create_alergias_validas_outras_com_descricao_e_invalido": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 1,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 1,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [
+                {
+                    "allergy_type": "LEITE",
+                    "description": null
+                },
+                {
+                    "allergy_type": "OUTRAS",
+                    "description": "Corante artificial"
+                }
+            ],
+            "imcs": [
+                {
+                    "IMC": 15,
+                    "classification_fk": 4,
+                    "height": 130,
+                    "weight": 25.35
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Masc 8"
+            }
+        }
+    },
+    "10_create_alergias_outras_sem_descricao": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 1,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 1,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [
+                {
+                    "allergy_type": "OVO",
+                    "description": null
+                }
+            ],
+            "imcs": [
+                {
+                    "IMC": 15,
+                    "classification_fk": 4,
+                    "height": 130,
+                    "weight": 25.35
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Masc 8"
+            }
+        }
+    },
+    "11_create_validacao_falha": {
+        "flashes": [],
+        "outcome": {
+            "errors": {
+                "model": {
+                    "weight": [
+                        "Peso (kg) deve ser um número."
+                    ]
+                }
+            },
+            "type": "render",
+            "view": "create"
+        },
+        "state": {
+            "disorder": null,
+            "disorder_histories": [],
+            "food_allergies": [],
+            "imcs": [],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Masc 8"
+            }
+        }
+    },
+    "12_create_excecao_rollback": {
+        "flashes": {
+            "error": "An error occurred while saving the data."
+        },
+        "outcome": {
+            "errors": [],
+            "type": "render",
+            "view": "create"
+        },
+        "state": {
+            "disorder": null,
+            "disorder_histories": [],
+            "food_allergies": [],
+            "imcs": [],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Adulto 25"
+            }
+        }
+    },
+    "13_create_deficiency_type_autism_presente": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 15,
+                    "classification_fk": 4,
+                    "height": 130,
+                    "weight": 25.35
+                }
+            ],
+            "student": {
+                "deficiency": 1,
+                "deficiency_type_autism": 1,
+                "name": "Aluno IMC Masc 8"
+            }
+        }
+    },
+    "14_create_deficiency_type_autism_ausente": {
+        "flashes": {
+            "success": "Student IMC successfully created."
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 0
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 15,
+                    "classification_fk": 4,
+                    "height": 130,
+                    "weight": 25.35
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Masc 8"
+            }
+        }
+    },
+    "15_update_sucesso_sem_atualizar_student_disorder": {
+        "flashes": [],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 1,
+                    "tdah": 1
+                }
+            ],
+            "food_allergies": [
+                {
+                    "allergy_type": "AMENDOIM",
+                    "description": null
+                }
+            ],
+            "imcs": [
+                {
+                    "IMC": 20.83,
+                    "classification_fk": 5,
+                    "height": 142,
+                    "weight": 42
+                }
+            ],
+            "student": {
+                "deficiency": 1,
+                "deficiency_type_autism": 1,
+                "name": "Aluno IMC Um"
+            }
+        }
+    },
+    "16_update_falha_parcial_sem_transacao": {
+        "flashes": [],
+        "outcome": {
+            "errors": {
+                "studentIdentification": {
+                    "name": [
+                        "Nome de Apresentação não pode ser vazio."
+                    ]
+                }
+            },
+            "type": "render",
+            "view": "update"
+        },
+        "state": {
+            "disorder": {
+                "food_allergies": 0,
+                "tdah": 0
+            },
+            "disorder_histories": [
+                {
+                    "food_allergies": 0,
+                    "tdah": 1
+                }
+            ],
+            "food_allergies": [],
+            "imcs": [
+                {
+                    "IMC": 21.4,
+                    "classification_fk": 5,
+                    "height": 145,
+                    "weight": 45
+                }
+            ],
+            "student": {
+                "deficiency": 0,
+                "deficiency_type_autism": 0,
+                "name": "Aluno IMC Um"
+            }
+        }
+    },
+    "17_index_zero_imc": {
+        "highest": null,
+        "lowest": null,
+        "variationRate": null,
+        "view": "index"
+    },
+    "18_index_um_imc": {
+        "highest": "17.86",
+        "lowest": "17.86",
+        "variationRate": "0.00",
+        "view": "index"
+    },
+    "19_index_varios_imc": {
+        "highest": "20",
+        "lowest": "15",
+        "variationRate": "33.33",
+        "view": "index"
+    },
+    "20_delete_imc": {
+        "imc_count_after": 2,
+        "imc_count_before": 3,
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "studentId": "<student>"
+            }
+        }
+    }
+}
