@@ -30,6 +30,13 @@ PULADO. NUNCA apaga turma que o script nao criou: a limpeza da turma ZZ-SMOKE so
 sobre o id encontrado pelo nome ZZ-SMOKE-<data> (o delete e protegido pelo card R4-CLASSROOM-03; sem ele, apague
 a turma no banco de teste e registre).
 
+R4-CLASSROOM-04 (grupo lotes, secao 6): matriz dos lotes de matricula (batchupdate, batchUpdateTotal,
+batchUpdateTransport, batchupdatEnrollment) e da ordem diaria (updateDailyOrder, changeEnrollments), sempre com a
+turma ZZ-SMOKE criada na secao 5d como turma da URL: YII_CSRF_TOKEN no corpo ignorado (200); matricula de outra turma
+ou de outra escola 403; inexistente 404; list invalida 400; nada gravado (formulario de TAG_CLASSROOM_ID igual antes
+e depois). Variaveis: TAG_ENROLLMENT_ID e TAG_OTHER_SCHOOL_ENROLLMENT_ID (ver a secao 6). A limpeza da ZZ-SMOKE passou
+para a secao 7, depois dos lotes. Sem a turma ZZ-SMOKE ou sem as variaveis, os casos saem como PULADO.
+
 Uso:
     TAG_BASE_URL=http://127.0.0.1:8095 TAG_TEST_PASSWORD='<senha dos usuarios teste_*>' \\
     TAG_CLASSROOM_ID=<turma da escola de teste_manager> \\
@@ -117,7 +124,7 @@ def session():
 
 
 def request(opener, path, data=None):
-    body = urllib.parse.urlencode(data).encode() if data is not None else None
+    body = urllib.parse.urlencode(data, doseq=True).encode() if data is not None else None
     try:
         response = opener.open(urllib.request.Request(BASE + path, data=body, headers={"Host": HOST}), timeout=120)
         return response.status, response.headers.get("Location", "")
@@ -127,7 +134,7 @@ def request(opener, path, data=None):
 
 def request_full(opener, path, data=None):
     """Como request(), mas devolve tambem o corpo (texto)."""
-    body = urllib.parse.urlencode(data).encode() if data is not None else None
+    body = urllib.parse.urlencode(data, doseq=True).encode() if data is not None else None
     try:
         response = opener.open(urllib.request.Request(BASE + path, data=body, headers={"Host": HOST}), timeout=120)
         return response.status, response.headers.get("Location", ""), response.read().decode("utf-8", "replace")
@@ -407,18 +414,122 @@ else:
     else:
         skip("XSS em Classroom[name]", "depende da turma criada em 5d")
 
-    # 5f. limpeza: so a turma criada aqui, so com TAG_SMOKE_CLEANUP=1
-    if created_id:
-        if CLEANUP:
-            # O POST precisa do token CSRF (falha com CSRF_MODE=enforce); ele vem do formulario da propria turma.
-            _, _, page = request_full(manager, url("update&id=" + created_id))
-            token = page_fields(page).get("YII_CSRF_TOKEN", "")
-            status, _ = request(manager, url("delete&id=" + created_id), {"YII_CSRF_TOKEN": token})
-            print("LIMPEZA delete&id=%s -> %s" % (created_id, status))
-            # Limpeza que falha deixa a turma de teste (com o nome de XSS) para tras: conta como falha.
-            check("limpeza: turma %s apagada" % created_id, status in (200, 302), "status %s" % status)
+# 6. R4-CLASSROOM-04 (grupo lotes): lotes de matricula e ordem diaria. Stack DESCARTAVEL. Ver o cabecalho do script.
+# Regra do card: id de matricula de fora da turma da URL ou da escola -> 403 e NADA gravado; id inexistente -> 404;
+# valor fora das opcoes -> 400; a chave YII_CSRF_TOKEN no corpo e ignorada (a tela de lote responde 200).
+# So grava em turma ZZ-SMOKE-* criada por este script (secao 5d); contra as matriculas das turmas existentes (variaveis
+# abaixo) so envia POST que a regra manda REJEITAR (403/404/400): num codigo sem a correcao esses POST gravariam, por
+# isso so rode na stack descartavel. Sem as variaveis, PULADO.
+#     TAG_ENROLLMENT_ID=<matricula da turma TAG_CLASSROOM_ID (mesma escola do manager, turma diferente da ZZ-SMOKE)>
+#     TAG_OTHER_SCHOOL_ENROLLMENT_ID=<matricula de uma turma de OUTRA escola>
+# "Nada gravado" e conferido por HTTP: os campos do formulario de lote de TAG_CLASSROOM_ID antes e depois (a matricula
+# da outra escola nao e visivel ao manager: so o 403). A conferencia por SELECT do card continua valendo no teste manual.
+ENROLLMENT = os.environ.get("TAG_ENROLLMENT_ID", "")
+OTHER_ENROLLMENT = os.environ.get("TAG_OTHER_SCHOOL_ENROLLMENT_ID", "")
+BATCH_ACTIONS = {  # action -> (campos validos por matricula, campos com valor fora das opcoes)
+    "batchupdate": ({"admission_type": "0", "current_stage_situation": "0"}, {"admission_type": "99", "current_stage_situation": "99"}),
+    "batchUpdateTotal": ({"edcenso_stage_vs_modality_fk": "1", "status": "1"}, {"edcenso_stage_vs_modality_fk": "99999", "status": "99999"}),
+    "batchUpdateTransport": ({"public_transport": "1"}, None),
+    "batchupdatEnrollment": ({"reenrollment": "1"}, None),
+}
+
+
+def batch_body(token, enrollment_id=None, fields=None):
+    body = {"YII_CSRF_TOKEN": token}
+    for name, value in (fields or {}).items():
+        body["%s[%s]" % (enrollment_id, name)] = value
+    return body
+
+
+if manager is None:
+    skip("lotes (grupo R4-CLASSROOM-04)", "login do manager falhou")
+elif not created_id:
+    skip("lotes (grupo R4-CLASSROOM-04)", "depende da turma ZZ-SMOKE criada em 5d (TAG_OTHER_SCHOOL_INEP e TAG_CREATE_EXTRA)")
+else:
+    # a limpeza (secao 7) so roda depois dos lotes, entao a turma ZZ-SMOKE ainda existe aqui
+    status, _, page = request_full(manager, url("batchUpdateTotal&id=" + created_id))
+    if status != 200:
+        skip("lotes (grupo R4-CLASSROOM-04)", "turma ZZ-SMOKE %s indisponivel (status %s)" % (created_id, status))
+    else:
+        token = page_fields(page).get("YII_CSRF_TOKEN", "")
+
+        def class_state():
+            if not CLASSROOM:
+                return None
+            _, _, content = request_full(manager, url("batchUpdateTotal&id=" + CLASSROOM))
+            return {k: v for k, v in page_fields(content).items() if k != "YII_CSRF_TOKEN"}
+
+        before = class_state()
+
+        # 6a. YII_CSRF_TOKEN no corpo e ignorado: a tela de lote da turma ZZ-SMOKE responde 200 (antes: 500)
+        for action in BATCH_ACTIONS:
+            status, _ = request(manager, url("%s&id=%s" % (action, created_id)), batch_body(token))
+            check("lote %s so com YII_CSRF_TOKEN no corpo -> 200" % action, status == 200, "status %s" % status)
+            status, _ = request(manager, url("%s&id=%s" % (action, created_id)), {"YII_CSRF_TOKEN": token, "abc": "x", "-5": "x"})
+            check("lote %s com chaves nao inteiras ignoradas -> 200" % action, status == 200, "status %s" % status)
+
+        # 6b. matriz de rejeicao (nada e gravado)
+        for action, (valid, invalid) in BATCH_ACTIONS.items():
+            target = url("%s&id=%s" % (action, created_id))
+            if ENROLLMENT:
+                status, _ = request(manager, target, batch_body(token, ENROLLMENT, valid))
+                check("lote %s matricula de OUTRA TURMA -> 403" % action, status == 403, "status %s" % status)
+                if invalid is not None:
+                    status, _ = request(manager, target, batch_body(token, ENROLLMENT, invalid))
+                    # sem matricula propria na ZZ-SMOKE o id de fora e rejeitado por 403 ou o valor por 400: nunca 200
+                    check("lote %s valor invalido (id de fora) -> 400/403" % action, status in (400, 403), "status %s" % status)
+            else:
+                skip("lote %s matricula de outra turma -> 403" % action, "defina TAG_ENROLLMENT_ID")
+            if OTHER_ENROLLMENT:
+                status, _ = request(manager, target, batch_body(token, OTHER_ENROLLMENT, valid))
+                check("lote %s matricula de OUTRA ESCOLA -> 403" % action, status == 403, "status %s" % status)
+            else:
+                skip("lote %s matricula de outra escola -> 403" % action, "defina TAG_OTHER_SCHOOL_ENROLLMENT_ID")
+            status, _ = request(manager, target, batch_body(token, "999999999", valid))
+            check("lote %s matricula inexistente -> 404" % action, status == 404, "status %s" % status)
+            # todo-ou-nada: um id inexistente junto de outro de fora tambem nao grava nada (403 ou 404)
+            if ENROLLMENT:
+                mixed = batch_body(token, ENROLLMENT, valid)
+                mixed.update(batch_body(token, "999999999", valid))
+                status, _ = request(manager, target, mixed)
+                check("lote %s id de fora + inexistente -> 403/404" % action, status in (403, 404), "status %s" % status)
+
+        # 6c. ordem diaria: list invalida -> 400; matriculas de duas turmas/escolas -> 403; inexistente -> 404
+        for action in ("updateDailyOrder", "changeEnrollments"):
+            target = url(action)
+            for label, body in (("ausente", {"YII_CSRF_TOKEN": token}),
+                                ("escalar", {"YII_CSRF_TOKEN": token, "list": "abc"}),
+                                ("item nao inteiro", {"YII_CSRF_TOKEN": token, "list[]": "1 OR 1=1"}),
+                                ("item negativo", {"YII_CSRF_TOKEN": token, "list[]": "-1"})):
+                status, _ = request(manager, target, body)
+                check("%s list %s -> 400" % (action, label), status == 400, "status %s" % status)
+            status, _ = request(manager, target, {"YII_CSRF_TOKEN": token, "list[]": "999999999"})
+            check("%s list de matricula inexistente -> 404" % action, status == 404, "status %s" % status)
+            if ENROLLMENT and OTHER_ENROLLMENT:
+                status, _ = request(manager, target, {"YII_CSRF_TOKEN": token, "list[]": [ENROLLMENT, OTHER_ENROLLMENT]})
+                check("%s list com matriculas de duas turmas/escolas -> 403" % action, status == 403, "status %s" % status)
+            else:
+                skip("%s list de duas turmas -> 403" % action, "defina TAG_ENROLLMENT_ID e TAG_OTHER_SCHOOL_ENROLLMENT_ID")
+
+        # 6d. nada foi gravado nas matriculas da turma de teste existente
+        if before is not None:
+            after = class_state()
+            check("lotes rejeitados nao alteraram a turma %s (formulario antes == depois)" % CLASSROOM, after == before, "iguais" if after == before else "DIFERENTE")
         else:
-            print("LIMPEZA PENDENTE: apague a turma %s (%s) no banco de teste ou rode com TAG_SMOKE_CLEANUP=1" % (created_id, smoke_name))
+            skip("lotes rejeitados nao alteram a turma de teste", "defina TAG_CLASSROOM_ID")
+
+# 7. limpeza (antes 5f, agora depois dos lotes): so a turma criada aqui, so com TAG_SMOKE_CLEANUP=1
+if created_id:
+    if CLEANUP:
+        # O POST precisa do token CSRF (falha com CSRF_MODE=enforce); ele vem do formulario da propria turma.
+        _, _, page = request_full(manager, url("update&id=" + created_id))
+        token = page_fields(page).get("YII_CSRF_TOKEN", "")
+        status, _ = request(manager, url("delete&id=" + created_id), {"YII_CSRF_TOKEN": token})
+        print("LIMPEZA delete&id=%s -> %s" % (created_id, status))
+        # Limpeza que falha deixa a turma de teste (com o nome de XSS) para tras: conta como falha.
+        check("limpeza: turma %s apagada" % created_id, status in (200, 302), "status %s" % status)
+    else:
+        print("LIMPEZA PENDENTE: apague a turma %s (%s) no banco de teste ou rode com TAG_SMOKE_CLEANUP=1" % (created_id, smoke_name))
 
 print("\n%s: %d falha(s)" % ("REPROVADO" if failures else "APROVADO", failures))
 sys.exit(1 if failures else 0)

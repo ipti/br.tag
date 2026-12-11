@@ -280,16 +280,73 @@ class DefaultController extends Controller
         return $discipline ?? 0;
     }
 
+    /**
+     * Entrada dos lotes (SEC-4): monta o mapa {id => ['enrollment' => matrícula, 'fields' => campos]} só com as chaves
+     * inteiras positivas do POST cujo valor é array (descarta YII_CSRF_TOKEN e o resto) e valida TUDO antes de a
+     * action gravar a primeira linha. Id inexistente = 404; matrícula de outra turma (ou escola) = 403; valor fora das
+     * opções da tela = 400. Em $fieldOptions, a lista são os valores aceitos; null é só marca (presença), sem lista.
+     */
+    private function collectBatchEnrollments($modelClassroom, array $fieldOptions)
+    {
+        $classroomId = (int) $modelClassroom->id;
+        $posted = array_filter($_POST, static fn ($value) => is_array($value));
+        $map = [];
+        foreach ($posted as $key => $fields) {
+            if (is_int($key) && $key > 0) {
+                $map[$key] = $fields;
+            }
+        }
+        if ($map === []) {
+            return [];
+        }
+
+        $byId = [];
+        foreach (StudentEnrollment::model()->findAllByPk(array_keys($map)) as $found) {
+            $byId[(int) $found->id] = $found;
+        }
+        foreach (array_keys($map) as $enrollmentId) {
+            if (!isset($byId[$enrollmentId])) {
+                throw new CHttpException(404, 'The requested page does not exist.');
+            }
+        }
+        foreach ($byId as $found) {
+            if ((int) $found->classroom_fk !== $classroomId) {
+                throw new CHttpException(403, 'Acesso negado.');
+            }
+        }
+        foreach ($map as $fields) {
+            foreach ($fieldOptions as $name => $options) {
+                if ($options === null) {
+                    continue;
+                }
+                $value = $fields[$name] ?? null;
+                if (!is_scalar($value) || !in_array((string) $value, array_map('strval', $options), true)) {
+                    throw new CHttpException(400, self::INVALID_REQUEST);
+                }
+            }
+        }
+
+        $result = [];
+        foreach ($map as $enrollmentId => $fields) {
+            $result[$enrollmentId] = ['enrollment' => $byId[$enrollmentId], 'fields' => $fields];
+        }
+
+        return $result;
+    }
+
     public function actionBatchupdate($id)
     {
         $modelClassroom = $this->loadModel($id, $this->modelClassroom);
 
         if (!empty($_POST)) {
-            $enrollments = $_POST;
-            foreach ($enrollments as $id => $fields) {
-                $enro = StudentEnrollment::model()->findByPk($id);
-                $enro->admission_type = $fields['admission_type'];
-                $enro->current_stage_situation = $fields['current_stage_situation'];
+            $batch = $this->collectBatchEnrollments($modelClassroom, [
+                'admission_type' => ['0', '1', '3', '4'],
+                'current_stage_situation' => ['0', '1', '2'],
+            ]);
+            foreach ($batch as $item) {
+                $enro = $item['enrollment'];
+                $enro->admission_type = $item['fields']['admission_type'];
+                $enro->current_stage_situation = $item['fields']['current_stage_situation'];
                 $enro->update(['admission_type', 'current_stage_situation']);
             }
         }
@@ -304,11 +361,14 @@ class DefaultController extends Controller
         $modelClassroom = $this->loadModel($id, $this->modelClassroom);
 
         if (!empty($_POST)) {
-            $enrollments = $_POST;
-            foreach ($enrollments as $id => $fields) {
-                $enro = StudentEnrollment::model()->findByPk($id);
-                $enro->edcenso_stage_vs_modality_fk = $fields['edcenso_stage_vs_modality_fk'];
-                $enro->status = $fields['status'];
+            $batch = $this->collectBatchEnrollments($modelClassroom, [
+                'edcenso_stage_vs_modality_fk' => [1, 2, 14, 15, 16, 17, 18, 19, 20, 21, 41, 39, 40, 69, 70],
+                'status' => array_keys(StudentEnrollment::getListStatus()),
+            ]);
+            foreach ($batch as $item) {
+                $enro = $item['enrollment'];
+                $enro->edcenso_stage_vs_modality_fk = $item['fields']['edcenso_stage_vs_modality_fk'];
+                $enro->status = $item['fields']['status'];
                 $enro->update(['edcenso_stage_vs_modality_fk', 'status']);
             }
         }
@@ -330,21 +390,19 @@ class DefaultController extends Controller
         $modelClassroom = $this->loadModel($id, $this->modelClassroom);
 
         if (!empty($_POST)) {
-            $enrollments = $_POST;
-            foreach ($enrollments as $id => $field) {
-                if (!empty($field['public_transport'])) {
-                    $enro = StudentEnrollment::model()->findByPk($id);
+            $batch = $this->collectBatchEnrollments($modelClassroom, ['public_transport' => null]);
+            foreach ($batch as $item) {
+                $enro = $item['enrollment'];
+                if (!empty($item['fields']['public_transport'])) {
                     $enro->public_transport = '1';
                     $enro->transport_responsable_government = '2';
                     $enro->vehicle_type_bus = '1';
-                    $enro->update(['public_transport', 'transport_responsable_government', 'vehicle_type_bus']);
                 } else {
-                    $enro = StudentEnrollment::model()->findByPk($id);
                     $enro->public_transport = '0';
                     $enro->transport_responsable_government = '';
                     $enro->vehicle_type_bus = '';
-                    $enro->update(['public_transport', 'transport_responsable_government', 'vehicle_type_bus']);
                 }
+                $enro->update(['public_transport', 'transport_responsable_government', 'vehicle_type_bus']);
             }
         }
 
@@ -361,17 +419,11 @@ class DefaultController extends Controller
 
         $modelClassroom = $this->loadModel($id, $this->modelClassroom);
         if (!empty($_POST)) {
-            $enrollments = $_POST;
-            foreach ($enrollments as $eid => $field) {
-                if (!empty($field['reenrollment'])) {
-                    $enro = StudentEnrollment::model()->findByPk($eid);
-                    $enro->reenrollment = '1';
-                    $enro->update(['reenrollment']);
-                } else {
-                    $enro = StudentEnrollment::model()->findByPk($eid);
-                    $enro->reenrollment = '0';
-                    $enro->update(['reenrollment']);
-                }
+            $batch = $this->collectBatchEnrollments($modelClassroom, ['reenrollment' => null]);
+            foreach ($batch as $item) {
+                $enro = $item['enrollment'];
+                $enro->reenrollment = !empty($item['fields']['reenrollment']) ? '1' : '0';
+                $enro->update(['reenrollment']);
             }
         }
 
@@ -660,7 +712,7 @@ class DefaultController extends Controller
 
         $gradeRule = $_POST['grade_rules'];
         $classroomVsGradeRule = new ClassroomVsGradeRules();
-        $classroomVsGradeRule->classroom_fk = $classroom->id;
+        $classroomVsGradeRule->setAttribute('classroom_fk', $classroom->id);
         $classroomVsGradeRule->grade_rules_fk = $gradeRule;
         $classroomVsGradeRule->save();
         if (TagUtils::isMultiStage($classroom->edcenso_stage_vs_modality_fk)) {
@@ -668,7 +720,7 @@ class DefaultController extends Controller
             foreach ($stages as $stage) {
                 $gradeRule = $_POST['grade_rules_' . $stage->id];
                 $classroomVsGradeRule = new ClassroomVsGradeRules();
-                $classroomVsGradeRule->classroom_fk = $classroom->id;
+                $classroomVsGradeRule->setAttribute('classroom_fk', $classroom->id);
                 $classroomVsGradeRule->grade_rules_fk = $gradeRule;
                 $classroomVsGradeRule->save();
             }
@@ -853,10 +905,54 @@ class DefaultController extends Controller
         echo json_encode(['disciplines' => $disciplines, 'calendars' => $calendars]);
     }
 
+    /**
+     * Lista `list` do POST (ordem diária): array de inteiros positivos; ausente ou fora do formato = 400.
+     */
+    private function readEnrollmentIdList()
+    {
+        $posted = Yii::app()->request->getPost('list');
+        if (!is_array($posted)) {
+            throw new CHttpException(400, self::INVALID_REQUEST);
+        }
+        $ids = [];
+        foreach ($posted as $item) {
+            if (!is_scalar($item) || !ctype_digit((string) $item) || (int) $item < 1) {
+                throw new CHttpException(400, self::INVALID_REQUEST);
+            }
+            $ids[] = (int) $item;
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Matrículas da lista, todas de UMA única turma da escola da sessão. Id inexistente = 404; matrículas de mais de
+     * uma turma = 403; turma de outra escola = 404 (loadClassroomOfSession). Nada é gravado aqui.
+     */
+    private function loadEnrollmentsOfOneClassroom(array $ids)
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $enrollments = StudentEnrollment::model()->findAllByPk($ids);
+        if (count($enrollments) !== count(array_unique($ids))) {
+            throw new CHttpException(404, 'The requested page does not exist.');
+        }
+
+        $classrooms = array_values(array_unique(array_map(static fn ($enrollment) => (int) $enrollment->classroom_fk, $enrollments)));
+        if (count($classrooms) !== 1) {
+            throw new CHttpException(403, 'Acesso negado.');
+        }
+        $this->loadClassroomOfSession($classrooms[0]);
+
+        return $enrollments;
+    }
+
     public function actionUpdateDailyOrder()
     {
-        $ids = Yii::app()->request->getPost('list');
-        $enrollments = StudentEnrollment::model()->findAllByPk($ids);
+        $ids = $this->readEnrollmentIdList();
+        $enrollments = $this->loadEnrollmentsOfOneClassroom($ids);
         $studentsNames = [];
 
         foreach ($enrollments as $enrollment) {
@@ -891,8 +987,8 @@ class DefaultController extends Controller
 
     public function actionChangeEnrollments()
     {
-        $ids = $_POST['list'];
-        $enrollments = StudentEnrollment::model()->findAllByPk($ids);
+        $ids = $this->readEnrollmentIdList();
+        $enrollments = $this->loadEnrollmentsOfOneClassroom($ids);
 
         usort($enrollments, function ($a, $b) use ($ids) {
             $posA = array_search($a->id, $ids);
