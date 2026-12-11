@@ -1,19 +1,8 @@
 {
     "files": {
-        "app/modules/classdiary/resources/legacy/classes/class-contents/_initialization.js": {
-            "js_toplevel": 1,
-            "route_literal": 4
-        },
-        "app/modules/classdiary/resources/legacy/classes/class-contents/functions.js": {
-            "js_toplevel": 1
-        },
-        "app/modules/classdiary/resources/legacy/classes/class-contents/validateFunctions.js": {
-            "js_toplevel": 1
-        },
         "app/modules/classdiary/views/classes/classContents.php": {
             "bs2_widget": 1,
-            "inline_style": 4,
-            "register_script_file": 2
+            "inline_style": 4
         },
         "app/modules/classdiary/views/classes/frequency.php": {
             "bs2_btn": 1,
@@ -29,8 +18,7 @@
         },
         "app/modules/classdiary/views/classes/validateClassContents.php": {
             "bs2_widget": 1,
-            "inline_style": 4,
-            "register_script_file": 2
+            "inline_style": 4
         },
         "app/modules/classdiary/views/default/_frequencyElementMobile.php": {
             "inline_style": 2
@@ -51,8 +39,8 @@
         "inline_script": 0,
         "inline_style": 18,
         "jquery_legacy": 0,
-        "js_toplevel": 3,
-        "register_script_file": 4,
-        "route_literal": 4
+        "js_toplevel": 0,
+        "register_script_file": 0,
+        "route_literal": 0
     }
 }

@@ -6,7 +6,7 @@ module: classdiary
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-CLASSDIARY-22]
 size: M
 risk: alto
@@ -94,11 +94,11 @@ As duas páginas em `frontend/pages/classdiary/`, com um núcleo compartilhado e
 - Os controllers.
 
 ## Critérios de aceite
-- [ ] O spec de fluxos passa antes e depois, com **os mesmos corpos de POST** capturados; a validação continua `readonly`.
-- [ ] Nenhum `?r=`, `window.X =`, `window.location.href` para decidir o modo, `registerScriptFile` nem `parseJSON` nos arquivos novos e nas views.
-- [ ] Plano, conteúdo, disciplina, nome do aluno e diários saem escapados (teste com `<b>` e aspas), inclusive em `value='...'`.
-- [ ] As duas tabelas continuam duas funções, com as diferenças registradas no Handoff.
-- [ ] A catraca do módulo caiu como descrito; o `ClassdiaryModule` não publica mais `resources` se a pasta ficou vazia.
+- [x] O spec de fluxos passa antes e depois, com **os mesmos corpos de POST** capturados; a validação continua `readonly`.
+- [x] Nenhum `?r=`, `window.X =`, `window.location.href` para decidir o modo, `registerScriptFile` nem `parseJSON` nos arquivos novos e nas views.
+- [x] Plano, conteúdo, disciplina, nome do aluno e diários saem escapados (teste com `<b>` e aspas), inclusive em `value='...'`.
+- [x] As duas tabelas continuam duas funções, com as diferenças registradas no Handoff.
+- [x] A catraca do módulo caiu como descrito; o `ClassdiaryModule` não publica mais `resources` se a pasta ficou vazia.
 
 ## Como verificar
 ```bash
@@ -110,4 +110,21 @@ cd tests/e2e && npx playwright test classdiary   # esperado: smoke, fluxos e vis
 Rollback: reverter o PR (restaura os três JS, as views e o `ClassdiaryModule`). Sem migration nem mudança de dado (o spec desfaz o que grava).
 
 ## Handoff
-_Preenchido por quem executar._
+- **Arquivos migrados:**
+  - `frontend/pages/classdiary/shared/class-contents-page.js` (núcleo compartilhado com `initClassContentsPage`, `buildEditTableHtml`, `buildValidateTableHtml` e `buildStudentsAccordionHtml`; reutiliza `formatSelection` e `formatResult` de `shared/course-class-select.js`).
+  - `frontend/pages/classdiary/class-contents.js` e `frontend/pages/classdiary/validate-class-contents.js` (entries `onPage` lendo `config.mode` injetado via `TFrontend::jsonScript('classdiary-class-contents', ['mode' => 'edit'|'validate'])`).
+  - `app/modules/classdiary/views/classes/classContents.php` e `validateClassContents.php` (`TFrontend::registerEntry`, `<div class="main" data-page="...">`, `TFrontend::jsonScript`; `<style>` de `@media print` mantido para `R4-CLASSDIARY-25`).
+  - `app/modules/classdiary/ClassdiaryModule.php`: removida a publicação de `resources/` (`Yii::app()->getAssetManager()->publish(...)`), pois a pasta ficou vazia. Mantida temporariamente `public $baseScriptUrl = '';` porque `app/modules/classdiary/views/default/studentClassDiary.php` (fora do `write_scope`) ainda lê `$this->module->baseScriptUrl` sem uso (issue `#1434`).
+  - `frontend/types/plugins.d.ts`: adicionado `heightStyle?: string` em `JQuery.accordion`.
+  - Removidos `app/modules/classdiary/resources/legacy/classes/class-contents/{_initialization.js,functions.js,validateFunctions.js}`, podado `eslint-suppressions.json` e atualizado `metrics/baseline/classdiary.json`.
+- **Diferenças preservadas entre `buildEditTableHtml` (`createTable`) e `buildValidateTableHtml` (`createValidateTable`):**
+  - `buildEditTableHtml` (`classContents`): renderiza `<select multiple class="course-classes-select">` agrupado por `<optgroup value="edid" label="edname|Multidisciplinar">`, contador 1-based reiniciado por `cpid`, inicializa `select2` (`width: 'calc(100% - 40px)'`, `formatSelection`, `formatResult`) e inclui `<input type="hidden" class="classroom-diary-of-the-day">`.
+  - `buildValidateTableHtml` (`validateClassContents`): não renderiza `<select>`, `select2` nem `.classroom-diary-of-the-day`; renderiza badges somente leitura `.t-badge-info` usando `courseClass.order`, ou `"Nenhuma aula ministrada neste dia"` quando `contents` está vazio; aplica `row align-items--center` no `<td>` e `t-margin-large--left` no ícone de diário.
+- **Comportamentos legados preservados e mudanças aceitas:**
+  - Preservados: separador `|` no texto das `<option>`, `#save-button-mobile` com o mesmo handler, `disciplineId` vazio na impressão, `#print` sem handler em `validateClassContents` e ausência de `.classroom-diary-of-the-day` em `validateClassContents` (issue `#1435`).
+  - Aceitas: escape HTML em plano, conteúdo, disciplina, aluno, diários (incluindo `value="..."`) e `data.error`; parse JSON via `core/http` (sem `jQuery.parseJSON`); toast de erro de rede via `core/http`; estilos inline de JS movidos para `.css()`/classes do design system.
+- **Verificações executadas:**
+  - Playwright em stack descartável (`scripts/e2e-stack.sh`): `tests/e2e/specs/classdiary-class-contents-flows.spec.ts` 3/3 antes (JS legado) e 3/3 depois (JS novo) com os mesmos corpos de POST capturados + `tests/e2e/specs/classdiary.spec.ts` 8/8 (`@smoke` e `@visual`).
+  - `npm run format:check`, `npm run lint`, `npm run typecheck`, `npx vitest run frontend/pages/classdiary` (12 arquivos / 45 testes), `npm run build`, `npm run entries:check` (26/26).
+  - `php scripts/frontend-metrics --module=classdiary`: `js_toplevel=0`, `register_script_file=0`, `route_literal=0`, `inline_handler=0`, `inline_script=0`, `jquery_legacy=0`.
+  - Issues abertas: `#1434` e `#1435`.
