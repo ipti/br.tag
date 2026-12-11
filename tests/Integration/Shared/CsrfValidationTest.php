@@ -44,6 +44,9 @@ final class CsrfValidationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // O CLogger limpa o buffer ao passar de autoFlush (10000 mensagens); sem isso a linha security.csrf
+        // pode sumir conforme o volume de log das suítes que rodam antes.
+        Yii::getLogger()->flush(false);
         $this->server = $_SERVER;
         $this->post = $_POST;
         $this->cookie = $_COOKIE;
