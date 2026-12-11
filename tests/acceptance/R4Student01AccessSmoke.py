@@ -19,7 +19,7 @@ Uso:
     TAG_BASE_URL=http://localhost TAG_TEST_PASSWORD='<senha>' python tests/acceptance/R4Student01AccessSmoke.py
 Variaveis opcionais:
     TAG_HOST_HEADER (padrao localhost)
-    TAG_STUDENT_ID (id de aluno da escola de teste_manager; padrao 9001 se ausente, testa guarda com id existente/404)
+    TAG_STUDENT_ID (id de aluno da escola de teste_manager; padrao 1 se ausente, testa guarda com id existente/404)
     TAG_OTHER_SCHOOL_STUDENT_ID (id de aluno de outra escola para validar escopo 404)
 """
 import http.cookiejar
@@ -47,8 +47,8 @@ READ_ACTIONS = [
 
 WRITE_ACTIONS = [
     (f"create&studentId={STUDENT_ID}", "GET"),
-    ("update&id=999999", "GET"),
-    ("delete&id=999999", "POST"),
+    ("update&id=0", "GET"),
+    ("delete&id=0", "POST"),
 ]
 
 DENIED_ROLES = ["teste_instructor", "teste_guardian", "teste_coordinator"]
