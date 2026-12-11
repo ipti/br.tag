@@ -208,7 +208,7 @@ describe('classdiary/frequency.js: fluxos completos', () => {
         expect($('.table-frequency tbody .frequency-checkbox:checked')).toHaveLength(2);
     });
 
-    it('exibe erro quando getFrequency retorna valid:false e atualiza grade mesmo em erro de rede no saveFrequency', async () => {
+    it('exibe erro quando getFrequency retorna valid:false', async () => {
         mockedPost
             .mockResolvedValueOnce({
                 valid: true,
@@ -231,5 +231,43 @@ describe('classdiary/frequency.js: fluxos completos', () => {
 
         expect($('.alert-incomplete-data').text()).toBe('Sem aulas no período.');
         expect($('#frequency-container').css('display')).toBe('none');
+    });
+
+    it('reverte checkbox e não altera ícones quando saveFrequency falha (#1423)', async () => {
+        mockedPost
+            .mockResolvedValueOnce({
+                valid: true,
+                isMinor: true,
+                months: [{ id: '2026-3', name: 'Março/2026' }],
+            })
+            .mockResolvedValueOnce({
+                valid: true,
+                students: [
+                    {
+                        studentId: 50,
+                        studentName: 'Maria',
+                        status: 1,
+                        statusLabel: 'MATRICULADO',
+                        schedules: [
+                            { day: 3, schedule: 1, available: true, valid: true, fault: false, justification: null },
+                        ],
+                    },
+                ],
+            })
+            .mockRejectedValueOnce(new Error('HTTP 500'));
+
+        initFrequency(/** @type {HTMLElement} */ (document.getElementById('root')));
+
+        $('#classroom').val('9001').trigger('change');
+        await flush();
+        $('#month').val('2026-3').trigger('change');
+        await flush();
+
+        const studentCb = $('.table-frequency tbody .frequency-checkbox').first();
+        studentCb.prop('checked', true).trigger('change');
+        await flush();
+
+        expect(studentCb.prop('checked')).toBe(false);
+        expect(studentCb.parent().find('.frequency-justification-icon')).toHaveLength(0);
     });
 });

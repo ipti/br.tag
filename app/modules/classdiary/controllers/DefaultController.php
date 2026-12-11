@@ -130,12 +130,7 @@ class DefaultController extends Controller
 
     public function actionIndex()
     {
-        $disciplines = $this->service(ListDiaryClassroomsService::class)
-            ->listInstructorDisciplines($this->userContext());
-
-        $this->render('index', [
-            'disciplines' => $disciplines,
-        ]);
+        $this->render('index');
     }
 
     public function actionGetClassrooms()

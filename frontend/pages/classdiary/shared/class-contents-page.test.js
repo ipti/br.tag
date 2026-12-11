@@ -118,7 +118,7 @@ describe('class-contents-page builders', () => {
         expect(tbodyHtml).not.toContain('style=');
     });
 
-    it('buildValidateTableHtml renderiza badges com order, mensagem de dia vazio e sem select/classroom-diary-of-the-day', () => {
+    it('buildValidateTableHtml renderiza badges com order, mensagem de dia vazio e diário geral oculto (#1435)', () => {
         const { tbodyHtml } = buildValidateTableHtml({
             valid: true,
             courseClasses: [
@@ -133,7 +133,7 @@ describe('class-contents-page builders', () => {
                 },
             ],
             classContents: {
-                5: { available: true, diary: 'ignored', contents: ['201'], students: {} },
+                5: { available: true, diary: 'Diário geral "valid"', contents: ['201'], students: {} },
                 6: { available: false, diary: '', contents: [], students: {} },
             },
         });
@@ -143,7 +143,8 @@ describe('class-contents-page builders', () => {
         expect(tbodyHtml).toContain('Leitura &lt;img onerror=1&gt;');
         expect(tbodyHtml).toContain('Nenhuma aula ministrada neste dia');
         expect(tbodyHtml).not.toContain('<select');
-        expect(tbodyHtml).not.toContain('classroom-diary-of-the-day');
+        expect(tbodyHtml).toContain('classroom-diary-of-the-day');
+        expect(tbodyHtml).toContain('Diário geral &quot;valid&quot;');
         expect(tbodyHtml).not.toContain('style=');
     });
 });

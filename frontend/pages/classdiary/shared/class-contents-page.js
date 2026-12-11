@@ -181,7 +181,8 @@ function buildGroupedOptionsHtml(courseClasses, selectedIds) {
                 : String(courseClass.edname);
         const optionId = String(courseClass.id);
         const selectedAttr = selectedIds.has(optionId) ? ' selected="selected"' : '';
-        const optionText = `${courseClass.cpname ?? ''}|${counter++}|${courseClass.content ?? ''}|${courseClass.edname ?? ''}`;
+        const optionOrder = String(counter++);
+        const optionText = `${courseClass.cpname ?? ''}|${optionOrder}|${courseClass.content ?? ''}|${courseClass.edname ?? ''}`;
 
         let group = groups.get(disciplineId);
         if (!group) {
@@ -194,6 +195,9 @@ function buildGroupedOptionsHtml(courseClasses, selectedIds) {
                 value="${optionId}"
                 disciplineid="${disciplineId}"
                 disciplinename="${String(courseClass.edname ?? '')}"
+                data-plan-name="${String(courseClass.cpname ?? '')}"
+                data-order="${optionOrder}"
+                data-content="${String(courseClass.content ?? '')}"
                 ${raw(selectedAttr)}
             >
                 ${optionText}
@@ -352,6 +356,7 @@ export function buildValidateTableHtml(data) {
         return html`<tr class="center day-row" day="${day}">
             <th class="center vmiddle contents-day ">${formatDay(day)}</th>
             <td class="row align-items--center">
+                <input type="hidden" class="classroom-diary-of-the-day" value="${classContent.diary ?? ''}" />
                 ${raw(studentInputsHtml)}
                 <span class="${buttonClass}" data-toggle="tooltip" title="Diário"></span>
                 <div class="column clearfix" id="day[${day}]" name="day[${day}][]">${raw(badgeParts.join(''))}</div>

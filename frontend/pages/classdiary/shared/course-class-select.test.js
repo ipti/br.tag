@@ -59,23 +59,22 @@ describe('classdiary/shared/course-class-select.js', () => {
         expect($('.course-classes-option').text()).toContain('Aula 2 - Frações & <decimals>');
     });
 
-    it('caracterização legado: pipe "|" dentro do conteúdo trunca o campo no split("|")', () => {
-        const label = optionLabel({
+    it('preserva pipe "|" dentro do nome do plano e do conteúdo via atributos data-* (#1420)', () => {
+        const option = buildCourseClassOption({
             id: 10,
-            cpname: 'Plano A',
+            cpname: 'Plano A | Bimestre 1',
             order: 1,
-            content: 'Parte 1|Parte 2',
+            content: 'Parte 1 | Parte 2',
             edid: 3,
             edname: 'Português',
         });
 
-        // No legado, `state.text.split("|")[2]` pega apenas o trecho antes do "|" extra.
-        setBody(document, formatSelection({ text: label }));
-        expect($('div').text()).toContain('Conteúdo: Parte 1');
-        expect($('div').text()).not.toContain('Parte 2');
+        setBody(document, formatSelection({ text: option.textContent ?? '', element: $(option) }));
+        expect($('div').text()).toContain('Plano de Aula: Plano A | Bimestre 1');
+        expect($('div').text()).toContain('Conteúdo: Parte 1 | Parte 2');
 
-        setBody(document, formatResult({ text: label }));
-        expect($('.course-classes-option').text()).toContain('Aula 1 - Parte 1');
-        expect($('.course-classes-option').text()).not.toContain('Parte 2');
+        setBody(document, formatResult({ text: option.textContent ?? '', element: $(option) }));
+        expect($('.course-classes-option span').text()).toBe('Plano A | Bimestre 1');
+        expect($('.course-classes-option').text()).toContain('Aula 1 - Parte 1 | Parte 2');
     });
 });

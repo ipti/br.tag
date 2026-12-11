@@ -2,8 +2,6 @@
 
 class ClassdiaryModule extends CWebModule
 {
-    /** @var string Mantido temporariamente enquanto studentClassDiary.php ainda lê a propriedade sem uso. */
-    public $baseScriptUrl = '';
     public $baseUrl;
 
     public function init()

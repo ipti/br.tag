@@ -39,8 +39,7 @@ export function initClassDiary(root, search = window.location.search) {
     const stageFk = urlParams.get('stageFk') ?? '';
     const disciplineFk = urlParams.get('disciplineFk') ?? '';
 
-    // A view legada repete `id="coursePlan"` em 3 selects; `.first()` preserva o alvo original de `$("#coursePlan")`.
-    const coursePlanSelect = $root.find('select[name="coursePlan[]"], select#coursePlan').first();
+    const coursePlanSelect = $root.find('select#coursePlan').first();
 
     /**
      * Comportamento preservado do legado: `w` não é usado e o parcial mobile é sempre carregado.

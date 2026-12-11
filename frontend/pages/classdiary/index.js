@@ -57,7 +57,6 @@ export function majorClassroomCard(element) {
 
 /**
  * Monta o cartão HTML (escapado) de uma turma da etapa menor com link para `classDays`.
- * Preserva `disciplineFk=''` literal do legado (o servidor ignora na etapa menor).
  *
  * @param {MinorClassroomCard} element
  * @returns {string}
@@ -66,7 +65,7 @@ export function minorClassroomCard(element) {
     const href = url(DEFAULT_CLASSDAYS, {
         classroomFk: element.id,
         stageFk: element.stage_fk,
-        disciplineFk: "''",
+        disciplineFk: '',
         disciplineName: '',
         classroomName: element.name,
     });
@@ -110,18 +109,10 @@ export function initClassdiaryIndex(root) {
             ...minor.map((element) => raw(minorClassroomCard(element))),
         ];
 
-        // Comportamento preservado do legado: faz append sem limpar o contêiner.
-        classroomsContainer.append(html`${cards}`);
+        classroomsContainer.html(html`${cards}`);
     }
 
-    // Comportamento preservado do legado: mantém o listener em `.js-select-disciplines` (seletor ausente na view atual).
-    $root.on('change', '.js-select-disciplines', (event) => {
-        const value = $(event.currentTarget).val();
-        void renderClassroomsCards(typeof value === 'string' ? value : '');
-    });
-
-    const initialDiscipline = $root.find('.js-select-disciplines').val();
-    void renderClassroomsCards(typeof initialDiscipline === 'string' ? initialDiscipline : '');
+    void renderClassroomsCards('');
 }
 
 onPage('classdiary/index', (root) => initClassdiaryIndex(root));

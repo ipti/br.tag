@@ -202,10 +202,11 @@ describe('classdiary/frequency-instructor.js: fluxos completos', () => {
         expect(cb.attr('title')).toBe('Atestado <b>médico</b>');
         expect(icon.attr('title')).toBe('Atestado <b>médico</b>');
 
-        // Desmarcar falta com erro de rede -> preserva toggleClass('hide') do complete legado
+        // Desmarcar falta com erro de rede -> reverte checkbox e mantém ícone visível (#1423)
         cb.prop('checked', false).trigger('change');
         await flush();
-        expect(icon.hasClass('hide')).toBe(true);
+        expect(cb.prop('checked')).toBe(true);
+        expect(icon.hasClass('hide')).toBe(false);
     });
 
     it('exibe .alert-required-fields quando mês está vazio e .alert-incomplete-data quando valid:false', async () => {

@@ -248,9 +248,7 @@ export function initFrequency(root) {
 
         try {
             await post(url(CLASSES_SAVEFREQUENCY), payload);
-        } catch {
-            // Comportamento preservado do legado: o `complete` atualiza a grade mesmo em erro de rede.
-        } finally {
+
             if (studentId === undefined) {
                 const dayCheckboxes = $root.find(
                     `.table-frequency tbody .frequency-checkbox[day="${day}"][schedule="${schedule}"]`,
@@ -277,7 +275,9 @@ export function initFrequency(root) {
             } else {
                 checkbox.parent().find('.frequency-justification-icon').remove();
             }
-
+        } catch {
+            checkbox.prop('checked', !isChecked);
+        } finally {
             setControlsBusy(false);
         }
     });
