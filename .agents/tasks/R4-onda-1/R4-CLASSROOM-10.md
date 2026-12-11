@@ -36,6 +36,8 @@ write_scope:
   - tests/Unit/Classroom/Application/CreateClassroomInputTest.php
   - tests/Unit/Classroom/Application/CreateClassroomServiceTest.php
   - tests/Integration/Classroom/ServiceParity/CreateClassroomParityTest.php
+  - tests/Integration/Classroom/ServiceParity/CreateClassroomInfrastructureTest.php
+  - tests/Integration/Classroom/Security/ClassroomAccessRulesTest.php
   - tests/_data/classroom-golden-master/create.accepted-divergences.json
 read_only:
   - app/modules/classroom/views/default/_form.php
