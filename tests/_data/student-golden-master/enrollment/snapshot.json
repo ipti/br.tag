@@ -1,0 +1,279 @@
+{
+    "01_create_valida": {
+        "flashes": {
+            "success": "Aluno matriculado com sucesso!"
+        },
+        "new_enrollments": [
+            {
+                "classroom_fk": "<turma-extra>",
+                "classroom_inep_id": null,
+                "daily_order": null,
+                "id": "<new_enrollment_1>",
+                "school_inep_id_fk": "99000004",
+                "status": 1,
+                "student_fk": "<aluno-3>",
+                "student_inep_id": "990600000003"
+            }
+        ],
+        "new_logs": [
+            {
+                "additional_info": "Aluno GM Matricula 3|Turma GM Student 1B",
+                "crud": "C",
+                "date": "<timestamp>",
+                "reference": "enrollment",
+                "reference_ids": "<new_enrollment_1>",
+                "school_fk": "99000004",
+                "user_fk": "<user_id>"
+            }
+        ],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": [
+                "index"
+            ]
+        }
+    },
+    "02_create_duplicada_mesma_turma": {
+        "flashes": [],
+        "new_enrollments": [],
+        "new_logs": [],
+        "outcome": {
+            "errors": {
+                "model": {
+                    "classroom_fk": [
+                        "Turma já possui o aluno matriculado."
+                    ],
+                    "student_fk": [
+                        "Aluno já matriculado na turma."
+                    ]
+                }
+            },
+            "type": "render",
+            "view": "create"
+        }
+    },
+    "03_create_sem_aluno": {
+        "flashes": [],
+        "new_enrollments": [],
+        "new_logs": [],
+        "outcome": {
+            "errors": {
+                "model": {
+                    "student_fk": [
+                        "Aluno não pode ser vazio."
+                    ]
+                }
+            },
+            "type": "render",
+            "view": "create"
+        }
+    },
+    "04_create_turma_inexistente": {
+        "flashes": [],
+        "new_enrollments": [],
+        "new_logs": [],
+        "outcome": {
+            "exception": "CHttpException",
+            "message": "Turma não encontrada.",
+            "type": "exception"
+        }
+    },
+    "05_update_troca_de_turma": {
+        "enrollment_after": {
+            "classroom_fk": "<turma-extra>",
+            "enrollment_date": "2026-02-10",
+            "school_inep_id_fk": "99000004",
+            "status": 1
+        },
+        "flashes": {
+            "success": "Matrícula alterada com sucesso!"
+        },
+        "history_rows_created": 0,
+        "new_logs": [
+            {
+                "additional_info": "Aluno GM Matricula 1|Turma GM Student 1B",
+                "crud": "U",
+                "date": "<timestamp>",
+                "reference": "enrollment",
+                "reference_ids": "<enrollment>",
+                "school_fk": "99000004",
+                "user_fk": "<user_id>"
+            }
+        ],
+        "outcome": {
+            "errors": [],
+            "type": "render",
+            "view": "update"
+        },
+        "rendered_enrollment_date": "10/02/2026"
+    },
+    "06_update_troca_status_1_para_2_confere_historico": {
+        "enrollment_after": {
+            "classroom_fk": "<turma-regular>",
+            "enrollment_date": "2026-02-10",
+            "school_inep_id_fk": "99000004",
+            "status": 2
+        },
+        "flashes": {
+            "success": "Matrícula alterada com sucesso!"
+        },
+        "history_rows_created": 0,
+        "new_logs": [
+            {
+                "additional_info": "Aluno GM Matricula 1|Turma GM Student 1A",
+                "crud": "U",
+                "date": "<timestamp>",
+                "reference": "enrollment",
+                "reference_ids": "<enrollment>",
+                "school_fk": "99000004",
+                "user_fk": "<user_id>"
+            }
+        ],
+        "outcome": {
+            "errors": [],
+            "type": "render",
+            "view": "update"
+        },
+        "rendered_enrollment_date": "10/02/2026"
+    },
+    "07_update_data_invalida": {
+        "enrollment_after": {
+            "classroom_fk": "<turma-regular>",
+            "enrollment_date": "2026-02-10",
+            "school_inep_id_fk": "99000004",
+            "status": 1
+        },
+        "flashes": [],
+        "history_rows_created": 0,
+        "new_logs": [],
+        "outcome": {
+            "exception": "Error",
+            "message": "Call to a member function format() on false",
+            "type": "exception"
+        },
+        "rendered_enrollment_date": null
+    },
+    "08_update_sem_post": {
+        "enrollment_after": {
+            "classroom_fk": "<turma-regular>",
+            "enrollment_date": "2026-02-10",
+            "school_inep_id_fk": "99000004",
+            "status": 1
+        },
+        "flashes": [],
+        "history_rows_created": 0,
+        "new_logs": [],
+        "outcome": {
+            "errors": [],
+            "type": "render",
+            "view": "update"
+        },
+        "rendered_enrollment_date": "10/02/2026"
+    },
+    "09_delete_sem_dependencias": {
+        "enrollment_still_exists": false,
+        "flashes": {
+            "success": "A Matrícula de Aluno GM Matricula 2 foi excluída com sucesso!"
+        },
+        "frequency_and_mean_by_discipline_remaining": 0,
+        "frequency_by_exam_remaining": 0,
+        "new_logs": [
+            {
+                "additional_info": "Aluno GM Matricula 2|Turma GM Student 1A",
+                "crud": "D",
+                "date": "<timestamp>",
+                "reference": "enrollment",
+                "reference_ids": "<enrollment>",
+                "school_fk": "99000004",
+                "user_fk": "<user_id>"
+            }
+        ],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": [
+                "/student/student/index"
+            ]
+        }
+    },
+    "10_delete_com_tabelas_frequencia": {
+        "enrollment_still_exists": false,
+        "flashes": {
+            "success": "A Matrícula de Aluno GM Matricula 2 foi excluída com sucesso!"
+        },
+        "frequency_and_mean_by_discipline_remaining": 0,
+        "frequency_by_exam_remaining": 0,
+        "new_logs": [
+            {
+                "additional_info": "Aluno GM Matricula 2|Turma GM Student Multi",
+                "crud": "D",
+                "date": "<timestamp>",
+                "reference": "enrollment",
+                "reference_ids": "<enrollment>",
+                "school_fk": "99000004",
+                "user_fk": "<user_id>"
+            }
+        ],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": [
+                "/student/student/index"
+            ]
+        }
+    },
+    "11_delete_bloqueada_por_fk": {
+        "enrollment_still_exists": true,
+        "flashes": [],
+        "frequency_and_mean_by_discipline_remaining": 0,
+        "frequency_by_exam_remaining": 0,
+        "new_logs": [],
+        "outcome": {
+            "exception": "CDbException",
+            "message": "<CDbException: foreign key constraint>",
+            "type": "exception"
+        }
+    },
+    "12_check_delete_sem_dependencias": {
+        "response": {
+            "block": false,
+            "message": "Tem certeza que deseja excluir a matrícula? Essa ação não pode ser desfeita!"
+        },
+        "type": "json"
+    },
+    "13_check_delete_com_faltas_proprio_aluno": {
+        "response": {
+            "block": false,
+            "message": "Tem certeza que deseja excluir a matrícula? Essa ação não pode ser desfeita!"
+        },
+        "type": "json"
+    },
+    "14_check_delete_com_notas": {
+        "response": {
+            "block": true,
+            "message": "Essa matrícula não pode ser excluída porque existe frequência ou notas associadas a ela!"
+        },
+        "type": "json"
+    },
+    "15_check_delete_com_grade_results": {
+        "response": {
+            "block": true,
+            "message": "Essa matrícula não pode ser excluída porque existe frequência ou notas associadas a ela!"
+        },
+        "type": "json"
+    },
+    "16_check_delete_id_confundido_outro_aluno": {
+        "response": {
+            "block": true,
+            "message": "Essa matrícula não pode ser excluída porque existe frequência ou notas associadas a ela!"
+        },
+        "type": "json"
+    },
+    "17_update_dependencies_turmas_da_escola": {
+        "response": {
+            "Classrooms": "<option value=\"0\">Selecione uma Turma</option><option value=\"<turma-regular>\" id=\"0\">Turma GM Student 1A</option><option value=\"<turma-extra>\" id=\"0\">Turma GM Student 1B</option><option value=\"<turma-multi>\" id=\"1\">Turma GM Student Multi</option>"
+        },
+        "type": "json"
+    }
+}
