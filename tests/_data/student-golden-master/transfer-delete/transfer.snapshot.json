@@ -1,0 +1,388 @@
+{
+    "01_transfer_destino_livre": {
+        "enrollments_after": [
+            {
+                "classroom_fk": "<turma-origem>",
+                "create_date": "2026-02-01 00:00:00",
+                "current_enrollment": 0,
+                "daily_order": 1,
+                "enrollment_date": "2026-02-01",
+                "id": "<enrollment_1>",
+                "observation": null,
+                "school_inep_id_fk": "99000004",
+                "status": 2,
+                "transfer_date": "2026-03-15"
+            },
+            {
+                "classroom_fk": "<turma-dest-livre>",
+                "create_date": "<create_date>",
+                "current_enrollment": 1,
+                "daily_order": 2,
+                "enrollment_date": "2026-03-15",
+                "id": "<enrollment_2>",
+                "observation": "Transferencia GM",
+                "school_inep_id_fk": "99000007",
+                "status": 1,
+                "transfer_date": null
+            }
+        ],
+        "flashes": {
+            "success": "Matrícula transferida com sucesso!"
+        },
+        "new_histories": [
+            {
+                "enrollment_date": "2026-02-01",
+                "status": 1,
+                "student_enrollment_fk": "<enrollment_1>",
+                "transfer_date": null
+            }
+        ],
+        "new_logs": [
+            {
+                "additional_info": "Aluno GM Transfer Ativo|Turma GM Student 1A",
+                "crud": "U",
+                "date": "<timestamp>",
+                "reference": "enrollment",
+                "reference_ids": "<enrollment_1>",
+                "school_fk": "99000004",
+                "user_fk": "<user_id>"
+            }
+        ],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "/student/student/update",
+                "id": "<student>"
+            }
+        }
+    },
+    "02_transfer_destino_com_matricula_existente": {
+        "enrollments_after": [
+            {
+                "classroom_fk": "<turma-origem>",
+                "create_date": "2026-02-01 00:00:00",
+                "current_enrollment": 0,
+                "daily_order": 1,
+                "enrollment_date": "2026-02-01",
+                "id": "<enrollment_1>",
+                "observation": null,
+                "school_inep_id_fk": "99000004",
+                "status": 2,
+                "transfer_date": "2026-03-16"
+            },
+            {
+                "classroom_fk": "<turma-dest-livre>",
+                "create_date": "<create_date>",
+                "current_enrollment": 1,
+                "daily_order": 2,
+                "enrollment_date": "2026-03-16",
+                "id": "<enrollment_2>",
+                "observation": "Reaproveitamento GM",
+                "school_inep_id_fk": "99000007",
+                "status": 1,
+                "transfer_date": "2026-01-30"
+            }
+        ],
+        "flashes": {
+            "success": "Matrícula transferida com sucesso!"
+        },
+        "new_histories": [
+            {
+                "enrollment_date": "2026-02-01",
+                "status": 1,
+                "student_enrollment_fk": "<enrollment_1>",
+                "transfer_date": null
+            },
+            {
+                "enrollment_date": "2026-01-15",
+                "status": 2,
+                "student_enrollment_fk": "<enrollment_2>",
+                "transfer_date": "2026-01-30"
+            }
+        ],
+        "new_logs": [
+            {
+                "additional_info": "Aluno GM Transfer Reaproveita|Turma GM Student 1A",
+                "crud": "U",
+                "date": "<timestamp>",
+                "reference": "enrollment",
+                "reference_ids": "<enrollment_1>",
+                "school_fk": "99000004",
+                "user_fk": "<user_id>"
+            }
+        ],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "/student/student/update",
+                "id": "<student>"
+            }
+        }
+    },
+    "03_transfer_origem_de_outro_aluno": {
+        "enrollments_after": [
+            {
+                "classroom_fk": "<turma-origem>",
+                "create_date": "2026-02-01 00:00:00",
+                "current_enrollment": 1,
+                "daily_order": 1,
+                "enrollment_date": "2026-02-01",
+                "id": "<enrollment_1>",
+                "observation": null,
+                "school_inep_id_fk": "99000004",
+                "status": 1,
+                "transfer_date": null
+            }
+        ],
+        "flashes": {
+            "error": "Selecione qual matrícula do aluno será transferida."
+        },
+        "new_histories": [],
+        "new_logs": [],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "transfer",
+                "id": "<student>"
+            }
+        }
+    },
+    "04_transfer_origem_ausente": {
+        "enrollments_after": [
+            {
+                "classroom_fk": "<turma-origem>",
+                "create_date": "2026-02-01 00:00:00",
+                "current_enrollment": 1,
+                "daily_order": 1,
+                "enrollment_date": "2026-02-01",
+                "id": "<enrollment_1>",
+                "observation": null,
+                "school_inep_id_fk": "99000004",
+                "status": 1,
+                "transfer_date": null
+            }
+        ],
+        "flashes": {
+            "error": "Selecione qual matrícula do aluno será transferida."
+        },
+        "new_histories": [],
+        "new_logs": [],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "transfer",
+                "id": "<student>"
+            }
+        }
+    },
+    "05_transfer_data_invalida_estado_parcial": {
+        "enrollments_after": [
+            {
+                "classroom_fk": "<turma-origem>",
+                "create_date": "2026-02-01 00:00:00",
+                "current_enrollment": 1,
+                "daily_order": 1,
+                "enrollment_date": "2026-02-01",
+                "id": "<enrollment_1>",
+                "observation": null,
+                "school_inep_id_fk": "99000004",
+                "status": 1,
+                "transfer_date": null
+            }
+        ],
+        "flashes": [],
+        "new_histories": [
+            {
+                "enrollment_date": "2026-02-01",
+                "status": 1,
+                "student_enrollment_fk": "<enrollment_1>",
+                "transfer_date": null
+            }
+        ],
+        "new_logs": [],
+        "outcome": {
+            "exception": "Error",
+            "message": "Call to a member function format() on false",
+            "type": "exception"
+        }
+    },
+    "06_transfer_destino_nao_valida_flash_sucesso": {
+        "enrollments_after": [
+            {
+                "classroom_fk": "<turma-origem>",
+                "create_date": "2026-02-01 00:00:00",
+                "current_enrollment": 0,
+                "daily_order": 1,
+                "enrollment_date": "2026-02-01",
+                "id": "<enrollment_1>",
+                "observation": null,
+                "school_inep_id_fk": "99000004",
+                "status": 2,
+                "transfer_date": "2026-03-15"
+            }
+        ],
+        "flashes": {
+            "success": "Matrícula transferida com sucesso!"
+        },
+        "new_histories": [
+            {
+                "enrollment_date": "2026-02-01",
+                "status": 1,
+                "student_enrollment_fk": "<enrollment_1>",
+                "transfer_date": null
+            }
+        ],
+        "new_logs": [
+            {
+                "additional_info": "Aluno GM Transfer Ativo|Turma GM Student 1A",
+                "crud": "U",
+                "date": "<timestamp>",
+                "reference": "enrollment",
+                "reference_ids": "<enrollment_1>",
+                "school_fk": "99000004",
+                "user_fk": "<user_id>"
+            }
+        ],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "/student/student/update",
+                "id": "<student>"
+            }
+        }
+    },
+    "07_transfer_turma_lotada": {
+        "enrollments_after": [
+            {
+                "classroom_fk": "<turma-origem>",
+                "create_date": "2026-02-01 00:00:00",
+                "current_enrollment": 0,
+                "daily_order": 1,
+                "enrollment_date": "2026-02-01",
+                "id": "<enrollment_1>",
+                "observation": null,
+                "school_inep_id_fk": "99000004",
+                "status": 2,
+                "transfer_date": "2026-03-15"
+            },
+            {
+                "classroom_fk": "<turma-dest-lotada>",
+                "create_date": "<create_date>",
+                "current_enrollment": 1,
+                "daily_order": 2,
+                "enrollment_date": "2026-03-15",
+                "id": "<enrollment_2>",
+                "observation": "Turma lotada GM",
+                "school_inep_id_fk": "99000007",
+                "status": 1,
+                "transfer_date": null
+            }
+        ],
+        "flashes": {
+            "success": "Matrícula transferida com sucesso!"
+        },
+        "new_histories": [
+            {
+                "enrollment_date": "2026-02-01",
+                "status": 1,
+                "student_enrollment_fk": "<enrollment_1>",
+                "transfer_date": null
+            }
+        ],
+        "new_logs": [
+            {
+                "additional_info": "Aluno GM Transfer Ativo|Turma GM Student 1A",
+                "crud": "U",
+                "date": "<timestamp>",
+                "reference": "enrollment",
+                "reference_ids": "<enrollment_1>",
+                "school_fk": "99000004",
+                "user_fk": "<user_id>"
+            }
+        ],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "/student/student/update",
+                "id": "<student>"
+            }
+        }
+    },
+    "08_transfer_turma_outro_ano": {
+        "enrollments_after": [
+            {
+                "classroom_fk": "<turma-origem>",
+                "create_date": "2026-02-01 00:00:00",
+                "current_enrollment": 0,
+                "daily_order": 1,
+                "enrollment_date": "2026-02-01",
+                "id": "<enrollment_1>",
+                "observation": null,
+                "school_inep_id_fk": "99000004",
+                "status": 2,
+                "transfer_date": "2026-03-15"
+            },
+            {
+                "classroom_fk": "<turma-dest-2025>",
+                "create_date": "<create_date>",
+                "current_enrollment": 1,
+                "daily_order": 1,
+                "enrollment_date": "2026-03-15",
+                "id": "<enrollment_2>",
+                "observation": "Turma outro ano GM",
+                "school_inep_id_fk": "99000007",
+                "status": 1,
+                "transfer_date": null
+            }
+        ],
+        "flashes": {
+            "success": "Matrícula transferida com sucesso!"
+        },
+        "new_histories": [
+            {
+                "enrollment_date": "2026-02-01",
+                "status": 1,
+                "student_enrollment_fk": "<enrollment_1>",
+                "transfer_date": null
+            }
+        ],
+        "new_logs": [
+            {
+                "additional_info": "Aluno GM Transfer Ativo|Turma GM Student 1A",
+                "crud": "U",
+                "date": "<timestamp>",
+                "reference": "enrollment",
+                "reference_ids": "<enrollment_1>",
+                "school_fk": "99000004",
+                "user_fk": "<user_id>"
+            }
+        ],
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "/student/student/update",
+                "id": "<student>"
+            }
+        }
+    },
+    "09_get_transfer_classrooms_vagas": {
+        "output": "<option value='<turma-dest-livre>'>Turma GM Destino Livre (+10 Vagas)</option><option value='<turma-dest-1-vaga>'>Turma GM Destino 1 Vaga (+1 Vaga)</option>",
+        "type": "html"
+    },
+    "10_get_transfer_classrooms_escola_sem_turma": {
+        "output": "",
+        "type": "html"
+    },
+    "11_get_transfer_classrooms_inep_inexistente": {
+        "exception": "CHttpException",
+        "message": "Escola não encontrada.",
+        "type": "exception"
+    }
+}

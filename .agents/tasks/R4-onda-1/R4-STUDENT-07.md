@@ -6,7 +6,7 @@ module: student
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-04]
 size: M
 risk: alto
@@ -73,10 +73,10 @@ Transferência, lista de turmas de destino, exclusão de aluno e exclusão de ma
 - Corrigir os defeitos.
 
 ## Critérios de aceite
-- [ ] Golden masters verdes no código atual, duas vezes, sem alterar os snapshots.
-- [ ] Os casos dos passos 4 e 5 estão nos snapshots, com os estados parciais.
-- [ ] Cada defeito tem teste incompleto com issue sugerida.
-- [ ] Nenhum arquivo de `app/` mudou.
+- [x] Golden masters verdes no código atual, duas vezes, sem alterar os snapshots.
+- [x] Os casos dos passos 4 e 5 estão nos snapshots, com os estados parciais.
+- [x] Cada defeito tem teste incompleto com issue sugerida.
+- [x] Nenhum arquivo de `app/` mudou.
 
 ## Como verificar
 ```bash
@@ -90,4 +90,47 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-07 --base=origin/docs/plan
 Requer `tag-app` e `mysql-test`. Sem teste de navegador.
 
 ## Handoff
-_Preenchido por quem executar._
+### Regras dos fluxos caracterizados (`StudentController`, pós `R4-STUDENT-02`)
+1. `actionTransfer` (`StudentController::actionTransfer`): valida aluno via `loadScopedStudent($id)`, valida escola/turma de destino (`400`/`404`), exige `origin_enrollment_id` pertencente ao aluno (senão flash `error` + `redirect(['transfer', 'id' => id])`), grava `StudentEnrollmentHistory` da origem **antes** de validar `transfer_date` (data inválida lança `Error` deixando histórico órfão), marca origem com `status = 2` e `current_enrollment = 0`, grava `Log U`, reaproveita matrícula existente na turma de destino (gravando seu histórico) ou cria nova com `status = 1`, `current_enrollment = 1`, `daily_order = getDailyOrder()`, `enrollment_date = transfer_date`; **não** verifica lotação nem ano letivo da turma de destino; e exibe flash `success` (`Matrícula transferida com sucesso!`) + `redirect(['/student/student/update', 'id' => id])` mesmo quando `$modelEnrollment->validate()` falha no destino.
+2. `actionGetTransferClassrooms` (`StudentController::actionGetTransferClassrooms`): valida `inep_id` (`400`) e existência da escola (`404`); devolve `<option>` apenas das turmas do ano da sessão com `capacity > activeEnrollmentsCount`, usando rótulo `(+1 Vaga)` ou `(+N Vagas)`.
+3. `actionDelete` (`StudentController::actionDelete`): valida aluno via `loadScopedStudent($id)` antes do `try/catch`; fora de transação apaga matrículas em loop, documentos, restrições e ficha; em caso de `Throwable` (ex.: FK `NO ACTION` em `student_enrollment_history`), captura e redireciona para `?r=student/student` com flash `error`, deixando apagadas as matrículas já removidas no loop (estado parcial).
+4. `actionGetGradesAndFrequency` (`StudentController::actionGetGradesAndFrequency`): valida `enrollmentId` (`400`), existência e escopo (`404`); conta `ClassFaults` via `schedule` e `Grade` com `grade IS NOT NULL AND grade != 0` (**ignorando `grade_results`**); se ambos forem 0, apaga `StudentEnrollmentHistory` e a matrícula e devolve `{success: true}`, chamando `Yii::app()->end()`.
+
+### Casos cobertos nos snapshots (`tests/_data/student-golden-master/transfer-delete/`)
+- **`transfer.snapshot.json` (11 casos):** `01_transfer_destino_livre`, `02_transfer_destino_com_matricula_existente`, `03_transfer_origem_de_outro_aluno`, `04_transfer_origem_ausente`, `05_transfer_data_invalida_estado_parcial`, `06_transfer_destino_nao_valida_flash_sucesso`, `07_transfer_turma_lotada`, `08_transfer_turma_outro_ano`, `09_get_transfer_classrooms_vagas`, `10_get_transfer_classrooms_escola_sem_turma`, `11_get_transfer_classrooms_inep_inexistente`.
+- **`delete.snapshot.json` (8 casos):** `01_delete_aluno_sem_matricula`, `02_delete_aluno_com_matricula_sem_dependencia`, `03_delete_aluno_com_matricula_bloqueada_estado_parcial`, `04_get_grades_and_frequency_sem_id`, `05_get_grades_and_frequency_sem_faltas_sem_notas_apaga`, `06_get_grades_and_frequency_com_falta`, `07_get_grades_and_frequency_com_nota`, `08_get_grades_and_frequency_so_grade_results_apaga`.
+
+### Como rodar
+```bash
+composer test:integration -- --filter "StudentTransferGoldenMaster|StudentDeleteGoldenMaster"
+composer test:integration -- --filter StudentTransferDeleteKnownBugs
+```
+
+### Issues sugeridas (defeitos caracterizados em `StudentTransferDeleteKnownBugsTest`)
+1. **`StudentController::actionTransfer` exibe flash de sucesso mesmo quando a matrícula de destino falha na validação**
+   - Passos: transferir aluno enviando `observation` > 200 caracteres (falha em `validate()`).
+   - Atual: origem fica transferida (`status = 2`), destino não é gravado, e o controller ainda exibe `"Matrícula transferida com sucesso!"`.
+   - Esperado: transação única e erro de validação explícito quando o destino não validar.
+2. **`StudentController::actionTransfer` grava histórico da origem antes de validar `transfer_date`**
+   - Passos: enviar `transfer_date = 'data-invalida'` em `student/student/transfer`.
+   - Atual: `date_create_from_format()->format()` lança `Error` deixando `StudentEnrollmentHistory` órfão gravado.
+   - Esperado: validar a data antes de qualquer escrita, dentro de transação.
+3. **`StudentController::actionTransfer` não valida lotação nem ano letivo da turma de destino**
+   - Passos: transferir aluno para turma com `capacity` esgotada ou `school_year` diferente do ano da sessão.
+   - Atual: transferência é concluída sem bloqueio.
+   - Esperado: validar capacidade e ano letivo da turma de destino.
+4. **`StudentController::actionDelete` apaga registros fora de transação deixando exclusão parcial em caso de falha**
+   - Passos: excluir aluno com 2 matrículas onde a segunda tem FK `NO ACTION` (`student_enrollment_history`).
+   - Atual: primeira matrícula é apagada permanentemente enquanto a segunda falha e o aluno permanece no banco.
+   - Esperado: executar a exclusão em transação única com rollback completo em caso de erro.
+5. **`StudentController::actionGetGradesAndFrequency` ignora `grade_results`** — já aberta em `#1483`.
+6. **`StudentController::actionGetGradesAndFrequency` tem nome de leitura mas executa exclusão destrutiva**
+   - Passos: enviar `POST` em `student/student/getGradesAndFrequency` para matrícula sem faltas e sem notas.
+   - Atual: action chamada `get*` apaga histórico e matrícula como efeito colateral.
+   - Esperado: separar consulta de verificação da ação explícita de exclusão (`R4-STUDENT-17`).
+
+### Verificações
+- `phpunit --testsuite Integration --filter "StudentTransferGoldenMaster|StudentDeleteGoldenMaster"` (2x seguidas): OK (2 tests, 6 assertions), snapshots estáveis e sem vazamento de data atual.
+- `phpunit --testsuite Integration --filter StudentTransferDeleteKnownBugs`: 6/6 Incomplete.
+- `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run`: OK (0 violações).
+- `git diff --stat origin/docs/plano-modernizacao...HEAD -- app/`: vazio (0 arquivos em `app/`).
