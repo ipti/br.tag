@@ -1,0 +1,433 @@
+{
+    "StudentDisorder": {
+        "01_valid_minimal": {
+            "errors": [],
+            "valid": true
+        },
+        "02_missing_required": {
+            "errors": {
+                "student_fk": [
+                    "Student Fk não pode ser vazio."
+                ]
+            },
+            "valid": false
+        },
+        "03_invalid_integer_tdah": {
+            "errors": {
+                "tdah": [
+                    "Tdah deve ser um número."
+                ]
+            },
+            "valid": false
+        },
+        "04_boundary_others_200": {
+            "errors": [],
+            "valid": true
+        },
+        "05_overflow_others_201": {
+            "errors": {
+                "others": [
+                    "Others é muito longo (máximo é 200 caracteres)."
+                ]
+            },
+            "valid": false
+        }
+    },
+    "StudentDocumentsAndAddress": {
+        "01_valid_minimal_cpf_empty": {
+            "errors": [],
+            "valid": true
+        },
+        "02_missing_required": {
+            "errors": {
+                "residence_zone": [
+                    "Localização / Zona de residência não pode ser vazio."
+                ],
+                "school_inep_id_fk": [
+                    "Escola não pode ser vazio."
+                ]
+            },
+            "valid": false
+        },
+        "03_invalid_integer_residence_zone": {
+            "errors": {
+                "residence_zone": [
+                    "Localização / Zona de residência deve ser um número."
+                ]
+            },
+            "valid": false
+        },
+        "04_boundary_cep_8": {
+            "errors": [],
+            "valid": true
+        },
+        "05_overflow_cep_9_masked": {
+            "errors": {
+                "cep": [
+                    "CEP é muito longo (máximo é 8 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "06_boundary_nis_11": {
+            "errors": [],
+            "valid": true
+        },
+        "07_overflow_nis_12": {
+            "errors": {
+                "nis": [
+                    "Nº de Identificação Social (NIS) é muito longo (máximo é 11 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "08_boundary_term_8": {
+            "errors": [],
+            "valid": true
+        },
+        "09_overflow_term_9": {
+            "errors": {
+                "civil_certification_term_number": [
+                    "Nº do termo é muito longo (máximo é 8 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "10_boundary_rg_20": {
+            "errors": [],
+            "valid": true
+        },
+        "11_overflow_rg_21": {
+            "errors": {
+                "rg_number": [
+                    "Nº da identidade é muito longo (máximo é 20 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "12_boundary_address_100": {
+            "errors": [],
+            "valid": true
+        },
+        "13_overflow_address_101": {
+            "errors": {
+                "address": [
+                    "O endereço deve ter no máximo 100 caracteres."
+                ]
+            },
+            "valid": false
+        },
+        "14_cpf_valid": {
+            "errors": [],
+            "valid": true
+        },
+        "15_cpf_invalid_digits": {
+            "errors": {
+                "cpf": [
+                    "O CPF é inválido."
+                ]
+            },
+            "valid": false
+        },
+        "16_cpf_all_same_digits": {
+            "errors": {
+                "cpf": [
+                    "O CPF não pode ter todos os dígitos iguais."
+                ]
+            },
+            "valid": false
+        },
+        "17_cpf_masked_valid": {
+            "errors": {
+                "cpf": [
+                    "Nº do CPF é muito longo (máximo é 11 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "18_cpf_null": {
+            "errors": {
+                "cpf": [
+                    "O CPF deve conter exatamente 11 números."
+                ]
+            },
+            "valid": false
+        },
+        "19_cpf_invalid_censoimport": {
+            "errors": [],
+            "valid": true
+        },
+        "20_civil_register_valid": {
+            "errors": [],
+            "valid": true
+        },
+        "21_civil_register_invalid_length": {
+            "errors": {
+                "123456": [
+                    "Certidão de nascimento: Com número de caracteres inválido."
+                ]
+            },
+            "valid": false
+        },
+        "22_civil_register_invalid_dv": {
+            "errors": {
+                "12345601552020100001001000000100": [
+                    "Certidão de nascimento: O número da matrícula da certidão inserida é inválido."
+                ]
+            },
+            "valid": false
+        },
+        "23_civil_register_future_year": {
+            "errors": {
+                "12345601552099100001001000000191": [
+                    "Certidão de nascimento: Com o ano de registro (dígitos de 11 a 14) posterior ao ano corrente."
+                ]
+            },
+            "valid": false
+        },
+        "24_civil_register_invalid_censoimport": {
+            "errors": [],
+            "valid": true
+        }
+    },
+    "StudentEnrollment": {
+        "01_valid_minimal": {
+            "errors": [],
+            "valid": true
+        },
+        "02_missing_required": {
+            "errors": {
+                "school_inep_id_fk": [
+                    "Escola não pode ser vazio."
+                ],
+                "student_fk": [
+                    "Aluno não pode ser vazio."
+                ]
+            },
+            "valid": false
+        },
+        "03_invalid_integer_status": {
+            "errors": {
+                "status": [
+                    "Situação da matrícula deve ser um número."
+                ]
+            },
+            "valid": false
+        },
+        "04_boundary_observation_200": {
+            "errors": [],
+            "valid": true
+        },
+        "05_overflow_observation_201": {
+            "errors": {
+                "observation": [
+                    "Observação é muito longo (máximo é 200 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "06_boundary_school_inep_8": {
+            "errors": [],
+            "valid": true
+        },
+        "07_overflow_school_inep_9": {
+            "errors": {
+                "school_inep_id_fk": [
+                    "Escola é muito longo (máximo é 8 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "08_boundary_enrollment_id_12": {
+            "errors": [],
+            "valid": true
+        },
+        "09_overflow_enrollment_id_13": {
+            "errors": {
+                "enrollment_id": [
+                    "Matrícula é muito longo (máximo é 12 caracteres)."
+                ]
+            },
+            "valid": false
+        }
+    },
+    "StudentIdentification": {
+        "01_valid_minimal": {
+            "errors": [],
+            "valid": true
+        },
+        "02_missing_all_required": {
+            "errors": {
+                "birthday": [
+                    "Data de Nascimento não pode ser vazio."
+                ],
+                "color_race": [
+                    "Cor / Raça não pode ser vazio."
+                ],
+                "deficiency": [
+                    "Deficiência não pode ser vazio."
+                ],
+                "edcenso_nation_fk": [
+                    "País de origem não pode ser vazio."
+                ],
+                "filiation": [
+                    "Filiação não pode ser vazio."
+                ],
+                "name": [
+                    "Nome de Apresentação não pode ser vazio."
+                ],
+                "nationality": [
+                    "Nacionalidade não pode ser vazio."
+                ],
+                "school_inep_id_fk": [
+                    "Escola não pode ser vazio."
+                ],
+                "send_year": [
+                    "Pós Censo não pode ser vazio."
+                ],
+                "sex": [
+                    "Sexo não pode ser vazio."
+                ]
+            },
+            "valid": false
+        },
+        "03_missing_name": {
+            "errors": {
+                "name": [
+                    "Nome de Apresentação não pode ser vazio."
+                ]
+            },
+            "valid": false
+        },
+        "04_optional_uf_and_city_null": {
+            "errors": [],
+            "valid": true
+        },
+        "05_boundary_name_100": {
+            "errors": [],
+            "valid": true
+        },
+        "06_overflow_name_101": {
+            "errors": {
+                "name": [
+                    "Nome de Apresentação é muito longo (máximo é 100 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "07_boundary_school_inep_8": {
+            "errors": [],
+            "valid": true
+        },
+        "08_overflow_school_inep_9": {
+            "errors": {
+                "school_inep_id_fk": [
+                    "Escola é muito longo (máximo é 8 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "09_boundary_inep_id_12": {
+            "errors": [],
+            "valid": true
+        },
+        "10_overflow_inep_id_13": {
+            "errors": {
+                "inep_id": [
+                    "ID INEP é muito longo (máximo é 12 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "11_boundary_birthday_10": {
+            "errors": [],
+            "valid": true
+        },
+        "12_overflow_birthday_11": {
+            "errors": {
+                "birthday": [
+                    "Data de Nascimento é muito longo (máximo é 10 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "13_boundary_responsable_cpf_11": {
+            "errors": [],
+            "valid": true
+        },
+        "14_masked_responsable_cpf_14": {
+            "errors": {
+                "responsable_cpf": [
+                    "CPF do Responsável é muito longo (máximo é 11 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "15_boundary_responsable_telephone_11": {
+            "errors": [],
+            "valid": true
+        },
+        "16_masked_responsable_telephone_15": {
+            "errors": {
+                "responsable_telephone": [
+                    "Telefone do Responsável é muito longo (máximo é 11 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "17_invalid_integer_sex": {
+            "errors": {
+                "sex": [
+                    "Sexo deve ser um número."
+                ]
+            },
+            "valid": false
+        },
+        "18_valid_email": {
+            "errors": [],
+            "valid": true
+        },
+        "19_invalid_email": {
+            "errors": {
+                "id_email": [
+                    "E-mail não é um endereço de e-mail válido."
+                ]
+            },
+            "valid": false
+        }
+    },
+    "StudentRestrictions": {
+        "01_valid_minimal": {
+            "errors": [],
+            "valid": true
+        },
+        "02_missing_required": {
+            "errors": {
+                "student_fk": [
+                    "Student Fk não pode ser vazio."
+                ]
+            },
+            "valid": false
+        },
+        "03_invalid_integer_celiac": {
+            "errors": {
+                "celiac": [
+                    "Doença celíaca deve ser um número."
+                ]
+            },
+            "valid": false
+        },
+        "04_boundary_others_200": {
+            "errors": [],
+            "valid": true
+        },
+        "05_overflow_others_201": {
+            "errors": {
+                "others": [
+                    "Outros é muito longo (máximo é 200 caracteres)."
+                ]
+            },
+            "valid": false
+        }
+    }
+}

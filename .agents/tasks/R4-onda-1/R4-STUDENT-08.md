@@ -6,7 +6,7 @@ module: student
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-04]
 size: P
 risk: medio
@@ -72,10 +72,10 @@ Uma matriz de casos (válido, campo obrigatório ausente, limite de tamanho, for
 - Decidir qual lado da diferença está certo (decisão de produto).
 
 ## Critérios de aceite
-- [ ] Snapshot verde, duas vezes, sem alteração.
-- [ ] Cada regra dos cinco models tem pelo menos um caso que a viola e um na fronteira; o cenário `censoimport` está coberto.
-- [ ] A tabela cliente × servidor está no Handoff, com issue sugerida por diferença.
-- [ ] Nenhum arquivo de `app/` ou `frontend/` mudou.
+- [x] Snapshot verde, duas vezes, sem alteração.
+- [x] Cada regra dos cinco models tem pelo menos um caso que a viola e um na fronteira; o cenário `censoimport` está coberto.
+- [x] A tabela cliente × servidor está no Handoff, com issue sugerida por diferença.
+- [x] Nenhum arquivo de `app/` ou `frontend/` mudou.
 
 ## Como verificar
 ```bash
@@ -88,4 +88,37 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-08 --base=origin/docs/plan
 Requer `tag-app` e `mysql-test`. Sem teste de navegador.
 
 ## Handoff
-_Preenchido por quem executar._
+### Regras por model caracterizadas
+- `StudentIdentification::rules()` (`app/models/StudentIdentification.php`): obrigatórios (`school_inep_id_fk, birthday, sex, name, color_race, filiation, nationality, edcenso_nation_fk, deficiency, send_year`), inteiros (`sex` e demais flags), tamanhos (`school_inep_id_fk <= 8`, `inep_id <= 12`, `name/filiation_1/filiation_2 <= 100`, `birthday <= 10`, `responsable_cpf/responsable_telephone/filiation_1_cpf/filiation_2_cpf <= 11`, `id_email <= 255`), `id_email` com validador `email`; `edcenso_uf_fk` e `edcenso_city_fk` não são obrigatórios.
+- `StudentDocumentsAndAddress::rules()` (`app/models/StudentDocumentsAndAddress.php`): obrigatórios (`school_inep_id_fk, residence_zone`), inteiros (`residence_zone` etc.), tamanhos (`cep/civil_certification_term_number <= 8`, `cpf/nis <= 11`, `rg_number <= 20`, `address <= 100`), `validateCPF` e `validateCivilRegister` (puros, sem rede/banco; excluídos no cenário `censoimport`). Confirmado que `validateCPF` rejeita `null` (`!== ''`) e `validateCivilRegister` adiciona o erro sob a chave do **valor** (`$this->addError($civilRegister, ...)`) em vez do nome do atributo e compara o ano contra `birthday = null` (`new StudentIdentification()`).
+- `StudentEnrollment::rules()` (`app/models/StudentEnrollment.php`): obrigatórios (`school_inep_id_fk, student_fk`), inteiros (`status` etc.), tamanhos (`school_inep_id_fk <= 8`, `enrollment_id <= 12`, `observation <= 200`); `validateMultiply` é no-op.
+- `StudentRestrictions::rules()` (`app/models/StudentRestrictions.php`): obrigatórios (`student_fk` + 8 flags de restrição), inteiros e `others <= 200`.
+- `StudentDisorder::rules()` (`app/models/StudentDisorder.php`): obrigatório (`student_fk`), inteiros (`tdah` etc.) e `others <= 200`.
+
+### Tabela cliente × servidor (`validations.js` / `frontend/validators/` vs `rules()` dos models)
+| Campo | Regra no cliente (JS) | Regra no servidor (Model `rules()`) | Status |
+|---|---|---|---|
+| `StudentDocumentsAndAddress.cpf` | Máscara `000.000.000-00` (`unmask()` no submit) + `validateCpf()` | `max => 11` + `validateCPF` (aceita `''`, rejeita `null` e rejeita mascarado 14 chars; pulado em `censoimport`) | **Diferente** (mascarado e `null`) |
+| `StudentIdentification.responsable_cpf`, `filiation_1_cpf`, `filiation_2_cpf` | Máscara `000.000.000-00` + `validateCpf()` (dígitos verificadores) | Apenas `length max => 11` (não valida dígitos verificadores nem dígitos iguais) | **Diferente** |
+| `StudentIdentification.responsable_telephone` | Máscara `(00) 00000-0000` / `(00) 0000-00009` + 10 ou 11 dígitos | Apenas `length max => 11` (rejeita mascarado, aceita <10 chars ou não-dígitos) | **Diferente** |
+| `StudentDocumentsAndAddress.cep` | Máscara `00000-000` + `validateCep()` (8 dígitos) | Apenas `length max => 8` (rejeita mascarado, aceita <8 chars ou não-dígitos) | **Diferente** |
+| `StudentDocumentsAndAddress.nis` | `validateNis()` (11 dígitos) | Apenas `length max => 11` (aceita <11 chars ou não-dígitos) | **Diferente** |
+| `StudentDocumentsAndAddress.civil_register_enrollment_number` | Validação de 32 caracteres no cliente | `length max => 32` + `validateCivilRegister` (erro gravado com o valor como chave; `birthday` sempre `null`; pulado em `censoimport`) | **Diferente** |
+| `StudentIdentification.name` / `birthday` | Regras de `frontend/validators/person-name.js` e `date.js` | `required` + `max => 100` (`name`) e `required` + `max => 10` (`birthday`, sem validar formato de data) | **Diferente** |
+| `StudentIdentification.id_email` | Formato de e-mail | `email` + `max => 255` | Igual |
+
+### Issues sugeridas pelas diferenças cliente × servidor
+1. **`StudentDocumentsAndAddress::validateCivilRegister` registra erro na chave do valor e compara ano com `birthday` nulo** (`$this->addError($civilRegister, ...)` e `new StudentIdentification()` sem data de nascimento).
+2. **`StudentDocumentsAndAddress::validateCPF` rejeita `null` (trata apenas `''` como vazio) e `length max => 11` conflita com entrada mascarada**.
+3. **CPFs de responsável e filiação (`responsable_cpf`, `filiation_1_cpf`, `filiation_2_cpf`) validados no JS mas sem `validateCPF` no servidor**.
+4. **Telefone, CEP, NIS e `birthday` validam formato apenas no cliente (servidor valida só `length max`)**.
+
+### Como rodar
+```bash
+composer test:integration -- --filter StudentModelRulesGoldenMaster
+```
+
+### Verificações
+- `phpunit --testsuite Integration --filter StudentModelRulesGoldenMaster` (2x seguidas): OK (1 test, 3 assertions), snapshot estável em `tests/_data/student-golden-master/model-rules/snapshot.json`.
+- `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run`: OK (0 violações).
+- `git diff --stat origin/docs/plano-modernizacao...HEAD -- app/ frontend/`: vazio (0 alterações em `app/` e `frontend/`).
