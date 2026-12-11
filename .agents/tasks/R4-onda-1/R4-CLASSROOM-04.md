@@ -83,11 +83,11 @@ Nenhuma action de lote grava em matrícula de outra turma ou escola, ignora camp
 - Corrigir as validações de matrícula do model `StudentEnrollment` (`app/models/**`).
 
 ## Critérios de aceite
-- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) O POST do formulário de cada lote, com o token de CSRF no corpo, grava e responde como a tela espera (200 com a mesma página).
-- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) Id de matrícula de outra turma ou de outra escola responde 403 e não altera nenhuma linha (conferir por `SELECT` antes e depois).
-- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) `list` inválida em `updateDailyOrder` e `changeEnrollments` responde 400; matrículas de duas turmas, 403.
-- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) Perfil fora do grupo de escrita recebe 403 nas seis actions.
-- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) Nenhuma das três views concatena `classroom_fk = $classroom`, e os nomes de aluno saem escapados.
+- [x] (verificado pelo smoke na stack descartável em 2026-12-11) O POST do formulário de cada lote, com o token de CSRF no corpo, grava e responde como a tela espera (200 com a mesma página).
+- [x] (verificado pelo smoke na stack descartável em 2026-12-11) Id de matrícula de outra turma ou de outra escola responde 403 e não altera nenhuma linha (conferir por `SELECT` antes e depois).
+- [x] (verificado pelo smoke na stack descartável em 2026-12-11) `list` inválida em `updateDailyOrder` e `changeEnrollments` responde 400; matrículas de duas turmas, 403.
+- [x] (verificado pelo smoke na stack descartável em 2026-12-11) Perfil fora do grupo de escrita recebe 403 nas seis actions.
+- [x] (verificado pelo smoke na stack descartável em 2026-12-11) Nenhuma das três views concatena `classroom_fk = $classroom`, e os nomes de aluno saem escapados.
 - [x] A pessoa responsável confirmou os papéis, o tudo-ou-nada e a data da regressão do CSRF. (mapa do card 01 confirmado em 2026-12-11; regra de id de fora = 403 conforme o card)
 
 ## Como verificar
@@ -114,6 +114,7 @@ Antes e depois, em turma de teste: `SELECT id, status, edcenso_stage_vs_modality
 | Guardião | APROVADO COM RESSALVAS (nada alto nem médio) |
 | Auditor (só leitura de código, sem stack) | 0 Crítico/Alto; 1 Médio (nome da turma sem escape) **corrigido neste PR**; Baixos abaixo |
 
-- **Não verificado:** toda prova HTTP (a stack E2E ficou fora por custo, decisão da pessoa responsável em 2026-12-11): o smoke `R4ClassroomAccessSmoke.py` (seção 6 nova, nunca rodou), o passo 1 do card (reproduzir o 500 com `YII_CSRF_TOKEN` e a data da regressão do R2-SEC-03; a hipótese é do card, **não confirmada**), o fluxo legítimo de cada lote pela tela, e a baseline do PHPStan (o host Windows não aplica baselines por módulo; a CI confere). Veja a issue #1429.
+- **Smoke na stack descartável (rodado em 2026-12-11, depois do pedido da pessoa responsável; stack `tag-e2e`, código deste PR):** `R4ClassroomAccessSmoke.py` completo (seções 1 a 7: acesso por papel, id malicioso, outra escola, create/update, JSON inválido, XSS, **lotes e ordem diária**, limpeza), **208 verificações, 0 falhas, 2 rodadas seguidas iguais**; a turma `ZZ-SMOKE` criada foi apagada. Preparo só no banco descartável: segunda escola 29999902, turma 9002, matrícula 9099 e linhas em `classroom_status` (vazia no seed; sem elas o `create` dá 500 por FK, fora deste card). `down` deixou só os containers de dev. Não rodei a linha de base (código original) nem o Playwright.
+- **Ainda não verificado:** o passo 1 do card (reproduzir o 500 com `YII_CSRF_TOKEN` e a data da regressão do R2-SEC-03; a hipótese é do card, **não confirmada**), o fluxo legítimo de cada lote pela tela, e a baseline do PHPStan (o host Windows não aplica baselines por módulo; a CI confere). Veja a issue #1429.
 - **Pendências e issues sugeridas:** (1) o JS de `updateDailyOrder`/`changeEnrollments` (`js/classroom/form/_initialization.js` ≈L82 e `functions.js` ≈L464) só trata `.success`: com `list` vazio (turma sem matrículas) ou qualquer 400/403/404 a tela fica congelada (sortable destruído, opacity 0.5). Tratar o erro no JS (card de JS do épico) ou aceitar `list` vazio. (2) Baixo: 404 contra 403 permite enumerar ids de matrícula existentes (ids sequenciais, ganho pequeno). (3) Baixo: chaves malformadas são descartadas em silêncio (a tela volta 200). (4) Gravação em laço sem transação. (5) Fora do card, ainda abertas: mass assignment de `Classroom` além de `school_inep_fk`; `instructor_fk`/disciplina do JSON de `create`/`update` sem checar a escola; `actionUpdate` apaga vínculos antes de validar (issue #1426); `saveClassroomVsGradeRules` sem `isset` e `$curricularMatrix->id` sobre `null`; `$_POST['Classroom']` sem `isset` em `getAssistanceType`/`updateComplementaryActivity`/`updateAssistanceTypeDependencies`; `updateTime` com `SchoolConfiguration` nula (issue #1427).
 - **Riscos para quem revisa:** testar cada tela de lote com o formulário real (as listas de valores foram comparadas com as views só por leitura) e a ordem diária em turma com e sem matrículas. Rollback: reverter o commit; sem migration.
