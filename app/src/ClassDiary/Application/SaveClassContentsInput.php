@@ -14,6 +14,7 @@ use function is_string;
 use function sprintf;
 use function trim;
 
+use const FILTER_VALIDATE_BOOLEAN;
 use const FILTER_VALIDATE_INT;
 
 /**
@@ -167,9 +168,7 @@ final readonly class SaveClassContentsInput
             }
         }
 
-        // BUG PRESERVADO (#1397): jQuery serializa hasNewClassContent=false como string "false",
-        // que e truthy no PHP ((bool) "false" === true). Preservar ate decisao da pergunta 10.
-        $hasNew = (bool) ($post['hasNewClassContent'] ?? false);
+        $hasNew = filter_var($post['hasNewClassContent'] ?? false, FILTER_VALIDATE_BOOLEAN);
         $newCourseClass = null;
         if ($hasNew) {
             try {
@@ -205,7 +204,7 @@ final readonly class SaveClassContentsInput
             dateBr: $dateBr,
             disciplineId: $disciplineId,
             mode: self::MODE_DAY,
-            skipAlreadyLinked: false,
+            skipAlreadyLinked: true,
             updateDiaries: false,
             entries: [
                 [

@@ -200,6 +200,43 @@ class ClassContentRepository
     }
 
     /**
+     * Filtra os `course_class.id` que pertencem a planos de curso do usuario informado (#1402).
+     *
+     * @param list<int> $courseClassIds
+     * @return list<int>
+     */
+    public function filterOwnedCourseClassIds(array $courseClassIds, int $userId): array
+    {
+        if ($courseClassIds === []) {
+            return [];
+        }
+
+        $criteria = new CDbCriteria();
+        $criteria->with = ['coursePlanFk'];
+        $criteria->addInCondition('t.id', $courseClassIds);
+        $criteria->addCondition('coursePlanFk.users_fk = :user_fk');
+        $criteria->params[':user_fk'] = $userId;
+
+        $rows = CourseClass::model()->findAll($criteria);
+        $ownedMap = [];
+        foreach ($rows as $row) {
+            $rawId = $row->getAttribute('id');
+            if (is_numeric($rawId)) {
+                $ownedMap[(int) $rawId] = true;
+            }
+        }
+
+        $filtered = [];
+        foreach ($courseClassIds as $courseClassId) {
+            if (isset($ownedMap[$courseClassId])) {
+                $filtered[] = $courseClassId;
+            }
+        }
+
+        return $filtered;
+    }
+
+    /**
      * Retorna os `course_class_fk` ja vinculados a uma aula do quadro (de qualquer dono).
      *
      * @return list<int>

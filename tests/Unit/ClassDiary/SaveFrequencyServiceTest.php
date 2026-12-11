@@ -42,7 +42,7 @@ final class SaveFrequencyServiceTest extends TestCase
         );
     }
 
-    public function testMinorStageIndividualFaultCreatesForAllSchedulesAndPreservesDuplicate(): void
+    public function testMinorStageIndividualFaultCreatesForAllSchedulesAndIsIdempotent(): void
     {
         $repo = $this->createInMemoryRepository();
         $logger = $this->createSpyLogger();
@@ -65,9 +65,9 @@ final class SaveFrequencyServiceTest extends TestCase
         self::assertSame(2, $first->schedulesProcessed);
         self::assertSame(2, $first->faultsCreated);
         self::assertTrue($first->logged);
-        self::assertSame(2, $second->faultsCreated);
-        // Preserva duplicata: 2 aulas x 2 chamadas = 4 registros
-        self::assertCount(4, $repo->faults);
+        self::assertSame(0, $second->faultsCreated);
+        // Idempotente (#1375): 2 aulas x 2 chamadas = apenas 2 registros
+        self::assertCount(2, $repo->faults);
         self::assertSame(2, $tx->commits);
         self::assertCount(2, $logger->entries);
         self::assertSame('C', $logger->entries[0]['crud']);
@@ -169,7 +169,7 @@ final class SaveFrequencyServiceTest extends TestCase
         self::assertSame(1, $singleResult->schedulesProcessed);
         self::assertSame([['scheduleId' => 22, 'studentId' => 101]], $repo->faults);
 
-        $allDay = SaveFrequencyInput::fromClassesRequest([
+        $allDayWithoutDiscipline = SaveFrequencyInput::fromClassesRequest([
             'classroomId' => '2',
             'day' => '10',
             'month' => '3',
@@ -178,8 +178,25 @@ final class SaveFrequencyServiceTest extends TestCase
             'fault' => '1',
         ], true);
 
-        $allResult = $service->handle($allDay, $this->adminUser);
-        self::assertSame(2, $allResult->schedulesProcessed);
+        try {
+            $service->handle($allDayWithoutDiscipline, $this->adminUser);
+            self::fail('Esperava ValidationFailedException sem disciplina na etapa maior (#1378).');
+        } catch (ValidationFailedException $e) {
+            self::assertArrayHasKey('discipline', $e->errors());
+        }
+
+        $allDayWithDiscipline = SaveFrequencyInput::fromClassesRequest([
+            'classroomId' => '2',
+            'day' => '10',
+            'month' => '3',
+            'year' => '2020',
+            'discipline' => '3',
+            'studentId' => '101',
+            'fault' => '1',
+        ], true);
+
+        $allResult = $service->handle($allDayWithDiscipline, $this->adminUser);
+        self::assertSame(1, $allResult->schedulesProcessed);
     }
 
     public function testDiaryRequestWithEmptyStudentDoesNotRunBatchAndLogsEmptyStudentLabel(): void
@@ -204,7 +221,7 @@ final class SaveFrequencyServiceTest extends TestCase
         self::assertSame('', $logger->entries[0]['studentLabel']);
     }
 
-    public function testMissingScheduleLoggingMatchesClassesVsDiaryMode(): void
+    public function testMissingScheduleOnMajorStageThrowsNotFoundInClassesAndDiaryMode(): void
     {
         $repo = $this->createInMemoryRepository();
         $logger = $this->createSpyLogger();
@@ -219,9 +236,12 @@ final class SaveFrequencyServiceTest extends TestCase
             'studentId' => '101',
             'fault' => '1',
         ]);
-        $classesRes = $service->handle($classesInput, $this->adminUser);
-        self::assertFalse($classesRes->logged);
-        self::assertCount(0, $logger->entries);
+        try {
+            $service->handle($classesInput, $this->adminUser);
+            self::fail('Esperava NotFoundException para schedule inexistente (#1379).');
+        } catch (NotFoundException) {
+            self::assertCount(0, $logger->entries);
+        }
 
         $diaryInput = SaveFrequencyInput::fromDiaryRequest([
             'classroom_id' => '2',
@@ -230,9 +250,12 @@ final class SaveFrequencyServiceTest extends TestCase
             'studentId' => '101',
             'fault' => '1',
         ]);
-        $diaryRes = $service->handle($diaryInput, $this->adminUser);
-        self::assertTrue($diaryRes->logged);
-        self::assertCount(1, $logger->entries);
+        try {
+            $service->handle($diaryInput, $this->adminUser);
+            self::fail('Esperava NotFoundException para schedule inexistente no diario (#1379).');
+        } catch (NotFoundException) {
+            self::assertCount(0, $logger->entries);
+        }
     }
 
     public function testThrowsNotFoundWhenClassroomDoesNotExist(): void
@@ -357,17 +380,26 @@ final class SaveFrequencyServiceTest extends TestCase
                 };
             }
 
-            public function findSchedulesForDay(int $classroomId, int $day, int $month, int $year): array
+            public function findSchedulesForDay(int $classroomId, int $day, int $month, int $year, ?int $disciplineId = null): array
             {
                 if ($day !== 10 || $month !== 3 || $year !== 2020) {
                     return [];
                 }
 
-                return match ($classroomId) {
+                $rows = match ($classroomId) {
                     1 => [['id' => 11, 'disciplineFk' => 3], ['id' => 12, 'disciplineFk' => 3]],
                     2 => [['id' => 21, 'disciplineFk' => 3], ['id' => 22, 'disciplineFk' => 5]],
                     default => [],
                 };
+
+                if ($disciplineId === null) {
+                    return $rows;
+                }
+
+                return array_values(array_filter(
+                    $rows,
+                    static fn (array $row): bool => $row['disciplineFk'] === $disciplineId,
+                ));
             }
 
             public function findSchedule(int $classroomId, int $day, int $month, int $year, int $scheduleNumber): ?array

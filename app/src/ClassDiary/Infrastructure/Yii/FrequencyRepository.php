@@ -51,17 +51,34 @@ class FrequencyRepository
     /**
      * @return list<array{id: int, disciplineFk: ?int}>
      */
-    public function findSchedulesForDay(int $classroomId, int $day, int $month, int $year): array
-    {
+    public function findSchedulesForDay(
+        int $classroomId,
+        int $day,
+        int $month,
+        int $year,
+        ?int $disciplineId = null,
+    ): array {
         $criteria = new CDbCriteria();
         $criteria->select = 'id, discipline_fk';
-        $criteria->condition = 'classroom_fk = :classroom_fk AND day = :day AND month = :month AND year = :year';
-        $criteria->params = [
+        $conditions = [
+            'classroom_fk = :classroom_fk',
+            'day = :day',
+            'month = :month',
+            'year = :year',
+            'unavailable = 0',
+        ];
+        $params = [
             ':classroom_fk' => $classroomId,
             ':day' => $day,
             ':month' => $month,
             ':year' => $year,
         ];
+        if ($disciplineId !== null) {
+            $conditions[] = 'discipline_fk = :discipline_fk';
+            $params[':discipline_fk'] = $disciplineId;
+        }
+        $criteria->condition = implode(' AND ', $conditions);
+        $criteria->params = $params;
 
         $rows = Schedule::model()->findAll($criteria);
         $result = [];
@@ -383,7 +400,7 @@ class FrequencyRepository
     {
         $criteria = new CDbCriteria();
         $criteria->select = 'id, discipline_fk';
-        $criteria->condition = 'classroom_fk = :classroom_fk AND day = :day AND month = :month';
+        $criteria->condition = 'classroom_fk = :classroom_fk AND day = :day AND month = :month AND unavailable = 0';
         $criteria->params = [
             ':classroom_fk' => $classroomId,
             ':day' => $day,

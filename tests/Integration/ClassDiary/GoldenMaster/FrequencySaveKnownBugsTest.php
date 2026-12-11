@@ -76,9 +76,9 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
         }
     }
 
-    // --- Bug (a): falta duplicada ao lancar duas vezes ---
+    // --- Bug (a): falta duplicada corrigida (#1375) ---
 
-    public function testDuplicateFaultSavesTwoRowsCurrentBehavior(): void
+    public function testDuplicateFaultIsIdempotent(): void
     {
         $studentId = $this->dataset['students']['matriculado_antes']['id'];
         $post = [
@@ -95,19 +95,12 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
         $this->runner->run(ClassesController::class, 'actionSaveFrequency', $post);
 
         $count = $this->countFaults($this->dataset['schedules']['major_d1_s1'], $studentId);
-        self::assertSame(2, $count);
+        self::assertSame(1, $count);
     }
 
-    public function testDuplicateFaultShouldBeIdempotentExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1375 (https://github.com/ipti/br.tag/issues/1375): lancar fault=1 duas vezes para o mesmo aluno e schedule cria registros duplicados em class_faults.'
-        );
-    }
+    // --- Bug (b): fault=1 individual respeita elegibilidade (#1376) ---
 
-    // --- Bug (b): fault=1 individual nao consulta elegibilidade (turma inteira consulta) ---
-
-    public function testIndividualFaultIgnoresEnrollmentEligibilityCurrentBehavior(): void
+    public function testIndividualFaultRespectsEnrollmentEligibility(): void
     {
         $deceasedStudentId = $this->dataset['students']['falecido']['id'];
         $this->runner->run(ClassesController::class, 'actionSaveFrequency', [
@@ -120,14 +113,7 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
             'fault' => '1',
         ]);
 
-        self::assertSame(1, $this->countFaults($this->dataset['schedules']['major_d1_s1'], $deceasedStudentId));
-    }
-
-    public function testIndividualFaultShouldRespectEnrollmentEligibilityExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1376 (https://github.com/ipti/br.tag/issues/1376): fault=1 individual nao chama verifyStatusEnrollment, permitindo lancar falta para aluno falecido/transferido/matriculado depois da data.'
-        );
+        self::assertSame(0, $this->countFaults($this->dataset['schedules']['major_d1_s1'], $deceasedStudentId));
     }
 
     // --- Bug (c): DefaultController::actionSaveFresquency agora filtra o ano (corrigido em R4-CLASSDIARY-11, #1377) ---
@@ -165,12 +151,14 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
         self::assertSame(1, $this->countFaults($this->dataset['schedules']['minor_d1_s1'], $studentId));
     }
 
-    // --- Bug (d): actionSaveFrequencies marca todas as disciplinas do dia na etapa maior ---
+    // --- Bug (d): actionSaveFrequencies exige e filtra disciplina na etapa maior (#1378) ---
 
-    public function testSaveFrequenciesMarksAllDisciplinesOfDayOnMajorStageCurrentBehavior(): void
+    public function testSaveFrequenciesFiltersByDisciplineOnMajorStage(): void
     {
         $studentId = $this->dataset['students']['matriculado_antes']['id'];
-        $this->runner->run(ClassesController::class, 'actionSaveFrequencies', [
+
+        // Sem disciplina na etapa maior -> erro de validacao controlado
+        $withoutDiscipline = $this->runner->run(ClassesController::class, 'actionSaveFrequencies', [
             'classroomId' => (string) $this->dataset['majorClassroomId'],
             'day' => (string) ClassDiaryDatasetBuilder::DAY_ONE,
             'month' => (string) ClassDiaryDatasetBuilder::MONTH_ONE,
@@ -178,22 +166,27 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
             'studentId' => (string) $studentId,
             'fault' => '1',
         ]);
+        self::assertStringContainsString('validation_failed', $withoutDiscipline->output);
+        self::assertSame(0, $this->countFaults($this->dataset['schedules']['major_d1_s1'], $studentId));
+        self::assertSame(0, $this->countFaults($this->dataset['schedules']['major_d1_s2'], $studentId));
 
-        // Grava em Matematica (schedule 1) e Ciencias (schedule 2) sem filtrar disciplina
+        // Com disciplina Matematica -> grava apenas em schedule 1, nao afeta Ciencias (schedule 2)
+        $this->runner->run(ClassesController::class, 'actionSaveFrequencies', [
+            'classroomId' => (string) $this->dataset['majorClassroomId'],
+            'day' => (string) ClassDiaryDatasetBuilder::DAY_ONE,
+            'month' => (string) ClassDiaryDatasetBuilder::MONTH_ONE,
+            'year' => (string) ClassDiaryDatasetBuilder::SCHOOL_YEAR,
+            'discipline' => (string) ClassDiaryDatasetBuilder::DISCIPLINE_MATEMATICA,
+            'studentId' => (string) $studentId,
+            'fault' => '1',
+        ]);
         self::assertSame(1, $this->countFaults($this->dataset['schedules']['major_d1_s1'], $studentId));
-        self::assertSame(1, $this->countFaults($this->dataset['schedules']['major_d1_s2'], $studentId));
+        self::assertSame(0, $this->countFaults($this->dataset['schedules']['major_d1_s2'], $studentId));
     }
 
-    public function testSaveFrequenciesShouldRespectDisciplineOrBeRemovedExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1378 (https://github.com/ipti/br.tag/issues/1378): ClassesController::actionSaveFrequencies marca todas as disciplinas do dia na etapa maior sem filtro de disciplina.'
-        );
-    }
+    // --- Bug (e): aula inexistente na etapa maior retorna erro controlado 404 sem warnings (#1379) ---
 
-    // --- Bug (e): aula inexistente na etapa maior nao emite mais warnings PHP (R4-CLASSDIARY-11); erro controlado segue pendente (#1379) ---
-
-    public function testMissingScheduleOnMajorStageDoesNotEmitPhpWarningsAfterExtraction(): void
+    public function testMissingScheduleOnMajorStageReturnsControlledNotFoundWithoutWarnings(): void
     {
         $studentId = $this->dataset['students']['matriculado_antes']['id'];
         $captured = $this->runner->run(ClassesController::class, 'actionSaveFrequency', [
@@ -207,13 +200,7 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
         ]);
 
         self::assertSame([], $captured->warnings);
-    }
-
-    public function testMissingScheduleOnMajorStageShouldReturnControlledErrorExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1379 (https://github.com/ipti/br.tag/issues/1379): ao informar schedule inexistente na etapa maior, saveFrequency acessa $schedule->id em null gerando warnings PHP em vez de erro controlado.'
-        );
+        self::assertStringContainsString('not_found', $captured->output);
     }
 
     private function countFaults(int $scheduleId, int $studentId): int

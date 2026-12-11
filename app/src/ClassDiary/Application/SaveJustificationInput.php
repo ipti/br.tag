@@ -11,6 +11,7 @@ use function checkdate;
 use function filter_var;
 use function is_int;
 use function is_string;
+use function mb_strlen;
 use function trim;
 
 use const FILTER_VALIDATE_INT;
@@ -190,6 +191,8 @@ final readonly class SaveJustificationInput
         return $parsed;
     }
 
+    private const int MAX_JUSTIFICATION_LENGTH = 200;
+
     /**
      * @param array<string, list<string>> $errors
      */
@@ -199,6 +202,10 @@ final readonly class SaveJustificationInput
             return '';
         }
         if (is_string($value)) {
+            if (mb_strlen($value, 'UTF-8') > self::MAX_JUSTIFICATION_LENGTH) {
+                $errors['justification'] = ['A justificativa deve ter no maximo 200 caracteres.'];
+            }
+
             return $value;
         }
 

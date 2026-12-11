@@ -100,30 +100,22 @@ final class SaveJustificationServiceTest extends TestCase
         self::assertSame(3, $logger->entries[0]['disciplineFk']);
     }
 
-    public function testOver200CharactersPreservesSilentFailureWithoutThrowing(): void
+    public function testOver200CharactersThrowsValidationFailedException(): void
     {
-        $freqRepo = new InMemoryJustificationFrequencyRepository();
-        $justRepo = new InMemoryJustificationRepository();
-        $justRepo->faults = [21 => [101 => null]];
-        $logger = new SpyJustificationAuditLogger();
-        $service = new SaveJustificationService($freqRepo, $justRepo, $logger);
-
-        $input = SaveJustificationInput::fromClassesRequest([
-            'classroomId' => '2',
-            'studentId' => '101',
-            'day' => '10',
-            'month' => '3',
-            'year' => '2020',
-            'schedule' => '1',
-            'justification' => str_repeat('X', 201),
-        ]);
-
-        $result = $service->handle($input, $this->adminUser);
-
-        self::assertSame(1, $result->schedulesProcessed);
-        self::assertSame(0, $result->savedCount);
-        self::assertTrue($result->logged);
-        self::assertNull($justRepo->faults[21][101]);
+        try {
+            SaveJustificationInput::fromClassesRequest([
+                'classroomId' => '2',
+                'studentId' => '101',
+                'day' => '10',
+                'month' => '3',
+                'year' => '2020',
+                'schedule' => '1',
+                'justification' => str_repeat('X', 201),
+            ]);
+            self::fail('Esperava ValidationFailedException acima de 200 caracteres (#1393).');
+        } catch (ValidationFailedException $e) {
+            self::assertArrayHasKey('justification', $e->errors());
+        }
     }
 
     public function testDiaryRequestUsesWithoutYearQueriesAndPreservesDisciplineForAudit(): void
@@ -290,7 +282,7 @@ final class InMemoryJustificationFrequencyRepository extends FrequencyRepository
         };
     }
 
-    public function findSchedulesForDay(int $classroomId, int $day, int $month, int $year): array
+    public function findSchedulesForDay(int $classroomId, int $day, int $month, int $year, ?int $disciplineId = null): array
     {
         if ($classroomId === 1) {
             return [

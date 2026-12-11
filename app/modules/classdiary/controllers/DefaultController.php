@@ -217,8 +217,7 @@ class DefaultController extends Controller
         $classroomFk = Yii::app()->request->getPost('classroomFk');
         $this->authorizeClassroom($classroomFk);
 
-        // BUG PRESERVADO (#1397): string "false" e truthy no PHP.
-        if (Yii::app()->request->getPost('hasNewClassContent')) {
+        if (filter_var(Yii::app()->request->getPost('hasNewClassContent'), FILTER_VALIDATE_BOOLEAN)) {
             $this->authorizeCoursePlan(Yii::app()->request->getPost('coursePlanId'));
         }
 
@@ -283,17 +282,23 @@ class DefaultController extends Controller
 
         if (isset($_POST['justification'])) {
             $justification = $_POST['justification'];
-            $this->service(SaveJustificationService::class)->handle(
-                SaveJustificationInput::fromDiaryRequest([
-                    'studentId' => $studentId,
-                    'classroomId' => $classroomId,
-                    'schedule' => $schedule,
-                    'date' => $date,
-                    'disciplineFk' => $disciplineFk,
-                    'justification' => $justification,
-                ]),
-                $user,
-            );
+            try {
+                $this->service(SaveJustificationService::class)->handle(
+                    SaveJustificationInput::fromDiaryRequest([
+                        'studentId' => $studentId,
+                        'classroomId' => $classroomId,
+                        'schedule' => $schedule,
+                        'date' => $date,
+                        'disciplineFk' => $disciplineFk,
+                        'justification' => $justification,
+                    ]),
+                    $user,
+                );
+            } catch (\Throwable $e) {
+                $error = $this->service(ExceptionMapper::class)->map($e);
+                $this->renderJson($error->body, $error->status);
+                return;
+            }
         }
         if (isset($_POST['student_observation'])) {
             $studentObservation = $_POST['student_observation'];

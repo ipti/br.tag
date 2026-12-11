@@ -253,19 +253,29 @@ class ClassesController extends Controller
     public function actionSaveJustifications()
     {
         $this->authorizeClassroom($_POST['classroomId'] ?? null);
-        $this->service(SaveJustificationService::class)->handle(
-            SaveJustificationInput::fromClassesRequest($_POST, true),
-            $this->userContext(),
-        );
+        try {
+            $this->service(SaveJustificationService::class)->handle(
+                SaveJustificationInput::fromClassesRequest($_POST, true),
+                $this->userContext(),
+            );
+        } catch (\Throwable $e) {
+            $error = $this->service(ExceptionMapper::class)->map($e);
+            $this->renderJson($error->body, $error->status);
+        }
     }
 
     public function actionSaveJustification()
     {
         $this->authorizeClassroom($_POST['classroomId'] ?? null);
-        $this->service(SaveJustificationService::class)->handle(
-            SaveJustificationInput::fromClassesRequest($_POST, false),
-            $this->userContext(),
-        );
+        try {
+            $this->service(SaveJustificationService::class)->handle(
+                SaveJustificationInput::fromClassesRequest($_POST, false),
+                $this->userContext(),
+            );
+        } catch (\Throwable $e) {
+            $error = $this->service(ExceptionMapper::class)->map($e);
+            $this->renderJson($error->body, $error->status);
+        }
     }
 
     /**

@@ -118,9 +118,10 @@ final class SaveClassContentsService
 
             $contentsDeleted += $this->repository->deleteUserClassContentsForSchedule($schedule['id'], $user->userId);
 
+            $ownedContents = $this->repository->filterOwnedCourseClassIds($entry['contents'], $user->userId);
             $alreadyLinked = $this->repository->findLinkedCourseClassIdsForSchedule($schedule['id']);
             $toInsert = $this->contentPlan->resolveCourseClassIdsToInsert(
-                $entry['contents'],
+                $ownedContents,
                 $alreadyLinked,
                 $input->skipAlreadyLinked,
             );
@@ -198,9 +199,11 @@ final class SaveClassContentsService
 
         $contentsDeleted = $this->repository->deleteUserClassContentsForSchedule($schedule['id'], $user->userId);
 
+        $ownedContents = $this->repository->filterOwnedCourseClassIds($requestedContents, $user->userId);
+        $alreadyLinked = $this->repository->findLinkedCourseClassIdsForSchedule($schedule['id']);
         $toInsert = $this->contentPlan->resolveCourseClassIdsToInsert(
-            $requestedContents,
-            [],
+            $ownedContents,
+            $alreadyLinked,
             $input->skipAlreadyLinked,
         );
 

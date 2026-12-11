@@ -17,7 +17,7 @@
     },
     "classes_save_justification_major_no_fault": {
         "warnings": [],
-        "exception_class": "Tag\\Shared\\Exception\\NotFoundException"
+        "exception_class": null
     },
     "classes_save_justification_major_replace_text": {
         "warnings": [],
@@ -41,7 +41,7 @@
     },
     "classes_save_justification_minor_no_fault": {
         "warnings": [],
-        "exception_class": "Tag\\Shared\\Exception\\NotFoundException"
+        "exception_class": null
     },
     "classes_save_justification_minor_replace_text": {
         "warnings": [],
@@ -53,7 +53,7 @@
     },
     "classes_save_justifications_minor_no_fault": {
         "warnings": [],
-        "exception_class": "Tag\\Shared\\Exception\\NotFoundException"
+        "exception_class": null
     },
     "classes_save_justifications_minor_with_fault": {
         "warnings": [],
@@ -89,7 +89,7 @@
     },
     "default_student_class_diary_post_justification_no_fault": {
         "warnings": [],
-        "exception_class": "Tag\\Shared\\Exception\\NotFoundException"
+        "exception_class": null
     },
     "default_student_class_diary_post_justification_valid": {
         "warnings": [],
