@@ -1,0 +1,1312 @@
+{
+    "a_altera_so_ficha": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Nome Alterado foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Nome Alterado",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Nome Alterado",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "b_cpf_novo": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Principal foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Principal",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "60813643139",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "c_cpf_de_outro_aluno": {
+        "flashes": {
+            "error": "Já existe um registro associado a este CPF de um aluno cadastrado!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "/student/student/update",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "990500000001"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": null,
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "d1_cpf_igual_ao_antigo": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Principal foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Principal",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "d2_cpf_vazio": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Principal foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Principal",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "e_nova_matricula_turma_livre_data_valida": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Principal foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Principal",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                },
+                {
+                    "classroom_fk": "<turma-2>",
+                    "create_date": "<create_date>",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-03-20",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "f_nova_matricula_data_vazia": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Principal foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Principal",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                },
+                {
+                    "classroom_fk": "<turma-2>",
+                    "create_date": "<create_date>",
+                    "daily_order": 1,
+                    "enrollment_date": "<hoje>",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "g1_nova_matricula_data_invalida_excecao": {
+        "flashes": [],
+        "outcome": {
+            "exception": "Error",
+            "message": "Call to a member function format() on false",
+            "type": "exception"
+        },
+        "state": {
+            "new_logs": [],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Nome Gravado Antes Excecao G1",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "g2_nova_matricula_data_ausente_excecao": {
+        "flashes": [],
+        "outcome": {
+            "exception": "Error",
+            "message": "Call to a member function format() on false",
+            "type": "exception"
+        },
+        "state": {
+            "new_logs": [],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Nome Gravado Antes Excecao G2",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "h_matricula_duplicada_mesma_turma": {
+        "flashes": {
+            "error": "Não foi possível realizar as modificações do aluno: Aluno GM Update Principal"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "i1_vacinas_trocadas": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Principal foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Principal",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-2>"
+            ]
+        }
+    },
+    "i2_vacinas_novas_aluno_sem_vacina": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Sem Vacinas foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Sem Vacinas",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00003",
+                "cpf": "72834856435",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000003",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Sem Vacinas",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>"
+            ]
+        }
+    },
+    "i3_vacinas_todas_desmarcadas": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Principal foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Principal",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "j_ficha_invalida": {
+        "flashes": [],
+        "outcome": {
+            "errors": {
+                "modelStudentIdentification": {
+                    "name": [
+                        "Nome de Apresentação não pode ser vazio."
+                    ]
+                }
+            },
+            "type": "render",
+            "view": "update"
+        },
+        "state": {
+            "new_logs": [],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "990500000001"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": null,
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "k_restricoes_e_transtornos_alterados": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Principal foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Principal",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "Observacao sintetica",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 1,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00001",
+                "cpf": "67185139546",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [
+                {
+                    "classroom_fk": "<turma-1>",
+                    "create_date": "2026-02-01 00:00:00",
+                    "daily_order": 1,
+                    "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                }
+            ],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000001",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Principal",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 1,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "Alergia sintetica",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": [
+                "<vacina-1>",
+                "<vacina-2>"
+            ]
+        }
+    },
+    "l_aluno_sem_linha_documentos": {
+        "flashes": {
+            "success": "O Cadastro de Aluno GM Update Sem Documentos foi alterado com sucesso!"
+        },
+        "outcome": {
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
+        },
+        "state": {
+            "new_logs": [
+                {
+                    "additional_info": "Aluno GM Update Sem Documentos",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
+            "student_disorder": {
+                "depressao": 0,
+                "others": "",
+                "tab": 0,
+                "tag": 0,
+                "tcne": 0,
+                "tdah": 0,
+                "toc": 0,
+                "tod": 0
+            },
+            "student_documents_and_address": {
+                "civil_certification_term_number": "UPD00004",
+                "cpf": "93707041247",
+                "id": "<student>",
+                "residence_zone": 1,
+                "school_inep_id_fk": "99000004",
+                "student_fk": "<student>"
+            },
+            "student_enrollment": [],
+            "student_identification": {
+                "birthday": "10/04/2017",
+                "color_race": 3,
+                "deficiency": 0,
+                "edcenso_nation_fk": 76,
+                "filiation": 1,
+                "filiation_1": "Mae Preexistente GM",
+                "id": "<student>",
+                "id_indigenous_people": null,
+                "inep_id": "990500000004",
+                "last_change": "<last_change>",
+                "name": "Aluno GM Update Sem Documentos",
+                "nationality": 1,
+                "school_inep_id_fk": "99000004",
+                "send_year": 2026,
+                "sex": 1
+            },
+            "student_restrictions": {
+                "celiac": 0,
+                "diabetes": 0,
+                "hypertension": 0,
+                "iron_deficiency_anemia": 0,
+                "lactose_intolerance": 0,
+                "malnutrition": 0,
+                "obesity": 0,
+                "others": "",
+                "sickle_cell_anemia": 0
+            },
+            "student_vaccine": []
+        }
+    }
+}
