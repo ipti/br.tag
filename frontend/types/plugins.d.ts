@@ -169,7 +169,11 @@ interface JQuery<TElement = HTMLElement> {
     DataTable(options?: DataTablesOptions): DataTablesApi;
 
     modal(command?: Bootstrap2Command | { backdrop?: boolean | 'static'; keyboard?: boolean; show?: boolean }): this;
-    tooltip(command?: Bootstrap2Command | { placement?: string; title?: string; trigger?: string }): this;
+    tooltip(
+        command?:
+            | Bootstrap2Command
+            | { container?: string | Element | false; placement?: string; title?: string; trigger?: string },
+    ): this;
     collapse(command?: Bootstrap2Command | { toggle?: boolean; parent?: string }): this;
 
     /** jQuery UI Accordion (usado no diário de classe). */

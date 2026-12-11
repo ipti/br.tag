@@ -36,17 +36,6 @@
       "count": 3
     }
   },
-  "app/modules/classdiary/resources/legacy/classes/frequency/_initialization.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 1
-    },
-    "no-jquery/no-sizzle": {
-      "count": 2
-    },
-    "no-restricted-syntax": {
-      "count": 11
-    }
-  },
   "app/modules/classdiary/resources/legacy/classes/frequency/_initialization_instructor.js": {
     "no-jquery/no-event-shorthand": {
       "count": 1
