@@ -499,7 +499,7 @@ final class ClassroomAccessRulesTest extends TestCase
      * R4-CLASSROOM-03 (SEC-3): `delete` só responde a POST (GET dá 400 pelo filtro do Yii, sem executar a action),
      * está no grupo de escrita e a turma vem de `loadModel` (id não numérico 400, outra escola 404).
      */
-    public function testDeleteOnlyAcceptsPostAndStaysInTheWriteGroup(): void
+    public function testDeleteOnlyAcceptsPostAndLoadsTheClassroomOfTheSession(): void
     {
         $source = (string) file_get_contents(dirname(__DIR__, 4) . '/' . self::CONTROLLER);
 

@@ -88,10 +88,10 @@ O POST sem o token de CSRF vale 200 enquanto `CSRF_MODE=log`; use o token do for
 
 | Comando | Resultado |
 |---|---|
-| `phpunit --testsuite Integration --filter ClassroomAccessRules` | verde: 21 testes (o novo `testDeleteOnlyAcceptsPostAndStaysInTheWriteGroup` cobre `postOnly`, a action existente, o grupo de escrita e o `loadModel`) |
+| `phpunit --testsuite Integration --filter ClassroomAccessRules` | verde: 21 testes (o novo `testDeleteOnlyAcceptsPostAndLoadsTheClassroomOfTheSession` cobre `postOnly`, a action existente e o `loadModel`; o grupo de escrita é coberto pelos testes do card 01) |
 | `php scripts/inventory-actions.php --module=classroom` | 16 actions, `withoutAccessControl` 0, `publicRoutes` 0 |
 | `php -l` no controller; php-cs-fixer no teste | sem erro |
 
-- **Não verificado (feito de forma enxuta, sem stack, por custo):** o smoke HTTP (`R4ClassroomAccessSmoke.py`, caso novo `manager GET delete -> 400`, nunca rodou); a exclusão pela tela do índice com um POST real; a matriz de partida com turma `ZZ-SMOKE-*`; a baseline do PHPStan, o `composer lint` e o `check-task-scope` (a CI confere). Não houve Guardião nem Auditor neste card (mudança de uma linha de filtro).
+- **Não verificado (feito de forma enxuta, sem stack, por custo):** o smoke HTTP (`R4ClassroomAccessSmoke.py`, caso novo `manager GET delete -> 400`, nunca rodou); a exclusão pela tela do índice com um POST real; a matriz de partida com turma `ZZ-SMOKE-*`; a baseline do PHPStan, o `composer lint` e o `check-task-scope` (a CI confere). Guardião: APROVADO COM RESSALVAS (nenhum defeito no código; a ressalva é só de verificação adiada). Sem Auditor neste card (precisaria de stack; uma linha de filtro).
 - **Pendências:** validar na stack descartável junto com a issue #1429; os lotes e `updateDailyOrder`/`changeEnrollments` seguem abertos (issues #1424 e #1425, card 04).
 - **Riscos:** quem chamar `delete` por GET (link, script) passa a receber 400. O botão da tela usa POST, então não é afetado. Rollback: reverter o commit.
