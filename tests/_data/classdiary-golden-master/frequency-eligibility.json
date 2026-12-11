@@ -1,8 +1,8 @@
 {
     "status_01_enrollment_after": {
         "classes_controller_valid": false,
-        "student_service_valid": true,
-        "diverges": true
+        "student_service_valid": false,
+        "diverges": false
     },
     "status_01_enrollment_before": {
         "classes_controller_valid": true,
@@ -10,9 +10,9 @@
         "diverges": false
     },
     "status_01_enrollment_equal": {
-        "classes_controller_valid": false,
+        "classes_controller_valid": true,
         "student_service_valid": true,
-        "diverges": true
+        "diverges": false
     },
     "status_01_enrollment_null": {
         "classes_controller_valid": true,
@@ -65,28 +65,28 @@
         "diverges": false
     },
     "status_13_after_readmission_and_transfer": {
-        "classes_controller_valid": false,
-        "student_service_valid": false,
+        "classes_controller_valid": true,
+        "student_service_valid": true,
         "diverges": false
     },
     "status_13_before_transfer_and_readmission": {
-        "classes_controller_valid": false,
-        "student_service_valid": false,
+        "classes_controller_valid": true,
+        "student_service_valid": true,
         "diverges": false
     },
     "status_13_both_null": {
+        "classes_controller_valid": true,
+        "student_service_valid": true,
+        "diverges": false
+    },
+    "status_13_inside_window": {
         "classes_controller_valid": false,
         "student_service_valid": false,
         "diverges": false
     },
-    "status_13_inside_window": {
-        "classes_controller_valid": true,
-        "student_service_valid": true,
-        "diverges": false
-    },
     "status_13_readmission_only": {
-        "classes_controller_valid": true,
-        "student_service_valid": true,
+        "classes_controller_valid": false,
+        "student_service_valid": false,
         "diverges": false
     },
     "status_13_transfer_only": {

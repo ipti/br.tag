@@ -23,8 +23,8 @@ use function sprintf;
  * Consulta a frequencia de uma turma, tanto na grade mensal (`ClassesController`)
  * quanto na tela do dia do professor (`DefaultController` / `GetFrequency`).
  *
- * Preserva explicitamente as duas granularidades de `available` (data exata vs. ano-mes da sessao)
- * e os dois modos de elegibilidade (`considerEnrollmentDate = true` vs. `false`).
+ * Usa data completa do schedule (`YYYY-MM-DD <= hoje`, #1388), elegibilidade unificada (#1387/#1389)
+ * e mensagem unica para turma sem matriculas (#1390).
  */
 final class GetFrequencyService
 {
@@ -77,7 +77,7 @@ final class GetFrequencyService
         }
 
         if ($enrollments === []) {
-            return GetFrequencyResult::error($this->noEnrollmentsMessage($input));
+            return GetFrequencyResult::error($this->noEnrollmentsMessage());
         }
 
         $scheduleIds = array_map(static fn (array $schedule): int => $schedule['id'], $schedules);
@@ -104,11 +104,9 @@ final class GetFrequencyService
 
                 $available = $this->isAvailable(
                     todayYmd: $todayYmd,
-                    granularity: $input->availabilityGranularity,
                     year: $schedule['year'],
                     month: $schedule['month'],
                     day: $schedule['day'],
-                    sessionYear: $user->year,
                 );
 
                 $cells[] = new FrequencyCell(
@@ -154,19 +152,11 @@ final class GetFrequencyService
 
     private function isAvailable(
         string $todayYmd,
-        string $granularity,
         int $year,
         int $month,
         int $day,
-        ?int $sessionYear,
     ): bool {
-        if ($granularity === GetFrequencyInput::GRANULARITY_EXACT_DATE) {
-            return $todayYmd >= sprintf('%d-%02d-%02d', $year, $month, $day);
-        }
-
-        $referenceYear = $sessionYear ?? $year;
-
-        return $todayYmd >= sprintf('%d-%02d', $referenceYear, $month);
+        return $todayYmd >= sprintf('%d-%02d-%02d', $year, $month, $day);
     }
 
     private function noSchedulesMessage(GetFrequencyInput $input, bool $isMinor): string
@@ -178,12 +168,8 @@ final class GetFrequencyService
         return 'No quadro de horário da turma, não existe dia letivo para este componente curricular/eixo na data selecionada.';
     }
 
-    private function noEnrollmentsMessage(GetFrequencyInput $input): string
+    private function noEnrollmentsMessage(): string
     {
-        if ($input->isMonthMode()) {
-            return 'Matricule alunos nesta turma para trazer o Quadro de Frequência.';
-        }
-
         return 'Matricule alunos nesta turma para trazer o quadro de frequência.';
     }
 

@@ -165,9 +165,9 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
         self::assertSame(1, $count);
     }
 
-    // --- Bug (d): schedule.diary e gravado por ClassesController mas nao por DefaultController ---
+    // --- Bug (d): schedule.diary e gravado apenas pela tela mensal (comportamento intencional da tela do dia, #1400) ---
 
-    public function testDefaultSaveClassContentsDoesNotTouchScheduleDiaryCurrentBehavior(): void
+    public function testDefaultSaveClassContentsDoesNotTouchScheduleDiaryIntentionally(): void
     {
         $base = $this->dataset['base'];
         $dateBr = sprintf('%02d/%02d/%04d', ClassDiaryDatasetBuilder::DAY_ONE, ClassDiaryDatasetBuilder::MONTH_ONE, ClassDiaryDatasetBuilder::SCHOOL_YEAR);
@@ -184,13 +184,6 @@ final class ClassContentsKnownBugsTest extends IntegrationTestCase
         $diary = $this->db()->createCommand('SELECT diary FROM schedule WHERE id = :id')
             ->queryScalar([':id' => $base['schedules']['minor_d1_s1']]);
         self::assertSame('Diario geral inicial menor', $diary);
-    }
-
-    public function testScheduleDiarySupportShouldBeAlignedBetweenScreensExpectedBehavior(): void
-    {
-        self::markTestIncomplete(
-            'Bug #1400 (https://github.com/ipti/br.tag/issues/1400): schedule.diary (diario geral do dia) e gravado por ClassesController::actionSaveClassContents mas ignorado por DefaultController::actionSaveClassContents.'
-        );
     }
 
     // --- Bug (e): GetCourseClasses retorna lista sequencial sem acessar $objective (#1401) ---

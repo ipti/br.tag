@@ -51,15 +51,6 @@
                 "month": 3,
                 "year": 2020,
                 "schedule": 1,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
-                "justification": null
-            },
-            {
-                "classroom": "<minorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 1,
                 "student_name": "ALUNO 07 OUTRO STATUS",
                 "justification": null
             },
@@ -79,15 +70,6 @@
                 "year": 2020,
                 "schedule": 2,
                 "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
-                "justification": null
-            },
-            {
-                "classroom": "<minorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 2,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
                 "justification": null
             },
             {
@@ -165,15 +147,6 @@
                 "month": 3,
                 "year": 2020,
                 "schedule": 1,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
-                "justification": null
-            },
-            {
-                "classroom": "<minorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 1,
                 "student_name": "ALUNO 07 OUTRO STATUS",
                 "justification": null
             },
@@ -193,15 +166,6 @@
                 "year": 2020,
                 "schedule": 2,
                 "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
-                "justification": null
-            },
-            {
-                "classroom": "<minorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 2,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
                 "justification": null
             },
             {
@@ -388,15 +352,6 @@
                 "month": 3,
                 "year": 2020,
                 "schedule": 2,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
-                "justification": null
-            },
-            {
-                "classroom": "<majorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 2,
                 "student_name": "ALUNO 07 OUTRO STATUS",
                 "justification": null
             }
@@ -495,15 +450,6 @@
                 "month": 3,
                 "year": 2020,
                 "schedule": 1,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
-                "justification": null
-            },
-            {
-                "classroom": "<minorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 1,
                 "student_name": "ALUNO 07 OUTRO STATUS",
                 "justification": null
             },
@@ -523,15 +469,6 @@
                 "year": 2020,
                 "schedule": 2,
                 "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
-                "justification": null
-            },
-            {
-                "classroom": "<minorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 2,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
                 "justification": null
             },
             {
@@ -611,15 +548,6 @@
                 "month": 3,
                 "year": 2020,
                 "schedule": 1,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
-                "justification": null
-            },
-            {
-                "classroom": "<minorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 1,
                 "student_name": "ALUNO 07 OUTRO STATUS",
                 "justification": null
             },
@@ -639,15 +567,6 @@
                 "year": 2020,
                 "schedule": 2,
                 "student_name": "ALUNO 04 TRANSFERIDO DEPOIS",
-                "justification": null
-            },
-            {
-                "classroom": "<minorClassroom>",
-                "day": 10,
-                "month": 3,
-                "year": 2020,
-                "schedule": 2,
-                "student_name": "ALUNO 06 SAIU RETORNOU",
                 "justification": null
             },
             {
