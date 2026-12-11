@@ -21,8 +21,8 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
     ]);
 
 ?>
-    <div class="row-fluid">
-        <div class="span12">
+    <div class="row">
+        <div class="column">
             <h1><?php echo Yii::t('default', 'Frequency'); ?></h1>
             <h5> Marcar apenas faltas.</h5>
         </div>
@@ -68,8 +68,7 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
                                             'month',
                                             ['class' => 't-field-select__label--required']
                                         ); ?>
-                        <select class="select-search-on t-field-select__input js-load-frequency" id="month"
-                                style="min-width: 185px;"></select>
+                        <select class="select-search-on t-field-select__input js-load-frequency classdiary-month-select" id="month"></select>
                     </div>
                 </div>
             </div>
@@ -108,8 +107,8 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
     <div class="modal-dialog" role="document">
         <div class="t-modal__header">
             <h4 class="modal-title" id="myModalLabel">Justificativa</h4>
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="position:static;">
-                <img src="<?php echo Yii::app()->theme->baseUrl; ?>/img/Close.svg" alt="" style="vertical-align: -webkit-baseline-middle">
+            <button type="button" class="close classdiary-modal-close" data-dismiss="modal" aria-label="Close">
+                <img src="<?php echo Yii::app()->theme->baseUrl; ?>/img/Close.svg" alt="">
             </button>
         </div>
         <div class="centered-loading-gif">
@@ -118,8 +117,8 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
         <form method="post">
             <?= CHtml::hiddenField(Yii::app()->request->csrfTokenName, Yii::app()->request->csrfToken, ['id' => false]) ?>
             <div class="t-modal__body">
-                <div class="row-fluid">
-                    <div class="span12">
+                <div class="row">
+                    <div class="column">
                         <?= chtml::label('Justificativa', 'title', ['class' => 'control-label']); ?>
                         <div class="form-control">
                             <input type="hidden" id="justification-classroomid">
@@ -129,7 +128,7 @@ $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
                             <input type="hidden" id="justification-year">
                             <input type="hidden" id="justification-schedule">
                             <input type="hidden" id="justification-fundamentalmaior">
-                            <textarea class="justification-text span12"></textarea>
+                            <textarea class="justification-text classdiary-full-width"></textarea>
                         </div>
                     </div>
                 </div>

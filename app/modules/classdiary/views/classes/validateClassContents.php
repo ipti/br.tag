@@ -100,7 +100,7 @@ switch ($ad) {
             <div class="mobile-row">
                 <div class="column clearleft">
                     <div class="t-field-select">
-                        <?php echo CHtml::label(yii::t('default', 'Classroom'), 'classroom', ['class' => 'control-label t-field-select__label--required', 'style' => 'width: 53px;']); ?>
+                        <?php echo CHtml::label(yii::t('default', 'Classroom'), 'classroom', ['class' => 'control-label t-field-select__label--required classdiary-label-classroom']); ?>
                         <select class="select-search-on t-field-select__input " id="classroom" name="classroom">
                             <option value="">Selecione a turma</option>
                             <?php foreach ($classrooms as $classroom) : ?>
@@ -112,14 +112,13 @@ switch ($ad) {
                 </div>
                 <div class="column month-container">
                     <div class="t-field-select">
-                        <?php echo CHtml::label(yii::t('default', 'Month') . '/Ano', 'month', ['class' => 'control-label t-field-select__label--required', 'style' => 'width: 80px;']); ?>
-                        <select class="select-search-on t-field-select__input" id="month"
-                                style="min-width: 185px;"></select>
+                        <?php echo CHtml::label(yii::t('default', 'Month') . '/Ano', 'month', ['class' => 'control-label t-field-select__label--required classdiary-label-month']); ?>
+                        <select class="select-search-on t-field-select__input classdiary-month-select" id="month"></select>
                     </div>
                 </div>
             </div>
             <div class="mobile-row helper printSelect selectComponente">
-                <div class="column clearleft on-tablet disciplines-container" style="display: none;">
+                <div class="column clearleft on-tablet disciplines-container classdiary-hidden">
                     <div class="t-field-select">
                         <?php echo CHtml::label(yii::t('default', 'Discipline'), 'disciplines', ['class' => 'control-label t-field-select__label--required']); ?>
 <?php
@@ -138,7 +137,7 @@ echo CHtml::dropDownList('disciplines', '', [], [
         </div>
         <div class="clear"></div>
         <div id="given-classes" class="row"></div>
-        <div class="widget" id="widget-class-contents" style="display:none; margin-top: 8px;">
+        <div class="classdiary-contents-widget" id="widget-class-contents">
             <table id="class-contents" class="tag-table-secondary table-bordered"
                    aria-labelledby="create class contents">
                 <thead>
@@ -187,37 +186,4 @@ echo CHtml::dropDownList('disciplines', '', [], [
         </form>
     </div>
 </div>
-<style>
-    @media print {
-        .title1 {
-            padding-left: 30px;
-        }
-
-        .printButton {
-            display: none;
-        }
-
-        .saveButton {
-            display: none;
-        }
-
-        .printSelect {
-            margin-left: 0px;
-        }
-
-        .classroom-diary-button {
-            display: none;
-        }
-
-        .selectComponente {
-            padding-left: 0px;
-        }
-
-        .tablet-row {
-            display: none;
-        }
-    }
-
-
-</style>
 <?php $this->endWidget(); ?>

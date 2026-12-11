@@ -6,7 +6,7 @@ module: classdiary
 type: css
 skill: tag-css-cleanup
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-CLASSDIARY-23]
 size: M
 risk: medio
@@ -116,11 +116,11 @@ Zero `style=` e zero `<style>` nas seis views, o estilo do módulo em `_classdia
 - `sass/scss/main.scss` e `_tokens.scss` (arquivos com dono).
 
 ## Critérios de aceite
-- [ ] Nenhum `style=`, `<style>` nem opção `'style' =>` nas views de `classes/` e `default/`, salvo o justificado.
-- [ ] Nenhuma classe `span*`, `row-fluid`, `control-group` nem `innerLR` nas views do módulo; `widget` e `btn-save-justification` trocados ou justificados.
-- [ ] Os campos que o JS mostra e esconde continuam funcionando (specs de fluxo verdes); a impressão de `classContents` e `validateClassContents` confere com a de antes.
-- [ ] O visual das telas não tem diferença não aprovada; duas execuções seguidas dão diferença zero.
-- [ ] A catraca do módulo caiu e a baseline foi commitada; `composer run sass:build` sem avisos.
+- [x] Nenhum `style=`, `<style>` nem opção `'style' =>` nas views de `classes/` e `default/`, salvo o justificado.
+- [x] Nenhuma classe `span*`, `row-fluid`, `control-group` nem `innerLR` nas views do módulo; `widget` e `btn-save-justification` trocados ou justificados.
+- [x] Os campos que o JS mostra e esconde continuam funcionando (specs de fluxo verdes); a impressão de `classContents` e `validateClassContents` confere com a de antes.
+- [x] O visual das telas não tem diferença não aprovada; duas execuções seguidas dão diferença zero.
+- [x] A catraca do módulo caiu e a baseline foi commitada; `composer run sass:build` sem avisos.
 
 ## Como verificar
 ```bash
@@ -137,4 +137,30 @@ Visual e fluxos: `.agents/rules/e2e-testing.md` (pedir URL, credenciais e aprova
 Rollback: reverter o commit; a parcial volta a ter só o cabeçalho e as views recuperam os `style=` e os `<style>`.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Catraca (`metrics/baseline/classdiary.json`) — antes → depois:**
+  - `inline_style`: `18 → 0` (`classContents.php` 4→0, `validateClassContents.php` 4→0, `frequency.php` 4→0, `frequencyInstructor.php` 3→0, `_frequencyElementMobile.php` 2→0, `classDiary.php` 1→0)
+  - `bs2_row_fluid`: `4 → 0` (`frequency.php` 2→0, `frequencyInstructor.php` 2→0)
+  - `bs2_span`: `6 → 0` (`frequency.php` 3→0, `frequencyInstructor.php` 3→0)
+  - `bs2_widget`: `2 → 0` (`classContents.php` 1→0, `validateClassContents.php` 1→0)
+  - `bs2_btn`: `2 → 2` (exceção justificada abaixo)
+  - Demais métricas (`bs2_control_group`, `bs2_innerLR`, `dialogs`, `inline_handler`, `inline_script`, `jquery_legacy`, `js_toplevel`, `register_script_file`, `route_literal`): `0 → 0`.
+- **CSS movido para `sass/scss/pages/_classdiary.scss` (escopado em `.tag-m-classdiary`):**
+  - Escondidos alternados por JS (`.show()`/`.hide()`/`.css('display', ...)`): `.classdiary-hidden` (`.disciplines-container` em `classContents.php`/`validateClassContents.php` e `.js-hide-is-not-valid` em `classDiary.php`), `.classdiary-contents-widget` (`#widget-class-contents`, reproduzindo `.widget` + `margin-top: $SizeXSmall`), `.classdiary-loading-frequency` (`img.loading-frequency`).
+  - Larguras/margens avulsas e `'style' =>` de `CHtml`: `.classdiary-month-select` (`min-width: 185px`), `.classdiary-label-classroom` (`width: 53px`), `.classdiary-label-month` (`width: 80px`), `.classdiary-full-width` (`width: 100%` nos 3 `dropDownList` de `classDiary.php` e no `textarea.justification-text` dos modais), `.classdiary-modal-close` (`position: static` + `img { vertical-align: -webkit-baseline-middle }`), `.classdiary-justification-icon` (`margin: 0 5px 0 10px`).
+  - `@media print` unificado dos dois `<style>` idênticos (`classContents.php` e `validateClassContents.php`), escopado por página (`&.tag-p-classdiary-classes-classcontents, &.tag-p-classdiary-classes-validateclasscontents`) sem a regra morta `.saveButton` (0 ocorrências no módulo) e preservando `border: 0; margin: 0` em `.classdiary-contents-widget` (antes vindo de `print.css .widget`).
+  - `.disabled` do `<style>` de `_frequencyElementMobile.php` escopado por página em `&.tag-p-classdiary-default-classdiary .js-justification.disabled`.
+  - **Cascata:** regras antes em `<style>` inline das views agora vivem no `main.scss` compilado pelo Vite com maior especificidade (`.tag-m-classdiary ...` / `.tag-m-classdiary.tag-p-...`), sem uso de `!important`.
+- **Trocas de Bootstrap 2 → TAG:**
+  - `row-fluid` / `span12` em `frequency.php` e `frequencyInstructor.php` → `row` / `column` (mesmo padrão de `classDiary.php`), e `span12` de `textarea.justification-text` → `classdiary-full-width`.
+  - `widget` em `classContents.php` e `validateClassContents.php` → `classdiary-contents-widget` (reproduzindo `background: $colorsBaseWhiteNormal`, `margin: $SizeXSmall auto 10px`, `position: relative`).
+- **Exceções justificadas e itens fora da catraca:**
+  - `bs2_btn: 2` (`btn-save-justification` em `frequency.php` e `frequencyInstructor.php`): mantido conforme passo 7, pois `frontend/pages/classdiary/frequency.test.js` e `frequency-instructor.test.js` (fora do `write_scope`) referenciam `.btn-save-justification`.
+  - Valores literais sem token em `_tokens.scss`: `5px`, `10px`, `20px`, `30px`, `53px`, `80px`, `185px` e `-webkit-baseline-middle` (todos comentados em `_classdiary.scss`; `8px` usa `$SizeXSmall` e `#FFFFFF` usa `$colorsBaseWhiteNormal`).
+  - `app/modules/classdiary/views/entryLock/index.php`: inexistente nesta base (PR `#1220` ainda não integrada); limpeza de CSS dessa tela fica pendente para quando a PR entrar.
+  - Bootstrap 2 fora da catraca (fora de escopo): `table table-bordered table-striped visible-print`, `alert alert-*`, `no-show`, `display-hide` e classes do modal Bootstrap 2 (`modal fade`, `modal-dialog`, `close`).
+- **Verificações executadas:**
+  - `npm run build` (`vite build`, inclui `sass:build`): 0 avisos do Sass.
+  - `npm run css:report`: 0 seletores de `_classdiary.scss` rejeitados (9 sem uso em `_grid.scss`/`_helpers.scss` e 1 dúvida `.border-none` em `_helpers.scss`, todos pré-existentes).
+  - Greps de aceite (`style=|<style|'style' *=>` e `span[0-9]+|row-fluid|control-group|innerLR`): 0 resultados; `php -l` limpo nas 6 views.
+  - Playwright em stack descartável (`scripts/e2e-stack.sh`): **18/18** em `specs/classdiary` (todos os fluxos + `@smoke` + `@visual`) e **4/4** na segunda execução seguida de `specs/classdiary.spec.ts --project=visual` (diferença visual zero, sem alterar snapshots).
+- **Rollback:** reverter o commit (`_classdiary.scss` volta ao cabeçalho e as 6 views recuperam os atributos `style=`, `<style>` e classes BS2).
