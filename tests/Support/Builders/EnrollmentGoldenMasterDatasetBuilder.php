@@ -58,19 +58,26 @@ final class EnrollmentGoldenMasterDatasetBuilder
         $multiClassroomId = $this->insertMultiClassroom();
 
         $scheduleId = $this->insertSchedule($regularClassroomId);
+        $multiScheduleId = $this->insertSchedule($multiClassroomId);
 
         $aluno1 = $this->baseBuilder->insertExistingStudent('Aluno GM Matricula 1', ['inep_id' => '990600000001']);
         $aluno2 = $this->baseBuilder->insertExistingStudent('Aluno GM Matricula 2', ['inep_id' => '990600000002']);
         $aluno3 = $this->baseBuilder->insertExistingStudent('Aluno GM Matricula 3', ['inep_id' => '990600000003']);
 
+        // Aloca faixa de IDs explicitamente disjunta dos IDs de alunos para que nenhum teste anterior
+        // cause colisao acidental entre `student_identification.id` e `student_enrollment.id`.
+        $maxStudent = (int) $this->db->createCommand('SELECT COALESCE(MAX(id), 0) FROM student_identification')->queryScalar();
+        $maxEnroll = (int) $this->db->createCommand('SELECT COALESCE(MAX(id), 0) FROM student_enrollment')->queryScalar();
+        $disjointBase = max($maxStudent, $maxEnroll) + 100;
+
         // Matricula principal para testes de update e duplicidade (aluno1 em regular)
-        $baseUpdate = $this->insertEnrollment($aluno1, '990600000001', $regularClassroomId, 1, '2026-02-10');
+        $baseUpdate = $this->insertEnrollment($aluno1, '990600000001', $regularClassroomId, 1, '2026-02-10', $disjointBase + 1);
 
         // Matricula limpa para exclusao e checkEnrollmentDelete sem dependencias (aluno2 em regular)
-        $cleanDelete = $this->insertEnrollment($aluno2, '990600000002', $regularClassroomId, 1, '2026-02-10');
+        $cleanDelete = $this->insertEnrollment($aluno2, '990600000002', $regularClassroomId, 1, '2026-02-10', $disjointBase + 2);
 
         // Matricula com registros em frequency_and_mean_by_discipline e frequency_by_exam (aluno2 em multi)
-        $withFrequencyTables = $this->insertEnrollment($aluno2, '990600000002', $multiClassroomId, 1, '2026-02-10');
+        $withFrequencyTables = $this->insertEnrollment($aluno2, '990600000002', $multiClassroomId, 1, '2026-02-10', $disjointBase + 3);
         $this->db->createCommand()->insert('frequency_and_mean_by_discipline', [
             'enrollment_fk' => $withFrequencyTables,
             'discipline_fk' => self::DISCIPLINE_MATEMATICA,
@@ -81,7 +88,7 @@ final class EnrollmentGoldenMasterDatasetBuilder
         ]);
 
         // Matricula com nota em `grade` (bloqueia checkEnrollmentDelete) e historico (bloqueia delete por FK NO ACTION)
-        $withGradeFk = $this->insertEnrollment($aluno3, '990600000003', $regularClassroomId, 1, '2026-02-10');
+        $withGradeFk = $this->insertEnrollment($aluno3, '990600000003', $regularClassroomId, 1, '2026-02-10', $disjointBase + 4);
         $this->db->createCommand()->insert('grade', [
             'enrollment_fk' => $withGradeFk,
             'discipline_fk' => self::DISCIPLINE_MATEMATICA,
@@ -94,32 +101,30 @@ final class EnrollmentGoldenMasterDatasetBuilder
         ]);
 
         // Matricula com `grade_results` (bloqueia checkEnrollmentDelete)
-        $withGradeResults = $this->insertEnrollment($aluno3, '990600000003', $multiClassroomId, 1, '2026-02-10');
+        $withGradeResults = $this->insertEnrollment($aluno3, '990600000003', $multiClassroomId, 1, '2026-02-10', $disjointBase + 5);
         $this->db->createCommand()->insert('grade_results', [
             'enrollment_fk' => $withGradeResults,
             'discipline_fk' => self::DISCIPLINE_MATEMATICA,
             'final_media' => 8.0,
         ]);
 
-        // Matricula cujo proprio aluno (aluno1) tem falta em `class_faults` (student_fk = aluno1 != enrollmentId)
-        $withOwnStudentFault = $this->insertEnrollment($aluno1, '990600000001', $multiClassroomId, 1, '2026-02-10');
+        // Matricula cujo proprio aluno (aluno1) tem falta na MESMA turma (multi), com id da matricula != id do aluno
+        $withOwnStudentFault = $this->insertEnrollment($aluno1, '990600000001', $multiClassroomId, 1, '2026-02-10', $disjointBase + 6);
         $this->db->createCommand()->insert('class_faults', [
             'student_fk' => $aluno1,
-            'schedule_fk' => $scheduleId,
+            'schedule_fk' => $multiScheduleId,
         ]);
 
         // Cenario de ID confundido: cria um aluno com id = $collidingId e uma matricula de OUTRO aluno com id = $collidingId,
         // e registra falta para `student_fk = $collidingId` (o aluno auxiliar).
-        $maxStudent = (int) $this->db->createCommand('SELECT COALESCE(MAX(id), 0) FROM student_identification')->queryScalar();
-        $maxEnroll = (int) $this->db->createCommand('SELECT COALESCE(MAX(id), 0) FROM student_enrollment')->queryScalar();
-        $collidingId = max($maxStudent, $maxEnroll) + 50;
+        $collidingId = $disjointBase + 50;
 
         $alunoColisao = $this->baseBuilder->insertExistingStudent(
             'Aluno GM Colisao ID',
             ['id' => $collidingId, 'inep_id' => '990600000099']
         );
         // `class_faults.student_fk` tem FK para `student_enrollment.student_fk`, entao `alunoColisao` precisa de uma matricula propria
-        $this->insertEnrollment($alunoColisao, '990600000099', $multiClassroomId, 1, '2026-02-10');
+        $this->insertEnrollment($alunoColisao, '990600000099', $multiClassroomId, 1, '2026-02-10', $disjointBase + 51);
         $this->db->createCommand()->insert('class_faults', [
             'student_fk' => $alunoColisao,
             'schedule_fk' => $scheduleId,
