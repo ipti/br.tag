@@ -31,6 +31,7 @@ write_scope:
   - tests/Unit/Classroom/Domain/ClassroomChangeAuditTest.php
   - tests/Unit/Classroom/Application/UpdateClassroomInputTest.php
   - tests/Unit/Classroom/Application/UpdateClassroomServiceTest.php
+  - tests/Unit/Classroom/Application/CreateClassroomServiceTest.php
   - tests/Integration/Classroom/ServiceParity/UpdateClassroomParityTest.php
   - tests/Integration/Classroom/ServiceParity/UpdateClassroomInfrastructureTest.php
   - tests/Integration/Classroom/Security/ClassroomAccessRulesTest.php
