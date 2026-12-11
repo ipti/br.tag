@@ -410,7 +410,7 @@ final class CreateClassroomServiceTest extends TestCase
 
     public function testUnexpectedExceptionsPropagateAfterRollback(): void
     {
-        $failing = new class extends ClassroomGradeRulesRepository {
+        $failing = new class () extends ClassroomGradeRulesRepository {
             public function replace(int $classroomId, string|int|null $stageFk, ?string $mainRule, array $stageRules): void
             {
                 throw new RuntimeException('db down');
