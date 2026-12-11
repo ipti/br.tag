@@ -25,18 +25,6 @@ parameters:
 			path: ../../app/modules/student/controllers/EnrollmentController.php
 
 		-
-			message: '#^PHPDoc tag @param has invalid value \(CModel the model to be validated\)\: Unexpected token "the", expected variable at offset 62 on line 3$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: ../../app/modules/student/controllers/EnrollmentController.php
-
-		-
-			message: '#^PHPDoc tag @param has invalid value \(integer the ID of the model to be loaded\)\: Unexpected token "the", expected variable at offset 181 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: ../../app/modules/student/controllers/EnrollmentController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$activeEnrollmentsCount\.$#'
 			identifier: property.notFound
 			count: 2

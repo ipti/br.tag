@@ -21,7 +21,6 @@ export const ENROLLMENT_GETMODALITIES = 'student/enrollment/getModalities';
 export const ENROLLMENT_INDEX = 'student/enrollment/index';
 export const ENROLLMENT_UPDATE = 'student/enrollment/update';
 export const ENROLLMENT_UPDATEDEPENDENCIES = 'student/enrollment/updateDependencies';
-export const ENROLLMENT_VIEW = 'student/enrollment/view';
 
 // StudentimcController
 export const STUDENTIMC_CREATE = 'student/studentimc/create';
