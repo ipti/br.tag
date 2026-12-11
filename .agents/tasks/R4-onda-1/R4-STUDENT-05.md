@@ -6,7 +6,7 @@ module: student
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-04]
 size: P
 risk: alto
@@ -71,10 +71,10 @@ A atualização de aluno (ficha, CPF, matrícula inline, vacinas e falhas) tem s
 - Corrigir os defeitos.
 
 ## Critérios de aceite
-- [ ] Golden master verde no código atual, duas vezes, sem alterar o snapshot.
-- [ ] Os 12 casos do passo 3 estão no snapshot, inclusive os que lançam exceção.
-- [ ] Cada defeito tem teste incompleto com issue sugerida.
-- [ ] Nenhum arquivo de `app/` mudou.
+- [x] Golden master verde no código atual, duas vezes, sem alterar o snapshot.
+- [x] Os 12 casos do passo 3 estão no snapshot, inclusive os que lançam exceção.
+- [x] Cada defeito tem teste incompleto com issue sugerida.
+- [x] Nenhum arquivo de `app/` mudou.
 
 ## Como verificar
 ```bash
@@ -88,4 +88,45 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-05 --base=origin/docs/plan
 Requer `tag-app` e `mysql-test`. Sem teste de navegador.
 
 ## Handoff
-_Preenchido por quem executar._
+### Regras do fluxo caracterizado (`StudentController::actionUpdate`)
+1. Carga e escopo (`StudentController::actionUpdate`): carrega ficha via `loadScopedStudent($id)` e documentos/restrições/transtornos via `loadModel($id, ...)` (criando instância nova quando ausente); só processa `POST` com os 4 grupos presentes.
+2. Normalização prévia (`StudentController::actionUpdate`): `id_indigenous_people === ''` vira `null`; `student_documents_and_address.id = id`, `school_inep_id_fk = ficha.school_inep_id_fk`, `student_fk = id` (diferente do `actionCreate`, que grava `inep_id`); `last_change` em `America/Recife`.
+3. Duplicidade de CPF (`StudentController::actionUpdate`): só verifica se `$newCpf !== $oldCpf && $newCpf !== ''`; se encontrar registro em `StudentDocumentsAndAddress`, grava flash `error` e redireciona para `['/student/student/update', 'id' => id]` sem gravar nada. Não verifica duplicidade de `civil_certification_term_number`.
+4. Gravação em sequência sem transação (`StudentController::actionUpdate`): valida ficha e documentos e grava ficha, documentos, restrições e transtornos em sequência.
+5. Matrícula inline (`StudentController::actionUpdate`): se `StudentEnrollment[classroom_fk]` preenchido, converte `enrollment_date` (`!== '' ? DateTime::createFromFormat('d/m/Y', ...) : new DateTime()`) e chama `->format('Y-m-d')` sem checar `false` (data inválida ou `null` lança `Error` após a ficha já estar gravada). `alreadyExists()` marca duplicidade e grava flash `error`, mas o `else` de `$saved` sobrescreve a mesma chave `error` com mensagem genérica e redireciona para `index`.
+6. Vacinas (`StudentController::actionUpdate`): só executa `deleteAll` e reinserção se `$_POST['Vaccine']['vaccine_id']` tiver `> 0` itens; desmarcar todas as vacinas mantém as existentes no banco.
+7. Finalização (`StudentController::actionUpdate`): quando `$saved === true`, grava `Log::saveAction('student', id, 'U', name)`, flash `success` e redireciona para `['index', 'id' => id]`.
+
+### Casos cobertos no snapshot (`tests/_data/student-golden-master/update/snapshot.json`)
+- `a_altera_so_ficha`, `b_cpf_novo`, `c_cpf_de_outro_aluno`, `d1_cpf_igual_ao_antigo`, `d2_cpf_vazio`, `e_nova_matricula_turma_livre_data_valida`, `f_nova_matricula_data_vazia`, `g1_nova_matricula_data_invalida_excecao`, `g2_nova_matricula_data_ausente_excecao`, `h_matricula_duplicada_mesma_turma`, `i1_vacinas_trocadas`, `i2_vacinas_novas_aluno_sem_vacina`, `i3_vacinas_todas_desmarcadas`, `j_ficha_invalida`, `k_restricoes_e_transtornos_alterados`, `l_aluno_sem_linha_documentos`.
+
+### Como rodar
+```bash
+composer test:integration -- --filter StudentUpdateGoldenMaster
+composer test:integration -- --filter StudentUpdateKnownBugs
+```
+
+### Issues sugeridas (defeitos caracterizados em `StudentUpdateKnownBugsTest`)
+1. **Data de matrícula inválida ou ausente em `StudentController::actionUpdate` lança `Error` após salvar a ficha**
+   - Passos: enviar `POST` em `student/student/update` com `StudentEnrollment[classroom_fk]` preenchido e `enrollment_date` inválido (`'data-invalida'`) ou ausente (`null`).
+   - Atual: `DateTime::createFromFormat()` retorna `false` e `->format('Y-m-d')` lança `Error` com ficha/documentos/restrições/transtornos já persistidos.
+   - Esperado: validar a data antes de persistir, dentro de transação única.
+2. **Mensagem de matrícula duplicada em `StudentController::actionUpdate` é sobrescrita pelo flash genérico de erro**
+   - Passos: atualizar aluno enviando `StudentEnrollment[classroom_fk]` de turma em que ele já está matriculado.
+   - Atual: o flash `"Aluno já está matriculado nessa turma."` é sobrescrito por `"Não foi possível realizar as modificações do aluno: ..."`.
+   - Esperado: preservar a mensagem específica de duplicidade de matrícula.
+3. **Desmarcar todas as vacinas em `StudentController::actionUpdate` não remove as vacinas já gravadas**
+   - Passos: editar aluno que possui vacinas e enviar o formulário sem `Vaccine[vaccine_id]`.
+   - Atual: `student_vaccine` permanece inalterada porque `deleteAll` só roda quando `count($_POST['Vaccine']['vaccine_id']) > 0`.
+   - Esperado: remover as vacinas quando o usuário desmarcar todas.
+4. **`StudentController::actionUpdate` não verifica duplicidade de `civil_certification_term_number`**
+   - Passos: atualizar um aluno informando `civil_certification_term_number` já cadastrado em outro aluno.
+   - Atual: atualização é aceita sem checagem de duplicidade (diferente de `actionCreate`).
+   - Esperado: aplicar a mesma regra de unicidade do cadastro.
+5. **Divergência em `student_documents_and_address.student_fk` (`create` vs `update`)** — já aberta em `#1473`.
+
+### Verificações
+- `phpunit --testsuite Integration --filter StudentUpdateGoldenMaster` (2x seguidas): OK (1 test, 3 assertions), snapshot estável e sem vazamento de data atual.
+- `phpunit --testsuite Integration --filter StudentUpdateKnownBugs`: 5/5 Incomplete.
+- `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run`: OK (0 violações).
+- `git diff --stat origin/docs/plano-modernizacao...HEAD -- app/`: vazio (0 arquivos em `app/`).
