@@ -1,6 +1,10 @@
 <?php
 
-use Tag\Shared\Auth\SchoolScope;
+use Tag\Classroom\Application\CreateClassroomInput;
+use Tag\Classroom\Application\CreateClassroomResult;
+use Tag\Classroom\Application\CreateClassroomService;
+use Tag\Classroom\Infrastructure\Yii\ClassroomGradeRulesRepository;
+use Tag\Shared\Exception\ValidationFailedException;
 
 class DefaultController extends Controller
 {
@@ -450,92 +454,31 @@ class DefaultController extends Controller
 
         $edcensoStageVsModalities = $this->getSchoolStagesModels();
 
-        if (isset($_POST['Classroom']) && isset($_POST['teachingData']) && isset($_POST['disciplines']) && isset($_POST['events'])) {
-            $disciplines = json_decode($_POST['disciplines'], true);
-            $teachingData = json_decode($_POST['teachingData']);
-            if (!is_array($disciplines) || !is_array($teachingData)) {
+        if (CreateClassroomInput::isSubmission($_POST)) {
+            try {
+                $input = CreateClassroomInput::fromArray($_POST);
+            } catch (ValidationFailedException) {
                 throw new CHttpException(400, 'Dados da turma inválidos.');
             }
-            $this->setDisciplines($modelClassroom, $disciplines);
 
-            if (isset($_POST['Classroom']['complementary_activity_type_1'])) {
-                $compActs = $_POST['Classroom']['complementary_activity_type_1'];
+            $result = $this->service(CreateClassroomService::class)->handle($input, $this->userContext());
+
+            if ($result->wasCreated()) {
+                Yii::app()->user->setFlash((string) $result->flash, (string) $result->message);
+                $this->redirect(['index']);
             }
-            $_POST['Classroom']['complementary_activity_type_1'] = isset($compActs[0]) ? $compActs[0] : null;
-            $_POST['Classroom']['complementary_activity_type_2'] = isset($compActs[1]) ? $compActs[1] : null;
-            $_POST['Classroom']['complementary_activity_type_3'] = isset($compActs[2]) ? $compActs[2] : null;
-            $_POST['Classroom']['complementary_activity_type_4'] = isset($compActs[3]) ? $compActs[3] : null;
-            $_POST['Classroom']['complementary_activity_type_5'] = isset($compActs[4]) ? $compActs[4] : null;
-            $_POST['Classroom']['complementary_activity_type_6'] = isset($compActs[5]) ? $compActs[5] : null;
 
-            // A escola vem sempre da sessão; o valor postado é descartado (SEC-2).
-            $postedSchool = is_string($_POST['Classroom']['school_inep_fk'] ?? null) ? $_POST['Classroom']['school_inep_fk'] : null;
-            unset($_POST['Classroom']['school_inep_fk']);
-            $modelClassroom->attributes = $_POST['Classroom'];
-            $modelClassroom->setAttribute('school_inep_fk', SchoolScope::resolve(true, Yii::app()->user->school, $postedSchool));
-            $modelClassroom->calendar_fk = $_POST['calendar_fk'];
-            $modelClassroom->assistance_type = $this->defineAssistanceType($modelClassroom);
-
-            if ($modelClassroom->week_days_sunday || $modelClassroom->week_days_monday || $modelClassroom->week_days_tuesday || $modelClassroom->week_days_wednesday || $modelClassroom->week_days_thursday || $modelClassroom->week_days_friday || $modelClassroom->week_days_saturday) {
-                if ($modelClassroom->validate() && $modelClassroom->save()) {
-                    $saved = true;
-                    $this->saveClassroomVsGradeRules($modelClassroom);
-                    $teachingDataValidated = true;
-
-                    foreach ($teachingData as $key => $td) {
-                        $modelTeachingData[$key] = new InstructorTeachingData();
-                        $modelTeachingData[$key]->classroom_id_fk = $modelClassroom->id;
-                        $modelTeachingData[$key]->school_inep_id_fk = $modelClassroom->school_inep_fk;
-                        $modelTeachingData[$key]->instructor_fk = $td->Instructor;
-                        $modelTeachingData[$key]->role = $td->Role;
-                        $modelTeachingData[$key]->contract_type = $td->ContractType;
-                        $modelTeachingData[$key]->regent = $td->RegentTeacher;
-                        $modelTeachingData[$key]->disciplines = $td->Disciplines;
-                        $teachingDataValidated = $teachingDataValidated && $modelTeachingData[$key]->validate();
-                    }
-
-                    if ($teachingDataValidated) {
-                        foreach ($modelTeachingData as $key => $td) {
-                            if ($saved) {
-                                $saved = $modelTeachingData[$key]->save();
-                                foreach ($td->disciplines as $discipline) {
-                                    $curricularMatrix = CurricularMatrix::model()->find('stage_fk = :stage_fk and discipline_fk = :discipline_fk and school_year = :year', ['stage_fk' => $modelClassroom->edcenso_stage_vs_modality_fk, 'discipline_fk' => $discipline, 'year' => Yii::app()->user->year]);
-                                    $teachingMatrixes = new TeachingMatrixes();
-                                    $teachingMatrixes->curricular_matrix_fk = $curricularMatrix->id;
-                                    $teachingMatrixes->teaching_data_fk = $modelTeachingData[$key]->id;
-                                    $teachingMatrixes->save();
-                                }
-                            }
-                        }
-                        if ($saved) {
-                            $result = ['flash' => 'success', 'message' => 'Turma adicionada com sucesso!'];
-
-                            Log::model()->saveAction('classroom', $modelClassroom->id, 'C', $modelClassroom->name);
-                            Yii::app()->user->setFlash($result['flash'], $result['message']);
-                            $this->redirect(['index']);
-                        }
-                    }
-                }
-            } else {
-                $modelClassroom->addError('week_days_sunday', Yii::t('default', 'Week Days') . ' ' . Yii::t('default', 'cannot be blank'));
+            // Turma recusada (nada foi gravado): o formulário volta com o que foi postado e os erros.
+            $modelClassroom->setAttributes($result->formAttributes);
+            foreach ($result->computedAttributes as $name => $value) {
+                $modelClassroom->setAttribute($name, $value);
             }
+            $modelClassroom->addErrors($result->errors);
+            $modelTeachingData = $this->teachingDataOfRejectedClassroom($input, $result);
         }
 
         $stages = $this->getAllModalitys($modelClassroom->id);
-
-        $gradeRulesStages = [];
-        foreach ($stages as $stage) {
-            $criteria = new CDbCriteria();
-            $criteria->alias = 'gr';
-            $criteria->select = 'gr.id';
-            $criteria->join = 'INNER JOIN grade_rules_vs_edcenso_stage_vs_modality grvesvm ON grvesvm.grade_rules_fk = gr.id ';
-            $criteria->join .= 'INNER JOIN classroom_vs_grade_rules cvgr ON cvgr.grade_rules_fk = gr.id';
-            $criteria->condition = 'cvgr.classroom_fk = :classroomId and grvesvm.edcenso_stage_vs_modality_fk = :stageId';
-            $criteria->params = [':classroomId' => $modelClassroom->id, ':stageId' => $stage->id];
-            $gradeRulesQuery = GradeRules::model()->find($criteria);
-
-            $gradeRulesStages[$stage->id] = $gradeRulesQuery == null ? '' : $gradeRulesQuery;
-        }
+        $gradeRulesStages = $this->selectedGradeRulesByStage($stages, $modelClassroom->id);
 
         $gradeRules = GradeRules::model()->findAllByAttributes(['school_year' => Yii::app()->user->year]);
 
@@ -550,6 +493,51 @@ class DefaultController extends Controller
             'calendars' => [],
             'modelEnrollments' => []
         ]);
+    }
+
+    /**
+     * Vínculos de professor para o formulário reaparecer quando a turma foi recusada, com os erros de cada um.
+     */
+    private function teachingDataOfRejectedClassroom(CreateClassroomInput $input, CreateClassroomResult $result)
+    {
+        $models = [];
+        if ($result->teachingDataErrors === []) {
+            return $models;
+        }
+
+        foreach ($input->teachingData as $key => $assignment) {
+            $model = new InstructorTeachingData();
+            $model->setAttribute('school_inep_id_fk', $result->computedAttributes['school_inep_fk'] ?? null);
+            $model->setAttribute('instructor_fk', $assignment->instructor);
+            $model->setAttribute('role', $assignment->role);
+            $model->setAttribute('contract_type', $assignment->contractType);
+            $model->setAttribute('regent', $assignment->regent);
+            $model->disciplines = $assignment->disciplines;
+            $model->addErrors($result->teachingDataErrors[$key] ?? []);
+            $models[$key] = $model;
+        }
+
+        return $models;
+    }
+
+    /**
+     * Regra de avaliação escolhida em cada etapa, no formato que o `_form.php` espera: o id da regra, ou '' sem vínculo.
+     */
+    private function selectedGradeRulesByStage($stages, $classroomId)
+    {
+        $stageIds = [];
+        foreach ($stages as $stage) {
+            $stageIds[] = (int) $stage->id;
+        }
+        $selected = $this->service(ClassroomGradeRulesRepository::class)
+            ->selectedRuleByStage($classroomId === null ? null : (int) $classroomId, $stageIds);
+
+        $gradeRulesStages = [];
+        foreach ($stages as $stage) {
+            $gradeRulesStages[$stage->id] = $selected[(int) $stage->id] ?? '';
+        }
+
+        return $gradeRulesStages;
     }
 
     public function actionUpdate($id)

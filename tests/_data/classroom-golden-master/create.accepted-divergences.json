@@ -1,0 +1,21 @@
+{
+  "_comment": "Divergencias aceitas entre o servico CreateClassroomService (R4-CLASSROOM-10) e o golden master de criar turma (create.snapshot.json, somente leitura). Cada chave de 'divergences' e o cenario do snapshot; 'newResult' substitui, chave a chave, o resultado do snapshot. O CreateClassroomParityTest compara o servico com o snapshot depois de aplicar este arquivo.",
+  "divergences": {
+    "h-vinculo-invalido": {
+      "issue": "#1439",
+      "reason": "O legado gravava a turma e o vinculo de regra de nota antes de validar os vinculos de professor, sem transacao: com um vinculo invalido (Role nulo) a pagina reaparecia e a turma ficava gravada sem professores. Agora turma, regra de nota e professores sao gravados dentro de TransactionManager::transactional (tudo ou nada) e os vinculos sao validados antes de qualquer gravacao: nada fica gravado.",
+      "decision": "decisão do usuário em 2026-12-11, pergunta 3 do épico R4-CLASSROOM",
+      "newResult": {
+        "classroom": null,
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [],
+        "log": []
+      }
+    }
+  },
+  "notes": [
+    "g-componente-sem-matriz: nao diverge no teste. O aviso 'Attempt to read property \"id\" on null' continua sendo emitido (agora por trigger_error com o mesmo texto, porque o PHPStan nivel maximo barra o acesso a propriedade de null), o vinculo continua gravado, a linha de teaching_matrixes continua recusada em silencio e o flash de sucesso e o log continuam saindo. Issue #1438 (nao corrigida aqui).",
+    "Em producao, se o tratador de erros do Yii transformar esse aviso em erro da requisicao, a transacao agora e desfeita (antes, a turma e o vinculo ja estavam gravados). Nao verificado: depende do tratador de erros configurado."
+  ]
+}

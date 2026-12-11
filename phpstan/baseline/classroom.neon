@@ -3,13 +3,13 @@ parameters:
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$assistance_type\.$#'
 			identifier: property.notFound
-			count: 5
+			count: 4
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$calendar_fk\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
@@ -51,13 +51,13 @@ parameters:
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 2
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 2
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
@@ -67,55 +67,7 @@ parameters:
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$school_inep_fk\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_friday\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_monday\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_saturday\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_sunday\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_thursday\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_tuesday\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$week_days_wednesday\.$#'
 			identifier: property.notFound
 			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
