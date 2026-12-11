@@ -188,6 +188,86 @@
         "24_civil_register_invalid_censoimport": {
             "errors": [],
             "valid": true
+        },
+        "25_overflow_civil_register_33_censoimport": {
+            "errors": {
+                "civil_register_enrollment_number": [
+                    "Nº da Matrícula (Registro Civil - Certidão nova) é muito longo (máximo é 32 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "26_boundary_register_type_2": {
+            "errors": [],
+            "valid": true
+        },
+        "27_overflow_register_type_3": {
+            "errors": {
+                "register_type": [
+                    "Tipo de Registro é muito longo (máximo é 2 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "28_boundary_student_fk_12": {
+            "errors": [],
+            "valid": true
+        },
+        "29_overflow_student_fk_13": {
+            "errors": {
+                "student_fk": [
+                    "Aluno é muito longo (máximo é 12 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "30_boundary_number_10": {
+            "errors": [],
+            "valid": true
+        },
+        "31_overflow_number_11": {
+            "errors": {
+                "number": [
+                    "Nº é muito longo (máximo é 10 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "32_boundary_civil_certification_sheet_4": {
+            "errors": [],
+            "valid": true
+        },
+        "33_overflow_civil_certification_sheet_5": {
+            "errors": {
+                "civil_certification_sheet": [
+                    "Folha é muito longo (máximo é 4 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "34_boundary_neighborhood_50": {
+            "errors": [],
+            "valid": true
+        },
+        "35_overflow_neighborhood_51": {
+            "errors": {
+                "neighborhood": [
+                    "Bairro / Povoado é muito longo (máximo é 50 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "36_boundary_hash_40": {
+            "errors": [],
+            "valid": true
+        },
+        "37_overflow_hash_41": {
+            "errors": {
+                "hash": [
+                    "Hash é muito longo (máximo é 40 caracteres)."
+                ]
+            },
+            "valid": false
         }
     },
     "StudentEnrollment": {
@@ -246,6 +326,30 @@
             "errors": {
                 "enrollment_id": [
                     "Matrícula é muito longo (máximo é 12 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "10_boundary_register_type_2": {
+            "errors": [],
+            "valid": true
+        },
+        "11_overflow_register_type_3": {
+            "errors": {
+                "register_type": [
+                    "Tipo de Registro é muito longo (máximo é 2 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "12_boundary_hash_40": {
+            "errors": [],
+            "valid": true
+        },
+        "13_overflow_hash_41": {
+            "errors": {
+                "hash": [
+                    "Hash é muito longo (máximo é 40 caracteres)."
                 ]
             },
             "valid": false
@@ -391,6 +495,66 @@
             "errors": {
                 "id_email": [
                     "E-mail não é um endereço de e-mail válido."
+                ]
+            },
+            "valid": false
+        },
+        "20_boundary_register_type_2": {
+            "errors": [],
+            "valid": true
+        },
+        "21_overflow_register_type_3": {
+            "errors": {
+                "register_type": [
+                    "Tipo de Registro é muito longo (máximo é 2 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "22_boundary_email_responsable_255": {
+            "errors": [],
+            "valid": true
+        },
+        "23_overflow_email_responsable_256": {
+            "errors": {
+                "email_responsable": [
+                    "Email Responsable é muito longo (máximo é 255 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "24_boundary_responsable_name_90": {
+            "errors": [],
+            "valid": true
+        },
+        "25_overflow_responsable_name_91": {
+            "errors": {
+                "responsable_name": [
+                    "Nome do Responsável é muito longo (máximo é 90 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "26_boundary_responsable_rg_45": {
+            "errors": [],
+            "valid": true
+        },
+        "27_overflow_responsable_rg_46": {
+            "errors": {
+                "responsable_rg": [
+                    "RG do Responsável é muito longo (máximo é 45 caracteres)."
+                ]
+            },
+            "valid": false
+        },
+        "28_boundary_hash_40": {
+            "errors": [],
+            "valid": true
+        },
+        "29_overflow_hash_41": {
+            "errors": {
+                "hash": [
+                    "Hash é muito longo (máximo é 40 caracteres)."
                 ]
             },
             "valid": false

@@ -100,6 +100,16 @@ final class StudentModelRulesDatasetBuilder
             '17_invalid_integer_sex' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['sex' => 'nao-inteiro'])],
             '18_valid_email' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['id_email' => 'aluno.gm@example.org'])],
             '19_invalid_email' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['id_email' => 'email-invalido'])],
+            '20_boundary_register_type_2' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['register_type' => '60'])],
+            '21_overflow_register_type_3' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['register_type' => '601'])],
+            '22_boundary_email_responsable_255' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['email_responsable' => str_repeat('a', 243) . '@example.org'])],
+            '23_overflow_email_responsable_256' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['email_responsable' => str_repeat('a', 244) . '@example.org'])],
+            '24_boundary_responsable_name_90' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['responsable_name' => str_repeat('N', 90)])],
+            '25_overflow_responsable_name_91' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['responsable_name' => str_repeat('N', 91)])],
+            '26_boundary_responsable_rg_45' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['responsable_rg' => str_repeat('9', 45)])],
+            '27_overflow_responsable_rg_46' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['responsable_rg' => str_repeat('9', 46)])],
+            '28_boundary_hash_40' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['hash' => str_repeat('f', 40)])],
+            '29_overflow_hash_41' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['hash' => str_repeat('f', 41)])],
         ];
     }
 
@@ -144,6 +154,19 @@ final class StudentModelRulesDatasetBuilder
             '22_civil_register_invalid_dv' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['civil_register_enrollment_number' => $invalidDvCivilRegister])],
             '23_civil_register_future_year' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['civil_register_enrollment_number' => $futureYearCivilRegister])],
             '24_civil_register_invalid_censoimport' => ['scenario' => 'censoimport', 'attributes' => array_merge($base, ['civil_register_enrollment_number' => '123456'])],
+            '25_overflow_civil_register_33_censoimport' => ['scenario' => 'censoimport', 'attributes' => array_merge($base, ['civil_register_enrollment_number' => str_repeat('1', 33)])],
+            '26_boundary_register_type_2' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['register_type' => '70'])],
+            '27_overflow_register_type_3' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['register_type' => '701'])],
+            '28_boundary_student_fk_12' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['student_fk' => str_repeat('1', 12)])],
+            '29_overflow_student_fk_13' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['student_fk' => str_repeat('1', 13)])],
+            '30_boundary_number_10' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['number' => str_repeat('1', 10)])],
+            '31_overflow_number_11' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['number' => str_repeat('1', 11)])],
+            '32_boundary_civil_certification_sheet_4' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['civil_certification_sheet' => '1234'])],
+            '33_overflow_civil_certification_sheet_5' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['civil_certification_sheet' => '12345'])],
+            '34_boundary_neighborhood_50' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['neighborhood' => str_repeat('B', 50)])],
+            '35_overflow_neighborhood_51' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['neighborhood' => str_repeat('B', 51)])],
+            '36_boundary_hash_40' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['hash' => str_repeat('a', 40)])],
+            '37_overflow_hash_41' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['hash' => str_repeat('a', 41)])],
         ];
     }
 
@@ -167,6 +190,10 @@ final class StudentModelRulesDatasetBuilder
             '07_overflow_school_inep_9' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['school_inep_id_fk' => '123456789'])],
             '08_boundary_enrollment_id_12' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['enrollment_id' => str_repeat('2', 12)])],
             '09_overflow_enrollment_id_13' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['enrollment_id' => str_repeat('2', 13)])],
+            '10_boundary_register_type_2' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['register_type' => '80'])],
+            '11_overflow_register_type_3' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['register_type' => '801'])],
+            '12_boundary_hash_40' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['hash' => str_repeat('e', 40)])],
+            '13_overflow_hash_41' => ['scenario' => 'insert', 'attributes' => array_merge($base, ['hash' => str_repeat('e', 41)])],
         ];
     }
 
