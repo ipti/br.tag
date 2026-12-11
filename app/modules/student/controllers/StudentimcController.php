@@ -22,51 +22,65 @@ class StudentIMCController extends Controller
     {
         return [
             [
-                'allow',  // allow all users to perform 'index' and 'view' actions
-                'actions' => ['index', 'view', 'studentIndex', 'delete', 'renderStudentTable', 'studentIMCReport'],
-                'users' => ['*'],
-            ],
-            [
-                'allow', // allow authenticated user to perform 'create' and 'update' actions
-                'actions' => ['create', 'update'],
+                'allow',
+                'actions' => ['index', 'studentIndex', 'renderStudentTable', 'studentIMCReport'],
                 'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::READER, TRole::NUTRITIONIST, TRole::FOOD_SERVICE_WORKER])',
             ],
             [
-                'allow', // allow admin user to perform 'admin' and 'delete' actions
-                'actions' => ['admin'],
-                'users' => ['admin'],
+                'allow',
+                'actions' => ['create', 'update', 'delete'],
+                'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::NUTRITIONIST, TRole::FOOD_SERVICE_WORKER])',
             ],
             [
-                'deny',  // deny all users
+                'deny',
                 'users' => ['*'],
             ],
         ];
     }
 
     /**
-     * Displays a particular model.
-     * @param integer $id the ID of the model to be displayed
+     * Carrega o estudante validando o id e o escopo da escola da sessao
+     * (exceto para admin e superuser).
+     *
+     * @param mixed $studentId
+     * @return StudentIdentification
+     * @throws CHttpException 400 se o id e invalido; 404 se nao existe ou pertence a outra escola
      */
-    public function actionView($id)
+    private function loadScopedStudent($studentId)
     {
-        $this->render('view', [
-            'model' => $this->loadModel($id),
-        ]);
+        $parsedId = filter_var($studentId, FILTER_VALIDATE_INT);
+        if ($parsedId === false || $parsedId <= 0) {
+            throw new CHttpException(400, 'Estudante inválido.');
+        }
+
+        $student = StudentIdentification::model()->findByPk($parsedId);
+        if ($student === null) {
+            throw new CHttpException(404, 'Estudante não encontrado.');
+        }
+
+        if (!TagUtils::isAdmin() && !TagUtils::isSuperuser()) {
+            $userSchool = (string) Yii::app()->user->school;
+            if ((string) $student->school_inep_id_fk !== $userSchool) {
+                throw new CHttpException(404, 'Estudante não encontrado.');
+            }
+        }
+
+        return $student;
     }
 
     /**
      * Creates a new model.
-     * If creation is successful, the browser will be redirected to the 'view' page.
+     * If creation is successful, the browser will be redirected to the 'index' page.
      */
     public function actionCreate($studentId)
     {
+        $modelStudentIdentification = $this->loadScopedStudent($studentId);
+        $studentId = $modelStudentIdentification->id;
+
         $model = new StudentIMC();
         $modelStudentDisorder = StudentDisorder::model()->findByAttributes(['student_fk' => $studentId]);
-        $modelStudentIdentification = StudentIdentification::model()->findByPk($studentId);
-
-        if (!$modelStudentIdentification) {
-            throw new CHttpException(404, 'Estudante não encontrado.');
-        }
 
         if (!$modelStudentDisorder) {
             $modelStudentDisorder = new StudentDisorder();
@@ -152,24 +166,19 @@ class StudentIMCController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->loadModel($id);
-        $studentId = $model->student_fk;
+        $modelStudentIdentification = $this->loadScopedStudent($model->student_fk);
+        $studentId = $modelStudentIdentification->id;
 
         $model->height = (int) $model->height;
         $model->weight = number_format((float) $model->weight, 2, '.', '');
         $model->IMC = number_format((float) $model->IMC, 2, '.', '');
 
         // Buscar ou criar os modelos relacionados
-        $modelStudentDisorderHistory = StudentDisorderHistory::model()->findByAttributes(['student_fk' => $studentId, 'student_imc_fk' => $id]);
+        $modelStudentDisorderHistory = StudentDisorderHistory::model()->findByAttributes(['student_fk' => $studentId, 'student_imc_fk' => $model->id]);
         if ($modelStudentDisorderHistory === null) {
             $modelStudentDisorderHistory = new StudentDisorderHistory();
             $modelStudentDisorderHistory->student_fk = $studentId;
-            $modelStudentDisorderHistory->student_imc_fk = $id;
-        }
-
-        $modelStudentIdentification = StudentIdentification::model()->findByPk($studentId);
-        if ($modelStudentIdentification === null) {
-            $modelStudentIdentification = new StudentIdentification();
-            $modelStudentIdentification->id = $studentId;
+            $modelStudentDisorderHistory->student_imc_fk = $model->id;
         }
 
         if (isset($_POST['StudentImc'])) {
@@ -269,8 +278,10 @@ class StudentIMCController extends Controller
      */
     public function actionDelete($id)
     {
-        $studentId = $this->loadModel($id)->student_fk;
-        $this->loadModel($id)->delete();
+        $model = $this->loadModel($id);
+        $student = $this->loadScopedStudent($model->student_fk);
+        $studentId = $student->id;
+        $model->delete();
 
         // if AJAX request (triggered by deletion via admin grid view), we should not redirect the browser
         if (!isset($_GET['ajax'])) {
@@ -283,7 +294,8 @@ class StudentIMCController extends Controller
      */
     public function actionIndex($studentId)
     {
-        $student = StudentIdentification::model()->findByPk($studentId);
+        $student = $this->loadScopedStudent($studentId);
+        $studentId = $student->id;
 
         $dataProvider = new CActiveDataProvider('StudentIMC', [
             'criteria' => [
@@ -327,7 +339,8 @@ class StudentIMCController extends Controller
 
         $dataProvider = new CActiveDataProvider('StudentIdentification', [
             'criteria' => [
-                'condition' => 'school_inep_id_fk=' . $school,
+                'condition' => 'school_inep_id_fk = :school',
+                'params' => [':school' => $school],
             ],
             'pagination' => false
         ]);
@@ -337,18 +350,22 @@ class StudentIMCController extends Controller
         ]);
     }
 
-    public function actionRenderStudentTable($classroomId)
+    public function actionRenderStudentTable($classroomId = '')
     {
         $school = Yii::app()->user->school;
-        if ($classroomId) {
+        if ($classroomId !== '' && $classroomId !== null) {
+            $parsedClassroomId = filter_var($classroomId, FILTER_VALIDATE_INT);
+            if ($parsedClassroomId === false || $parsedClassroomId <= 0) {
+                throw new CHttpException(400, 'Turma inválida.');
+            }
             $criteria = new CDbCriteria();
             $criteria->alias = 'si';
             $criteria->with = [
                 'lastEnrollment.classroomFk'
             ];
             $criteria->together = true;
-            $criteria->condition = 'classroomFk.id = :classroomId and si.school_inep_id_fk= :school';
-            $criteria->params = [':classroomId' => $classroomId, ':school' => $school];
+            $criteria->condition = 'classroomFk.id = :classroomId and si.school_inep_id_fk = :school';
+            $criteria->params = [':classroomId' => $parsedClassroomId, ':school' => $school];
 
             $dataProvider = new CActiveDataProvider('StudentIdentification', [
                 'criteria' => $criteria,
@@ -357,7 +374,8 @@ class StudentIMCController extends Controller
         } else {
             $dataProvider = new CActiveDataProvider('StudentIdentification', [
                 'criteria' => [
-                    'condition' => 'school_inep_id_fk=' . $school,
+                    'condition' => 'school_inep_id_fk = :school',
+                    'params' => [':school' => $school],
                 ],
                 'pagination' => false
             ]);
@@ -370,7 +388,8 @@ class StudentIMCController extends Controller
 
     public function actionStudentIMCReport($studentId)
     {
-        $studentICM = StudentIMC::model()->findAllByAttributes(['student_fk' => $studentId]);
+        $student = $this->loadScopedStudent($studentId);
+        $studentICM = StudentIMC::model()->findAllByAttributes(['student_fk' => $student->id]);
 
         $this->render('studentIMCReport', [
             'studentICM' => $studentICM,
@@ -378,30 +397,20 @@ class StudentIMCController extends Controller
     }
 
     /**
-     * Manages all models.
-     */
-    public function actionAdmin()
-    {
-        $model = new StudentIMC('search');
-        $model->unsetAttributes();  // clear any default values
-        if (isset($_GET['StudentIMC'])) {
-            $model->attributes = $_GET['StudentIMC'];
-        }
-        $this->render('admin', [
-            'model' => $model,
-        ]);
-    }
-
-    /**
      * Returns the data model based on the primary key given in the GET variable.
      * If the data model is not found, an HTTP exception will be raised.
-     * @param integer $id the ID of the model to be loaded
+     * @param mixed $id the ID of the model to be loaded
      * @return StudentIMC the loaded model
      * @throws CHttpException
      */
     public function loadModel($id)
     {
-        $model = StudentIMC::model()->findByPk($id);
+        $parsedId = filter_var($id, FILTER_VALIDATE_INT);
+        if ($parsedId === false || $parsedId <= 0) {
+            throw new CHttpException(400, 'Registro inválido.');
+        }
+
+        $model = StudentIMC::model()->findByPk($parsedId);
         if ($model === null) {
             throw new CHttpException(404, 'The requested page does not exist.');
         }

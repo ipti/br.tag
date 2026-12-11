@@ -24,7 +24,6 @@ export const ENROLLMENT_UPDATEDEPENDENCIES = 'student/enrollment/updateDependenc
 export const ENROLLMENT_VIEW = 'student/enrollment/view';
 
 // StudentimcController
-export const STUDENTIMC_ADMIN = 'student/studentimc/admin';
 export const STUDENTIMC_CREATE = 'student/studentimc/create';
 export const STUDENTIMC_DELETE = 'student/studentimc/delete';
 export const STUDENTIMC_INDEX = 'student/studentimc/index';
@@ -32,7 +31,6 @@ export const STUDENTIMC_RENDERSTUDENTTABLE = 'student/studentimc/renderStudentTa
 export const STUDENTIMC_STUDENTIMCREPORT = 'student/studentimc/studentIMCReport';
 export const STUDENTIMC_STUDENTINDEX = 'student/studentimc/studentIndex';
 export const STUDENTIMC_UPDATE = 'student/studentimc/update';
-export const STUDENTIMC_VIEW = 'student/studentimc/view';
 
 // StudentController
 export const STUDENT_COMPARESTUDENTCERTIFICATE = 'student/student/compareStudentCertificate';
