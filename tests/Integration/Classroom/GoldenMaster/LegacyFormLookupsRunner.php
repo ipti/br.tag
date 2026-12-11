@@ -401,6 +401,8 @@ final class LegacyFormLookupsRunner
                 where cs.stage_fk = :id and c.school_year = :year')
             ->bindParam(':id', $stageId)->bindParam(':year', Yii::app()->user->year)->queryAll();
 
+        // Falso positivo que já existia no controller: resposta JSON de consultas com bind; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode(['disciplines' => $disciplines, 'calendars' => $calendars]);
     }
 
