@@ -6,7 +6,7 @@ module: classroom
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-05, R4-CLASSROOM-03]
 size: P
 risk: medio
@@ -60,9 +60,9 @@ Um snapshot do que excluir grava e devolve em cada cenário, para o service (R4-
 - Lotes e ordem diária (card 08) e criação e atualização (05 e 06).
 
 ## Critérios de aceite
-- [ ] Os cenários do passo 1 estão no snapshot.
-- [ ] O teste passa duas vezes e o snapshot não muda.
-- [ ] Nenhum dado real, timestamp ou id gerado no snapshot.
+- [x] Os cenários do passo 1 estão no snapshot.
+- [x] O teste passa duas vezes e o snapshot não muda.
+- [x] Nenhum dado real, timestamp ou id gerado no snapshot.
 
 ## Como verificar
 ```bash
@@ -73,4 +73,20 @@ git diff --stat origin/docs/plano-modernizacao -- app themes            # espera
 Requer `tag-app` e `mysql-test`.
 
 ## Handoff
-_Preenchido por quem executar._
+
+**Feito:** golden master de `actionDelete` (cenários a–f do card mais 5 extras: a2 regra de nota, b2 matrícula não ativa, e2 AEE de outra turma preservado, g1 outra escola 404, g2 id inválido 400; 11 chaves, semente 20260404). Arquivos: `ClassroomDeleteGoldenMasterTest`, `LegacyDeleteClassroomRunner`, `delete.snapshot.json`. Nada em `app/**`, `themes/**` nem nos arquivos dos cards 05/06.
+
+**Decisões:** runner copia `actionDelete` atual (L743–775; o card citava ≈L677–709). Única adaptação: `SAVEPOINT` no lugar de `beginTransaction` (o `IntegrationTestCase` já mantém transação aberta); Guardião confirmou equivalência de commit/rollback. Runner importa `application.modules.aeerecord.models.*` (o harness não roda `ClassroomModule::init()`). Cenário f provoca `delete()` falso com o papel `reader` dublado no `authManager` (única forma no esquema atual). `postOnly`/acesso (SEC-3) ficam nos filtros e não são cobertos aqui. A primeira gravação do snapshot (`GM_UPDATE=1`) foi feita pelo QA; revisar no PR.
+
+**Gates:**
+| Comando | Resultado |
+|---|---|
+| `GM_UPDATE=1` uma vez + teste 2x (MySQL descartável) | verde, snapshot estável |
+| Suíte Integration completa | 313 testes OK (2 skipped, 17 incomplete) |
+| php-cs-fixer (config src) | limpo |
+| Guardião | APROVADO COM RESSALVAS (sem bloqueante) |
+| `check-task-scope`, PHPStan | não rodados localmente (CI roda) |
+
+**Issues:** #1451 (turma com regra de nota não exclui por FK), #1452 (mensagem crua do banco no JSON), #1453 (AEE apagado sem aviso e sem log), #1454 (só o primeiro impedimento é informado).
+
+**Riscos:** a mensagem do MySQL 1451 está literal no snapshot (texto do MySQL 8.0, como no CI); mudar de versão ou usar MariaDB pode quebrar sem mudança de comportamento. Se instabilizar, normalizar para `SQLSTATE[23000]: 1451` + constraint. Não cobertas: outras tabelas filhas sem cascata, `classroom_schedule` em cascata, concorrência, diferença entre schema de teste e produção.
