@@ -6,7 +6,7 @@ module: classroom
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R0-SQL-08, R2-SEC-01, R2-SEC-02, R4-REFINE-01]
 size: M
 risk: alto
@@ -91,12 +91,12 @@ Cada action do grupo de leitura exige o papel decidido, `loadModel` não concate
 - A janela de ligar o `enforce` da `AccessPolicy` (R3-SEC-01).
 
 ## Critérios de aceite
-- [ ] Nenhuma action do módulo responde a perfil fora do mapa; visitante continua em 302 e perfil sem papel em 403 (a matriz do passo 1 está no Handoff, antes e depois).
-- [ ] `git grep -nE "'classroom_(id_)?fk = ' \." -- app/modules/classroom` não retorna nada.
-- [ ] `id=<turma> OR 1=1` e `id=<turma> AND SLEEP(3)` em `update` respondem 400 em menos de 3 s.
-- [ ] Turma de outra escola e id inexistente respondem 404 em `update` (e `loadModel` não derruba a action).
-- [ ] Os quatro nomes sem action saíram de `accessRules()`.
-- [ ] A pessoa responsável confirmou o mapa de papéis (registrado no Handoff).
+- [x] Nenhuma action do módulo responde a perfil fora do mapa; visitante continua em 302 e perfil sem papel em 403 (a matriz do passo 1 está no Handoff, antes e depois).
+- [x] `git grep -nE "'classroom_(id_)?fk = ' \." -- app/modules/classroom` não retorna nada.
+- [x] `id=<turma> OR 1=1` e `id=<turma> AND SLEEP(3)` em `update` respondem 400 em menos de 3 s.
+- [x] Turma de outra escola e id inexistente respondem 404 em `update` (e `loadModel` não derruba a action).
+- [x] Os quatro nomes sem action saíram de `accessRules()`.
+- [x] A pessoa responsável confirmou o mapa de papéis (registrado no Handoff).
 
 ## Como verificar
 ```bash
@@ -112,4 +112,30 @@ time curl -s -o /dev/null -w "%{http_code}\n" -b "PHPSESSID=<sessão teste_manag
 O smoke (`TAG_BASE_URL=http://localhost TAG_TEST_PASSWORD='...' python tests/acceptance/R4ClassroomAccessSmoke.py`) deve terminar em `APROVADO, 0 falhas`. Não rode o ramo de gravação (POST) de `update`. Teste de navegador segue `.agents/rules/e2e-testing.md` (pedir URL, credenciais e aprovação); aqui basta o smoke HTTP.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:** `accessRules()` com duas regras `allow` (`'@'` + `TagUtils::checkAccess`) e `deny` final; `loadModel` com `ctype_digit` (400), `findAllByAttributes` e `loadClassroomOfSession` (404 para turma inexistente ou de outra escola, antes de ler propriedade); `getGradesRulesClassroom`, `getAssistanceType` e `updateDisciplinesAndCalendars` validam a entrada; `actionView` e `actionAdmin` removidas; rotas regeradas; baseline do PHPStan só diminuiu. Testes: `ClassroomAccessRulesTest` (13 testes) e o smoke `R4ClassroomAccessSmoke.py`.
+- **Decisões (confirmadas pela pessoa responsável em 2026-12-11):** LEITURA = SUPERUSER, ADMIN, MANAGER, COORDINATOR, READER; ESCRITA = SUPERUSER, ADMIN, MANAGER, COORDINATOR; remover `actionView` e `actionAdmin` (16 actions). Escolhas do refatorador: `switch` no lugar do `if/elseif` em `loadModel` (mantém a comparação frouxa; evita falso positivo do regex do teste) e o 400 também dentro de `loadClassroomOfSession` (entrada malformada em `getGradesRulesClassroom` agora responde 400, não lista vazia).
+- **Gates:**
+
+| Comando | Resultado |
+|---|---|
+| `phpunit --testsuite Integration --filter ClassroomAccessRules` | verde, 13 testes (antes da mudança: 10 falhas) |
+| `inventory-actions --module=classroom` | 16 actions, `withoutAccessControl` 0, `publicRoutes` 0 |
+| `git grep` das concatenações `'classroom_(id_)?fk = ' .` | vazio |
+| PHPStan legacy (`phpstan.legacy.neon`) | OK após `--fix` do baseline (6 contagens reduzidas, nenhuma entrada nova) |
+| Smoke na stack descartável, linha de base (controller original) | REPROVADO, 81 falhas |
+| Smoke, depois da mudança, 2 rodadas | APROVADO, 0 falhas, resultados iguais |
+| Auditor de segurança (`tag-security-auditor`) | 0 achados Crítico/Alto no escopo do card |
+| Guardião | APROVADO COM RESSALVAS (nada alto nem médio) |
+
+- **Matriz antes → depois (HTTP, stack descartável):** visitante 302 em todas as 16 actions (igual). Leitura: superuser/admin/manager/coordinator/reader 200 → 200; instructor/guardian/nutritionist/foodserviceworker 200 → 403. Escrita com perfil sem papel (reader e os 4 acima): `create` 200 → 403; `update`, `delete`, `batch*` 500 → 403; `updateDailyOrder`/`changeEnrollments` 200 → 403. `view&id=1` 500 → 404; `admin` 403 → 404. Manager: `update` com id inexistente 500 → 404; `id=9001 OR 1=1` 200 → 400; `id=9001 AND SLEEP(3)` 200 em 3,25 s → 400 em menos de 3 s; turma de outra escola 200 → 404; `getGradesRulesClassroom` de outra escola 200 → 404; `updateDisciplinesAndCalendars` com `1 OR 1=1` 200 → 400.
+- **Não verificado:** `composer lint` e `analyse:src` (dependem do docker de desenvolvimento; o php-cs-fixer local no Windows acusa diferença de fim de linha, inconclusivo; a CI confere); `check-task-scope` (rodado pela CI); o ramo de gravação com perfil autorizado; `ACCESS_POLICY_MODE`/`CSRF_MODE` estão em `log` na stack, então a prova de CSRF não vale para `enforce`.
+- **Pendências para os cards 02 a 04 (provadas pelo auditor, NÃO corrigidas aqui, fora do `write_scope`):**
+  - P1 (Crítico): `batchupdatEnrollment`, `batchupdate`, `batchUpdateTransport` e `batchUpdateTotal` usam o `$_POST` inteiro como lista de matrículas sem checar turma nem escola: manager da escola 1 alterou matrícula da escola 2.
+  - P2 (Crítico): `updateDailyOrder` e `changeEnrollments` aceitam `list[]` de matrícula de outra escola, alteram `daily_order` e devolvem o nome do aluno.
+  - P3 (Crítico): `actionUpdate` e `actionCreate` fazem mass assignment de `school_inep_fk`: manager moveu a turma 9001 para outra escola.
+  - P4 (Alto, XSS armazenado): `Classroom[name]` é gravado cru e impresso sem escape em `_form.php` (≈L669, L936, L985) e em `batchupdate*.php` (≈L36–L46).
+  - P5 (Médio, só por leitura de código): `actionUpdate` apaga `teachingData` (≈L514–L516) antes do `validate()`.
+  - P6 (Baixo): `updateTime` com `SchoolConfiguration` nula (já anotado no card).
+  - Sugestão: considerar antecipar P1 e P3 antes de ligar o `enforce` (R3-SEC-01).
+- **Pontos para a pessoa que revisa:** `loadClassroomOfSession` filtra só por escola, não por `school_year` (o card só pede escola; fica para o R4-CLASSROOM-10). `admin` e `superuser` só alcançam turmas da escola ativa da sessão (comportamento do card). Seed do E2E sem segunda escola: o smoke aceita `PULADO` sem `TAG_OTHER_SCHOOL_CLASSROOM_ID`; na validação, a escola 29999902 e a turma 9002 foram criadas só no banco descartável.
+- **Riscos:** quem hoje usa instrutor, responsável ou nutricionista nas telas de turma passa a receber 403 (era acesso indevido, mas é mudança visível). Rollback: reverter o commit; nenhuma migration.

@@ -15,37 +15,37 @@ parameters:
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_1\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_2\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_3\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_4\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_5\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
 			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_6\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
