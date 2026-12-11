@@ -6,6 +6,7 @@ namespace Tag\Tests\Integration\Classroom\Security;
 
 use PHPUnit\Framework\TestCase;
 use Tag\Classroom\Application\CreateClassroomInput;
+use Tag\Classroom\Application\UpdateClassroomInput;
 use Tag\Classroom\Domain\ClassroomSchoolPolicy;
 use Tag\Scripts\Inventory\AccessRuleEvaluator;
 use Tag\Shared\Exception\ValidationFailedException;
@@ -264,21 +265,20 @@ final class ClassroomAccessRulesTest extends TestCase
         self::assertSame('99999999', $parsed->postedSchool, 'A escola postada só é guardada para a política a descartar.');
         self::assertSame('11111111', ClassroomSchoolPolicy::forCreation('11111111', $parsed->postedSchool), 'A escola postada nunca vence a da sessão.');
 
-        // Atualização: continua valendo contra o corpo atual de actionUpdate.
+        // Atualização (R4-CLASSROOM-11): a mesma garantia. A action não atribui o POST ao model: o formulário vira
+        // UpdateClassroomInput, que descarta a escola postada, e o service mantém a escola gravada da turma.
         $body = $this->methodBody('actionUpdate');
-        $assign = strpos($body, "->attributes = \$_POST['Classroom']");
-        self::assertNotFalse($assign, 'actionUpdate atribui os atributos do POST.');
+        self::assertStringNotContainsString("->attributes = \$_POST['Classroom']", $body, 'actionUpdate não atribui o POST direto ao model.');
+        self::assertStringNotContainsString("\$_POST['Classroom']", $body, 'actionUpdate não lê o campo Classroom do POST diretamente.');
+        self::assertStringContainsString('UpdateClassroomInput::fromArray((int) $id, $_POST)', $body);
+        self::assertStringContainsString('setAttributes($result->formAttributes)', $body, 'O model recebe só os atributos devolvidos pelo service.');
+        self::assertStringNotContainsString('->school_inep_fk = $_POST', $body);
 
-        $before = substr($body, 0, (int) $assign);
-        $after = substr($body, (int) $assign);
-        $discardedBefore = preg_match("/unset\(\s*\\\$_POST\['Classroom'\]\['school_inep_fk'\]\s*\)|\\\$_POST\['Classroom'\]\['school_inep_fk'\]\s*=[^=]/", $before) === 1;
-        $forcedAfter = preg_match('/->school_inep_fk\s*=[^=]/', $after) === 1;
+        $updateInput = (string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Application/UpdateClassroomInput.php');
+        self::assertStringContainsString("unset(\$attributes['school_inep_fk'])", $updateInput, 'UpdateClassroomInput descarta school_inep_fk do formulário.');
 
-        self::assertTrue(
-            $discardedBefore || $forcedAfter,
-            "actionUpdate: school_inep_fk do POST precisa ser descartado (unset/forçado antes) ou sobrescrito depois do ->attributes = \$_POST['Classroom']."
-            . ' A escola vem sempre da sessão.',
-        );
+        $parsedUpdate = UpdateClassroomInput::fromArray(40, $this->createPost(['school_inep_fk' => '99999999', 'name' => 'Turma']));
+        self::assertArrayNotHasKey('school_inep_fk', $parsedUpdate->classroom, 'A escola postada não entra nos atributos do model.');
     }
 
     public function testCreateWritesTheSchoolOfTheSession(): void
@@ -301,37 +301,58 @@ final class ClassroomAccessRulesTest extends TestCase
 
     public function testUpdateKeepsTheStoredSchoolInsteadOfThePostedOne(): void
     {
+        $root = dirname(__DIR__, 4);
+        $service = (string) file_get_contents($root . '/app/src/Classroom/Application/UpdateClassroomService.php');
+
+        // A escola da turma é a gravada: o service nunca monta a coluna school_inep_fk, e os vínculos de professor usam a
+        // escola do estado gravado.
+        self::assertStringNotContainsString('school_inep_fk', $service, 'O service de atualização nunca grava school_inep_fk.');
+        self::assertStringContainsString("(string) \$state['school'] !== (string) \$user->school", $service, 'A turma de outra escola vira 404 também no service (SEC-2).');
+        self::assertStringContainsString("validateForUpdate(\$input->classroomId, \$state['school']", $service);
+        self::assertStringContainsString("replaceAll(\$input->classroomId, \$state['school']", $service);
+
+        // E a action só chega ao service depois de carregar a turma da escola da sessão (400 id malformado, 404 outra escola).
         $body = $this->methodBody('actionUpdate');
-        $assign = strpos($body, "->attributes = \$_POST['Classroom']");
-        self::assertNotFalse($assign);
-
-        $before = substr($body, 0, (int) $assign);
-        $after = substr($body, (int) $assign);
-        $kept = preg_match('/unset\(\s*\$_POST\[\'Classroom\'\]\[\'school_inep_fk\'\]\s*\)/', $before) === 1
-            || preg_match('/->school_inep_fk\s*=\s*\$\w+(?:->school_inep_fk)?\s*;|->school_inep_fk\s*=\s*\$school\w*/', $after) === 1;
-
-        self::assertTrue($kept, 'actionUpdate mantém a escola gravada: unset do POST ou restaura o valor depois do ->attributes.');
+        $load = strpos($body, '$this->loadModel($id, $this->modelClassroom)');
+        $handle = strpos($body, '->handle(');
+        self::assertNotFalse($load, 'actionUpdate carrega a turma pelo loadModel (loadClassroomOfSession).');
+        self::assertNotFalse($handle, 'actionUpdate chama o service.');
+        self::assertLessThan($handle, $load, 'A turma da escola da sessão é carregada ANTES de chamar o service que grava.');
+        self::assertStringContainsString('->handle($input, $this->userContext())', $body, 'actionUpdate delega a atualização ao service com o contexto da sessão.');
     }
 
     public function testUpdateValidatesBothJsonPayloadsWith400BeforeAnyWrite(): void
     {
         $body = $this->methodBody('actionUpdate');
-        $firstWrite = $this->firstWritePosition($body);
-        self::assertNotNull($firstWrite, 'actionUpdate tem escrita (delete/save).');
+        self::assertNull($this->firstWritePosition($body), 'actionUpdate não grava: delete/save/update ficam no service.');
 
-        foreach (['teachingData', 'disciplines'] as $field) {
-            $decode = strpos($body, "json_decode(\$_POST['$field']");
-            self::assertNotFalse($decode, "actionUpdate decodifica $field.");
-            self::assertLessThan(
-                $firstWrite,
-                (int) $decode,
-                "actionUpdate: o JSON de $field precisa ser decodificado e validado ANTES do primeiro delete()/save().",
-            );
+        $parse = strpos($body, 'UpdateClassroomInput::fromArray(');
+        $handle = strpos($body, '->handle(');
+        self::assertNotFalse($parse, 'actionUpdate monta o UpdateClassroomInput (que valida os dois JSON).');
+        self::assertNotFalse($handle, 'actionUpdate chama o service (a escrita).');
+        self::assertLessThan($handle, $parse, 'O JSON é validado ANTES de chamar o service que grava.');
+
+        $guard = substr($body, (int) $parse, (int) $handle - (int) $parse);
+        self::assertSame(1, preg_match('/catch\s*\(\s*ValidationFailedException\b/', $guard), 'A falha de validação do JSON é capturada antes de gravar.');
+        self::assertSame(1, preg_match('/CHttpException\(\s*400/', $guard), 'JSON inválido responde 400 antes de gravar.');
+
+        foreach (['disciplines', 'teachingData'] as $field) {
+            foreach (['not json', '"texto"', '42', 'null'] as $invalid) {
+                $post = $this->createPost([]);
+                $post[$field] = $invalid;
+                try {
+                    UpdateClassroomInput::fromArray(40, $post);
+                    self::fail("$field = $invalid deveria ser rejeitado.");
+                } catch (ValidationFailedException $e) {
+                    self::assertArrayHasKey($field, $e->errors());
+                }
+            }
         }
 
-        $guard = substr($body, 0, $firstWrite);
-        self::assertSame(1, preg_match('/is_array\(/', $guard), 'JSON que não vira array é rejeitado antes de escrever.');
-        self::assertSame(1, preg_match('/CHttpException\(\s*400/', $guard), 'JSON inválido responde 400 antes de escrever.');
+        $post = $this->createPost([]);
+        $post['teachingData'] = '["texto"]';
+        $this->expectException(ValidationFailedException::class);
+        UpdateClassroomInput::fromArray(40, $post);
     }
 
     public function testCreateValidatesBothJsonPayloadsWith400BeforeSaving(): void
