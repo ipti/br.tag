@@ -28,6 +28,7 @@ write_scope:
   - tests/e2e/specs/classdiary-frequency-flows.spec.ts
   - tests/e2e/specs/classdiary-frequency-instructor-flows.spec.ts
   - tests/e2e/specs/__snapshots__/classdiary-*
+  - tests/_data/classdiary-golden-master/frequency-query.json
 read_only:
   - sass/scss/main.scss
   - sass/scss/pages/_index.scss
@@ -163,4 +164,5 @@ Rollback: reverter o commit; a parcial volta a ter só o cabeçalho e as views r
   - `npm run css:report`: 0 seletores de `_classdiary.scss` rejeitados (9 sem uso em `_grid.scss`/`_helpers.scss` e 1 dúvida `.border-none` em `_helpers.scss`, todos pré-existentes).
   - Greps de aceite (`style=|<style|'style' *=>` e `span[0-9]+|row-fluid|control-group|innerLR`): 0 resultados; `php -l` limpo nas 6 views.
   - Playwright em stack descartável (`scripts/e2e-stack.sh`): **18/18** em `specs/classdiary` (todos os fluxos + `@smoke` + `@visual`) e **4/4** na segunda execução seguida de `specs/classdiary.spec.ts --project=visual` (diferença visual zero, sem alterar snapshots).
+  - Golden master `tests/_data/classdiary-golden-master/frequency-query.json` atualizado com `GM_UPDATE=1` mediante aprovação humana explícita, refletindo exclusivamente a troca de `style="margin:0px 5px 0px 10px;"` → `class="... classdiary-justification-icon"` e a remoção do `<style>` em `_frequencyElementMobile.php`.
 - **Rollback:** reverter o commit (`_classdiary.scss` volta ao cabeçalho e as 6 views recuperam os atributos `style=`, `<style>` e classes BS2).
