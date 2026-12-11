@@ -1,0 +1,1056 @@
+{
+    "a-regular": {
+        "rule": "Etapa regular: disciplinas 0/1/2 e null (vira 0), um regente e um nao regente, regra de avaliacao; escola postada descartada (SEC-2)",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 0,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": null,
+            "complementary_activity_type_1": null,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 0,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 1,
+            "discipline_libras": 0,
+            "discipline_mathematics": 2,
+            "discipline_native_language": 0,
+            "discipline_others": 1,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "14",
+            "label": "turma-1",
+            "name": "Turma GM A Regular",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": 1
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [
+            [],
+            []
+        ],
+        "instructor_teaching_data": [
+            {
+                "label": "vinculo-1",
+                "classroom": "turma-1",
+                "school_inep_id_fk": "99000002",
+                "instructor": "professor-A",
+                "role": 1,
+                "contract_type": 1,
+                "regent": 1
+            },
+            {
+                "label": "vinculo-2",
+                "classroom": "turma-1",
+                "school_inep_id_fk": "99000002",
+                "instructor": "professor-B",
+                "role": 1,
+                "contract_type": 2,
+                "regent": 0
+            }
+        ],
+        "teaching_matrixes": [
+            {
+                "teaching_data": "vinculo-1",
+                "curricular_matrix": "matriz-etapa14-disciplina3-2026"
+            },
+            {
+                "teaching_data": "vinculo-1",
+                "curricular_matrix": "matriz-etapa14-disciplina6-2026"
+            },
+            {
+                "teaching_data": "vinculo-2",
+                "curricular_matrix": "matriz-etapa14-disciplina10-2026"
+            }
+        ],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-1",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-1",
+                "crud": "C",
+                "additional_info": "Turma GM A Regular",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "b-etapa-01": {
+        "rule": "Etapa 1: setDisciplines roda antes de a etapa ser atribuida e grava 0/1/2, nao null (defeito de ordem; o update nulifica)",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 0,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": null,
+            "complementary_activity_type_1": null,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 1,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 1,
+            "discipline_libras": 0,
+            "discipline_mathematics": 2,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "1",
+            "label": "turma-2",
+            "name": "Turma GM B Etapa 01",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": 1
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-2",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-2",
+                "crud": "C",
+                "additional_info": "Turma GM B Etapa 01",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "b-etapa-02": {
+        "rule": "Etapa 2: setDisciplines roda antes de a etapa ser atribuida e grava 0/1/2, nao null (defeito de ordem; o update nulifica)",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 0,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": null,
+            "complementary_activity_type_1": null,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 1,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 1,
+            "discipline_libras": 0,
+            "discipline_mathematics": 2,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "2",
+            "label": "turma-3",
+            "name": "Turma GM B Etapa 02",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": 1
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-3",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-3",
+                "crud": "C",
+                "additional_info": "Turma GM B Etapa 02",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "b-etapa-03": {
+        "rule": "Etapa 3: setDisciplines roda antes de a etapa ser atribuida e grava 0/1/2, nao null (defeito de ordem; o update nulifica)",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 0,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": null,
+            "complementary_activity_type_1": null,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 1,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 1,
+            "discipline_libras": 0,
+            "discipline_mathematics": 2,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "3",
+            "label": "turma-4",
+            "name": "Turma GM B Etapa 03",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": 1
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-4",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-4",
+                "crud": "C",
+                "additional_info": "Turma GM B Etapa 03",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "b-etapa-65": {
+        "rule": "Etapa 65: setDisciplines roda antes de a etapa ser atribuida e grava 0/1/2, nao null (defeito de ordem; o update nulifica)",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 0,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": null,
+            "complementary_activity_type_1": null,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 1,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 1,
+            "discipline_libras": 0,
+            "discipline_mathematics": 2,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "65",
+            "label": "turma-5",
+            "name": "Turma GM B Etapa 65",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": 1
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-5",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-5",
+                "crud": "C",
+                "additional_info": "Turma GM B Etapa 65",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "c-aee": {
+        "rule": "AEE marcado: assistance_type 5; discipline_* gravadas 0/1/2 (setDisciplines roda antes do atendimento ser definido)",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": 1,
+            "assistance_type": 5,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": null,
+            "complementary_activity_type_1": null,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 0,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 0,
+            "discipline_libras": 0,
+            "discipline_mathematics": 1,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "14",
+            "label": "turma-6",
+            "name": "Turma GM C AEE",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": null
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-6",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-6",
+                "crud": "C",
+                "additional_info": "Turma GM C AEE",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "d-complementar-1-tipos": {
+        "rule": "Atividade complementar com 1 tipo(s): assistance_type 4 e complementary_activity_type_1..1",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 4,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": 1,
+            "complementary_activity_type_1": 10101,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 0,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 0,
+            "discipline_libras": 0,
+            "discipline_mathematics": 0,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "14",
+            "label": "turma-7",
+            "name": "Turma GM D Complementar 1",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": null
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-7",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-7",
+                "crud": "C",
+                "additional_info": "Turma GM D Complementar 1",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "d-complementar-2-tipos": {
+        "rule": "Atividade complementar com 2 tipo(s): assistance_type 4 e complementary_activity_type_1..2",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 4,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": 1,
+            "complementary_activity_type_1": 10101,
+            "complementary_activity_type_2": 10102,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 0,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 0,
+            "discipline_libras": 0,
+            "discipline_mathematics": 0,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "14",
+            "label": "turma-8",
+            "name": "Turma GM D Complementar 2",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": null
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-8",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-8",
+                "crud": "C",
+                "additional_info": "Turma GM D Complementar 2",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "d-complementar-6-tipos": {
+        "rule": "Atividade complementar com 6 tipo(s): assistance_type 4 e complementary_activity_type_1..6",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 4,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": 1,
+            "complementary_activity_type_1": 10101,
+            "complementary_activity_type_2": 10102,
+            "complementary_activity_type_3": 10103,
+            "complementary_activity_type_4": 10999,
+            "complementary_activity_type_5": 11001,
+            "complementary_activity_type_6": 11002,
+            "discipline_arts": 0,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 0,
+            "discipline_libras": 0,
+            "discipline_mathematics": 0,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "14",
+            "label": "turma-9",
+            "name": "Turma GM D Complementar 6",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": null
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-9",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-9",
+                "crud": "C",
+                "additional_info": "Turma GM D Complementar 6",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "e-sem-atendimento": {
+        "rule": "Nenhum tipo de atendimento marcado: defineAssistanceType devolve null",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 0,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": null,
+            "complementary_activity_type_1": null,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 0,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 0,
+            "discipline_libras": 0,
+            "discipline_mathematics": 1,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "14",
+            "label": "turma-10",
+            "name": "Turma GM E Sem Atendimento",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": null
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-10",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-10",
+                "crud": "C",
+                "additional_info": "Turma GM E Sem Atendimento",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "f-sem-dia-da-semana": {
+        "rule": "Sem dia da semana: nada gravado, erro em week_days_sunday",
+        "result": {
+            "exception": null,
+            "flash": [],
+            "redirect": null,
+            "rendered_without_redirect": true,
+            "warnings": []
+        },
+        "classroom": null,
+        "classroom_errors": {
+            "week_days_sunday": [
+                "Week Days cannot be blank"
+            ]
+        },
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [],
+        "log": []
+    },
+    "g-componente-sem-matriz": {
+        "rule": "Professor com componente sem matriz curricular: ->id sobre null, vinculo gravado e TeachingMatrixes recusado",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": [
+                "Attempt to read property \"id\" on null"
+            ]
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 0,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": null,
+            "complementary_activity_type_1": null,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 0,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 0,
+            "discipline_libras": 0,
+            "discipline_mathematics": 0,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "14",
+            "label": "turma-12",
+            "name": "Turma GM G Sem Matriz",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": 1
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [
+            []
+        ],
+        "instructor_teaching_data": [
+            {
+                "label": "vinculo-1",
+                "classroom": "turma-12",
+                "school_inep_id_fk": "99000002",
+                "instructor": "professor-C",
+                "role": 1,
+                "contract_type": 1,
+                "regent": 1
+            }
+        ],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-12",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-12",
+                "crud": "C",
+                "additional_info": "Turma GM G Sem Matriz",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    },
+    "h-vinculo-invalido": {
+        "rule": "Vinculo de professor invalido (Role nulo): turma gravada sem transacao, sem redirect",
+        "result": {
+            "exception": null,
+            "flash": [],
+            "redirect": null,
+            "rendered_without_redirect": true,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 0,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": null,
+            "complementary_activity_type_1": null,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 0,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 0,
+            "discipline_libras": 0,
+            "discipline_mathematics": 0,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "14",
+            "label": "turma-13",
+            "name": "Turma GM H Vinculo Invalido",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": 1
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [
+            [],
+            {
+                "role": [
+                    "Role cannot be blank."
+                ]
+            }
+        ],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-13",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": []
+    },
+    "i-multietapa": {
+        "rule": "Turma multietapa: regras por etapa postadas sao ignoradas, so a regra principal e gravada",
+        "result": {
+            "exception": null,
+            "flash": {
+                "success": "Turma adicionada com sucesso!"
+            },
+            "redirect": "index",
+            "rendered_without_redirect": false,
+            "warnings": []
+        },
+        "classroom": {
+            "aee": null,
+            "assistance_type": 0,
+            "calendar_fk": "calendario-1",
+            "complementary_activity": null,
+            "complementary_activity_type_1": null,
+            "complementary_activity_type_2": null,
+            "complementary_activity_type_3": null,
+            "complementary_activity_type_4": null,
+            "complementary_activity_type_5": null,
+            "complementary_activity_type_6": null,
+            "discipline_arts": 0,
+            "discipline_biology": 0,
+            "discipline_chemistry": 0,
+            "discipline_foreign_language_english": 0,
+            "discipline_foreign_language_franch": 0,
+            "discipline_foreign_language_other": 0,
+            "discipline_foreign_language_spanish": 0,
+            "discipline_geography": 0,
+            "discipline_history": 0,
+            "discipline_informatics": 0,
+            "discipline_language_portuguese_literature": 0,
+            "discipline_libras": 0,
+            "discipline_mathematics": 1,
+            "discipline_native_language": 0,
+            "discipline_others": 0,
+            "discipline_pedagogical": 0,
+            "discipline_philosophy": 0,
+            "discipline_physical_education": 0,
+            "discipline_physics": 0,
+            "discipline_professional_disciplines": 0,
+            "discipline_religious": 0,
+            "discipline_science": 0,
+            "discipline_social_study": 0,
+            "discipline_sociocultural_diversity": 0,
+            "discipline_sociology": 0,
+            "discipline_special_education_and_inclusive_practices": 0,
+            "edcenso_stage_vs_modality_fk": "22",
+            "label": "turma-14",
+            "name": "Turma GM I Multietapa",
+            "school_inep_fk": "99000002",
+            "school_year": 2026,
+            "schooling": 1
+        },
+        "classroom_errors": [],
+        "teaching_data_errors": [],
+        "instructor_teaching_data": [],
+        "teaching_matrixes": [],
+        "classroom_vs_grade_rules": [
+            {
+                "classroom": "turma-14",
+                "grade_rules": "regra-1"
+            }
+        ],
+        "log": [
+            {
+                "reference": "classroom",
+                "reference_ids": "turma-14",
+                "crud": "C",
+                "additional_info": "Turma GM I Multietapa",
+                "school_fk": "99000002",
+                "user_fk": "usuario-A"
+            }
+        ]
+    }
+}
