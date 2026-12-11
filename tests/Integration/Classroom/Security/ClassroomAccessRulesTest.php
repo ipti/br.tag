@@ -496,6 +496,27 @@ final class ClassroomAccessRulesTest extends TestCase
     }
 
     /**
+     * R4-CLASSROOM-03 (SEC-3): `delete` só responde a POST (GET dá 400 pelo filtro do Yii, sem executar a action),
+     * está no grupo de escrita e a turma vem de `loadModel` (id não numérico 400, outra escola 404).
+     */
+    public function testDeleteOnlyAcceptsPostAndStaysInTheWriteGroup(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 4) . '/' . self::CONTROLLER);
+
+        $filters = $this->methodBody('filters');
+        self::assertMatchesRegularExpression("/'postOnly \\+ delete'/", $filters, 'filters() precisa de postOnly + delete');
+        self::assertStringContainsString("'accessControl'", $filters);
+
+        self::assertTrue(
+            str_contains($source, 'public function actionDelete('),
+            'o filtro postOnly cita uma action que precisa existir'
+        );
+
+        $delete = $this->methodBody('actionDelete');
+        self::assertStringContainsString('loadModel($id, $this->modelClassroom)', $delete, 'a turma vem do loadModel (escola da sessão)');
+    }
+
+    /**
      * @param list<string> $values
      * @return list<string>
      */

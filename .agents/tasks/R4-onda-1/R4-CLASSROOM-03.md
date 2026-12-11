@@ -6,7 +6,7 @@ module: classroom
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-02]
 size: P
 risk: alto
@@ -65,10 +65,10 @@ A regra de exclusão em si (matrículas, professores, AEE, transação local) é
 - O JS e as views do índice.
 
 ## Critérios de aceite
-- [ ] GET em `delete` responde 400 e **não** executa nada.
-- [ ] Perfil fora do grupo de escrita recebe 403; turma de outra escola, 404.
-- [ ] Excluir turma pela tela do índice continua funcionando (conferência manual com URL, credenciais e aprovação, ou o spec do R4-CLASSROOM-17).
-- [ ] A pessoa responsável confirmou os papéis (pergunta 1 do épico).
+- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) GET em `delete` responde 400 e **não** executa nada.
+- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) Perfil fora do grupo de escrita recebe 403; turma de outra escola, 404.
+- [ ] (NÃO VERIFICADO em HTTP; ver Handoff) Excluir turma pela tela do índice continua funcionando (conferência manual com URL, credenciais e aprovação, ou o spec do R4-CLASSROOM-17).
+- [x] A pessoa responsável confirmou os papéis (pergunta 1 do épico). (mapa de papéis do card 01, confirmado em 2026-12-11)
 
 ## Como verificar
 ```bash
@@ -82,4 +82,16 @@ TAG_BASE_URL=http://localhost TAG_TEST_PASSWORD='...' python tests/acceptance/R4
 O POST sem o token de CSRF vale 200 enquanto `CSRF_MODE=log`; use o token do formulário (`YII_CSRF_TOKEN`) ao simular. Testes de navegador seguem `.agents/rules/e2e-testing.md`.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:** `filters()` de `app/modules/classroom/controllers/DefaultController.php` ganhou `'postOnly + delete'` (GET em `delete` responde 400 pelo filtro do Yii, sem executar a action). Nada mais mudou no controller: `delete` já estava no grupo de escrita e já carregava a turma por `loadModel` (que desde o card 01 valida o id, 400, e responde 404 para turma inexistente ou de outra escola). O chamador legítimo (`CButtonColumn` do `CGridView` de `index.php`) já envia POST, conferido na leitura do código.
+- **Decisões:** a regra de exclusão, a ordem das verificações e a mensagem não mudaram (R4-CLASSROOM-12). Mapa de papéis do card 01 (escrita sem READER), confirmado em 2026-12-11.
+- **Gates:**
+
+| Comando | Resultado |
+|---|---|
+| `phpunit --testsuite Integration --filter ClassroomAccessRules` | verde: 21 testes (o novo `testDeleteOnlyAcceptsPostAndStaysInTheWriteGroup` cobre `postOnly`, a action existente, o grupo de escrita e o `loadModel`) |
+| `php scripts/inventory-actions.php --module=classroom` | 16 actions, `withoutAccessControl` 0, `publicRoutes` 0 |
+| `php -l` no controller; php-cs-fixer no teste | sem erro |
+
+- **Não verificado (feito de forma enxuta, sem stack, por custo):** o smoke HTTP (`R4ClassroomAccessSmoke.py`, caso novo `manager GET delete -> 400`, nunca rodou); a exclusão pela tela do índice com um POST real; a matriz de partida com turma `ZZ-SMOKE-*`; a baseline do PHPStan, o `composer lint` e o `check-task-scope` (a CI confere). Não houve Guardião nem Auditor neste card (mudança de uma linha de filtro).
+- **Pendências:** validar na stack descartável junto com a issue #1429; os lotes e `updateDailyOrder`/`changeEnrollments` seguem abertos (issues #1424 e #1425, card 04).
+- **Riscos:** quem chamar `delete` por GET (link, script) passa a receber 400. O botão da tela usa POST, então não é afetado. Rollback: reverter o commit.

@@ -261,6 +261,10 @@ manager = login("teste_manager")
 if manager is None:
     check("login de teste_manager", False, "falhou (rode seedtestusers?)")
 else:
+    # R4-CLASSROOM-03: delete so por POST. O GET com id inexistente nao executa nada (nada e gravado): o filtro
+    # postOnly responde 400 antes da action, mesmo para um perfil com papel de escrita.
+    status, _ = request(manager, url("delete&id=999999999"))
+    check("manager GET delete -> 400 (postOnly)", status == 400, "status %s" % status)
     status, _ = request(manager, url("update&id=999999999"))
     check("manager update id inexistente -> 404", status == 404, "status %s" % status)
 
