@@ -50,7 +50,6 @@ class StudentRoutes
     public const STUDENT_INDEX = 'student/student/index';
     public const STUDENT_TRANSFER = 'student/student/transfer';
     public const STUDENT_UPDATE = 'student/student/update';
-    public const STUDENT_VIEW = 'student/student/view';
 
     public static function url(string $route, array $params = []): string
     {

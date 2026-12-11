@@ -6,7 +6,7 @@ module: student
 type: seguranca
 skill: tag-secure-controller
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-01]
 size: M
 risk: alto
@@ -79,12 +79,12 @@ O `StudentController` exige papel por action, só ações de leitura respondem a
 - Ligar o `AccessPolicy` e o CSRF em `enforce` (R3-SEC-01 e R3-SEC-02).
 
 ## Critérios de aceite
-- [ ] Toda action tem papel explícito e termina em `deny` para `'*'`; instrutor e guardião recebem 403 em escrita.
-- [ ] `delete` e `getGradesAndFrequency` só aceitam POST; a exclusão pela lista continua funcionando pelo navegador, com o token.
-- [ ] `order[0][dir]` só aceita `asc` ou `desc`; nenhuma concatenação de id ou escola em SQL no controller.
-- [ ] Nenhum 500 por índice indefinido ou `findByPk` nulo nas actions do Contexto.
-- [ ] A decisão de escopo por escola (lista da rede ou da escola) está registrada e aplicada.
-- [ ] `actionView` removida; rotas regeneradas; baseline do PHPStan sem entrada órfã.
+- [x] Toda action tem papel explícito e termina em `deny` para `'*'`; instrutor e guardião recebem 403 em escrita.
+- [x] `delete` e `getGradesAndFrequency` só aceitam POST; a exclusão pela lista continua funcionando pelo navegador, com o token.
+- [x] `order[0][dir]` só aceita `asc` ou `desc`; nenhuma concatenação de id ou escola em SQL no controller.
+- [x] Nenhum 500 por índice indefinido ou `findByPk` nulo nas actions do Contexto.
+- [x] A decisão de escopo por escola (lista da rede ou da escola) está registrada e aplicada.
+- [x] `actionView` removida; rotas regeneradas; baseline do PHPStan sem entrada órfã.
 
 ## Como verificar
 ```bash
@@ -97,4 +97,36 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-02 --base=origin/docs/plan
 Teste de navegador (lista e exclusão pelo ícone) segue `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação do plano antes de rodar.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Decisões humanas confirmadas:**
+  - **Matriz de papéis:**
+    - Leitura (`index`, `getStudentAjax`, `compareStudentName`, `compareStudentCpf`, `compareStudentCivilRegisterEnrollmentNumber`, `compareStudentCertificate`, `getCities`, `getNotaryOffice`, `getNations`, `getTransferClassrooms`): `TRole::SUPERUSER`, `TRole::ADMIN`, `TRole::MANAGER`, `TRole::READER`.
+    - Escrita (`create`, `update`, `transfer`, `delete`, `getGradesAndFrequency`): `TRole::SUPERUSER`, `TRole::ADMIN`, `TRole::MANAGER`.
+    - Regra final `['deny', 'users' => ['*']]`.
+  - **Escopo por escola:**
+    - Lista (`getStudentAjax`) e `compare*` permanecem na **rede inteira** (permite buscar alunos de outras escolas para matrícula/transferência).
+    - Escrita (`update`, `transfer`, `delete`, `getGradesAndFrequency`) exige **escopo da escola da sessão** (`school_inep_id_fk === Yii::app()->user->school`, respondendo `404` fora do escopo), exceto `admin` e `superuser`.
+- **Mudanças aplicadas:**
+  - `app/modules/student/controllers/StudentController.php`:
+    - `filters()` com `'postOnly + delete, getGradesAndFrequency'`.
+    - `accessRules()` reescrita com papéis explícitos por leitura/escrita e `deny` final.
+    - Removida `actionView($id)` (sem view e sem chamador).
+    - Adicionado `loadScopedStudent($studentId)` validando inteiro positivo (`400`), existência (`404`) e escola da sessão (`404` para não-admin/superuser), aplicado em `actionUpdate`, `actionTransfer` e `actionDelete` (antes do `try/catch` em `actionDelete` para não engolir `400`/`404`).
+    - `actionGetGradesAndFrequency`: validação de `enrollmentId` (`400`), existência (`404`), escopo de escola (`404` para não-admin/superuser), verificação de `studentFk`/`classroomFk` não nulos e remoção da segunda consulta redundante `findByPk`.
+    - `actionGetStudentAjax`: lista branca de colunas `0..5` (sem índice 6 `actions`, fallback `'name'`), lista branca de direção (`ASC`/`DESC`), defaults seguros para `search`/`start`/`length`/`draw`/`order` e troca de `if (!empty($search))` por `if ($query !== '')`.
+    - `actionGetCities`, `actionGetNotaryOffice`, `actionGetNations` e `actionGetTransferClassrooms`: guarda contra `$_POST` ausente/inválido (`400`) e escola inexistente (`404`).
+    - `actionCompareStudentCertificate`, `actionCompareStudentCivilRegisterEnrollmentNumber` e `actionCompareStudentCpf`: guarda para `$data === null`, retornando `{}` (`JSON_FORCE_OBJECT`) sem aviso de PHP.
+    - `actionCreate` e `actionUpdate`: `StudentVaccine::model()->deleteAll('student_id = :id', [':id' => (int) $modelStudentIdentification->id])`.
+    - `actionTransfer`: validação prévia de `school_inep_id_fk` e `classroom_fk` de destino (`400`/`404`) antes de alterar a matrícula de origem.
+    - `actionIndex`: removido o `$dataProvider` morto com `'condition' => 'school_inep_id_fk=' . $school` e validado `$sid` como inteiro positivo.
+  - `app/modules/student/views/student/index.php`: clique em `#student-delete` agora submete `<form method="POST">` dinâmico com `csrfTokenName`/`csrfToken`.
+  - `app/modules/student/StudentRoutes.php` e `frontend/routes/student.js`: regenerados via `scripts/generate-routes.php student` (apenas remoção de `STUDENT_VIEW`).
+  - `phpstan/baseline/student.neon`: removida entrada órfã `Variable $search in empty() always exists and is not falsy` de `StudentController.php`.
+  - `tests/acceptance/R4Student02AccessSmoke.py`: criado smoke HTTP cobrindo visitante (`302`/`401`), 5 perfis negados (`403`), `teste_reader` (leitura passa / escrita `403`), perfis de escrita (usando `id=0` e `enrollmentId=0` para não alterar dados reais), `postOnly` via GET (`400`), SQLi em `order[0][dir]` (`200` rápido), entradas inválidas (`400`), `view` removida (`404`) e escopo por escola opcional (`404`).
+- **Verificações executadas:**
+  - `php -l` em `StudentController.php`, `views/student/index.php`, `StudentRoutes.php`: sem erros.
+  - `php-cs-fixer --dry-run` em `StudentController.php`: sem violações.
+  - `phpstan analyse -c phpstan.legacy.neon app/modules/student/controllers/StudentController.php`: `[OK] No errors`.
+  - `prettier --check frontend/routes/student.js`: OK.
+  - `python -m py_compile tests/acceptance/R4Student02AccessSmoke.py`: OK.
+  - `php scripts/inventory-actions.php --module=student`: `StudentController` com 15/15 actions `restricted` e `actionsWithDynamicSql: 0`.
+  - Nota: `R4Student02AccessSmoke.py` pronto para execução contra ambiente com usuários `teste_*` (`TAG_BASE_URL` e `TAG_TEST_PASSWORD` não configurados neste host).

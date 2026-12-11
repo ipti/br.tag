@@ -33,6 +33,7 @@ class StudentController extends Controller
     {
         return [
             'accessControl', // perform access control for CRUD operations
+            'postOnly + delete, getGradesAndFrequency',
         ];
     }
 
@@ -49,23 +50,30 @@ class StudentController extends Controller
                 'allow',
                 'actions' => [
                     'index',
-                    'view',
-                    'getGradesAndFrequency',
-                    'comparestudentname',
                     'getstudentajax',
-                    'gettransferclassrooms',
+                    'comparestudentname',
                     'comparestudentcpf',
                     'comparestudentcivilregisterenrollmentnumber',
                     'comparestudentcertificate',
-                    'create',
-                    'update',
-                    'transfer',
                     'getcities',
                     'getnotaryoffice',
                     'getnations',
-                    'delete'
+                    'gettransferclassrooms',
                 ],
                 'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::READER])',
+            ],
+            [
+                'allow',
+                'actions' => [
+                    'create',
+                    'update',
+                    'transfer',
+                    'delete',
+                    'getGradesAndFrequency',
+                ],
+                'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER])',
             ],
             [
                 'deny',
@@ -75,18 +83,33 @@ class StudentController extends Controller
     }
 
     /**
-     * Displays a particular student model.
+     * Carrega o estudante validando o id e o escopo da escola da sessao
+     * (exceto para admin e superuser).
      *
-     * @param integer $id The ID of the model to be displayed
-     *
-     * @return void
+     * @param mixed $studentId
+     * @return StudentIdentification
+     * @throws CHttpException 400 se o id e invalido; 404 se nao existe ou pertence a outra escola
      */
-    public function actionView($id)
+    private function loadScopedStudent($studentId)
     {
-        $this->render('view', [
-            'modelStudentIdentification' => $this->loadModel($id, $this->studentIdentification),
-            'modelStudentDocumentsAndAddress' => $this->loadModel($id, $this->studentDocumentsAndAddress),
-        ]);
+        $parsedId = filter_var($studentId, FILTER_VALIDATE_INT);
+        if ($parsedId === false || $parsedId <= 0) {
+            throw new CHttpException(400, 'Estudante inválido.');
+        }
+
+        $student = StudentIdentification::model()->findByPk($parsedId);
+        if ($student === null) {
+            throw new CHttpException(404, 'Estudante não encontrado.');
+        }
+
+        if (!TagUtils::isAdmin() && !TagUtils::isSuperuser()) {
+            $userSchool = (string) Yii::app()->user->school;
+            if ((string) $student->school_inep_id_fk !== $userSchool) {
+                throw new CHttpException(404, 'Estudante não encontrado.');
+            }
+        }
+
+        return $student;
     }
 
     /**
@@ -97,20 +120,31 @@ class StudentController extends Controller
      */
     public function actionGetCities()
     {
-        $registerType = isset($_GET['rt']) ? $_GET['rt'] : 0;
+        $registerType = isset($_GET['rt']) ? (int) $_GET['rt'] : 0;
         $uf = null;
-        if ($registerType == 0) {
+        if ($registerType === 0) {
+            if (!isset($_POST[$this->studentIdentification]) || !is_array($_POST[$this->studentIdentification])) {
+                throw new CHttpException(400, 'Parâmetros inválidos.');
+            }
             $student = new StudentIdentification();
             $student->attributes = $_POST[$this->studentIdentification];
             $uf = (int)$student->edcenso_uf_fk;
-        } elseif ($registerType == 1) {
+        } elseif ($registerType === 1) {
+            if (!isset($_POST[$this->studentDocumentsAndAddress]) || !is_array($_POST[$this->studentDocumentsAndAddress])) {
+                throw new CHttpException(400, 'Parâmetros inválidos.');
+            }
             $student = new StudentDocumentsAndAddress();
             $student->attributes = $_POST[$this->studentDocumentsAndAddress];
             $uf = (int)$student->notary_office_uf_fk;
-        } elseif ($registerType == 2) {
+        } elseif ($registerType === 2) {
+            if (!isset($_POST[$this->studentDocumentsAndAddress]) || !is_array($_POST[$this->studentDocumentsAndAddress])) {
+                throw new CHttpException(400, 'Parâmetros inválidos.');
+            }
             $student = new StudentDocumentsAndAddress();
             $student->attributes = $_POST[$this->studentDocumentsAndAddress];
             $uf = (int)$student->edcenso_uf_fk;
+        } else {
+            throw new CHttpException(400, 'Tipo de registro inválido.');
         }
 
         $data = EdcensoCity::model()->findAll('edcenso_uf_fk=:uf_id', [':uf_id' => $uf]);
@@ -130,15 +164,31 @@ class StudentController extends Controller
      */
     public function actionGetGradesAndFrequency()
     {
-        $idEnrollment = Yii::app()->request->getPost('enrollmentId');
+        $idEnrollment = filter_var(Yii::app()->request->getPost('enrollmentId'), FILTER_VALIDATE_INT);
 
-        if (!$idEnrollment) {
-            echo json_encode(['success' => false, 'message' => 'ID de matrícula não informado.']);
-            Yii::app()->end();
+        if ($idEnrollment === false || $idEnrollment <= 0) {
+            throw new CHttpException(400, 'ID de matrícula inválido.');
         }
         $stdEnrollment = StudentEnrollment::model()->findByPk($idEnrollment);
+        if ($stdEnrollment === null) {
+            throw new CHttpException(404, 'Matrícula não encontrada.');
+        }
+
+        if (!TagUtils::isAdmin() && !TagUtils::isSuperuser()) {
+            $userSchool = (string) Yii::app()->user->school;
+            $enrollmentSchool = (string) $stdEnrollment->school_inep_id_fk;
+            $studentSchool = $stdEnrollment->studentFk !== null ? (string) $stdEnrollment->studentFk->school_inep_id_fk : '';
+            if ($enrollmentSchool !== $userSchool && $studentSchool !== $userSchool) {
+                throw new CHttpException(404, 'Matrícula não encontrada.');
+            }
+        }
+
         $stdIdentification = $stdEnrollment->studentFk;
         $classroom = $stdEnrollment->classroomFk;
+        if ($stdIdentification === null || $classroom === null) {
+            throw new CHttpException(404, 'Matrícula não encontrada.');
+        }
+
         $criteria = new CDbCriteria();
         $criteria->join = 'INNER JOIN schedule s ON s.id = t.schedule_fk';
         $criteria->condition = 't.student_fk = :student_fk AND s.classroom_fk = :classroom_id';
@@ -156,9 +206,8 @@ class StudentController extends Controller
         $grades = Grade::model()->count($criteria);
 
         if ($classFaults == 0 && $grades == 0) {
-            $enrollment = StudentEnrollment::model()->findByPk($idEnrollment);
-            StudentEnrollmentHistory::model()->deleteAll('student_enrollment_fk = :enrollment_fk', [':enrollment_fk' => $enrollment->id]);
-            $enrollment->delete();
+            StudentEnrollmentHistory::model()->deleteAll('student_enrollment_fk = :enrollment_fk', [':enrollment_fk' => $stdEnrollment->id]);
+            $stdEnrollment->delete();
             echo json_encode(['success' => true, 'message' => 'matricula excluida com sucesso']);
         } else {
             echo json_encode([
@@ -180,20 +229,23 @@ class StudentController extends Controller
     {
         $requestData = $_POST;
 
-        $columns[0] = 't.id';
-        $columns[1] = 'name';
-        $columns[2] = 'filiation_1';
-        $columns[3] = 'birthday';
-        $columns[4] = 'cpf';
-        $columns[5] = 'inep_id';
-        $columns[6] = 'actions';
+        $columns = [
+            0 => 't.id',
+            1 => 'name',
+            2 => 'filiation_1',
+            3 => 'birthday',
+            4 => 'cpf',
+            5 => 'inep_id',
+        ];
 
         $criteria = new CDbCriteria();
-        $query = $requestData['search']['value'];
-        $query = trim($query);
-        $search = '%' . $query . '%';
+        $rawQuery = isset($requestData['search']['value']) && is_string($requestData['search']['value'])
+            ? $requestData['search']['value']
+            : '';
+        $query = trim($rawQuery);
 
-        if (!empty($search)) {
+        if ($query !== '') {
+            $search = '%' . $query . '%';
             $criteria->addCondition('(' .
                 't.id LIKE :search OR ' .
                 'name LIKE :search OR ' .
@@ -209,14 +261,21 @@ class StudentController extends Controller
         $totalData = StudentIdentification::model()->with('documentsFk')->count();
         $totalFiltered = StudentIdentification::model()->with('documentsFk')->count($criteria);
 
-        $start = $requestData['start'];
-        $length = $requestData['length'];
+        $start = isset($requestData['start']) ? max(0, (int) $requestData['start']) : 0;
+        $length = isset($requestData['length']) ? (int) $requestData['length'] : 10;
+        if ($length <= 0) {
+            $length = 10;
+        }
 
         $criteria->offset = $start;
         $criteria->limit = $length;
 
-        $sortColumn = $columns[$requestData['order'][0]['column']];
-        $sortDirection = $requestData['order'][0]['dir'];
+        $orderColumnIdx = isset($requestData['order'][0]['column']) ? (int) $requestData['order'][0]['column'] : 1;
+        $sortColumn = $columns[$orderColumnIdx] ?? 'name';
+        $rawDirection = isset($requestData['order'][0]['dir']) && is_string($requestData['order'][0]['dir'])
+            ? strtolower(trim($requestData['order'][0]['dir']))
+            : 'asc';
+        $sortDirection = $rawDirection === 'desc' ? 'DESC' : 'ASC';
         $criteria->order = $sortColumn . ' ' . $sortDirection;
 
         $students = StudentIdentification::model()->with('documentsFk')->findAll($criteria);
@@ -230,7 +289,7 @@ class StudentController extends Controller
             $nestedData[] = "<a href='/?r=student/student/update&id=" . $student->id . "' cursor: pointer;>" . $student->name . '</a>';
             $nestedData[] = $student->filiation_1;
             $nestedData[] = $student->birthday;
-            $nestedData[] = $student->documentsFk->cpf;
+            $nestedData[] = $student->documentsFk !== null ? $student->documentsFk->cpf : '';
             $nestedData[] = $student->inep_id;
             // Falso positivo que já existia: é um link em HTML para a tabela, não SQL; o id vem do banco.
             // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
@@ -245,7 +304,7 @@ class StudentController extends Controller
         }
 
         $jsonData = [
-            'draw' => intval($requestData['draw']),
+            'draw' => isset($requestData['draw']) ? intval($requestData['draw']) : 0,
             'recordsTotal' => intval($totalData),
             'recordsFiltered' => intval($totalFiltered),
             'data' => $data
@@ -264,6 +323,9 @@ class StudentController extends Controller
      */
     public function actionGetNotaryOffice()
     {
+        if (!isset($_POST[$this->studentDocumentsAndAddress]) || !is_array($_POST[$this->studentDocumentsAndAddress])) {
+            throw new CHttpException(400, 'Parâmetros inválidos.');
+        }
         $student = new StudentDocumentsAndAddress();
         $student->attributes = $_POST[$this->studentDocumentsAndAddress];
 
@@ -288,6 +350,9 @@ class StudentController extends Controller
      */
     public function actionGetNations()
     {
+        if (!isset($_POST[$this->studentIdentification]) || !is_array($_POST[$this->studentIdentification])) {
+            throw new CHttpException(400, 'Parâmetros inválidos.');
+        }
         $student = new StudentIdentification();
         $student->attributes = $_POST[$this->studentIdentification];
 
@@ -332,9 +397,11 @@ class StudentController extends Controller
     {
         $data = StudentDocumentsAndAddress::model()->find('civil_certification_term_number=:civil_certification_term_number', [':civil_certification_term_number' => $civilCertificationTermNumber]);
         $result = [];
-        $result[$data->student_fk] = $data->id;
+        if ($data !== null) {
+            $result[$data->student_fk] = $data->id;
+        }
 
-        echo json_encode($result);
+        echo json_encode($result, JSON_FORCE_OBJECT);
     }
 
     /**
@@ -348,9 +415,11 @@ class StudentController extends Controller
     {
         $data = StudentDocumentsAndAddress::model()->find('civil_register_enrollment_number=:civil_register_enrollment_number', [':civil_register_enrollment_number' => $civilRegisterEnrollmentNumber]);
         $result = [];
-        $result[$data->student_fk] = $data->id;
+        if ($data !== null) {
+            $result[$data->student_fk] = $data->id;
+        }
 
-        echo json_encode($result);
+        echo json_encode($result, JSON_FORCE_OBJECT);
     }
 
     /**
@@ -364,9 +433,11 @@ class StudentController extends Controller
     {
         $data = StudentDocumentsAndAddress::model()->find('cpf=:cpf', [':cpf' => $studentCpf]);
         $result = [];
-        $result[$data->id] = $data->id;
+        if ($data !== null) {
+            $result[$data->id] = $data->id;
+        }
 
-        echo json_encode($result);
+        echo json_encode($result, JSON_FORCE_OBJECT);
     }
 
     /**
@@ -457,7 +528,7 @@ class StudentController extends Controller
                     }
 
                     if (isset($_POST['Vaccine']['vaccine_id']) && (count($_POST['Vaccine']['vaccine_id']) > 0)) {
-                        StudentVaccine::model()->deleteAll("student_id = $modelStudentIdentification->id");
+                        StudentVaccine::model()->deleteAll('student_id = :id', [':id' => (int) $modelStudentIdentification->id]);
 
                         foreach ($_POST['Vaccine']['vaccine_id'] as $vaccineId) {
                             $studentVaccine = new StudentVaccine();
@@ -506,7 +577,8 @@ class StudentController extends Controller
      */
     public function actionUpdate($id)
     {
-        $modelStudentIdentification = $this->loadModel($id, $this->studentIdentification);
+        $modelStudentIdentification = $this->loadScopedStudent($id);
+        $id = $modelStudentIdentification->id;
         $modelStudentDocumentsAndAddress = $this->loadModel($id, $this->studentDocumentsAndAddress);
         $modelStudentRestrictions = $this->loadModel($id, $this->studentRestrictions);
         $modelStudentDisorder = $this->loadModel($id, $this->studentDisorder);
@@ -593,7 +665,7 @@ class StudentController extends Controller
 
                     if (isset($_POST['Vaccine']['vaccine_id']) && count($_POST['Vaccine']['vaccine_id']) > 0) {
                         if ($studentVaccinesSaves) {
-                            StudentVaccine::model()->deleteAll("student_id = $modelStudentIdentification->id");
+                            StudentVaccine::model()->deleteAll('student_id = :id', [':id' => (int) $modelStudentIdentification->id]);
                         }
 
                         foreach ($_POST['Vaccine']['vaccine_id'] as $vaccineId) {
@@ -648,7 +720,7 @@ class StudentController extends Controller
      */
     public function actionTransfer($id)
     {
-        $modelStudentIdentification = $this->loadModel($id, $this->studentIdentification);
+        $modelStudentIdentification = $this->loadScopedStudent($id);
         $modelEnrollment = new StudentEnrollment();
         $modelSchool = SchoolIdentification::model()->findAll();
         $originEnrollments = array_filter(
@@ -659,6 +731,19 @@ class StudentController extends Controller
         );
 
         if (isset($_POST['StudentEnrollment'])) {
+            $targetSchoolInep = isset($_POST['StudentEnrollment']['school_inep_id_fk']) ? (string) $_POST['StudentEnrollment']['school_inep_id_fk'] : '';
+            $targetClassroomId = filter_var($_POST['StudentEnrollment']['classroom_fk'] ?? null, FILTER_VALIDATE_INT);
+            if ($targetSchoolInep === '' || $targetClassroomId === false || $targetClassroomId <= 0) {
+                throw new CHttpException(400, 'Escola ou turma de destino inválida.');
+            }
+            $targetClassroom = Classroom::model()->findByAttributes([
+                'id' => $targetClassroomId,
+                'school_inep_fk' => $targetSchoolInep,
+            ]);
+            if ($targetClassroom === null) {
+                throw new CHttpException(404, 'Turma de destino não encontrada.');
+            }
+
             $currentEnrollment = StudentEnrollment::model()->findByPk($_POST['origin_enrollment_id'] ?? null);
             if ($currentEnrollment == null || $currentEnrollment->student_fk != $modelStudentIdentification->id) {
                 Yii::app()->user->setFlash('error', Yii::t('default', 'Selecione qual matrícula do aluno será transferida.'));
@@ -743,8 +828,14 @@ class StudentController extends Controller
      */
     public function actionGetTransferClassrooms()
     {
-        $schoolInepId = $_POST['inep_id'];
+        $schoolInepId = Yii::app()->request->getPost('inep_id');
+        if ($schoolInepId === null || $schoolInepId === '') {
+            throw new CHttpException(400, 'Escola não informada.');
+        }
         $school = SchoolIdentification::model()->findByPk($schoolInepId);
+        if ($school === null) {
+            throw new CHttpException(404, 'Escola não encontrada.');
+        }
         $classrooms = $school->classrooms;
         foreach ($classrooms as $class) {
             $availableSeats = $class->capacity - $class->activeEnrollmentsCount;
@@ -769,8 +860,11 @@ class StudentController extends Controller
      */
     public function actionDelete($id)
     {
+        $identification = $this->loadScopedStudent($id);
+        $studentId = $identification->id;
+
         try {
-            $enrollment = $this->loadModel($id, $this->studentEnrollment);
+            $enrollment = $this->loadModel($studentId, $this->studentEnrollment);
             $delete = true;
             foreach ($enrollment as $e) {
                 if (isset($e->id) && $e->id > 0) {
@@ -778,17 +872,15 @@ class StudentController extends Controller
                 }
             }
 
-            $documentsAndAddress = $this->loadModel($id, $this->studentDocumentsAndAddress);
+            $documentsAndAddress = $this->loadModel($studentId, $this->studentDocumentsAndAddress);
             if (isset($documentsAndAddress->id) && $documentsAndAddress->id > 0) {
                 $documentsAndAddress->delete();
             }
 
-            $studentRestriction = $this->loadModel($id, $this->studentRestrictions);
+            $studentRestriction = $this->loadModel($studentId, $this->studentRestrictions);
             if (isset($studentRestriction->id) && $studentRestriction->id > 0) {
                 $studentRestriction->delete();
             }
-
-            $identification = $this->loadModel($id, $this->studentIdentification);
 
             if (isset($identification->id) && $identification->id > 0) {
                 $identification->delete();
@@ -829,20 +921,13 @@ class StudentController extends Controller
             $_GET['StudentIdentification']['name'] = $this->removeWhiteSpace($_GET['StudentIdentification']['name']);
             $filter->attributes = $_GET['StudentIdentification'];
         }
-        $school = Yii::app()->user->school;
-        $dataProvider = new CActiveDataProvider(
-            $this->studentIdentification,
-            [
-                'criteria' => [
-                    'condition' => 'school_inep_id_fk=' . $school,
-                ],
-                'pagination' => false
-            ]
-        );
         $buttons = '';
         if ($sid != null) {
-            $student = $this->loadModel($sid, $this->studentIdentification);
-            if (isset($student->studentEnrollments[0]->id)) {
+            $parsedSid = filter_var($sid, FILTER_VALIDATE_INT);
+            $student = ($parsedSid !== false && $parsedSid > 0)
+                ? $this->loadModel($parsedSid, $this->studentIdentification)
+                : null;
+            if ($student !== null && isset($student->studentEnrollments[0]->id)) {
                 $enrollmentId = $student->studentEnrollments[0]->id;
                 @$stage = $student->studentEnrollments[0]->classroomFk->edcensoStageVsModalityFk->stage;
                 $type = 1;
@@ -855,7 +940,7 @@ class StudentController extends Controller
                 $buttons = CHtml::tag(
                     'a',
                     [
-                        'href' => Yii::app()->createUrl('student/student/update', ['id' => $sid]),
+                        'href' => Yii::app()->createUrl('student/student/update', ['id' => $parsedSid]),
                         'class' => 'btn btn-primary btn-icon glyphicons eye_open',
                         'style' => 'margin-top: 5px; width: 110px'
                     ],
@@ -881,7 +966,6 @@ class StudentController extends Controller
         }
 
         $this->render('index', [
-            'dataProvider' => $dataProvider,
             'filter' => $filter,
             'buttons' => $buttons,
         ]);
