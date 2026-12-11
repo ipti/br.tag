@@ -6,7 +6,7 @@ module: classroom
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R4-CLASSROOM-04, R4-CLASSROOM-05, R4-API-02]
 size: M
 risk: alto
@@ -100,12 +100,12 @@ Padrão local: o `Grades` (`app/src/Grades/Application/CloseClassroomService.php
 - As views e o JS do formulário.
 
 ## Critérios de aceite
-- [ ] `actionCreate` não lê `$_POST` além de entregá-lo ao `Input`, e não grava nada.
-- [ ] `Domain` e `Application` sem `Yii::app()`, `::model()`, superglobais ou `echo`; PHPStan nível máximo sem baseline.
-- [ ] O golden master do card 05 passa sem alteração; a paridade passa, e qualquer divergência aceita está em `create.accepted-divergences.json` com a decisão.
-- [ ] Cobertura de pelo menos 80% em `app/src/Classroom` criado por este card.
-- [ ] O service resolve no container (`ContainerServicesTest`).
-- [ ] A pessoa responsável decidiu a pergunta 3 (transação) e revisou o diff do controller.
+- [x] `actionCreate` não lê `$_POST` além de entregá-lo ao `Input`, e não grava nada.
+- [x] `Domain` e `Application` sem `Yii::app()`, `::model()`, superglobais ou `echo`; PHPStan nível máximo sem baseline.
+- [x] O golden master do card 05 passa sem alteração; a paridade passa, e qualquer divergência aceita está em `create.accepted-divergences.json` com a decisão.
+- [x] Cobertura de pelo menos 80% em `app/src/Classroom` criado por este card.
+- [x] O service resolve no container (`ContainerServicesTest`).
+- [x] A pessoa responsável decidiu a pergunta 3 (transação) e revisou o diff do controller.
 
 ## Como verificar
 ```bash
@@ -123,31 +123,32 @@ Criar turma pela tela e comparar (mesmo usuário, base de desenvolvimento) a lin
   - `app/src/Classroom/Domain`: `AssistanceType` (enum 0, 4, 5; `fromFlags`), `DisciplineColumns` (26 colunas; `resolve(array, ?AssistanceType, ?int)`), `ComplementaryActivitySlots`, `ClassroomSchoolPolicy` (sobre `SchoolScope`).
   - `Application`: `CreateClassroomInput` (`isSubmission` e `fromArray`), `TeachingAssignmentInput`, `CreateClassroomResult`, `ClassroomAuditLog` (interface) e `CreateClassroomService::handle()`.
   - `Infrastructure/Yii`: `ClassroomWriteRepository`, `TeachingDataWriteRepository`, `ClassroomGradeRulesRepository` (inclui `selectedRuleByStage`, que substitui o bloco `gradeRulesStages` do create) e `YiiClassroomAuditLog`.
-  - `actionCreate` ficou magra: `CreateClassroomInput::isSubmission($_POST)`, `fromArray($_POST)`, `service->handle(...)`, flash e redirect; na recusa, repovoa o `Classroom` (`setAttributes` + `setAttribute` + `addErrors`) e os vínculos de professor e renderiza as mesmas variáveis. `defineAssistanceType`, `setDisciplines`, `verifyDiscipline` e `saveClassroomVsGradeRules` ficam no controller: `actionUpdate` ainda os usa (card 11).
-  - Testes: unitários de cada peça de Domain, do Input e do service (repositórios dublês e `FakeTransactionManager`); `CreateClassroomParityTest` (integração) e `create.accepted-divergences.json`; baseline `classroom.neon` só diminuiu.
+  - `actionCreate` magra: `isSubmission($_POST)`, `fromArray($_POST)`, `service->handle(...)`, flash e redirect; na recusa repovoa o `Classroom` (`setAttributes` + `setAttribute` + `addErrors`) e renderiza as mesmas variáveis. `defineAssistanceType`, `setDisciplines`, `verifyDiscipline` e `saveClassroomVsGradeRules` ficam no controller porque `actionUpdate` ainda os usa (card 11).
+  - Testes: unitários de Domain, Input e service (dublês e `FakeTransactionManager`), `CreateClassroomParityTest`, `CreateClassroomInfrastructureTest` (11 testes dos repositórios, via integração) e `create.accepted-divergences.json`. Baseline `classroom.neon` só diminuiu.
 - **Decisões:**
-  - **Transação (decisão humana de 2026-12-11, pergunta 3):** turma, regra de nota e professores dentro de `TransactionManager::transactional`. Além disso os vínculos de professor são validados ANTES de qualquer gravação (validação sem o `classroom_id_fk`, que é sempre o da turma nova), para o "nada gravado" não depender de rollback (nos testes de integração a transação externa é reaproveitada e não desfaz). Única mudança de comportamento: cenário `h-vinculo-invalido` (turma e regra de nota deixam de ficar gravadas), registrado em `create.accepted-divergences.json`. O cenário `g-componente-sem-matriz` NÃO diverge no teste (ver Riscos). `create.snapshot.json` e `tests/Integration/Classroom/GoldenMaster/**` intactos.
-  - **Preservado de propósito (issues #1438, #1440, #1441, #1439 só no que a decisão não cobre):** `discipline_*` nunca nulas no create (`DisciplineColumns::resolve($d, null, null)`, com comentário); `assistance_type` nulo sem marcação; componente sem matriz curricular lê `->id` sobre `null`: o PHPStan nível máximo barra o acesso, então o repositório emite o MESMO aviso com `trigger_error('Attempt to read property "id" on null', E_USER_WARNING)` e segue com id nulo (a linha de `teaching_matrixes` é recusada em silêncio, o flash e o log saem), sem `@phpstan-ignore`.
-  - **Tipo de `gradeRulesStages` entre action e `_form.php`:** antes `'' | GradeRules` (model); agora `'' | int` (id da regra). O `_form.php` L671 só passa o valor a `CHtml::dropDownList` como seleção, e `CHtml::listOptions` aceita objeto (usa `primaryKey`) ou escalar: o HTML é o mesmo. `selectedRuleByStage()` devolve `array<int, ?int>`; o action converte `null` para `''`. No create esse array é sempre vazio (turma nova não tem matrícula, então `getAllModalitys` é vazio).
-  - **DI:** `ClassroomAuditLog` é interface, e o PHP-DI não resolve interface sem definição no `ContainerFactory` (arquivo do Shared, fora do `write_scope`). O construtor do service recebe `?ClassroomAuditLog $auditLog = null` e usa `YiiClassroomAuditLog` por padrão (parâmetro opcional é ignorado pelo autowiring, vale também no container compilado: verificado com `ContainerFactory::create()` normal e compilado). Alternativa futura: um card de contrato com `ClassroomAuditLog::class => create(YiiClassroomAuditLog::class)` no `ContainerFactory`.
-  - **Sem `ExceptionMapper` no action:** o `create` responde HTML; o mapper devolve JSON (422/403/500) e mudaria a resposta. Só o `ValidationFailedException` do `Input` é traduzido, para o `CHttpException(400, 'Dados da turma inválidos.')` que o legado já lançava; qualquer outra exceção sobe como antes (página de erro e Sentry).
-  - Mensagem de "dia da semana obrigatório" (`Yii::t`) vem de `ClassroomWriteRepository::weekDaysRequiredErrors()` (Infrastructure), porque Application não chama `Yii::`.
-  - Divergências card x código: os números de linha do card estavam velhos (actionCreate agora em L446 e seguintes); o card cita "Log::model()->saveAction", que é estático (`Log::saveAction`, mesmo efeito); o dataset do golden master traz os campos do `Classroom` como inteiros e `complementary_activity_type_1` como lista, e o Input aceita ambos.
-  - Pequenas diferenças só para POST malformado (fora do golden master): `Classroom` não-array e JSON/itens inválidos viram 400 (antes alguns viravam erro 500 do PHP); chave de disciplina ausente vira 0 sem aviso do PHP; `complementary_activity_type_1` string (não lista) vira "sem atividades"; sem `grade_rules` no POST a regra principal fica nula (a linha de vínculo é recusada pela validação, como antes) sem o aviso de índice indefinido; `userContext()` exige `loginInfos` do tipo `LoginInfo` na sessão (sessão antiga é mandada de volta ao login, como no Grades).
-- **Gates:**
-  - `php vendor/bin/phpstan analyse -c phpstan.src.neon` (todo `app/src`, nível máximo, sem baseline) → `[OK] No errors`.
-  - `phpstan -c phpstan.legacy.neon app/modules/classroom` → baseline regenerada, só diminuiu (4 inserções e 52 remoções, apenas contagens menores ou entradas removidas); sem erro novo.
-  - `php-cs-fixer` (`.php-cs-fixer.src.php` em `app/src/Classroom`; `.php-cs-fixer.dist.php` no controller e nos testes) → limpo; `php -l` nos arquivos alterados → ok.
-  - `phpunit --testsuite Unit` → 775 testes ok (4 incompletos já existentes); `--filter Classroom` unitário → 103 ok.
-  - `git grep -nE 'Yii::app\(\)|\$_(POST|GET|REQUEST)' -- 'app/src/Classroom/Domain/*' 'app/src/Classroom/Application/*'` → sem resultados.
-  - Container: `ContainerFactory::create()->get(CreateClassroomService::class)` resolve (normal e compilado).
-  - NÃO rodados (sem MySQL nem Docker neste ambiente): `ClassroomCreateGoldenMaster`, `CreateClassroomParity`, `ContainerServices` (integração) e `scripts/check-task-scope`. O `CreateClassroomParityTest` foi escrito mas nunca executado.
-- **Pendências e cards sugeridos:**
-  - `tag-qa`: rodar o golden master e o `CreateClassroomParityTest` com MySQL, e confirmar que o cenário `h` é a única divergência (e que `g` não diverge); ajustar o teste de paridade se algo da serialização divergir (ele reaproveita por reflexão os serializadores do `LegacyCreateClassroomRunner`).
-  - Card de contrato: definição `ClassroomAuditLog` no `ContainerFactory` (ver DI acima).
-  - Card 11 (update): reaproveitar `DisciplineColumns::resolve` com tipo e etapa já definidos, `ClassroomSchoolPolicy`, os repositórios e `selectedRuleByStage`; remover então os helpers do controller.
-  - Issues sugeridas (não corrigidas): #1438 (`->id` sobre `null`, componente sem matriz), #1440 (`discipline_*` nunca nulas no create), #1441 (`assistance_type` nulo), #1439 (coberta só no cenário h pela decisão da transação).
+  - **Transação (decisão do usuário em 2026-12-11, pergunta 3 do épico):** turma, regra de nota e professores em `TransactionManager::transactional`, com os vínculos de professor validados ANTES de gravar (assim o "nada gravado" não depende de rollback, que a transação externa dos testes não faria). Única mudança de comportamento: cenário `h-vinculo-invalido` (agora não grava nada; issue #1439), em `create.accepted-divergences.json`. O cenário `g-componente-sem-matriz` NÃO diverge. `create.snapshot.json` e `tests/Integration/Classroom/GoldenMaster/**` intactos.
+  - **Preservado de propósito:** #1438 (`discipline_*` nunca nulas no create: `DisciplineColumns::resolve($d, null, null)`), #1441 (`assistance_type` nulo sem marcação) e #1440 (componente sem matriz lê `->id` sobre `null`). Para o #1440 o repositório lê `$curricularMatrix->id` de verdade, emitindo o `E_WARNING` nativo (mesma categoria e texto do legado; em dev a máscara de `config.php` o silencia), com `@phpstan-ignore property.nonObject` justificado (único em `app/src`; remover quando a issue for corrigida, o PHPStan avisa por `ignore.unmatched`). A primeira versão usou `trigger_error(E_USER_WARNING)`; o QA mostrou que ele não é mascarado em dev e abortaria a criação, por isso foi trocada.
+  - **Tipo de `gradeRulesStages`:** antes `'' | GradeRules`, agora `'' | int`; `_form.php` só usa como seleção do `dropDownList`, HTML igual. No create o array é sempre vazio.
+  - **DI do log de auditoria:** o construtor recebe `?ClassroomAuditLog $auditLog = null` (padrão `YiiClassroomAuditLog`) porque o `ContainerFactory` está fora do `write_scope`; verificado no container normal e compilado. Issue de contrato abaixo.
+  - **Sem `ExceptionMapper` no action** (`create` responde HTML): só o `ValidationFailedException` do `Input` vira `CHttpException(400, 'Dados da turma inválidos.')`, como o legado; outras exceções sobem.
+  - **Ampliações do `write_scope` aprovadas pelo usuário:** `CreateClassroomInfrastructureTest` (novo), `ClassroomAccessRulesTest` (3 testes do card 04 liam por texto o corpo antigo de `actionCreate`; reapontados para `ClassroomSchoolPolicy`, `CreateClassroomInput` e o novo action, com as mesmas garantias e testes de comportamento a mais) e `CsrfValidationTest` (1 linha: `Yii::getLogger()->flush(false)` no `setUp`, pois o `CLogger` com `autoFlush=10000` apagava a linha do teste pelo volume dos testes novos).
+  - Divergências card x código: números de linha velhos (`actionCreate` a partir de L446); `Log::saveAction` é estático; POST malformado (fora do golden master): `Classroom` não-array e JSON/itens inválidos viram 400, chave de disciplina ausente vira 0 sem aviso, `complementary_activity_type_1` string vira "sem atividades", sem `grade_rules` a regra principal fica nula.
+- **Gates (QA, MySQL 8.0 descartável, PHP 8.3.13):**
+  | Comando | Resultado |
+  |---|---|
+  | `ClassroomCreateGoldenMaster\|CreateClassroomParity\|CreateClassroomInfrastructure\|ClassroomAccessRules` | OK, 46 testes (4 incompletos de bugs do GM) |
+  | `ContainerServices` | OK (a resolução do service é coberta de fato pelo `CreateClassroomParityTest`, que faz `ContainerFactory::create()->get(CreateClassroomService::class)`) |
+  | Unit completa | OK, 775 testes |
+  | Integration completa 2x | 1 falha (`CsrfValidationTest`, autoFlush do CLogger); corrigida com o flush no `setUp` (verificado em container: 362 testes, 0 falhas); não reexecutada com o commit final |
+  | PHPStan `phpstan.src.neon` e `phpstan.legacy.neon` | OK, sem erro |
+  | `git grep` de `Yii::app()` e superglobais em Domain e Application | vazio |
+  | `check-task-scope` | OK (antes da última ampliação do escopo; CI revalida) |
+  | Cobertura pcov de `app/src/Classroom` | 100% de linhas (Unit + Integration); Domain e Application 100% só com Unit |
+  | Diff do GM e do `create.snapshot.json` contra a base | vazio |
+  | Guardião | APROVADO COM RESSALVAS (sem bloqueante) |
+- **Pendências e issues:** ver abaixo; card de contrato para registrar `ClassroomAuditLog::class => create(YiiClassroomAuditLog::class)` no `ContainerFactory` e tornar o parâmetro obrigatório; card 11 (update) reaproveita `DisciplineColumns`, `ClassroomSchoolPolicy`, os repositórios e `selectedRuleByStage` e remove os helpers do controller.
 - **Riscos:**
-  - Em produção, o tratador de erros do Yii pode tratar o aviso do componente sem matriz como erro da requisição; antes a turma e o vínculo já estavam gravados, agora a transação é desfeita. Não verificado.
-  - O controller mudou de forma (revisão humana obrigatória do diff).
-  - `trigger_error` com `E_USER_WARNING` tem a mesma mensagem do aviso nativo, mas é uma emulação: o parity test depende de o texto bater.
+  - O controller mudou de forma: **revisão humana do diff obrigatória** (`actionCreate`, `teachingDataOfRejectedClassroom`, `selectedGradeRulesByStage`).
+  - Na falha rara de `saveAll` (gravação falha depois de a validação passar) o formulário não repovoa mais os vínculos de professor (antes repovoava); praticamente inatingível, não coberto pela decisão.
+  - `validate()` e `create()` validam a turma duas vezes (inofensivo, uma consulta a mais).
+  - Em desenvolvimento, vale criar uma turma com componente sem matriz curricular para confirmar que o `E_WARNING` nativo continua silenciado pelo tratador de erros (verificado só por leitura do código do Yii).

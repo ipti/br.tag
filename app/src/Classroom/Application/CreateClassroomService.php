@@ -27,7 +27,7 @@ use function is_string;
  * R4-CLASSROOM): a turma, os vínculos de regra de nota e os vínculos de professor são gravados dentro de uma
  * transação (tudo ou nada). Antes, um vínculo de professor inválido deixava a turma gravada sem professores.
  *
- * Preservado de propósito, mesmo parecendo defeito (issues #1438, #1440 e #1441, não corrigidos aqui):
+ * Preservado de propósito, mesmo parecendo defeito (issues #1438 `discipline_*`, #1441 `assistance_type` e #1440 `->id` sobre nulo, não corrigidos aqui):
  * - as colunas `discipline_*` nunca ficam nulas no cadastro: o legado as calculava antes de a etapa e o tipo de
  *   atendimento existirem no model, então a regra de nulificar (etapas 1, 2, 3 e 65, AEE e atividade complementar)
  *   nunca valia (a edição, sim);
@@ -60,7 +60,7 @@ final class CreateClassroomService
         );
 
         $form = $this->formAttributes($input);
-        // Defeito preservado (issue #1440): na criação o legado resolvia as disciplinas antes de a etapa e o tipo de
+        // Defeito preservado (issue #1438): na criação o legado resolvia as disciplinas antes de a etapa e o tipo de
         // atendimento serem atribuídos ao model, então a regra de nulificar nunca valia. Daí `null` e `null`.
         $computed = DisciplineColumns::resolve($input->disciplines, null, null) + [
             'school_inep_fk' => $school,

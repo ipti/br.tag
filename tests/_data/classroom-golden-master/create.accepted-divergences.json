@@ -15,7 +15,7 @@
     }
   },
   "notes": [
-    "g-componente-sem-matriz: nao diverge no teste. O aviso 'Attempt to read property \"id\" on null' continua sendo emitido (agora por trigger_error com o mesmo texto, porque o PHPStan nivel maximo barra o acesso a propriedade de null), o vinculo continua gravado, a linha de teaching_matrixes continua recusada em silencio e o flash de sucesso e o log continuam saindo. Issue #1438 (nao corrigida aqui).",
+    "g-componente-sem-matriz: nao diverge no teste. O aviso 'Attempt to read property \"id\" on null' continua sendo emitido (agora por leitura nativa de ->id sobre null, com @phpstan-ignore property.nonObject justificado, mesma categoria E_WARNING e mesmo texto do legado), o vinculo continua gravado, a linha de teaching_matrixes continua recusada em silencio e o flash de sucesso e o log continuam saindo. Issue #1440 (nao corrigida aqui).",
     "Em producao, se o tratador de erros do Yii transformar esse aviso em erro da requisicao, a transacao agora e desfeita (antes, a turma e o vinculo ja estavam gravados). Nao verificado: depende do tratador de erros configurado."
   ]
 }

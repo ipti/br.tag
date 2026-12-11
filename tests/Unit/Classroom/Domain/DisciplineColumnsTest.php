@@ -143,7 +143,7 @@ final class DisciplineColumnsTest extends TestCase
 
     public function testNullTypeAndNullStageNeverNullTheColumns(): void
     {
-        // É o que o cadastro faz (defeito preservado, issue #1440): sem tipo nem etapa, a regra de nulificar não vale.
+        // É o que o cadastro faz (defeito preservado, issue #1438): sem tipo nem etapa, a regra de nulificar não vale.
         $columns = DisciplineColumns::resolve([3 => 2], null, null);
 
         self::assertSame(2, $columns['discipline_mathematics']);
