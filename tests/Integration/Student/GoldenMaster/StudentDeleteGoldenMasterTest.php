@@ -50,6 +50,8 @@ final class StudentDeleteGoldenMasterTest extends StudentGoldenMasterTestCase
             '01_delete_aluno_sem_matricula' => $this->runDeleteStudentCase($stu['semMatricula']),
             '02_delete_aluno_com_matricula_sem_dependencia' => $this->runDeleteStudentCase($stu['comMatriculaLimpa']),
             '03_delete_aluno_com_matricula_bloqueada_estado_parcial' => $this->runDeleteStudentCase($stu['comMatriculaBloqueada']),
+            '03b_delete_aluno_com_nota' => $this->runDeleteStudentCase($stu['comNota']),
+            '03c_delete_aluno_com_falta' => $this->runDeleteStudentCase($stu['comFalta']),
             '04_get_grades_and_frequency_sem_id' => $this->runGetGradesAndFrequencyCase(null),
             '05_get_grades_and_frequency_sem_faltas_sem_notas_apaga' => $this->runGetGradesAndFrequencyCase($enr['limpa']),
             '06_get_grades_and_frequency_com_falta' => $this->runGetGradesAndFrequencyCase($enr['comFalta']),
@@ -128,6 +130,12 @@ final class StudentDeleteGoldenMasterTest extends StudentGoldenMasterTestCase
             $enrollmentsAfter = (int) $db->createCommand(
                 'SELECT COUNT(*) FROM student_enrollment WHERE student_fk = :id'
             )->queryScalar([':id' => $studentId]);
+            $gradesRemaining = (int) $db->createCommand(
+                'SELECT COUNT(*) FROM grade g INNER JOIN student_enrollment se ON se.id = g.enrollment_fk WHERE se.student_fk = :id'
+            )->queryScalar([':id' => $studentId]);
+            $faultsRemaining = (int) $db->createCommand(
+                'SELECT COUNT(*) FROM class_faults WHERE student_fk = :id'
+            )->queryScalar([':id' => $studentId]);
 
             $outcome = $caught ?? ($controller->lastRedirect !== null ? [
                 'type' => 'redirect',
@@ -140,6 +148,8 @@ final class StudentDeleteGoldenMasterTest extends StudentGoldenMasterTestCase
                 'flashes' => $this->getRecordedFlashes(),
                 'enrollments_before' => $enrollmentsBefore,
                 'enrollments_after' => $enrollmentsAfter,
+                'grades_remaining' => $gradesRemaining,
+                'faults_remaining' => $faultsRemaining,
                 'documents_still_exists' => $docsExists,
                 'restrictions_still_exists' => $restrictionsExists,
                 'student_still_exists' => $identExists,
