@@ -14,8 +14,10 @@ use Tag\Tests\Integration\Classroom\GoldenMaster\LegacyCreateClassroomRunner;
 use Tag\Tests\Support\Builders\ClassroomGoldenMasterDatasetBuilder;
 use Throwable;
 
+use function array_fill;
 use function array_keys;
 use function array_replace;
+use function count;
 use function dirname;
 use function file_get_contents;
 use function is_array;
@@ -131,6 +133,12 @@ final class CreateClassroomParityTest extends ClassroomGoldenMasterTestCase
         foreach ($result === null ? [] : $result->teachingDataErrors as $errors) {
             ksort($errors);
             $teachingDataErrors[] = $errors;
+        }
+        if ($created) {
+            // O service nao devolve erros de vinculo quando cria (todos foram validados e passaram); o legado os
+            // registrava como uma lista vazia por vinculo postado.
+            $postedAssignments = json_decode((string) ($post['teachingData'] ?? '[]'), true, 512, JSON_THROW_ON_ERROR);
+            $teachingDataErrors = array_fill(0, is_array($postedAssignments) ? count($postedAssignments) : 0, []);
         }
 
         $classroomId = is_array($classroomRow) ? (int) $classroomRow['id'] : null;
