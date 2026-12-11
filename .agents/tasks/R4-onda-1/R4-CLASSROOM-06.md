@@ -6,7 +6,7 @@ module: classroom
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-05, R4-CLASSROOM-02]
 size: M
 risk: medio
@@ -69,10 +69,10 @@ Um snapshot do que `actionUpdate` grava e devolve em cada cenário, com o teste 
 - Mudar produção; o service e a paridade vêm no R4-CLASSROOM-11.
 
 ## Critérios de aceite
-- [ ] O teste passa duas vezes no código atual; o snapshot não muda na segunda.
-- [ ] Os sete cenários estão no snapshot, e o dos vínculos apagados (f) tem teste de bug incompleto.
-- [ ] Sem dado real, timestamp ou id gerado no snapshot.
-- [ ] Os arquivos do card 05 não foram alterados.
+- [x] O teste passa duas vezes no código atual; o snapshot não muda na segunda.
+- [x] Os sete cenários estão no snapshot, e o dos vínculos apagados (f) tem teste de bug incompleto.
+- [x] Sem dado real, timestamp ou id gerado no snapshot.
+- [x] Os arquivos do card 05 não foram alterados.
 
 ## Como verificar
 ```bash
@@ -83,4 +83,22 @@ git diff --stat origin/docs/plano-modernizacao -- app themes            # espera
 Requer `tag-app` e `mysql-test`.
 
 ## Handoff
-_Preenchido por quem executar._
+
+**Feito:** golden master de `actionUpdate` (7 cenários a–g, 12 chaves no snapshot: a1, a2, b, c1, c2, d, e1, e2, e3, f, g1, g2), seed 20260403. Arquivos: `ClassroomUpdateGoldenMasterTest`, `LegacyUpdateClassroomRunner`, `update.snapshot.json`. Nenhuma mudança em `app/**`, `themes/**` nem nos arquivos do card 05.
+
+**Decisões:** runner copia a orquestração de `actionUpdate` atual (L555–673; o card citava ≈L496–638, árvore antiga). Ids viram rótulos; sem timestamp. Bugs ficam como `markTestIncomplete` apontando a issue, sem corrigir.
+
+**Gates:**
+| Comando | Resultado |
+|---|---|
+| `GM_UPDATE=1` uma vez + teste 2x (ambiente descartável) | verde, snapshot estável |
+| Suíte Integration completa | 324 testes OK (2 skipped, 29 incomplete) |
+| php-cs-fixer (config src) | limpo |
+| Guardião | APROVADO COM RESSALVAS (sem bloqueante) |
+| `check-task-scope`, `composer lint/analyse` | não rodados localmente (CI roda) |
+
+**Divergências card × controller:** `$_POST['events']` não é exigido; SEC-2 devolve 400 antes do delete; `setDisciplines` roda depois dos atributos (nulos funcionam aqui); `teaching_matrixes` antigas somem junto com o vínculo.
+
+**Issues:** #1445 (vínculos apagados antes de validar; relaciona #1426/#1439), #1446 (`!=` frouxo e regras por etapa), #1447 (componente sem matriz; relaciona #1440), #1448 (modelos apagados regravados).
+
+**Riscos:** o cenário d grava `classroom_vs_grade_rules` na ordem de `getAllModalitys`, que tem `GROUP BY` sem `ORDER BY`; se o plano do MySQL mudar, o teste pode falhar sem mudança de comportamento. Aceito por ora; se instabilizar, ordenar por rótulo na serialização. Mensagens de warning dependem do PHP 8.x (CI usa 8.3).
