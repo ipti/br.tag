@@ -6,7 +6,7 @@ module: student
 type: testes
 skill: tag-golden-master
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-01, R4-STUDENT-04]
 size: P
 risk: medio
@@ -74,10 +74,10 @@ Criar, atualizar, listar e excluir IMC, a classificação por idade e sexo e as 
 - Corrigir os defeitos.
 
 ## Critérios de aceite
-- [ ] Golden master verde no código atual, duas vezes, sem alterar o snapshot, e sem depender do dia da execução.
-- [ ] As fronteiras de idade (4, 5, 18 e 19 anos) e os dois sexos estão cobertos.
-- [ ] Cada defeito tem teste incompleto com issue sugerida.
-- [ ] Nenhum arquivo de `app/` mudou.
+- [x] Golden master verde no código atual, duas vezes, sem alterar o snapshot, e sem depender do dia da execução.
+- [x] As fronteiras de idade (4, 5, 18 e 19 anos) e os dois sexos estão cobertos.
+- [x] Cada defeito tem teste incompleto com issue sugerida.
+- [x] Nenhum arquivo de `app/` mudou.
 
 ## Como verificar
 ```bash
@@ -91,4 +91,42 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-09 --base=origin/docs/plan
 Requer `tag-app` e `mysql-test`. Sem teste de navegador.
 
 ## Handoff
-_Preenchido por quem executar._
+### Regras do fluxo caracterizado (`StudentIMCController`, pós `R4-STUDENT-01`)
+1. `actionCreate($studentId)` (`StudentIMCController::actionCreate`): valida aluno via `loadScopedStudent($studentId)`; processa `POST` com `StudentImc`, `StudentDisorder` e `StudentIdentification`; classifica via `getclassification()` (`age >= 5 && age <= 18` usa `IMC::classificarIMCInfantil` por idade/sexo, senão `IMC::imcSituation`); se `$_POST['StudentIdentification']['deficiency_type_autism'] == 1`, marca `deficiency = 1` (índice ausente gera warning); valida os 4 models e salva dentro de `beginTransaction()` com `rollback()` em exceção + `syncFoodAllergies()`; sucesso grava flash `success` e redireciona para `['index', 'studentId' => $studentId]`.
+2. `syncFoodAllergies()` (`StudentIMCController::syncFoodAllergies`): apaga todas as alergias do aluno e, se `food_allergies` ativo, grava apenas os tipos na interseção com `StudentFoodAllergy::typeLabels()`; tipo `OUTRAS` só grava quando `food_allergy_other` (trimmed) não está vazio.
+3. `actionUpdate($id)` (`StudentIMCController::actionUpdate`): carrega IMC + aluno no escopo; salva `$model->save() && $modelStudentDisorderHistory->save() && $modelStudentIdentification->save()` em curto-circuito **fora de transação** (falha na identificação deixa IMC e histórico já alterados no banco) e **não** atualiza `StudentDisorder`.
+4. `actionIndex($studentId)` (`StudentIMCController::actionIndex`): calcula `$highest`, `$lowest` e `variationRate = (($highest - $lowest) / $lowest) * 100` (formatado com 2 casas); sem nenhum IMC cadastrado, `$highest->IMC` e `$lowest->IMC` leem propriedade de `null` (retornando `null` com warning).
+5. `actionDelete($id)` (`StudentIMCController::actionDelete`): valida IMC + aluno no escopo, apaga e redireciona para `['index', 'studentId' => $studentId]` (salvo com `$_GET['ajax']`).
+
+### Casos cobertos no snapshot (`tests/_data/student-golden-master/imc/snapshot.json`)
+- 20 casos (`01`..`20`): criança masc/fem 8 anos, fronteiras de idade 4/5/18/19 e adulto 25 (nascimentos calculados relativamente a `today` menos `P{N}Y6M`, sem depender da data de execução), alergias (desmarcado, válidas + `OUTRAS` com descrição + tipo inválido, `OUTRAS` sem descrição), validação falha, exceção com `rollback` (via proxy `CDbConnection` com SAVEPOINT), `deficiency_type_autism` presente/ausente, update sucesso (comprovando `StudentDisorder` inalterado), update falha parcial sem transação, `index` com 0/1/vários IMC (`variationRate`) e `delete`.
+
+### Como rodar
+```bash
+composer test:integration -- --filter StudentImcGoldenMaster
+composer test:integration -- --filter StudentImcKnownBugs
+```
+
+### Issues sugeridas (defeitos caracterizados em `StudentImcKnownBugsTest`)
+1. **`StudentIMCController::actionIndex` acessa `$highest->IMC` e `$lowest->IMC` sem verificar `null` quando o aluno não possui IMC**
+   - Passos: abrir `student/studentimc/index` para aluno sem registros em `student_imc`.
+   - Atual: acessa `null->IMC` gerando warning de PHP.
+   - Esperado: tratar `$highest?->IMC` e `$lowest?->IMC` com segurança.
+2. **`StudentIMCController::actionUpdate` persiste IMC, histórico e ficha fora de transação**
+   - Passos: enviar `POST` em `student/studentimc/update` com `StudentImc` válido e `StudentIdentification[name] = ''`.
+   - Atual: `student_imc` e `student_disorder_history` são salvos mesmo quando `StudentIdentification::save()` falha.
+   - Esperado: validar tudo antes e executar dentro de transação única (`R4-STUDENT-18`).
+3. **`StudentIMCController::actionUpdate` atualiza apenas `StudentDisorderHistory` e não sincroniza `StudentDisorder`**
+   - Passos: alterar `tdah` ou `food_allergies` em `student/studentimc/update`.
+   - Atual: `student_disorder_history` é atualizado mas `student_disorder` permanece com os valores antigos (divergindo de `actionCreate`).
+   - Esperado: manter `student_disorder` e `student_disorder_history` consistentes (`R4-STUDENT-18`).
+4. **`StudentIMCController::actionCreate` e `actionUpdate` leem `$_POST['StudentIdentification']['deficiency_type_autism']` sem checar existência**
+   - Passos: enviar `POST` sem a chave `deficiency_type_autism` em `StudentIdentification`.
+   - Atual: gera warning de índice indefinido.
+   - Esperado: usar `($_POST['StudentIdentification']['deficiency_type_autism'] ?? 0) == 1` (ou DTO tipado no `R4-STUDENT-18`).
+
+### Verificações
+- `phpunit --testsuite Integration --filter StudentImcGoldenMaster` (2x seguidas): OK (1 test, 3 assertions), snapshot estável e independente da data de execução.
+- `phpunit --testsuite Integration --filter StudentImcKnownBugs`: 4/4 Incomplete.
+- `php-cs-fixer --config=.php-cs-fixer.src.php --dry-run`: OK (0 violações).
+- `git diff --stat origin/docs/plano-modernizacao...HEAD -- app/`: vazio (0 arquivos em `app/`).
