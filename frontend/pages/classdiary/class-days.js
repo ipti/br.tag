@@ -88,9 +88,7 @@ export function initClassdiaryClassDays(root, search = document.location.search)
         /** @type {MonthsResponse} */
         let data;
         try {
-            data = /** @type {MonthsResponse} */ (
-                await post(url(DEFAULT_GETMONTHS), { classroom: classroomFk })
-            );
+            data = /** @type {MonthsResponse} */ (await post(url(DEFAULT_GETMONTHS), { classroom: classroomFk }));
         } catch {
             return; // o core/http já exibe o toast de erro
         } finally {

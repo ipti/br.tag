@@ -94,9 +94,7 @@ export function initClassdiaryIndex(root) {
         /** @type {ClassroomsResponse} */
         let result;
         try {
-            result = /** @type {ClassroomsResponse} */ (
-                await post(url(DEFAULT_GETCLASSROOMS), { discipline })
-            );
+            result = /** @type {ClassroomsResponse} */ (await post(url(DEFAULT_GETCLASSROOMS), { discipline }));
         } catch {
             return; // o core/http já exibe o toast de erro
         }
