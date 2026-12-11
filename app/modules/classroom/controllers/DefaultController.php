@@ -6,6 +6,8 @@ class DefaultController extends Controller
     public $modelTeachingData = 'InstructorTeachingData';
     public $modelStudentEnrollment = 'StudentEnrollment';
 
+    private const INVALID_REQUEST = 'Requisição inválida.';
+
     public function filters()
     {
         return [
@@ -20,33 +22,31 @@ class DefaultController extends Controller
                 'allow',
                 'actions' => [
                     'index',
-                    'view',
-                    'create',
-                    'update',
-                    'getassistancetype',
-                    'updateassistancetypedependencies',
-                    'updatecomplementaryactivity',
-                    'batchupdatenrollment',
-                    'getcomplementaryactivitytype',
-                    'delete',
-                    'updateDailyOrder',
+                    'getGradesRulesClassroom',
+                    'getAssistanceType',
+                    'updateAssistanceTypeDependencies',
+                    'updateComplementaryActivity',
                     'updateTime',
-                    'move',
-                    'batchupdate',
-                    'batchupdatetotal',
-                    'updateDisciplines',
-                    'changeenrollments',
-                    'batchupdatetransport',
                     'updateDisciplinesAndCalendars',
-                    'getCalendars',
-                    'GetGradesRulesClassroom'
                 ],
                 'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::COORDINATOR, TRole::READER])',
             ],
             [
                 'allow',
-                'actions' => ['admin'],
-                'users' => ['admin'],
+                'actions' => [
+                    'create',
+                    'update',
+                    'delete',
+                    'batchupdate',
+                    'batchupdatetotal',
+                    'batchupdatenrollment',
+                    'batchupdatetransport',
+                    'updateDailyOrder',
+                    'changeenrollments',
+                ],
+                'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::COORDINATOR])',
             ],
             [
                 'deny',
@@ -75,6 +75,9 @@ class DefaultController extends Controller
     public function actionGetGradesRulesClassroom()
     {
         $classroomId = Yii::app()->request->getPost('classroom_id');
+        if ($classroomId !== null && $classroomId !== '') {
+            $this->loadClassroomOfSession($classroomId);
+        }
 
         $criteria = new CDbCriteria();
         $criteria->alias = 'gr';
@@ -115,7 +118,7 @@ class DefaultController extends Controller
     {
         $classroom = new Classroom();
         $classroom->attributes = $_POST['Classroom'];
-        $schoolStructure = SchoolStructure::model()->findByPk($classroom->school_inep_fk);
+        $schoolStructure = SchoolStructure::model()->findByPk(Yii::app()->user->school);
         $result = ['html' => '', 'val' => ''];
 
         $result['html'] = CHtml::tag('option', ['value' => ''], CHtml::encode('Selecione o Tipo de Atendimento'), true);
@@ -230,13 +233,6 @@ class DefaultController extends Controller
         // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
         // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo json_encode($result);
-    }
-
-    public function actionView($id)
-    {
-        $this->render('view', [
-            'model' => $this->loadModel($id),
-        ]);
     }
 
     public function setDisciplines($modelClassroom, $discipline)
@@ -357,7 +353,7 @@ class DefaultController extends Controller
     public function actionBatchupdatEnrollment($id)
     {
         if (!ctype_digit((string) $id)) {
-            throw new CHttpException(400, 'Requisição inválida.');
+            throw new CHttpException(400, self::INVALID_REQUEST);
         }
 
         $modelClassroom = $this->loadModel($id, $this->modelClassroom);
@@ -721,59 +717,70 @@ class DefaultController extends Controller
         ]);
     }
 
-    public function actionAdmin()
-    {
-        $model = new Classroom('search');
-        $model->unsetAttributes();
-        if (isset($_GET['Classroom'])) {
-            $model->attributes = $_GET['Classroom'];
-        }
-
-        $this->render('admin', [
-            'model' => $model,
-        ]);
-    }
-
     public function loadModel($id, $model)
     {
+        if (!is_scalar($id) || !ctype_digit((string) $id)) {
+            throw new CHttpException(400, self::INVALID_REQUEST);
+        }
+
         $return = null;
 
-        if ($model == $this->modelClassroom) {
-            $return = Classroom::model()->findByPk($id);
-            $complementaryActivitiesArray = [];
-            if ($return->complementary_activity_type_1 != null) {
-                array_push($complementaryActivitiesArray, $return->complementary_activity_type_1);
-            }
-            if ($return->complementary_activity_type_2 != null) {
-                array_push($complementaryActivitiesArray, $return->complementary_activity_type_2);
-            }
-            if ($return->complementary_activity_type_3 != null) {
-                array_push($complementaryActivitiesArray, $return->complementary_activity_type_3);
-            }
-            if ($return->complementary_activity_type_4 != null) {
-                array_push($complementaryActivitiesArray, $return->complementary_activity_type_4);
-            }
-            if ($return->complementary_activity_type_5 != null) {
-                array_push($complementaryActivitiesArray, $return->complementary_activity_type_5);
-            }
-            if ($return->complementary_activity_type_6 != null) {
-                array_push($complementaryActivitiesArray, $return->complementary_activity_type_6);
-            }
-            $return->complementary_activity_type_1 = $complementaryActivitiesArray;
-        } elseif ($model == $this->modelTeachingData) {
-            $classroom = $id;
-            $instructors = InstructorTeachingData::model()->findAll('classroom_id_fk = ' . $classroom);
-            $return = $instructors;
-        } elseif ($model == $this->modelStudentEnrollment) {
-            $classroom = $id;
-            $student = StudentEnrollment::model()->findAll('classroom_fk = ' . $classroom);
-            $return = $student;
+        switch ($model) {
+            case $this->modelClassroom:
+                $return = $this->loadClassroomOfSession($id);
+                $complementaryActivitiesArray = [];
+                if ($return->complementary_activity_type_1 != null) {
+                    array_push($complementaryActivitiesArray, $return->complementary_activity_type_1);
+                }
+                if ($return->complementary_activity_type_2 != null) {
+                    array_push($complementaryActivitiesArray, $return->complementary_activity_type_2);
+                }
+                if ($return->complementary_activity_type_3 != null) {
+                    array_push($complementaryActivitiesArray, $return->complementary_activity_type_3);
+                }
+                if ($return->complementary_activity_type_4 != null) {
+                    array_push($complementaryActivitiesArray, $return->complementary_activity_type_4);
+                }
+                if ($return->complementary_activity_type_5 != null) {
+                    array_push($complementaryActivitiesArray, $return->complementary_activity_type_5);
+                }
+                if ($return->complementary_activity_type_6 != null) {
+                    array_push($complementaryActivitiesArray, $return->complementary_activity_type_6);
+                }
+                $return->complementary_activity_type_1 = $complementaryActivitiesArray;
+                break;
+            case $this->modelTeachingData:
+                $this->loadClassroomOfSession($id);
+                $return = InstructorTeachingData::model()->findAllByAttributes(['classroom_id_fk' => (int) $id]);
+                break;
+            case $this->modelStudentEnrollment:
+                $this->loadClassroomOfSession($id);
+                $return = StudentEnrollment::model()->findAllByAttributes(['classroom_fk' => (int) $id]);
+                break;
         }
 
         if ($return === null) {
             throw new CHttpException(404, 'The requested page does not exist.');
         }
         return $return;
+    }
+
+    /**
+     * Turma da escola da sessão. Id malformado vira 400; id inexistente ou de outra escola vira 404
+     * (a resposta não revela que a turma de outra escola existe).
+     */
+    private function loadClassroomOfSession($id)
+    {
+        if (!is_scalar($id) || !ctype_digit((string) $id)) {
+            throw new CHttpException(400, self::INVALID_REQUEST);
+        }
+
+        $classroom = Classroom::model()->findByPk((int) $id);
+        if ($classroom === null || (string) $classroom->school_inep_fk !== (string) Yii::app()->user->school) {
+            throw new CHttpException(404, 'The requested page does not exist.');
+        }
+
+        return $classroom;
     }
 
     protected function performAjaxValidation($model)
@@ -809,17 +816,23 @@ class DefaultController extends Controller
 
     public function actionUpdateDisciplinesAndCalendars()
     {
+        $stageId = $_POST['id'] ?? null;
+        if (!is_scalar($stageId) || !ctype_digit((string) $stageId)) {
+            throw new CHttpException(400, self::INVALID_REQUEST);
+        }
+        $stageId = (int) $stageId;
+
         $disciplines = Yii::app()->db->createCommand('
                 select ed.id, ed.name from curricular_matrix cm
                 join edcenso_discipline ed on ed.id = cm.discipline_fk
                 where cm.stage_fk = :id and cm.school_year = :year')
-            ->bindParam(':id', $_POST['id'])->bindParam(':year', Yii::app()->user->year)->queryAll();
+            ->bindParam(':id', $stageId)->bindParam(':year', Yii::app()->user->year)->queryAll();
 
         $calendars = Yii::app()->db->createCommand('
                 select c.id, c.title from calendar c
                 join calendar_stages cs on (c.id = cs.calendar_fk)
                 where cs.stage_fk = :id and c.school_year = :year')
-            ->bindParam(':id', $_POST['id'])->bindParam(':year', Yii::app()->user->year)->queryAll();
+            ->bindParam(':id', $stageId)->bindParam(':year', Yii::app()->user->year)->queryAll();
 
         // Falso positivo que já existia: resposta JSON de consultas com bind; o json_encode escapa o conteúdo.
         // nosemgrep: php.lang.security.injection.echoed-request.echoed-request

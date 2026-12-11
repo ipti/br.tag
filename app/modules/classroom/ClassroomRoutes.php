@@ -16,7 +16,6 @@
 class ClassroomRoutes
 {
     // DefaultController
-    public const DEFAULT_ADMIN = 'classroom/default/admin';
     public const DEFAULT_BATCHUPDATE = 'classroom/default/batchupdate';
     public const DEFAULT_BATCHUPDATENROLLMENT = 'classroom/default/batchupdatEnrollment';
     public const DEFAULT_BATCHUPDATETOTAL = 'classroom/default/batchUpdateTotal';
@@ -33,7 +32,6 @@ class ClassroomRoutes
     public const DEFAULT_UPDATEDAILYORDER = 'classroom/default/updateDailyOrder';
     public const DEFAULT_UPDATEDISCIPLINESANDCALENDARS = 'classroom/default/updateDisciplinesAndCalendars';
     public const DEFAULT_UPDATETIME = 'classroom/default/updateTime';
-    public const DEFAULT_VIEW = 'classroom/default/view';
 
     public static function url(string $route, array $params = []): string
     {
