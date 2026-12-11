@@ -2,7 +2,8 @@
 
 class ClassdiaryModule extends CWebModule
 {
-    public $baseScriptUrl;
+    /** @var string Mantido temporariamente enquanto studentClassDiary.php ainda lê a propriedade sem uso. */
+    public $baseScriptUrl = '';
     public $baseUrl;
 
     public function init()
@@ -10,7 +11,6 @@ class ClassdiaryModule extends CWebModule
         // this method is called when the module is being created
         // you may place code here to customize the module or the application
         $this->baseUrl = Yii::app()->createUrl('classdiary');
-        $this->baseScriptUrl = Yii::app()->getAssetManager()->publish(Yii::getPathOfAlias('application.modules.classdiary.resources'));
 
         // import the module-level models and components
         $this->setImport([

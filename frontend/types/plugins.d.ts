@@ -182,6 +182,7 @@ interface JQuery<TElement = HTMLElement> {
         active?: boolean | number;
         collapsible?: boolean;
         icons?: boolean | null | Record<string, string>;
+        heightStyle?: string;
     }): this;
 }
 

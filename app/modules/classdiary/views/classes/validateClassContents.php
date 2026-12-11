@@ -6,10 +6,7 @@
  *
  */
 
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseScriptUrl . '/legacy/classes/class-contents/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/legacy/classes/class-contents/validateFunctions.js?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/classdiary/validate-class-contents.js');
 
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Classes Contents'));
 
@@ -22,7 +19,8 @@ $form = $this->beginWidget('CActiveForm', [
 $school = SchoolIdentification::model()->findByPk(Yii::app()->user->school);
 
 ?>
-<div class="main">
+<div class="main" data-page="classdiary/validate-class-contents">
+    <?php echo TFrontend::jsonScript('classdiary-class-contents', ['mode' => 'validate']); ?>
     <div class="row">
         <h1 class="title1"><?php echo Yii::t('default', 'Class Contents'); ?></h1>
     </div>
