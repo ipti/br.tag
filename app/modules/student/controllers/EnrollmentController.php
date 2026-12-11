@@ -15,6 +15,7 @@ class EnrollmentController extends Controller
     {
         return [
             'accessControl',
+            'postOnly + delete',
         ];
     }
 
@@ -30,20 +31,22 @@ class EnrollmentController extends Controller
                 'allow',
                 'actions' => [
                     'index',
-                    'view',
-                    'create',
-                    'update',
                     'updatedependencies',
-                    'delete',
                     'getmodalities',
-                    'CheckEnrollmentDelete'
+                    'CheckEnrollmentDelete',
                 ],
                 'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::READER])',
             ],
             [
                 'allow',
-                'actions' => ['admin'],
-                'users' => ['admin'],
+                'actions' => [
+                    'create',
+                    'update',
+                    'delete',
+                ],
+                'users' => ['@'],
+                'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER])',
             ],
             [
                 'deny',
@@ -53,21 +56,41 @@ class EnrollmentController extends Controller
     }
 
     /**
-     * Displays a particular model.
-     * @param integer $id the ID of the model to be displayed
+     * Carrega a turma validando o id e, para perfis fora de admin/superuser,
+     * garante que pertence a escola e ao ano letivo da sessao.
+     *
+     * @param mixed $classroomId
+     * @return Classroom
+     * @throws CHttpException 400 se o id e invalido; 404 se nao existe ou fora do escopo
      */
-    public function actionView($id)
+    private function loadScopedClassroom($classroomId)
     {
-        $this->render(
-            'view',
-            [
-                'model' => $this->loadModel($id),
-            ]
-        );
+        $parsedId = filter_var($classroomId, FILTER_VALIDATE_INT);
+        if ($parsedId === false || $parsedId <= 0) {
+            throw new CHttpException(400, 'Turma inválida.');
+        }
+
+        $classroom = Classroom::model()->findByPk($parsedId);
+        if ($classroom === null) {
+            throw new CHttpException(404, 'Turma não encontrada.');
+        }
+
+        if (!TagUtils::isAdmin() && !TagUtils::isSuperuser()) {
+            $userSchool = (string) Yii::app()->user->school;
+            $userYear = (int) Yii::app()->user->year;
+            if ((string) $classroom->getAttribute('school_inep_fk') !== $userSchool || (int) $classroom->getAttribute('school_year') !== $userYear) {
+                throw new CHttpException(404, 'Turma não encontrada.');
+            }
+        }
+
+        return $classroom;
     }
 
     public function actionCheckEnrollmentDelete($enrollmentId)
     {
+        $enrollment = $this->loadModel($enrollmentId);
+        $enrollmentId = $enrollment->id;
+
         $frequency = ClassFaults::model()->findAllByAttributes(['student_fk' => $enrollmentId]);
         $grades = Grade::model()->findAllByAttributes(['enrollment_fk' => $enrollmentId]);
         $gradeResults = GradeResults::model()->findAllByAttributes(['enrollment_fk' => $enrollmentId]);
@@ -142,8 +165,14 @@ class EnrollmentController extends Controller
         if (isset($_POST['StudentEnrollment'])) {
             $model->attributes = $_POST['StudentEnrollment'];
             if ($model->validate()) {
-                $model->classroom_inep_id = Classroom::model()->findByPk($model->classroom_fk)->inep_id;
-                $model->student_inep_id = StudentIdentification::model()->findByPk($model->student_fk)->inep_id;
+                $classroom = $this->loadScopedClassroom($model->classroom_fk);
+                $student = StudentIdentification::model()->findByPk($model->student_fk);
+                if ($student === null) {
+                    throw new CHttpException(404, 'Estudante não encontrado.');
+                }
+                $model->school_inep_id_fk = $classroom->getAttribute('school_inep_fk');
+                $model->classroom_inep_id = $classroom->inep_id;
+                $model->student_inep_id = $student->inep_id;
                 try {
                     if ($model->save()) {
                         Log::model()->saveAction('enrollment', $model->id, 'C', $model->studentFk->name . '|' . $model->classroomFk->name);
@@ -185,13 +214,18 @@ class EnrollmentController extends Controller
 
         $model->enrollment_date = $date->format('d/m/Y');
 
-        $modelStudentIdentification = StudentIdentification::model()->find('inep_id="' . $model->student_inep_id . '"');
+        $modelStudentIdentification = StudentIdentification::model()->findByAttributes(['inep_id' => $model->student_inep_id]);
         if ($model->student_fk == null && $model->classroom_fk == null) {
-            $model->student_fk = $modelStudentIdentification->id;
-            $model->classroom_fk = Classroom::model()->find('inep_id="' . $model->classroom_inep_id . '"')->id;
+            if ($modelStudentIdentification !== null) {
+                $model->student_fk = $modelStudentIdentification->id;
+            }
+            $classroomByInep = Classroom::model()->findByAttributes(['inep_id' => $model->classroom_inep_id]);
+            if ($classroomByInep !== null) {
+                $model->classroom_fk = $classroomByInep->id;
+            }
         }
 
-        $isAdmin = Yii::app()->getAuthManager()->checkAccess('admin', Yii::app()->user->loginInfos->id);
+        $isAdmin = TagUtils::isAdmin() || TagUtils::isSuperuser();
 
         if ($isAdmin) {
             $classrooms = Classroom::model()->findAll(
@@ -211,10 +245,11 @@ class EnrollmentController extends Controller
         }
 
         if (isset($_POST['StudentEnrollment']) && $model->validate()) {
+            $classroom = $this->loadScopedClassroom($_POST['StudentEnrollment']['classroom_fk'] ?? null);
             $model->attributes = $_POST['StudentEnrollment'];
             $model->enrollment_date = DateTime::createFromFormat('d/m/Y', $model->enrollment_date);
             $model->enrollment_date = $model->enrollment_date->format('Y-m-d');
-            $model->school_inep_id_fk = Classroom::model()->findByPk([$_POST['StudentEnrollment']['classroom_fk']])->school_inep_fk;
+            $model->school_inep_id_fk = $classroom->school_inep_fk;
             if ($model->validate()) {
                 if ($model->status != $_POST['StudentEnrollment']['status']) {
                     $studentEnrollmentHistory = new StudentEnrollmentHistory();
@@ -281,7 +316,7 @@ class EnrollmentController extends Controller
         $school = Yii::app()->user->school;
 
         $criteria = new CDbCriteria();
-        $criteria->compare('school_inep_id_fk', "'$school'");
+        $criteria->compare('school_inep_id_fk', $school);
         $dataProvider = new CActiveDataProvider(
             'StudentEnrollment',
             [
@@ -304,20 +339,34 @@ class EnrollmentController extends Controller
     /**
      * Returns the data model based on the primary key given in the GET variable.
      * If the data model is not found, an HTTP exception will be raised.
-     * @param integer the ID of the model to be loaded
+     * @param mixed $id the ID of the model to be loaded
+     * @throws CHttpException
      */
     public function loadModel($id)
     {
-        $model = StudentEnrollment::model()->with('studentFk')->findByPk($id);
+        $parsedId = filter_var($id, FILTER_VALIDATE_INT);
+        if ($parsedId === false || $parsedId <= 0) {
+            throw new CHttpException(400, 'Matrícula inválida.');
+        }
+
+        $model = StudentEnrollment::model()->with('studentFk')->findByPk($parsedId);
         if ($model === null) {
             throw new CHttpException(404, 'The requested page does not exist.');
         }
+
+        if (!TagUtils::isAdmin() && !TagUtils::isSuperuser()) {
+            $userSchool = (string) Yii::app()->user->school;
+            if ((string) $model->school_inep_id_fk !== $userSchool) {
+                throw new CHttpException(404, 'The requested page does not exist.');
+            }
+        }
+
         return $model;
     }
 
     /**
      * Performs the AJAX validation.
-     * @param CModel the model to be validated
+     * @param CModel $model the model to be validated
      */
     protected function performAjaxValidation($model)
     {

@@ -28,7 +28,8 @@ $(document).on("click", "#delete-enrollment", function () {
             } else {
                 if (confirm(message)) {
                     $.ajax({
-                        url: `${window.location.host}?r=student/enrollment/delete&id=${enrollment_id}`,
+                        type: 'POST',
+                        url: `?r=student/enrollment/delete&id=${enrollment_id}`,
                         success: function (response) {
                             alert("Matrícula excluída com sucesso!")
                             window.location.reload();

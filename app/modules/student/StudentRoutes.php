@@ -23,7 +23,6 @@ class StudentRoutes
     public const ENROLLMENT_INDEX = 'student/enrollment/index';
     public const ENROLLMENT_UPDATE = 'student/enrollment/update';
     public const ENROLLMENT_UPDATEDEPENDENCIES = 'student/enrollment/updateDependencies';
-    public const ENROLLMENT_VIEW = 'student/enrollment/view';
 
     // StudentimcController
     public const STUDENTIMC_CREATE = 'student/studentimc/create';
