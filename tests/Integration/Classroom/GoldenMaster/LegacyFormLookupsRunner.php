@@ -519,7 +519,7 @@ final class LegacyFormLookupsRunner
     }
 
     /**
-     * Valores dos `<option>`; na lista de atividades complementares (169 itens do catalogo) so o total e os valores do
+     * Valores dos `<option>`; na lista de atividades complementares (170 itens do catalogo, mais a opcao vazia) so o total e os valores do
      * dataset (10101, 10102, 10103, 10999, 11001, 11002) entram, para o resumo nao repetir o catalogo.
      *
      * @return list<string>|array<string, mixed>
