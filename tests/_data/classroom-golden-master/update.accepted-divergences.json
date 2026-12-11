@@ -1,0 +1,186 @@
+{
+  "_comment": "Divergencias aceitas entre o servico UpdateClassroomService (R4-CLASSROOM-11) e o golden master de atualizar turma (update.snapshot.json, somente leitura). Cada chave de 'divergences' e o cenario do snapshot; 'newResult' substitui, chave a chave (no primeiro nivel), o resultado do snapshot. O UpdateClassroomParityTest compara o servico com o snapshot depois de aplicar este arquivo.",
+  "divergences": {
+    "e1-professores-substituidos": {
+      "issues": [
+        "#1448"
+      ],
+      "reason": "o legado regravava (save) os modelos antigos de professor que acabara de apagar e lia $td->disciplines nulo, emitindo o aviso 'foreach() argument must be of type array|object, null given'. O service so grava os vinculos novos e nao reaproveita modelos apagados: o aviso some. Os dados gravados sao os mesmos do snapshot.",
+      "oldBehavior": "warnings: ['foreach() argument must be of type array|object, null given'] (um modelo antigo sobrava no indice 1 de $modelTeachingData e era regravado depois de apagado).",
+      "newBehavior": "warnings: [] (so os vinculos novos sao gravados; nada e regravado depois de apagado).",
+      "decision": "decisão do usuário em 2026-12-11, pergunta 3 do épico R4-CLASSROOM",
+      "newResult": {
+        "result": {
+          "exception": null,
+          "flash": {
+            "success": "Turma atualizada com sucesso!"
+          },
+          "redirect": "index",
+          "rendered_without_redirect": false,
+          "warnings": []
+        }
+      }
+    },
+    "e2-professores-removidos": {
+      "issues": [
+        "#1448"
+      ],
+      "reason": "Mesmo motivo do cenario e1: sem vinculos novos, os dois modelos antigos apagados eram regravados no laco de gravacao e emitiam dois avisos de foreach sobre nulo. O service nao os regrava: nenhum aviso. Os dados gravados sao os mesmos do snapshot (turma atualizada, sem vinculos).",
+      "oldBehavior": "warnings: duas vezes 'foreach() argument must be of type array|object, null given'.",
+      "newBehavior": "warnings: [].",
+      "decision": "decisão do usuário em 2026-12-11, pergunta 3 do épico R4-CLASSROOM",
+      "newResult": {
+        "result": {
+          "exception": null,
+          "flash": {
+            "success": "Turma atualizada com sucesso!"
+          },
+          "redirect": "index",
+          "rendered_without_redirect": false,
+          "warnings": []
+        }
+      }
+    },
+    "f-sem-dia-da-semana": {
+      "issues": [
+        "#1426",
+        "#1445"
+      ],
+      "reason": "O legado apagava os vinculos de professor antes de validar a turma: sem dia da semana a pagina reaparecia com a turma intacta mas SEM os professores. Agora tudo e validado antes de qualquer escrita e a gravacao roda em TransactionManager::transactional (tudo ou nada): a turma recusada preserva os vinculos de professor e as linhas de matriz.",
+      "oldBehavior": "instructor_teaching_data: [] e teaching_matrixes: [] (vinculos apagados antes de validar).",
+      "newBehavior": "instructor_teaching_data e teaching_matrixes ficam como antes da requisicao (os dois vinculos de professor e as tres linhas de matriz).",
+      "decision": "decisão do usuário em 2026-12-11, pergunta 3 do épico R4-CLASSROOM",
+      "newResult": {
+        "instructor_teaching_data": [
+          {
+            "label": "vinculo-1",
+            "classroom": "turma-10",
+            "school_inep_id_fk": "99000002",
+            "instructor": "professor-A",
+            "instructor_inep_id": null,
+            "role": 1,
+            "contract_type": 1,
+            "regent": 1
+          },
+          {
+            "label": "vinculo-2",
+            "classroom": "turma-10",
+            "school_inep_id_fk": "99000002",
+            "instructor": "professor-B",
+            "instructor_inep_id": null,
+            "role": 1,
+            "contract_type": 2,
+            "regent": 0
+          }
+        ],
+        "teaching_matrixes": [
+          {
+            "teaching_data": "vinculo-1",
+            "curricular_matrix": "matriz-etapa14-disciplina3-2026"
+          },
+          {
+            "teaching_data": "vinculo-1",
+            "curricular_matrix": "matriz-etapa14-disciplina6-2026"
+          },
+          {
+            "teaching_data": "vinculo-2",
+            "curricular_matrix": "matriz-etapa14-disciplina10-2026"
+          }
+        ]
+      }
+    },
+    "g1-vinculo-invalido": {
+      "issues": [
+        "#1426",
+        "#1445"
+      ],
+      "reason": "O legado gravava a turma e a regra de nota, registrava os logs classroom_calendar e classroom_grade_rules e apagava os vinculos antigos antes de validar os vinculos novos; com um vinculo invalido (Role nulo) a pagina reaparecia com a turma alterada e sem professores. Agora os vinculos sao validados antes de qualquer escrita: nada e gravado, nenhum log e registrado e os vinculos antigos ficam.",
+      "oldBehavior": "classroom gravada com nome novo e calendario-2, regra de nota trocada para regra-2, logs classroom_calendar e classroom_grade_rules, vinculos e matrizes apagados.",
+      "newBehavior": "classroom intacta (nome e calendario antigos), regra de nota antiga, sem logs, vinculos e matrizes antigos preservados.",
+      "decision": "decisão do usuário em 2026-12-11, pergunta 3 do épico R4-CLASSROOM",
+      "newResult": {
+        "classroom": {
+          "aee": null,
+          "assistance_type": 0,
+          "calendar_fk": "calendario-1",
+          "complementary_activity": null,
+          "complementary_activity_type_1": null,
+          "complementary_activity_type_2": null,
+          "complementary_activity_type_3": null,
+          "complementary_activity_type_4": null,
+          "complementary_activity_type_5": null,
+          "complementary_activity_type_6": null,
+          "discipline_arts": null,
+          "discipline_biology": null,
+          "discipline_chemistry": null,
+          "discipline_foreign_language_english": null,
+          "discipline_foreign_language_franch": null,
+          "discipline_foreign_language_other": null,
+          "discipline_foreign_language_spanish": null,
+          "discipline_geography": null,
+          "discipline_history": null,
+          "discipline_informatics": null,
+          "discipline_language_portuguese_literature": null,
+          "discipline_libras": null,
+          "discipline_mathematics": null,
+          "discipline_native_language": null,
+          "discipline_others": null,
+          "discipline_pedagogical": null,
+          "discipline_philosophy": null,
+          "discipline_physical_education": null,
+          "discipline_physics": null,
+          "discipline_professional_disciplines": null,
+          "discipline_religious": null,
+          "discipline_science": null,
+          "discipline_social_study": null,
+          "discipline_sociocultural_diversity": null,
+          "discipline_sociology": null,
+          "discipline_special_education_and_inclusive_practices": null,
+          "edcenso_stage_vs_modality_fk": "14",
+          "final_time": "11:30",
+          "initial_time": "07:30",
+          "label": "turma-11",
+          "modality": 1,
+          "name": "Turma GM G Vinculo Invalido",
+          "pedagogical_mediation_type": 1,
+          "school_inep_fk": "99000002",
+          "school_year": 2026,
+          "schooling": 1,
+          "turn": null,
+          "week_days": "0111110"
+        },
+        "instructor_teaching_data": [
+          {
+            "label": "vinculo-1",
+            "classroom": "turma-11",
+            "school_inep_id_fk": "99000002",
+            "instructor": "professor-A",
+            "instructor_inep_id": null,
+            "role": 1,
+            "contract_type": 1,
+            "regent": 1
+          }
+        ],
+        "teaching_matrixes": [
+          {
+            "teaching_data": "vinculo-1",
+            "curricular_matrix": "matriz-etapa14-disciplina3-2026"
+          }
+        ],
+        "classroom_vs_grade_rules": [
+          {
+            "classroom": "turma-11",
+            "grade_rules": "regra-1"
+          }
+        ],
+        "log": []
+      }
+    }
+  },
+  "notes": [
+    "e3-componente-sem-matriz: nao diverge. O aviso 'Attempt to read property \"id\" on null' continua sendo emitido (leitura nativa de ->id sobre null no TeachingDataWriteRepository, com @phpstan-ignore property.nonObject justificado, mesma categoria E_WARNING e mesmo texto do legado), o vinculo continua gravado, a linha de teaching_matrixes da disciplina sem matriz continua recusada em silencio e o flash de sucesso e o log continuam saindo. Issue #1447 (nao corrigida aqui).",
+    "c1/c2: nao divergem. A comparacao frouxa (!=) do log da regra de nota e a leitura so da primeira regra gravada (issue #1446) foram preservadas em ClassroomChangeAudit.",
+    "Divergencias de entrada malformada (fora do golden master): item de teachingData que nao e objeto, id de componente nao numerico e Classroom que nao e array viram HTTP 400 (antes, erros de PHP); a lista complementary_activity_type_1 enviada como texto vira lista vazia.",
+    "Em producao, se o tratador de erros do Yii transformar o aviso do #1447 em erro da requisicao, a transacao agora e desfeita (antes, a turma ja estava gravada). Nao verificado: depende do tratador de erros configurado."
+  ]
+}

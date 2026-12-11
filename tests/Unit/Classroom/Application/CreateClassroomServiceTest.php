@@ -134,6 +134,21 @@ final class CreateClassroomServiceTest extends TestCase
             {
                 $this->test->record("audit.created:{$classroomId}:{$name}");
             }
+
+            public function updated(int $classroomId, ?string $name): void
+            {
+                $this->test->record("audit.updated:{$classroomId}:{$name}");
+            }
+
+            public function calendarChanged(int $classroomId, ?string $name): void
+            {
+                $this->test->record("audit.calendarChanged:{$classroomId}:{$name}");
+            }
+
+            public function gradeRuleChanged(int $classroomId, ?string $name): void
+            {
+                $this->test->record("audit.gradeRuleChanged:{$classroomId}:{$name}");
+            }
         };
     }
 

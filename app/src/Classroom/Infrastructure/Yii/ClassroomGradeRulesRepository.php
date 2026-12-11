@@ -11,6 +11,8 @@ use TagUtils;
 use Yii;
 
 use function is_array;
+use function is_int;
+use function is_string;
 
 /**
  * Vínculos entre a turma e as regras de avaliação (`classroom_vs_grade_rules`). Nenhum ActiveRecord sai desta classe.
@@ -25,7 +27,7 @@ class ClassroomGradeRulesRepository
 
     /**
      * Apaga os vínculos da turma e grava de novo: a regra principal e, se a etapa for multietapa, a regra de cada etapa
-     * das matrículas da turma (`DefaultController::saveClassroomVsGradeRules`). Cada gravação só é tentada: um vínculo
+     * das matrículas da turma (o antigo `saveClassroomVsGradeRules` do controller, usado pela criação e pela atualização). Cada gravação só é tentada: um vínculo
      * recusado pela validação (regra ausente) é ignorado, como no legado.
      *
      * @param array<int, string> $stageRules regra de avaliação por id de etapa (`grade_rules_<id>` do POST)
@@ -43,6 +45,23 @@ class ClassroomGradeRulesRepository
                 $this->link($classroomId, $stageRules[$stageId] ?? null);
             }
         }
+    }
+
+    /**
+     * A regra de avaliação que o legado comparava para decidir o log da atualização: o primeiro vínculo gravado da turma
+     * (sem ordem definida, como `findByAttributes`), ou `null` sem vínculo. Defeito preservado (issue #1446): as regras
+     * por etapa da turma multietapa não entram.
+     */
+    public function firstRuleOf(int $classroomId): int|string|null
+    {
+        $existing = ClassroomVsGradeRules::model()->findByAttributes(['classroom_fk' => $classroomId]);
+        if (!$existing instanceof ClassroomVsGradeRules) {
+            return null;
+        }
+
+        $rule = $existing->getAttribute('grade_rules_fk');
+
+        return is_int($rule) || is_string($rule) ? $rule : null;
     }
 
     /**
