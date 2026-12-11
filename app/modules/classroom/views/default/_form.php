@@ -666,7 +666,7 @@ echo $form->dropDownList(
                                             <div class="row">
                                                 <div class="column clearfix t-field-select">
                                                     <label class="t-field-text__label--required">
-                                                        <?= $stage->name ?>
+                                                        <?= CHtml::encode($stage->name) ?>
                                                     </label>
                                                     <?php echo CHtml::dropDownList('grade_rules_' . $stage->id, $gradeRulesStages[$stage->id], CHtml::listData($gradeRules, 'id', 'name'), ['class' => 'select-search-on select2-container', 'prompt' => 'Selecione a Regra de Avaliação', 'id' => 'gradeRules', 'style' => 'width: 100%;']); ?>
                                                 </div>
@@ -712,7 +712,7 @@ foreach ($modelTeachingData as $key => $model) {
         $regentText = '&nbsp(Regente)';
         $classRegent = 'regent-teacher';
     }
-    $teachingDataList .= "<li class='" . $classRegent . "' instructor='" . $model->instructor_fk . "'><span>" . $model->instructorFk->name . '</span><span>' . $regentText . '</span><span> - ' . $roleName[$model->role] . '</span>'
+    $teachingDataList .= "<li class='" . $classRegent . "' instructor='" . $model->instructor_fk . "'><span>" . CHtml::encode($model->instructorFk->name) . '</span><span>' . $regentText . '</span><span> - ' . CHtml::encode($roleName[$model->role]) . '</span>'
         . '<a  href="#" class="deleteTeachingData delete" title="Excluir" regent="' . $model->regent . '">
                                               </a>';
     $teachingDataList .= '<ul>';
@@ -729,7 +729,7 @@ foreach ($modelTeachingData as $key => $model) {
     foreach ($model->teachingMatrixes as $teachingMatrix) {
         $teachingDataList .= "<li discipline='" . $teachingMatrix->curricularMatrixFk->disciplineFk->id . "'>"
             . '<a href="#" class="deleteTeachingData delete" title="Excluir"></a>'
-            . "<span class='disciplines-list'>" . $teachingMatrix->curricularMatrixFk->disciplineFk->name
+            . "<span class='disciplines-list'>" . CHtml::encode($teachingMatrix->curricularMatrixFk->disciplineFk->name)
             . '</span>'
             . '</li>';
         array_push($teachingDataDisciplines, $teachingMatrix->curricularMatrixFk->disciplineFk->id);
@@ -755,7 +755,7 @@ $teachingDataList .= "<div class='disciplines-without-container'><span><b>Compon
 $disciplinesLabels = ClassroomHelper::classroomDisciplineLabelArray();
 foreach ($disciplinesWithoutInstructor as $disciplineId => $value) {
     if ($value == 2) {
-        $teachingDataList .= "<li discipline='" . $disciplineId . "'><span>" . $disciplinesLabels[$disciplineId] . '</span>'
+        $teachingDataList .= "<li discipline='" . $disciplineId . "'><span>" . CHtml::encode($disciplinesLabels[$disciplineId]) . '</span>'
             . '<a href="#" class="deleteTeachingData delete" title="Excluir"></a>';
     }
 }
@@ -925,19 +925,19 @@ $columnCount = 4;
             foreach ($modelEnrollments as $enrollment): ?>
                                             <tr>
                                                 <td width="30">
-                                                    <?= $enrollment['daily_order'] ?? $i ?>
+                                                    <?= CHtml::encode($enrollment['daily_order'] ?? $i) ?>
                                                 </td>
-                                                <td enrollmentid="<?= $enrollment['enrollmentId'] ?>">
-                                                    <?= $enrollment['enrollmentId'] ?>
+                                                <td enrollmentid="<?= CHtml::encode($enrollment['enrollmentId']) ?>">
+                                                    <?= CHtml::encode($enrollment['enrollmentId']) ?>
                                                 </td>
                                                 <td>
                                                     <a
                                                         href="<?= Yii::app()->createUrl('student/student/update', ['id' => $enrollment['studentId']]) ?>">
-                                                        <?= $enrollment['studentName'] ?>
+                                                        <?= CHtml::encode($enrollment['studentName']) ?>
                                                     </a>
                                                 </td>
                                                 <td>
-                                                    <?= $enrollment['status'] ?>
+                                                    <?= CHtml::encode($enrollment['status']) ?>
                                                 </td>
                                                 <td width="140">
                                                     <a href="<?= @Yii::app()->createUrl('schoolreport/forms/StudentFileForm', ['type' => $type, 'enrollment_id' => $enrollment['enrollmentId']]); ?>"
@@ -978,11 +978,11 @@ $columnCount = 4;
                             $i = 1;
                             foreach ($modelEnrollments as $enrollment) {
                                 ?>
-                                <li id="<?= $enrollment['enrollmentId'] ?>" class="ui-state-default">
+                                <li id="<?= CHtml::encode($enrollment['enrollmentId']) ?>" class="ui-state-default">
                                     <span class="t-icon-slip"></span>
-                                    <?= $enrollment['dailyOrder'] ?>
+                                    <?= CHtml::encode($enrollment['dailyOrder']) ?>
                                     <span>
-                                        <?= $enrollment['studentName'] ?>
+                                        <?= CHtml::encode($enrollment['studentName']) ?>
                                     </span>
                                 </li>
                                 <?php
@@ -1066,10 +1066,10 @@ if (isset($_GET['censo']) && isset($_GET['id'])) {
     ////////////////////////////////////////////////
     // Variables and Initialization               //
     ////////////////////////////////////////////////
-    var teachingData = <?= json_encode($teachingDataArray); ?>;
-    var disciplines = <?= json_encode($disciplinesArray); ?>;
-    var disciplinesLabels = <?= json_encode($disciplinesLabels); ?>;
-    var teachingDataNames = <?= json_encode($teachingDataNames); ?>;
+    var teachingData = <?= json_encode($teachingDataArray, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+    var disciplines = <?= json_encode($disciplinesArray, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+    var disciplinesLabels = <?= json_encode($disciplinesLabels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+    var teachingDataNames = <?= json_encode($teachingDataNames, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
     var form = '#Classroom_';
     var formTeaching = '#InstructorTeachingData_';
