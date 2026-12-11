@@ -18,6 +18,16 @@ use function is_string;
  */
 class ClassroomWriteRepository
 {
+    private const array WEEK_DAY_COLUMNS = [
+        'week_days_sunday',
+        'week_days_monday',
+        'week_days_tuesday',
+        'week_days_wednesday',
+        'week_days_thursday',
+        'week_days_friday',
+        'week_days_saturday',
+    ];
+
     /**
      * Valida a turma sem gravar.
      *
@@ -54,6 +64,79 @@ class ClassroomWriteRepository
     }
 
     /**
+     * A turma gravada, com o formulário já atribuído em memória (nada é gravado), como o legado a lia depois do
+     * `->attributes = $_POST['Classroom']`: os marcadores de atendimento, a etapa e os dias da semana valem os do
+     * formulário quando postados e os gravados quando não. `calendarFk` e `name` são os gravados antes da mudança e os
+     * efetivos, respectivamente (o calendário antigo serve para o log de troca). Devolve `null` se a turma não existe.
+     *
+     * @param array<string, mixed> $formAttributes o que veio do formulário (atribuição em massa: só atributos seguros)
+     *
+     * @return array{school: string|null, name: string|null, calendarFk: int|string|null, aee: bool, complementaryActivity: bool, schooling: bool, stageFk: int|string|null, hasWeekDay: bool}|null
+     */
+    public function stateForUpdate(int $classroomId, array $formAttributes): ?array
+    {
+        $classroom = Classroom::model()->findByPk($classroomId);
+        if (!$classroom instanceof Classroom) {
+            return null;
+        }
+
+        $storedCalendar = self::scalarOrNull($classroom->getAttribute('calendar_fk'));
+        $classroom->setAttributes($formAttributes);
+
+        $hasWeekDay = false;
+        foreach (self::WEEK_DAY_COLUMNS as $column) {
+            $hasWeekDay = $hasWeekDay || (bool) $classroom->getAttribute($column);
+        }
+
+        $name = $classroom->getAttribute('name');
+        $school = self::scalarOrNull($classroom->getAttribute('school_inep_fk'));
+
+        return [
+            'school' => $school === null ? null : (string) $school,
+            'name' => is_string($name) ? $name : null,
+            'calendarFk' => $storedCalendar,
+            'aee' => (bool) $classroom->getAttribute('aee'),
+            'complementaryActivity' => (bool) $classroom->getAttribute('complementary_activity'),
+            'schooling' => (bool) $classroom->getAttribute('schooling'),
+            'stageFk' => self::scalarOrNull($classroom->getAttribute('edcenso_stage_vs_modality_fk')),
+            'hasWeekDay' => $hasWeekDay,
+        ];
+    }
+
+    /**
+     * Valida a turma gravada com o formulário atribuído, sem gravar.
+     *
+     * @param array<string, mixed> $formAttributes
+     * @param array<string, mixed> $computedAttributes
+     *
+     * @return array<string, list<string>> erros por campo (vazio se válida)
+     */
+    public function validateUpdate(int $classroomId, array $formAttributes, array $computedAttributes): array
+    {
+        $classroom = $this->buildForUpdate($classroomId, $formAttributes, $computedAttributes);
+        if ($classroom === null) {
+            return [];
+        }
+        $classroom->validate();
+
+        return self::errorsOf($classroom);
+    }
+
+    /**
+     * Valida e grava a turma com o formulário atribuído. `false` se a turma não existe ou a validação ou a gravação
+     * falha.
+     *
+     * @param array<string, mixed> $formAttributes
+     * @param array<string, mixed> $computedAttributes
+     */
+    public function update(int $classroomId, array $formAttributes, array $computedAttributes): bool
+    {
+        $classroom = $this->buildForUpdate($classroomId, $formAttributes, $computedAttributes);
+
+        return $classroom !== null && $classroom->validate() && $classroom->save();
+    }
+
+    /**
      * Erro de "dia da semana obrigatório" (`week_days_sunday`), com o texto traduzido como o legado.
      *
      * @return array<string, list<string>>
@@ -78,6 +161,29 @@ class ClassroomWriteRepository
         }
 
         return $classroom;
+    }
+
+    /**
+     * @param array<string, mixed> $formAttributes
+     * @param array<string, mixed> $computedAttributes
+     */
+    private function buildForUpdate(int $classroomId, array $formAttributes, array $computedAttributes): ?Classroom
+    {
+        $classroom = Classroom::model()->findByPk($classroomId);
+        if (!$classroom instanceof Classroom) {
+            return null;
+        }
+        $classroom->setAttributes($formAttributes);
+        foreach ($computedAttributes as $name => $value) {
+            $classroom->setAttribute($name, $value);
+        }
+
+        return $classroom;
+    }
+
+    private static function scalarOrNull(mixed $value): int|string|null
+    {
+        return is_int($value) || is_string($value) ? $value : null;
     }
 
     /**

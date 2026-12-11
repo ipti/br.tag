@@ -13,4 +13,19 @@ interface ClassroomAuditLog
      * Registra a criação da turma (`crud` = 'C').
      */
     public function created(int $classroomId, ?string $name): void;
+
+    /**
+     * Registra a atualização da turma (`classroom`, `crud` = 'U').
+     */
+    public function updated(int $classroomId, ?string $name): void;
+
+    /**
+     * Registra a troca do calendário da turma (`classroom_calendar`, `crud` = 'U').
+     */
+    public function calendarChanged(int $classroomId, ?string $name): void;
+
+    /**
+     * Registra a troca da regra de nota da turma (`classroom_grade_rules`, `crud` = 'U').
+     */
+    public function gradeRuleChanged(int $classroomId, ?string $name): void;
 }

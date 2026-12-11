@@ -15,7 +15,7 @@ use function is_string;
 
 /**
  * Um vínculo de professor da turma, como a tela envia em `teachingData` (`Instructor`, `Role`, `ContractType`,
- * `RegentTeacher` e `Disciplines`).
+ * `RegentTeacher` e `Disciplines`; a edição também envia `Inep`, o INEP do professor que só ela grava).
  *
  * Os campos escalares seguem crus (`int|string|null`): quem decide se `Role` ou `Instructor` faltando é erro é a
  * validação do model `InstructorTeachingData`, como no legado.
@@ -23,7 +23,8 @@ use function is_string;
 final readonly class TeachingAssignmentInput
 {
     /**
-     * @param list<int> $disciplines ids de `edcenso_discipline` lecionados (viram `teaching_matrixes`)
+     * @param list<int>        $disciplines ids de `edcenso_discipline` lecionados (viram `teaching_matrixes`)
+     * @param int|string|null $inep        `instructor_inep_id`: só a atualização da turma o grava (a criação o ignora)
      */
     public function __construct(
         public int|string|null $instructor,
@@ -31,6 +32,7 @@ final readonly class TeachingAssignmentInput
         public int|string|null $contractType,
         public int|string|null $regent,
         public array $disciplines,
+        public int|string|null $inep = null,
     ) {
     }
 
@@ -49,7 +51,17 @@ final readonly class TeachingAssignmentInput
             contractType: self::scalar($fields['ContractType'] ?? null),
             regent: self::scalar($fields['RegentTeacher'] ?? null),
             disciplines: self::disciplineIds($fields['Disciplines'] ?? null),
+            inep: self::optionalText($fields['Inep'] ?? null),
         );
+    }
+
+    /**
+     * O `Inep` é opcional e só a atualização o usa: um valor que não é texto nem inteiro vira `null` em vez de recusar o
+     * formulário (a criação sempre o ignorou).
+     */
+    private static function optionalText(mixed $value): int|string|null
+    {
+        return is_int($value) || is_string($value) ? $value : null;
     }
 
     /**

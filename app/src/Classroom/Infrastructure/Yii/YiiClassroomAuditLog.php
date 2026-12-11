@@ -18,4 +18,19 @@ class YiiClassroomAuditLog implements ClassroomAuditLog
     {
         Log::saveAction('classroom', $classroomId, 'C', $name);
     }
+
+    public function updated(int $classroomId, ?string $name): void
+    {
+        Log::saveAction('classroom', $classroomId, 'U', $name);
+    }
+
+    public function calendarChanged(int $classroomId, ?string $name): void
+    {
+        Log::saveAction('classroom_calendar', $classroomId, 'U', $name);
+    }
+
+    public function gradeRuleChanged(int $classroomId, ?string $name): void
+    {
+        Log::saveAction('classroom_grade_rules', $classroomId, 'U', $name);
+    }
 }

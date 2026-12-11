@@ -7,12 +7,6 @@ parameters:
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$calendar_fk\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_1\.$#'
 			identifier: property.notFound
 			count: 1

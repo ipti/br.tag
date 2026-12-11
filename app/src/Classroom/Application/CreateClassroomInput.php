@@ -70,12 +70,52 @@ final readonly class CreateClassroomInput
         $postedSchool = is_string($attributes['school_inep_fk'] ?? null) ? $attributes['school_inep_fk'] : null;
         unset($attributes['school_inep_fk']);
 
+        $disciplines = self::readDisciplines($post);
+        $teachingData = self::readTeachingData($post);
+        $stageGradeRules = self::readStageGradeRules($post);
+
+        return new self(
+            classroom: $attributes,
+            postedSchool: $postedSchool,
+            calendarFk: self::text($post['calendar_fk'] ?? null),
+            disciplines: $disciplines,
+            teachingData: $teachingData,
+            gradeRule: self::text($post['grade_rules'] ?? null),
+            stageGradeRules: $stageGradeRules,
+        );
+    }
+
+    /**
+     * O JSON de `disciplines` do POST, como mapa. Compartilhado com `UpdateClassroomInput`.
+     *
+     * @param array<array-key, mixed> $post
+     *
+     * @return array<array-key, mixed>
+     *
+     * @throws ValidationFailedException
+     */
+    public static function readDisciplines(array $post): array
+    {
         $disciplinesRaw = $post['disciplines'] ?? null;
         $disciplines = is_string($disciplinesRaw) ? json_decode($disciplinesRaw, true) : null;
         if (!is_array($disciplines)) {
             throw ValidationFailedException::forField('disciplines', 'Dados da turma inválidos.');
         }
 
+        return $disciplines;
+    }
+
+    /**
+     * O JSON de `teachingData` do POST, um vínculo por elemento. Compartilhado com `UpdateClassroomInput`.
+     *
+     * @param array<array-key, mixed> $post
+     *
+     * @return list<TeachingAssignmentInput>
+     *
+     * @throws ValidationFailedException
+     */
+    public static function readTeachingData(array $post): array
+    {
         $teachingRaw = $post['teachingData'] ?? null;
         $decoded = is_string($teachingRaw) ? json_decode($teachingRaw) : null;
         if (!is_array($decoded)) {
@@ -89,6 +129,18 @@ final readonly class CreateClassroomInput
             $teachingData[] = TeachingAssignmentInput::fromObject($assignment);
         }
 
+        return $teachingData;
+    }
+
+    /**
+     * As regras de avaliação por etapa (`grade_rules_<id da etapa>`). Compartilhado com `UpdateClassroomInput`.
+     *
+     * @param array<array-key, mixed> $post
+     *
+     * @return array<int, string>
+     */
+    public static function readStageGradeRules(array $post): array
+    {
         $stageGradeRules = [];
         foreach ($post as $key => $value) {
             if (is_string($key) && is_string($value) && preg_match('/^grade_rules_(\d+)$/', $key, $matches) === 1) {
@@ -96,18 +148,13 @@ final readonly class CreateClassroomInput
             }
         }
 
-        return new self(
-            classroom: $attributes,
-            postedSchool: $postedSchool,
-            calendarFk: self::text($post['calendar_fk'] ?? null),
-            disciplines: $disciplines,
-            teachingData: $teachingData,
-            gradeRule: self::text($post['grade_rules'] ?? null),
-            stageGradeRules: $stageGradeRules,
-        );
+        return $stageGradeRules;
     }
 
-    private static function text(mixed $value): ?string
+    /**
+     * Texto de um campo escalar do POST (inteiro vira texto), ou `null`. Compartilhado com `UpdateClassroomInput`.
+     */
+    public static function text(mixed $value): ?string
     {
         if (is_string($value)) {
             return $value;
