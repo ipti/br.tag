@@ -6,7 +6,7 @@ module: classroom
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-11, R4-CLASSROOM-07]
 size: P
 risk: medio
@@ -77,9 +77,9 @@ Hoje (conferido no código): a action carrega a turma e os vínculos de professo
 - `app/models/**`.
 
 ## Critérios de aceite
-- [ ] `actionDelete` não abre transação e não toca o banco.
-- [ ] O golden master do card 07 passa sem alteração; a paridade passa sem divergência.
-- [ ] `Domain` e `Application` limpos; PHPStan máximo sem baseline; cobertura de pelo menos 80% no código novo.
+- [x] `actionDelete` não abre transação e não toca o banco.
+- [x] O golden master do card 07 passa sem alteração; a paridade passa sem divergência.
+- [x] `Domain` e `Application` limpos; PHPStan máximo sem baseline; cobertura de pelo menos 80% no código novo.
 
 ## Como verificar
 ```bash
@@ -91,4 +91,36 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/Classroom/Go
 Na base de desenvolvimento: excluir uma turma `ZZ-SMOKE-*` sem matrículas pela lista e conferir `valid:true`, a linha de `log` e o desaparecimento da turma; repetir com matrícula (mensagem de recusa). Navegador: `.agents/rules/e2e-testing.md`.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:**
+  - `Domain/ClassroomDeletionPolicy`: decide a recusa pela contagem de matrículas e de vínculos de professor, com as mensagens exatas (matrículas primeiro).
+  - `Application`: `DeleteClassroomInput`, `DeleteClassroomResult`, `DeleteClassroomService::handle()`; a porta `ClassroomAuditLog` ganhou `deleted()` (log `'D'`).
+  - `Infrastructure/Yii`: `ClassroomDeletionRepository` (`countByAttributes` com bind, apagar AEE só da turma, `delete()` do model; faz o `Yii::import` do módulo `aeerecord`, que só o `ClassroomModule::init()` importa) e `YiiClassroomAuditLog::deleted`.
+  - `actionDelete` magra: `loadClassroomOfSession`, `Input`, service, `Yii::log` do erro e o mesmo JSON `{valid, message}`; `postOnly + delete` e `accessControl` intactos; não abre transação nem toca o banco. Baseline `classroom.neon` só diminuiu (saiu a entrada de `isset($transaction)`).
+  - Testes: unitários da Policy (4 combinações) e do service (fakes e `FakeTransactionManager`), `DeleteClassroomParityTest`; dublês anônimos da porta do log em `CreateClassroomServiceTest` e `UpdateClassroomServiceTest` ganharam o método `deleted()` vazio (sem mudar asserção); `ClassroomAccessRulesTest` reapontado.
+- **Decisões:**
+  - O card **não muda comportamento**: sem `delete.accepted-divergences.json` (o teste de paridade afirma que ele não existe); `delete.snapshot.json` e `tests/Integration/Classroom/GoldenMaster/**` intactos.
+  - **Bugs preservados de propósito:** #1451 (turma com regra de nota não exclui por FK), #1452 (mensagem crua do banco no JSON), #1453 (AEE apagado sem aviso nem log), #1454 (só a primeira recusa). O service captura `\Exception` como o legado e devolve `valid=false` com `getMessage()` cru; nenhum catch responde sucesso.
+  - **Transação:** contagens, AEE, delete e log dentro de `TransactionManager::transactional`; toda recusa lança dentro. A paridade captura `committed`/`rolled_back` com um `TransactionManager` de teste com `SAVEPOINT` (o `YiiTransactionManager` reaproveita a transação externa do `IntegrationTestCase`), a mesma técnica do runner do card 07.
+  - Sem `ExceptionMapper` na action: o legado respondia sempre JSON `{valid, message}`; só o `NotFoundException` do service (corrida entre o load e o service) vira `CHttpException(404)`.
+  - `countByAttributes` no lugar do `findAllByAttributes` do card (mesmo resultado, sem carregar linhas).
+  - O log de auditoria segue por parâmetro opcional (issue #1499).
+  - **Ampliações do `write_scope` aprovadas pelo usuário:** `ClassroomAccessRulesTest` (o teste de `actionDelete` lia o corpo antigo por texto; reapontado mantendo POST, papel e escola da sessão, com asserções a mais), `CreateClassroomServiceTest` e `UpdateClassroomServiceTest` (só o método `deleted()` no dublê).
+- **Gates (QA, MySQL 8.0 descartável, PHP 8.3.13):**
+  | Comando | Resultado |
+  |---|---|
+  | `ClassroomDeleteGoldenMaster\|DeleteClassroomParity` | OK, 8 testes (4 incompletos: #1451 a #1454); paridade verde na primeira execução |
+  | `Classroom\|ContainerServices` (GM, paridade e infra de create e update, regras de acesso) | OK, 111 testes, 0 falhas |
+  | Unit completa | OK, 875 testes |
+  | Integration completa 2x | OK, 390 testes, 0 falhas (2 skipped preexistentes) |
+  | PHPStan `phpstan.src.neon` e `phpstan.legacy.neon` | OK (legacy: só ruído de caminhos `C:\` do sedsp) |
+  | `git grep` de `Yii::app()` e superglobais em Domain e Application | vazio |
+  | php-cs-fixer src e dist nos arquivos alterados | limpo |
+  | `check-task-scope` | OK, 16 arquivos no `write_scope` |
+  | Cobertura pcov | Policy, Input e Result 100%; Service 100% (Unit) e 95,24% (Integration); Repository 93,33% (Integration) |
+  | Diff do GM e do snapshot contra a base | vazio |
+  | Guardião | APROVADO COM RESSALVAS (sem bloqueante) |
+- **Pendências e issues:** nenhuma issue nova; #1499 (contrato do log de auditoria) segue valendo. Próximos: cards 14 e 15 (lotes e ordem diária, com a correção decidida pelo usuário).
+- **Riscos:**
+  - O controller mudou de forma: **revisão humana do diff obrigatória** (`actionDelete`: `loadClassroomOfSession` antes do service com retorno descartado de propósito; `Yii::log` só quando `!valid`; JSON idêntico para o `afterDelete` de `index.php`; `catch (NotFoundException)`).
+  - A paridade não executa o controller: reproduz o que a action faz em volta do service (`loadClassroomOfSession` copiado), então um desvio entre a cópia e a action real só seria visto por teste estático (`ClassroomAccessRulesTest`) ou por smoke. Não verificado: smoke na base de desenvolvimento (turma `ZZ-SMOKE-*` sem matrículas: `valid:true`, linha em `log`, turma sumindo; repetir com matrícula: mensagem de recusa) e E2E no navegador.
+  - Baixo: `ClassroomDeletionRepository::delete()` relê a turma com `findByPk` (uma leitura a mais, dentro da transação); o `id` do log `'D'` passou de string para int (a coluna aceita).
