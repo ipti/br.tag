@@ -1,0 +1,654 @@
+{
+    "a1-sem-matriculas-e-sem-professores": {
+        "rule": "Sem matriculas e sem professores: exclui a turma e grava o log D; transacao confirmada",
+        "result": {
+            "exception": null,
+            "flash": [],
+            "logged_errors": [],
+            "response": {
+                "message": "Turma excluída com sucesso!",
+                "valid": true
+            },
+            "transaction": "committed",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-1",
+                    "name": "Turma GM Exclusao A1",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "after": {
+            "classroom": [],
+            "log": [
+                {
+                    "reference": "classroom",
+                    "reference_ids": "turma-1",
+                    "crud": "D",
+                    "additional_info": "Turma GM Exclusao A1",
+                    "school_fk": "99000002",
+                    "user_fk": "usuario-A"
+                }
+            ],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "sibling_classroom_aee_records": null
+    },
+    "a2-com-regra-de-nota": {
+        "rule": "Turma com regra de nota (como toda turma criada pelo formulario): a FK sem cascata barra o delete(); erro de banco vai cru no JSON, transacao desfeita, sem log",
+        "result": {
+            "exception": null,
+            "flash": [],
+            "logged_errors": [
+                "Exception: CDbCommand failed to execute the SQL statement: SQLSTATE[23000]: Integrity constraint violation: 1451 Cannot delete or update a parent row: a foreign key constraint fails (`<schema>`.`classroom_vs_grade_rules`, CONSTRAINT `classroom_vs_grade_rules_fk_classroom` FOREIGN KEY (`classroom_fk`) REFERENCES `classroom` (`id`))"
+            ],
+            "response": {
+                "message": "CDbCommand failed to execute the SQL statement: SQLSTATE[23000]: Integrity constraint violation: 1451 Cannot delete or update a parent row: a foreign key constraint fails (`<schema>`.`classroom_vs_grade_rules`, CONSTRAINT `classroom_vs_grade_rules_fk_classroom` FOREIGN KEY (`classroom_fk`) REFERENCES `classroom` (`id`))",
+                "valid": false
+            },
+            "transaction": "rolled_back",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-2",
+                    "name": "Turma GM Exclusao A2",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 1,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "after": {
+            "classroom": [
+                {
+                    "label": "turma-2",
+                    "name": "Turma GM Exclusao A2",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 1,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "sibling_classroom_aee_records": null
+    },
+    "b1-com-matricula-ativa": {
+        "rule": "Com matricula ativa: \"existem alunos matriculados\", transacao desfeita, nada muda",
+        "result": {
+            "exception": null,
+            "flash": [],
+            "logged_errors": [
+                "Exception: Não foi possível excluir a turma porque existem alunos matriculados."
+            ],
+            "response": {
+                "message": "Não foi possível excluir a turma porque existem alunos matriculados.",
+                "valid": false
+            },
+            "transaction": "rolled_back",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-3",
+                    "name": "Turma GM Exclusao B1",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 1
+            },
+            "student_aee_record": []
+        },
+        "after": {
+            "classroom": [
+                {
+                    "label": "turma-3",
+                    "name": "Turma GM Exclusao B1",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 1
+            },
+            "student_aee_record": []
+        },
+        "sibling_classroom_aee_records": null
+    },
+    "b2-com-matricula-nao-ativa": {
+        "rule": "So com matricula de status 2 (nao ativa): a checagem conta qualquer status e barra do mesmo jeito",
+        "result": {
+            "exception": null,
+            "flash": [],
+            "logged_errors": [
+                "Exception: Não foi possível excluir a turma porque existem alunos matriculados."
+            ],
+            "response": {
+                "message": "Não foi possível excluir a turma porque existem alunos matriculados.",
+                "valid": false
+            },
+            "transaction": "rolled_back",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-4",
+                    "name": "Turma GM Exclusao B2",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 1
+            },
+            "student_aee_record": []
+        },
+        "after": {
+            "classroom": [
+                {
+                    "label": "turma-4",
+                    "name": "Turma GM Exclusao B2",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 1
+            },
+            "student_aee_record": []
+        },
+        "sibling_classroom_aee_records": null
+    },
+    "c-com-professores": {
+        "rule": "Com professores vinculados e sem matriculas: \"turma com professores vinculados\", transacao desfeita",
+        "result": {
+            "exception": null,
+            "flash": [],
+            "logged_errors": [
+                "Exception: Não se pode remover turma com professores vinculados."
+            ],
+            "response": {
+                "message": "Não se pode remover turma com professores vinculados.",
+                "valid": false
+            },
+            "transaction": "rolled_back",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-5",
+                    "name": "Turma GM Exclusao C",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 2,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "after": {
+            "classroom": [
+                {
+                    "label": "turma-5",
+                    "name": "Turma GM Exclusao C",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 2,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "sibling_classroom_aee_records": null
+    },
+    "d-com-matriculas-e-professores": {
+        "rule": "Com matriculas e professores: vale a mensagem das matriculas (a dos professores nunca e avaliada)",
+        "result": {
+            "exception": null,
+            "flash": [],
+            "logged_errors": [
+                "Exception: Não foi possível excluir a turma porque existem alunos matriculados."
+            ],
+            "response": {
+                "message": "Não foi possível excluir a turma porque existem alunos matriculados.",
+                "valid": false
+            },
+            "transaction": "rolled_back",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-6",
+                    "name": "Turma GM Exclusao D",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 1,
+                "student_enrollment": 1
+            },
+            "student_aee_record": []
+        },
+        "after": {
+            "classroom": [
+                {
+                    "label": "turma-6",
+                    "name": "Turma GM Exclusao D",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 1,
+                "student_enrollment": 1
+            },
+            "student_aee_record": []
+        },
+        "sibling_classroom_aee_records": null
+    },
+    "e1-com-registros-de-aee": {
+        "rule": "Com 2 registros de AEE e sem matriculas: os registros de AEE sao apagados junto, so a turma ganha o log D",
+        "result": {
+            "exception": null,
+            "flash": [],
+            "logged_errors": [],
+            "response": {
+                "message": "Turma excluída com sucesso!",
+                "valid": true
+            },
+            "transaction": "committed",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-7",
+                    "name": "Turma GM Exclusao E1",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": [
+                {
+                    "label": "aee-1",
+                    "classroom": "turma-7",
+                    "student": "aluno-4",
+                    "instructor": "professor-A",
+                    "school_fk": "99000002",
+                    "learning_needs": "Necessidade E1 aluno 1",
+                    "characterization": "Caracterizacao E1 aluno 1"
+                },
+                {
+                    "label": "aee-2",
+                    "classroom": "turma-7",
+                    "student": "aluno-5",
+                    "instructor": "professor-B",
+                    "school_fk": "99000002",
+                    "learning_needs": "Necessidade E1 aluno 2",
+                    "characterization": "Caracterizacao E1 aluno 2"
+                }
+            ]
+        },
+        "after": {
+            "classroom": [],
+            "log": [
+                {
+                    "reference": "classroom",
+                    "reference_ids": "turma-7",
+                    "crud": "D",
+                    "additional_info": "Turma GM Exclusao E1",
+                    "school_fk": "99000002",
+                    "user_fk": "usuario-A"
+                }
+            ],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "sibling_classroom_aee_records": null
+    },
+    "e2-aee-de-outra-turma-preservado": {
+        "rule": "Registros de AEE de outra turma da mesma escola nao sao tocados",
+        "result": {
+            "exception": null,
+            "flash": [],
+            "logged_errors": [],
+            "response": {
+                "message": "Turma excluída com sucesso!",
+                "valid": true
+            },
+            "transaction": "committed",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-8",
+                    "name": "Turma GM Exclusao E2",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": [
+                {
+                    "label": "aee-1",
+                    "classroom": "turma-8",
+                    "student": "aluno-6",
+                    "instructor": "professor-A",
+                    "school_fk": "99000002",
+                    "learning_needs": "Necessidade E2 alvo",
+                    "characterization": "Caracterizacao E2 alvo"
+                }
+            ]
+        },
+        "after": {
+            "classroom": [],
+            "log": [
+                {
+                    "reference": "classroom",
+                    "reference_ids": "turma-8",
+                    "crud": "D",
+                    "additional_info": "Turma GM Exclusao E2",
+                    "school_fk": "99000002",
+                    "user_fk": "usuario-A"
+                }
+            ],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "sibling_classroom_aee_records": {
+            "before": [
+                {
+                    "label": "aee-1",
+                    "classroom": "turma-irma",
+                    "student": "aluno-7",
+                    "instructor": "professor-A",
+                    "school_fk": "99000002",
+                    "learning_needs": "Necessidade E2 irma",
+                    "characterization": "Caracterizacao E2 irma"
+                }
+            ],
+            "after": [
+                {
+                    "label": "aee-1",
+                    "classroom": "turma-irma",
+                    "student": "aluno-7",
+                    "instructor": "professor-A",
+                    "school_fk": "99000002",
+                    "learning_needs": "Necessidade E2 irma",
+                    "characterization": "Caracterizacao E2 irma"
+                }
+            ]
+        }
+    },
+    "f-falha-no-delete": {
+        "rule": "delete() falso (usuario com papel reader): \"Falha ao excluir a turma.\", flash de erro, registros de AEE ja apagados voltam pelo rollback, sem log",
+        "result": {
+            "exception": null,
+            "flash": {
+                "error": "Você não tem permissão para salvar dados."
+            },
+            "logged_errors": [
+                "Exception: Falha ao excluir a turma."
+            ],
+            "response": {
+                "message": "Falha ao excluir a turma.",
+                "valid": false
+            },
+            "transaction": "rolled_back",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-9",
+                    "name": "Turma GM Exclusao F",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": [
+                {
+                    "label": "aee-1",
+                    "classroom": "turma-9",
+                    "student": "aluno-8",
+                    "instructor": "professor-A",
+                    "school_fk": "99000002",
+                    "learning_needs": "Necessidade F",
+                    "characterization": "Caracterizacao F"
+                }
+            ]
+        },
+        "after": {
+            "classroom": [
+                {
+                    "label": "turma-9",
+                    "name": "Turma GM Exclusao F",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": [
+                {
+                    "label": "aee-1",
+                    "classroom": "turma-9",
+                    "student": "aluno-8",
+                    "instructor": "professor-A",
+                    "school_fk": "99000002",
+                    "learning_needs": "Necessidade F",
+                    "characterization": "Caracterizacao F"
+                }
+            ]
+        },
+        "sibling_classroom_aee_records": null
+    },
+    "g1-turma-de-outra-escola": {
+        "rule": "Turma de outra escola: 404 (nao revela que existe), sem transacao, nada muda",
+        "result": {
+            "exception": {
+                "class": "CHttpException",
+                "message": "The requested page does not exist.",
+                "status": 404
+            },
+            "flash": [],
+            "logged_errors": [],
+            "response": null,
+            "transaction": "not_started",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-10",
+                    "name": "Turma GM Exclusao G1 Outra Escola",
+                    "school_inep_fk": "99000003",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "after": {
+            "classroom": [
+                {
+                    "label": "turma-10",
+                    "name": "Turma GM Exclusao G1 Outra Escola",
+                    "school_inep_fk": "99000003",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "sibling_classroom_aee_records": null
+    },
+    "g2-id-invalido": {
+        "rule": "Id nao numerico: 400 \"Requisicao invalida\", sem transacao, a turma intacta",
+        "result": {
+            "exception": {
+                "class": "CHttpException",
+                "message": "Requisição inválida.",
+                "status": 400
+            },
+            "flash": [],
+            "logged_errors": [],
+            "response": null,
+            "transaction": "not_started",
+            "warnings": []
+        },
+        "before": {
+            "classroom": [
+                {
+                    "label": "turma-11",
+                    "name": "Turma GM Exclusao G2",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "after": {
+            "classroom": [
+                {
+                    "label": "turma-11",
+                    "name": "Turma GM Exclusao G2",
+                    "school_inep_fk": "99000002",
+                    "school_year": 2026,
+                    "edcenso_stage_vs_modality_fk": "14"
+                }
+            ],
+            "log": [],
+            "related_counts": {
+                "classroom_vs_grade_rules": 0,
+                "instructor_teaching_data": 0,
+                "student_enrollment": 0
+            },
+            "student_aee_record": []
+        },
+        "sibling_classroom_aee_records": null
+    }
+}
