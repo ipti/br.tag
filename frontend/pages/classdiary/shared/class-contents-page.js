@@ -392,7 +392,7 @@ export function initClassContentsPage($root, mode) {
     const alertIncomplete = $root.find('.alert-incomplete-data');
     const monthContainer = $root.find('.month-container');
     const disciplinesContainer = $root.find('.disciplines-container');
-    const printButton = $root.find('#print-button');
+    const printButton = $root.find('#print-button, #print');
     const saveButtons = $root.find('#save, #save-button-mobile');
     const modal = $root.find('#js-classroomdiary');
 

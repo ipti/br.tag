@@ -250,10 +250,10 @@ test.describe('Diário de classe: validação de aulas ministradas (coordenador)
     const table = page.locator('#class-contents');
     await expect(table).toBeVisible({ timeout: 15_000 });
     await expect(table.locator('tbody tr.day-row')).toHaveCount(8);
-    // Modo validação não renderiza select2 nem botão #save, mas exibe #print-button (#1435)
+    // Modo validação não renderiza select2 nem botão #save, mas exibe #print (#1435)
     await expect(table.locator('select.course-classes-select')).toHaveCount(0);
     await expect(page.locator('#save')).toHaveCount(0);
-    await expect(page.locator('#print-button')).toBeVisible();
+    await expect(page.locator('#print')).toBeVisible();
 
     // Abre modal e confirma readonly no diário geral e no diário do aluno
     await table.locator('tbody tr.day-row').first().locator('.classroom-diary-button').click();
