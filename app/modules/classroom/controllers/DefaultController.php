@@ -14,6 +14,7 @@ class DefaultController extends Controller
     {
         return [
             'accessControl',
+            'postOnly + delete', // exclusão só por POST (SEC-3): GET responde 400 e não executa nada
         ];
     }
 
