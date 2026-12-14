@@ -3,25 +3,12 @@
 /**
  * @var StudentController $this StudentController
  * @var CActiveForm $form CActiveForm
- * @var $cs CClientScript
  * @var StudentIdentification $modelStudentIdentification StudentIdentification
  * @var StudentDocumentsAndAddress $modelStudentDocumentsAndAddress StudentDocumentsAndAddress
  *
  */
 /* @var $modelStudentIdentification /app/models/StudentIdentification */
-$baseUrl = Yii::app()->baseUrl;
 $themeUrl = Yii::app()->theme->baseUrl;
-$modulePath = Yii::app()->getModule('student')->getBasePath();
-$cs = Yii::app()->getClientScript();
-
-$initJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/form/_initialization.js');
-$cs->registerScriptFile($initJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
-
-$functionsJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/form/functions.js');
-$cs->registerScriptFile($functionsJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
-
-$paginationJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/form/pagination.js');
-$cs->registerScriptFile($paginationJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
 
 TFrontend::registerEntry('pages/student/student-form.js');
 TFrontend::registerEntry('pages/student/enrollment-form.js');
@@ -2591,7 +2578,6 @@ endif; ?>
                             </div>
                         </div>
                     </div>
-                    <?php $this->endWidget(); ?>
                 </div>
                 <div class="row reverse show--tablet">
                     <div class="t-buttons-container">
@@ -2613,17 +2599,10 @@ endif; ?>
     </div>
 
 </div>
+<?php $this->endWidget(); ?>
 <?php
 
 if (isset($_GET['censo']) && isset($_GET['id'])) {
     $this->widget('application.widgets.AlertCensoWidget', ['prefix' => 'student', 'dataId' => $_GET['id']]);
 }
 ?>
-
-<script type="text/javascript">
-    var formIdentification = '#StudentIdentification_';
-    var formDocumentsAndAddress = '#StudentDocumentsAndAddress_';
-    var formEnrollment = '#StudentEnrollment_';
-    var updateDependenciesURL = '<?php echo yii::app()->createUrl('/student/enrollment/updatedependencies') ?>';
-    var filled = -1;
-</script>
