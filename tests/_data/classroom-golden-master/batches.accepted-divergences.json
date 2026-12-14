@@ -1,0 +1,280 @@
+{
+  "_comment": "Divergencias aceitas entre o servico ReorderEnrollmentsService (R4-CLASSROOM-15) e o golden master dos lotes de matricula (batches.snapshot.json, somente leitura), grupo k (ordem diaria alfabetica). Cada chave de 'divergences' e o cenario do snapshot; 'newResult' substitui, chave a chave (no primeiro nivel), o cenario do snapshot (rule, result, after e changed). O ReorderEnrollmentsParityTest compara o servico com o snapshot depois de aplicar este arquivo. Os grupos a, b, c, d, e e z sao do BatchUpdateEnrollmentsParityTest (card 14) e nao divergem. O changeEnrollments (grupo l) nao muda.",
+  "divergences": {
+    "k1-turma-toda-nomes-repetidos-e-acentuados": {
+      "issues": [
+        "#1457",
+        "#1458"
+      ],
+      "reason": "A ordem alfabetica do legado usava sort() (ordem de bytes: maiuscula antes de minuscula e nome com acento por ultimo) e dava a MESMA posicao a nomes iguais, pulando a seguinte. O service ordena pela collation pt-BR (sem diferenciar acento nem caixa) e desempata por id da matricula: posicoes distintas de 1 a N.",
+      "oldBehavior": "daily_order: m1-ana-maiuscula=1, m5-joao-silva-a=2, m6-joao-silva-b=2, m4-zeca=4, m2-ana-minuscula=5, m3-alvaro-acento=6.",
+      "newBehavior": "daily_order: m3-alvaro-acento=1, m1-ana-maiuscula=2, m2-ana-minuscula=3, m5-joao-silva-a=4, m6-joao-silva-b=5, m4-zeca=6.",
+      "decision": "decisão do usuário em 2026-12-11, pergunta 3 do épico R4-CLASSROOM (ordem diária corrigida no service, issues #1457 e #1458), confirmada no card R4-CLASSROOM-15",
+      "newResult": {
+        "rule": "Turma 1 inteira (Ana, ana, Alvaro com acento, Zeca, dois Joao Silva): ordem alfabetica pt-BR sem diferenciar acento nem caixa (Alvaro, Ana, ana, Joao Silva, Joao Silva, Zeca); os dois Joao Silva recebem posicoes DISTINTAS (desempate por id) e nenhuma posicao e pulada",
+        "result": {
+          "error": null,
+          "response": [
+            {
+              "daily_order": 1,
+              "id": "m3-alvaro-acento",
+              "name": "Álvaro"
+            },
+            {
+              "daily_order": 2,
+              "id": "m1-ana-maiuscula",
+              "name": "Ana"
+            },
+            {
+              "daily_order": 3,
+              "id": "m2-ana-minuscula",
+              "name": "ana"
+            },
+            {
+              "daily_order": 4,
+              "id": "m5-joao-silva-a",
+              "name": "João Silva"
+            },
+            {
+              "daily_order": 5,
+              "id": "m6-joao-silva-b",
+              "name": "João Silva"
+            },
+            {
+              "daily_order": 6,
+              "id": "m4-zeca",
+              "name": "Zeca"
+            }
+          ],
+          "status": 200,
+          "warnings": []
+        },
+        "after": {
+          "m1-ana-maiuscula": {
+            "daily_order": 2
+          },
+          "m2-ana-minuscula": {
+            "daily_order": 3
+          },
+          "m3-alvaro-acento": {
+            "daily_order": 1
+          },
+          "m4-zeca": {
+            "daily_order": 6
+          },
+          "m5-joao-silva-a": {
+            "daily_order": 4
+          },
+          "m6-joao-silva-b": {
+            "daily_order": 5
+          },
+          "m7-beto": {
+            "daily_order": 1
+          },
+          "m8-carla": {
+            "daily_order": 1
+          }
+        },
+        "changed": [
+          "m1-ana-maiuscula",
+          "m2-ana-minuscula",
+          "m3-alvaro-acento",
+          "m4-zeca",
+          "m5-joao-silva-a"
+        ]
+      }
+    },
+    "k2-subconjunto-fora-de-ordem-e-id-repetido": {
+      "issues": [
+        "#1457",
+        "#1458"
+      ],
+      "reason": "A ordem alfabetica do legado usava sort() (ordem de bytes: maiuscula antes de minuscula e nome com acento por ultimo) e dava a MESMA posicao a nomes iguais, pulando a seguinte. O service ordena pela collation pt-BR (sem diferenciar acento nem caixa) e desempata por id da matricula: posicoes distintas de 1 a N.",
+      "oldBehavior": "daily_order: m1-ana-maiuscula=1, m4-zeca=2, m3-alvaro-acento=3.",
+      "newBehavior": "daily_order: m3-alvaro-acento=1, m1-ana-maiuscula=2, m4-zeca=3.",
+      "decision": "decisão do usuário em 2026-12-11, pergunta 3 do épico R4-CLASSROOM (ordem diária corrigida no service, issues #1457 e #1458), confirmada no card R4-CLASSROOM-15",
+      "newResult": {
+        "rule": "Subconjunto com ids fora de ordem e um id repetido: o repetido conta uma vez, so os postados sao gravados, em ordem alfabetica pt-BR (Alvaro, Ana, Zeca)",
+        "result": {
+          "error": null,
+          "response": [
+            {
+              "daily_order": 1,
+              "id": "m3-alvaro-acento",
+              "name": "Álvaro"
+            },
+            {
+              "daily_order": 2,
+              "id": "m1-ana-maiuscula",
+              "name": "Ana"
+            },
+            {
+              "daily_order": 3,
+              "id": "m4-zeca",
+              "name": "Zeca"
+            }
+          ],
+          "status": 200,
+          "warnings": []
+        },
+        "after": {
+          "m1-ana-maiuscula": {
+            "daily_order": 2
+          },
+          "m2-ana-minuscula": {
+            "daily_order": 1
+          },
+          "m3-alvaro-acento": {
+            "daily_order": 1
+          },
+          "m4-zeca": {
+            "daily_order": 3
+          },
+          "m5-joao-silva-a": {
+            "daily_order": 2
+          },
+          "m6-joao-silva-b": {
+            "daily_order": 5
+          },
+          "m7-beto": {
+            "daily_order": 1
+          },
+          "m8-carla": {
+            "daily_order": 1
+          }
+        },
+        "changed": [
+          "m1-ana-maiuscula",
+          "m3-alvaro-acento",
+          "m4-zeca"
+        ]
+      }
+    },
+    "k14-acento-e-maiuscula": {
+      "issues": [
+        "#1457",
+        "#1458"
+      ],
+      "reason": "A ordem alfabetica do legado usava sort() (ordem de bytes: maiuscula antes de minuscula e nome com acento por ultimo) e dava a MESMA posicao a nomes iguais, pulando a seguinte. O service ordena pela collation pt-BR (sem diferenciar acento nem caixa) e desempata por id da matricula: posicoes distintas de 1 a N.",
+      "oldBehavior": "daily_order: m1-ana-maiuscula=1, m2-ana-minuscula=2, m3-alvaro-acento=3.",
+      "newBehavior": "daily_order: m3-alvaro-acento=1, m1-ana-maiuscula=2, m2-ana-minuscula=3.",
+      "decision": "decisão do usuário em 2026-12-11, pergunta 3 do épico R4-CLASSROOM (ordem diária corrigida no service, issues #1457 e #1458), confirmada no card R4-CLASSROOM-15",
+      "newResult": {
+        "rule": "So Ana, ana e Alvaro com acento: \"Alvaro\" 1, \"Ana\" 2, \"ana\" 3 (a mesma ordem da tela de lote; Ana e ana empatam e saem por id)",
+        "result": {
+          "error": null,
+          "response": [
+            {
+              "daily_order": 1,
+              "id": "m3-alvaro-acento",
+              "name": "Álvaro"
+            },
+            {
+              "daily_order": 2,
+              "id": "m1-ana-maiuscula",
+              "name": "Ana"
+            },
+            {
+              "daily_order": 3,
+              "id": "m2-ana-minuscula",
+              "name": "ana"
+            }
+          ],
+          "status": 200,
+          "warnings": []
+        },
+        "after": {
+          "m1-ana-maiuscula": {
+            "daily_order": 2
+          },
+          "m2-ana-minuscula": {
+            "daily_order": 3
+          },
+          "m3-alvaro-acento": {
+            "daily_order": 1
+          },
+          "m4-zeca": {
+            "daily_order": null
+          },
+          "m5-joao-silva-a": {
+            "daily_order": 2
+          },
+          "m6-joao-silva-b": {
+            "daily_order": 5
+          },
+          "m7-beto": {
+            "daily_order": 1
+          },
+          "m8-carla": {
+            "daily_order": 1
+          }
+        },
+        "changed": [
+          "m1-ana-maiuscula",
+          "m2-ana-minuscula",
+          "m3-alvaro-acento"
+        ]
+      }
+    },
+    "k15-so-nomes-iguais": {
+      "issues": [
+        "#1457",
+        "#1458"
+      ],
+      "reason": "A ordem alfabetica do legado usava sort() (ordem de bytes: maiuscula antes de minuscula e nome com acento por ultimo) e dava a MESMA posicao a nomes iguais, pulando a seguinte. O service ordena pela collation pt-BR (sem diferenciar acento nem caixa) e desempata por id da matricula: posicoes distintas de 1 a N.",
+      "oldBehavior": "daily_order: m5-joao-silva-a=1, m6-joao-silva-b=1.",
+      "newBehavior": "daily_order: m5-joao-silva-a=1, m6-joao-silva-b=2.",
+      "decision": "decisão do usuário em 2026-12-11, pergunta 3 do épico R4-CLASSROOM (ordem diária corrigida no service, issues #1457 e #1458), confirmada no card R4-CLASSROOM-15",
+      "newResult": {
+        "rule": "So os dois Joao Silva: posicoes distintas, 1 e 2 (desempate por id)",
+        "result": {
+          "error": null,
+          "response": [
+            {
+              "daily_order": 1,
+              "id": "m5-joao-silva-a",
+              "name": "João Silva"
+            },
+            {
+              "daily_order": 2,
+              "id": "m6-joao-silva-b",
+              "name": "João Silva"
+            }
+          ],
+          "status": 200,
+          "warnings": []
+        },
+        "after": {
+          "m1-ana-maiuscula": {
+            "daily_order": 3
+          },
+          "m2-ana-minuscula": {
+            "daily_order": 1
+          },
+          "m3-alvaro-acento": {
+            "daily_order": 6
+          },
+          "m4-zeca": {
+            "daily_order": null
+          },
+          "m5-joao-silva-a": {
+            "daily_order": 1
+          },
+          "m6-joao-silva-b": {
+            "daily_order": 2
+          },
+          "m7-beto": {
+            "daily_order": 1
+          },
+          "m8-carla": {
+            "daily_order": 1
+          }
+        },
+        "changed": [
+          "m5-joao-silva-a",
+          "m6-joao-silva-b"
+        ]
+      }
+    }
+  }
+}

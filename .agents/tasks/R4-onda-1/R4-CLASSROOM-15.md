@@ -27,6 +27,7 @@ write_scope:
   - tests/_data/classroom-golden-master/batches.accepted-divergences.json
   - tests/Integration/Classroom/Security/ClassroomAccessRulesTest.php
   - tests/Integration/Classroom/ServiceParity/EnrollmentOrderInfrastructureTest.php
+  - tests/Integration/Classroom/ServiceParity/BatchUpdateEnrollmentsParityTest.php
 read_only:
   - app/src/Classroom/Application/BatchUpdateEnrollmentsService.php
   - app/models/StudentEnrollment.php
