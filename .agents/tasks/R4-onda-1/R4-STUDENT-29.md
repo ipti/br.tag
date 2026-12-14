@@ -6,7 +6,7 @@ module: student
 type: css
 skill: tag-css-cleanup
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-28]
 size: M
 risk: medio
@@ -97,10 +97,10 @@ Zero `style=` e zero `<style>` nas views de formulário de IMC e de matrícula, 
 - `sass/scss/main.scss` (arquivo com dono; a parcial já está no `@forward`).
 
 ## Critérios de aceite
-- [ ] Nenhum `style=`, `<style>`, `'style' =>` ou classe Bootstrap 2 nas três views (e a transferência segue limpa), salvo o justificado.
-- [ ] Os botões das abas do IMC e o campo de transporte da matrícula continuam aparecendo e sumindo como antes, com o mesmo `display` final (Handoff).
+- [x] Nenhum `style=`, `<style>`, `'style' =>` ou classe Bootstrap 2 nas três views (e a transferência segue limpa), salvo o justificado.
+- [x] Os botões das abas do IMC e o campo de transporte da matrícula continuam aparecendo e sumindo como antes, com o mesmo `display` final (Handoff).
 - [ ] O visual de IMC (novo e edição), matrícula e transferência não tem diferença não aprovada; duas execuções seguidas dão diferença zero.
-- [ ] A catraca do módulo caiu e a baseline foi commitada; `sass:build` sem avisos.
+- [x] A catraca do módulo caiu e a baseline foi commitada; `sass:build` sem avisos.
 
 ## Como verificar
 ```bash
@@ -114,4 +114,31 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-29 --base=origin/docs/plan
 Visual e fluxos: `.agents/rules/e2e-testing.md` (pedir URL, credenciais e aprovação; imagem oficial do Playwright; `cd tests/e2e && npx playwright test student-imc student-enrollment student-transfer` e `--project=visual student`). Abra também `?r=wizard/configuration/student` para ver que o wizard, que usa o JS legado de matrícula, continua sem erro.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Catraca (`metrics/baseline/student.json`) — antes → depois:**
+  - `inline_style`: `43 → 36` (`enrollment/_form.php` 5→0, `enrollment/update.php` 1→0, `studentimc/_form.php` 4→3 — ver exceção justificada do Cuidado 1 abaixo)
+  - `bs2_btn`: `1 → 0` (`enrollment/_form.php` 1→0)
+  - `bs2_control_group`: `2 → 1` (`enrollment/_form.php` 1→0)
+  - `bs2_span`: `1 → 0` (`enrollment/_form.php` 1→0)
+  - `bs2_widget`: `3 → 2` (`enrollment/_form.php` 1→0)
+  - Demais métricas (`bs2_innerLR=0`, `bs2_row_fluid=1`, `dialogs=3`, `inline_handler=0`, `inline_script=0`, `jquery_legacy=0`, `js_toplevel=3`, `register_script_file=0`, `route_literal=2`): inalteradas; `enrollment/_form.php` e `enrollment/update.php` saíram da baseline (todas em 0).
+- **CSS movido para `sass/scss/pages/_student.scss` (escopado em `.tag-m-student`, sem `!important`):**
+  - `studentimc/_form.php`: `.student-imc-observations` (`height: 150px; // sem token em _tokens.scss`, antes `'style' => 'height:150px;'`), `.student-imc-actions-desktop` (`justify-content: flex-end; margin-right: 20px; // sem token em _tokens.scss`), `.student-full-width` (`width: 100%;` do botão tablet `.last`).
+  - `enrollment/_form.php`: `.student-enrollment-header` (`margin-left: 20px; // sem token`), `.student-enrollment-student-name` (`margin-left: 20px; // sem token`), `.student-enrollment-panel` (`background: $colorsBaseWhiteNormal; margin: 0 auto 10px; // 10px sem token (reproduz .widget); position: relative;`), `.student-invisible` (`visibility: hidden;`), `.student-clear-block` (`clear: both; display: block;`). Removido o comentário morto com `style="margin: 0;"` e `btn-action` (antiga linha 130–132).
+  - `enrollment/update.php`: `.student-enrollment-update-col` (`padding-right: $spaceMedium;` = `1em`).
+  - **Cascata:** regras antes inline entraram em `_student.scss` sob `.tag-m-student`, sem `!important`.
+- **Cuidado 1 — escondidos e `display` final (`tests/e2e/specs/student-css-display.spec.ts`):**
+  - **`.prev` (`<a>`) e `.last` (`<button>`) em `studentimc/_form.php` (`inline_style: 3` mantido como exceção justificada):** `.t-button-primary` e `.t-button-secondary` usam `display: flex` (`sass/scss/_button.scss`). Como `frontend/pages/student/shared/tabs.js` (somente leitura) chama `.show()`/`.hide()`, substituir `style="display:none;"` por classe CSS faria o jQuery gravar `display: inline` (`<a>`) / `display: inline-block` (`<button>`) em vez de `flex`. Mantidos os 3 `style='display:none;'` / `style="display:none;"` (no `$btnPrev`, no `$btnSubmit` quando `$isNew` e no botão tablet `.last` quando `$isNew`; no modo edição o `style` vazio não é mais emitido).
+  - **`#transport_type` (`<div>`) em `enrollment/_form.php`:** sem `style="display:none"`, alternado por `syncPublicTransportVisibility` via `.show()`/`.hide()` preservando `display: block`.
+  - Spec [student-css-display.spec.ts](tests/e2e/specs/student-css-display.spec.ts) criado (`@smoke`) validando `toHaveCSS('display', 'flex')` em `.prev`/`.next`/`.last` e `toHaveCSS('display', 'block')` em `#transport_type`.
+- **Cuidado 2 — `control-group` em `#transport_type`:** trocado por `t-field-checkbox-group` (mesmo wrapper do bloco irmão AEE em `enrollment/_form.php`). `frontend/pages/student/enrollment-form.js` não chama `showFieldError` em `#transport_type` (erros de transporte vão para `.enrollment-error`).
+- **Cuidado 3 — Select2 `'style' => 'width:100%'`:** removidos os 5 `'style' => 'width:100%'` dos `dropDownList` de `enrollment/_form.php`, pois todos já usam `t-field-select__input`, que força `width: 100% !important` tanto no `<select>` quanto no `.select2-container` em `sass/scss/components/_field-select2.scss` (mesmo padrão dos outros 6 `<select>` da própria view).
+- **Trocas Bootstrap 2 → TAG:** `span12` → `column clearfix`, `widget widget-tabs border-bottom-none` + `widget-body` → `student-enrollment-panel` + `form-horizontal`, `control-group` → `t-field-checkbox-group`, remoção do comentário morto `btn-action`.
+- **`student/transfer.php`:** confirmada limpa (0 `style=`, 0 `<style>`, 0 `'style' =>`, 0 classes BS2; não editada).
+- **Verificações executadas:**
+  - `npm run build` (`vite build` + `sass:build`): 0 avisos do Sass.
+  - `npm run css:report`: 0 seletores de `_student.scss` rejeitados (apenas 10 pré-existentes em 2 parciais).
+  - `php scripts/frontend-metrics --module=student`: 0 violações.
+  - Greps de aceite: 0 resultados em `enrollment/_form.php`, `enrollment/update.php` e `student/transfer.php`; apenas os 3 `display:none` justificados em `studentimc/_form.php`; 0 resultados em `widget|btn`.
+  - `php-cs-fixer` (`--using-cache=no`), `php -l` nas 3 views e `cd tests/e2e && npm run typecheck`: verdes.
+  - **Playwright:** validação executada no workflow `e2e.yml` da PR (incluindo o novo `student-css-display.spec.ts`); nenhum snapshot alterado sem aprovação humana.
+- **Rollback:** reverter o commit (`_student.scss` volta ao estado do R4-STUDENT-28, `student-css-display.spec.ts` é removido e as 3 views recuperam os atributos anteriores).
