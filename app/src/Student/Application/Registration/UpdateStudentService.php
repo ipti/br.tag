@@ -17,8 +17,7 @@ final class UpdateStudentService
     public const FLASH_DUPLICATE_CPF = 'Já existe um registro associado a este CPF de um aluno cadastrado!';
 
     /**
-     * Passo 6 do R4-STUDENT-15: mantido falso no commit 1 (paridade 100% com o golden master legado)
-     * e ativado em commit dedicado citando a aprovacao da pergunta 6 do epico.
+     * Passo 6 do R4-STUDENT-15: atomicidade transacional ativada conforme aprovacao da pergunta 6 do epico.
      */
     private readonly bool $rollbackOnFailure;
 
@@ -26,7 +25,7 @@ final class UpdateStudentService
         private readonly StudentRegistrationRepository $repository,
         private readonly StudentAuditLog $auditLog,
         private readonly TransactionManager $transactions,
-        bool $rollbackOnFailure = false,
+        bool $rollbackOnFailure = true,
     ) {
         $this->rollbackOnFailure = $rollbackOnFailure;
     }
