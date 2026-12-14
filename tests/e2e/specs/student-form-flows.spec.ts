@@ -16,7 +16,7 @@ test.describe('Student: formulário do aluno (identificação, filiação e naci
     await page.route('**/*comparestudentname*', (route) =>
       route.fulfill({
         status: 200,
-        contentType: 'application/json',
+        contentType: 'text/plain',
         body: JSON.stringify({ 'MARIA SOUZA SILVA': 999 }),
       }),
     );
