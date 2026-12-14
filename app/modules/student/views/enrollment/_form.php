@@ -1,14 +1,11 @@
 <?php
 
-$baseUrl = Yii::app()->baseUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseUrl . '/js/enrollment/form/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseUrl . '/js/enrollment/form/validations.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseUrl . '/js/enrollment/form/functions.js?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/student/enrollment-form.js');
 //@done S1 - 15 - A matricula precisa estar atribuida a um ano letivo, senão ela fica atemporal.
 $form = $this->beginWidget('CActiveForm', [
     'id' => 'student-enrollment-form',
     'enableAjaxValidation' => false,
+    'htmlOptions' => ['data-page' => 'student/enrollment-form'],
 ]);
 ?>
 
@@ -123,13 +120,6 @@ echo $form->error($model, 'classroom_fk');
                                     '7' => 'Outros',
                                 ], [
                                     'class' => 'select-search-off t-field-select__input',
-                                    'ajax' => [
-                                        'type' => 'POST',
-                                        'url' => Yii::app()->createUrl('/student/enrollment/getmodalities'),
-                                        'success' => 'function(data){
-                                                $("#StudentEnrollment_edcenso_stage_vs_modality_fk").html(decodeHtml(data));
-                                            }'
-                                    ],
                                     'style' => 'width:100%'
                                 ]); ?>
                             </div>
@@ -427,8 +417,3 @@ if (isset($_GET['censo']) && isset($_GET['id'])) {
     $this->widget('application.widgets.AlertCensoWidget', ['prefix' => 'enrollment', 'dataId' => $_GET['id']]);
 }
 ?>
-
-<script type="text/javascript">
-    var formEnrollment = '#StudentEnrollment_';
-    var updateDependenciesURL = '<?php echo yii::app()->createUrl('/student/enrollment/updatedependencies') ?>';
-</script>

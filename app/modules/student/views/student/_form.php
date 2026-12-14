@@ -26,9 +26,7 @@ $cs->registerScriptFile($validationsJs . '?v=' . TAG_VERSION, CClientScript::POS
 $paginationJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/form/pagination.js');
 $cs->registerScriptFile($paginationJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
 
-$cs->registerScriptFile($baseUrl . '/js/enrollment/form/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseUrl . '/js/enrollment/form/validations.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseUrl . '/js/enrollment/form/functions.js?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/student/enrollment-form.js');
 
 $form = $this->beginWidget(
     'CActiveForm',
@@ -1773,7 +1771,7 @@ echo $form->dropDownList(
                     Tab Aluno matricula
                     *************************
                 -->
-                <div class="tab-pane" id="student-enrollment">
+                <div class="tab-pane" id="student-enrollment" data-page="student/enrollment-form">
                     <div class="row">
                         <div class="column clearleft is-two-fifths">
                             <div class="t-buttons-container">
@@ -1998,13 +1996,6 @@ echo $form->dropDownList(
                                     ],
                                     [
                                         'class' => 'select-search-off t-field-select__input select2-container',
-                                        'ajax' => [
-                                            'type' => 'POST',
-                                            'url' => Yii::app()->createUrl('/student/enrollment/getmodalities'),
-                                            'success' => 'function(data){
-                                                $("#StudentEnrollment_edcenso_stage_vs_modality_fk").html(decodeHtml(data));
-                                            }'
-                                        ],
                                     ]
                                 );
 ?>

@@ -17,10 +17,7 @@
             "bs2_control_group": 1,
             "bs2_span": 1,
             "bs2_widget": 1,
-            "inline_script": 1,
-            "inline_style": 5,
-            "js_toplevel": 2,
-            "register_script_file": 3
+            "inline_style": 5
         },
         "app/modules/student/views/enrollment/index.php": {
             "bs2_btn": 3,
@@ -40,7 +37,7 @@
             "inline_script": 1,
             "inline_style": 33,
             "js_toplevel": 5,
-            "register_script_file": 7
+            "register_script_file": 4
         },
         "app/modules/student/views/student/index.php": {
             "bs2_row_fluid": 1,
@@ -79,11 +76,11 @@
         "bs2_widget": 7,
         "dialogs": 3,
         "inline_handler": 2,
-        "inline_script": 2,
+        "inline_script": 1,
         "inline_style": 46,
         "jquery_legacy": 0,
-        "js_toplevel": 59,
-        "register_script_file": 10,
+        "js_toplevel": 57,
+        "register_script_file": 4,
         "route_literal": 3
     }
 }
