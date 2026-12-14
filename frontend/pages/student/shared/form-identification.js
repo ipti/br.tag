@@ -113,7 +113,7 @@ function renderSimilarWarningHtml(field, rawWarningHtml) {
     $(field)
         .parent()
         .append(html`<span id="${spanId}" class="warning"><br />${raw(rawWarningHtml.replace(',', ''))}</span>`);
-    $('#registrosSimilares').css('margin', '5px 0px 0px 1px');
+    $(field).parent().find('#registrosSimilares').css('margin', '5px 0px 0px 1px');
 }
 
 /**
