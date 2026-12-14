@@ -15,9 +15,8 @@ import { test, expect } from '../support/guard';
 // valores; a única escrita nela é a ordem diária, e o teste a restaura no fim (a coluna `daily_order` sai de NULL para
 // 1..5 na ordem original, e a tela mostra a mesma ordem).
 //
-// O seed não traz `school_stages`, então o select de etapa da turma só tem o "Selecione" (o formulário monta as etapas
-// pela escola). Para exercitar a troca de etapa, o teste acrescenta as opções ao select pelo DOM (só o id do campo). Se o
-// seed passar a ter as etapas, as opções já existentes são respeitadas.
+// O seed traz `school_stages` (etapas 14, 15 e 16) e `classroom_status` desde o R4-CLASSROOM-17. `ensureStageOptions` ficou
+// só como guarda: acrescenta pelo DOM a opção de etapa que faltar (se o seed deixar de trazê-la), sem duplicar as existentes.
 //
 // As respostas dos POSTs de etapa e de ordem diária são `text/html` sem cabeçalho de JSON, como o controller as devolve:
 // o JS legado faz `JSON.parse` do corpo, então um mock com `application/json` o quebraria.
@@ -172,7 +171,7 @@ function gridRow(page: Page, name: string): Locator {
 /** Apaga a turma pela lista (aceita a confirmação). Devolve o corpo da resposta de exclusão. */
 async function deleteFromList(page: Page, row: Locator): Promise<{ valid: boolean; message: string }> {
   const [response] = await Promise.all([
-    page.waitForResponse((r) => /[?&]r=classroom\/default\/delete(&|$)/.test(r.url()) && r.request().method() === 'POST'),
+    page.waitForResponse((r) => /[?&]r=classroom(?:\/|%2F)default(?:\/|%2F)delete(&|$)/i.test(r.url()) && r.request().method() === 'POST'),
     acceptConfirm(page, () => row.locator('a.delete').click()),
   ]);
   expect(response.status(), 'status HTTP da exclusão').toBe(200);
@@ -297,6 +296,9 @@ test.describe('Turma: ciclo de criar, editar, componentes e excluir', () => {
     const stagesRequested = await routeStageOptions(page);
     await open(page, 'classroom/default/update', { id: createdId });
     await ensureStageOptions(page, [STAGE_FIRST_YEAR, STAGE_SECOND_YEAR, STAGE_THIRD_YEAR]);
+    // com `school_stages` no seed a turma abre com a etapa 14 já escolhida e o formulário pede os componentes ao carregar:
+    // só interessam os pedidos feitos pelo teste
+    stagesRequested.length = 0;
 
     // o que foi gravado volta preenchido
     await expect(page.locator('#Classroom_name')).toHaveValue(NAME_SAVED);

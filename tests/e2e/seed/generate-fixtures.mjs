@@ -39,6 +39,17 @@ out.push(
   `INSERT INTO school_configuration (school_inep_id_fk, morning_initial, morning_final, exam1, exam2, exam3, exam4) VALUES (${q(ids.schoolInep)}, '07:30:00', '11:30:00', 1, 1, 1, 1);`,
 );
 
+// Situações da turma (a coluna `classroom.classroom_status` tem DEFAULT 2 e FK para esta tabela; sem as linhas o cadastro
+// de turma falha com a FK) e as etapas que a escola oferece (o select de etapa do formulário de turma lê `school_stages`):
+// 1º, 2º e 3º ano do fundamental (ids 14, 15 e 16 do Censo).
+out.push(
+  insert('classroom_status', { id: 1, name: 'Ativa' }),
+  insert('classroom_status', { id: 2, name: 'Inativa' }),
+);
+for (const stageId of [14, 15, 16]) {
+  out.push(insert('school_stages', { school_fk: ids.schoolInep, edcenso_stage_vs_modality_fk: stageId }));
+}
+
 // Calendário escolar do ano letivo (a turma depende dele para a frequência e o diário)
 out.push(
   insert('calendar', {

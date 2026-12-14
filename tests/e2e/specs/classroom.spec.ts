@@ -7,8 +7,8 @@ import { definePages } from '../support/define-pages';
 // `batchupdate` (tipo de matrícula e situação na série) fica de fora de propósito: nenhuma tela tem link para ela e o épico
 // ainda não decidiu se ela é mantida (pergunta 4 do R4-CLASSROOM). Se for mantida, acrescente aqui, no jqmigrate e no fluxo.
 //
-// O seed não traz `school_stages`, então o select de etapa do formulário só tem o "Selecione": a edição da turma 9001 não
-// dispara o POST de etapa ao abrir. O único POST de abertura é o das regras de avaliação, e é esse que o smoke espera.
+// Com `school_stages` no seed, a edição da turma 9001 abre com a etapa 14 escolhida e pode disparar o POST de etapa ao
+// carregar; o `networkidle` do smoke cobre esse pedido. O POST de abertura que o smoke espera é o das regras de avaliação.
 const CLASSROOM = ids.classroomId;
 
 definePages('classroom', [
