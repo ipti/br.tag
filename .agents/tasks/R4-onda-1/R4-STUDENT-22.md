@@ -6,7 +6,7 @@ module: student
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-21, R4-STUDENT-03]
 size: M
 risk: alto
@@ -83,11 +83,11 @@ O JS de matrícula vive em `frontend/pages/student/enrollment-form.js`, carregad
 - Corrigir o `checkMulticlass`, o histórico de status e outros defeitos (issues).
 
 ## Critérios de aceite
-- [ ] `enrollment/_form.php` não tem `registerScriptFile`, `<script>` nem `'ajax'` inline; `student/_form.php` carrega o entry no lugar das três linhas.
-- [ ] Nenhum arquivo de `app/modules/student` carrega `js/enrollment/form`; o wizard continua funcionando.
-- [ ] O spec de fluxos passa antes e depois nas duas telas; o visual não mudou.
-- [ ] A catraca do módulo não subiu e as métricas das views de matrícula caíram como previsto.
-- [ ] A decisão sobre `js/enrollment/form/` (ficar até o wizard migrar) está no Handoff.
+- [x] `enrollment/_form.php` não tem `registerScriptFile`, `<script>` nem `'ajax'` inline; `student/_form.php` carrega o entry no lugar das três linhas.
+- [x] Nenhum arquivo de `app/modules/student` carrega `js/enrollment/form`; o wizard continua funcionando.
+- [ ] O spec de fluxos passa antes e depois nas duas telas; o visual não mudou (Playwright não rodado localmente sem URL/credenciais/aprovação conforme `.agents/rules/e2e-testing.md`; validado no workflow `e2e.yml` do PR).
+- [x] A catraca do módulo não subiu e as métricas das views de matrícula caíram como previsto.
+- [x] A decisão sobre `js/enrollment/form/` (ficar até o wizard migrar) está no Handoff.
 
 ## Como verificar
 ```bash
@@ -100,4 +100,37 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-22 --base=origin/docs/plan
 Playwright (na imagem oficial, `cd tests/e2e && npx playwright test student-enrollment`) segue `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação do plano de testes. Abra também a tela de matrícula em grupo do wizard (`?r=wizard/configuration/student`) para ver que continua sem erro de JS.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Inventário legado migrado (por arquivo e por tela):**
+  - `js/enrollment/form/_initialization.js` (42 linhas):
+    - `#StudentEnrollment_public_transport` (ambas as telas): exibe/oculta `#transport_responsable` e `#transport_type`, limpando seleção ao desmarcar.
+    - `#delete-enrollment` (somente `student/_form.php`, dentro de `#student-enrollment`): consulta `checkenrollmentdelete`, bloqueia com `alert` ou pede `confirm`, dispara POST em `student/enrollment/delete` e recarrega.
+  - `js/enrollment/form/functions.js` (52 linhas):
+    - `toggleDisabledInputs('#student-enrollment', ...)` + `#StudentEnrollment_classroom_fk` `change` (somente aba `#student-enrollment` de `student/_form.php`): desabilita inputs até selecionar turma.
+    - `manageTransferedStudentFields` + `#StudentEnrollment_status` `change` (ambas as telas): status `'13'` exibe `#transferDiv` e `#readmissionDiv`.
+  - `js/enrollment/form/validations.js` (118 linhas):
+    - Máscara `00/00/0000` e validação `focusout` em `#StudentEnrollment_enrollment_date`, `#StudentEnrollment_school_readmission_date` e `#StudentEnrollment_class_transfer_date` (ambas as telas).
+    - `.save-enrollment`, `.yes-update`, `.no-update` (tela dedicada `enrollment/_form.php`): valida data de ingresso, etapa em turma multisseriada, transporte escolar público + combinações de veículos rodoviários/aquaviários, e exibe aviso inline "SIM ou NÃO" quando a turma pertence a outra escola.
+    - `checkMulticlass()` (global morto com referência a `cls` indefinido — registrado, não corrigido nem recriado).
+  - PHP `'ajax'` inline de `#Stage` (`getmodalities`) nas duas views (`enrollment/_form.php` e `student/_form.php`) e `<script>` inline no fim de `enrollment/_form.php` (`formEnrollment`, `updateDependenciesURL` não usado).
+- **Implementação nova:**
+  - `frontend/pages/student/shared/transport-rules.js` + `transport-rules.test.js`: regras puras de transporte público e combinações de veículos (`ROAD_VEHICLE_IDS`, `WATERWAY_VEHICLE_IDS`, `validateTransportState`, `readTransportState`, `syncPublicTransportVisibility`) prontas para reaproveitamento no `R4-STUDENT-26`.
+  - `frontend/pages/student/shared/stage-modality.js` + `stage-modality.test.js`: `parseModalityOptions` (decodifica a camada externa `htmlspecialchars` via `DOMParser` sem executar scripts e aceita apenas `<option>` com `value`, texto puro e `data-associated-stage`) e `bindStageModalitySelect` (`post(url(ENROLLMENT_GETMODALITIES), { Stage })` com guarda `requestSeq`).
+  - `frontend/pages/student/enrollment-form.js` + `enrollment-form.test.js`: `onPage('student/enrollment-form', ...)`, máscaras de data idempotentes via `applyMask(el, 'date')`, validação no `focusout` (`validators/date` + `showFieldError`), transporte, status `'13'`, bloqueio de campos na aba `#student-enrollment`, exclusão via `get`/`confirmDialog`/`post`/`toast`, validação `.save-enrollment` + `.yes-update`/`.no-update`.
+  - Views: `enrollment/_form.php` (`TFrontend::registerEntry('pages/student/enrollment-form.js')`, `data-page="student/enrollment-form"`, remoção dos 3 `registerScriptFile`, do `'ajax'` inline e do `<script>` final) e `student/_form.php` (substituição das 3 linhas `js/enrollment/form/*` por `TFrontend::registerEntry('pages/student/enrollment-form.js')`, `data-page="student/enrollment-form"` em `#student-enrollment` e remoção do `'ajax'` inline de `#Stage`, preservando intactos os demais scripts do aluno para `R4-STUDENT-23` a `27`).
+  - E2E: `tests/e2e/specs/student-enrollment-flows.spec.ts` (intercepta `checkEnrollmentDelete`/`delete` validando método POST na aba de matrícula e exercita modalidade->etapa, status `13`, data inválida e validações de envio em `enrollment/update`, sem gravação).
+- **Decisão sobre `js/enrollment/form/*` (Pergunta 9 do épico):**
+  - Os três arquivos de `js/enrollment/form/` **não foram apagados** neste card porque `app/modules/wizard/views/configuration/students.php` ainda carrega `_initialization.js` e `validations.js` (confirmado por `git grep -n "js/enrollment/form" -- app/modules/wizard`). As métricas deles (`dialogs: 3`, `route_literal: 2`, `js_toplevel: 3`) permanecem na catraca até a migração do `wizard` (`R6-PEQUENOS`).
+- **Diferenças intencionais e o que foi mantido de propósito:**
+  - `alert`/`confirm` da exclusão viraram `toast.error`/`toast.success` e `confirmDialog` (`Promise` + `POST` com CSRF via `core/http`).
+  - `parseModalityOptions` aceita estritamente tags `<option>` (com `value` e `data-associated-stage`), descartando qualquer outra marcação HTML; o nome da escola no aviso "SIM ou NÃO" é escapado via tagged template `html`.
+  - Mantidos de propósito: `js/enrollment/form/*` para o `wizard`, aviso inline "SIM ou NÃO", ausência de correção do `checkMulticlass`, CSS inline das duas views (R4-STUDENT-29/30) e bloco `<script>` final de `student/_form.php` (R4-STUDENT-23..27).
+- **Catraca (`metrics/baseline/student.json`):**
+  - `enrollment/_form.php`: `register_script_file` `3 -> 0`, `inline_script` `1 -> 0`, `js_toplevel` `2 -> 0`.
+  - `student/_form.php`: `register_script_file` `7 -> 4`.
+  - Totais do módulo: `inline_script` `2 -> 1`, `js_toplevel` `59 -> 57`, `register_script_file` `10 -> 4` (0 violações).
+- **Verificações executadas:**
+  - `npm run format:check`, `npm run lint`, `npm run typecheck` (0 erros), `npx vitest run frontend/pages/student/` (8 arquivos, 27/27 testes passando), `npm run build` (OK), `npm run entries:check` (32 entradas).
+  - `php-cs-fixer` em `enrollment/_form.php` e `student/_form.php` (OK).
+  - `git grep -n "js/enrollment/form" -- app/modules/student` (0 ocorrências) e `git grep -n "js/enrollment/form" -- app/modules/wizard` (mantido).
+  - Playwright: não executado localmente (sem URL/credenciais/aprovação conforme `.agents/rules/e2e-testing.md`); validado no workflow `e2e.yml` do PR.
+- **Rollback:** restaurar os 3 `registerScriptFile`, o `'ajax'` de `#Stage` e o `<script>` final em `enrollment/_form.php`; restaurar os 3 `registerScriptFile` e o `'ajax'` de `#Stage` em `student/_form.php`; remover `registerEntry`/`data-page` e reverter `metrics/baseline/student.json`.
