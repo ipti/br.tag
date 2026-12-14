@@ -111,5 +111,16 @@ test.describe('Student: formulário do aluno (identificação, filiação e naci
         addressUf.selectOption(firstAddrUf, { force: true }),
       ]);
     }
+
+    // 7. Envio (.save-student) e botão "Adicionar Matrícula" (R4-STUDENT-26): com campos inválidos, exibe .student-alert sem enviar.
+    await page.locator('#tab-student-enrollment a').click();
+    await page.locator('#new-enrollment-button').click();
+    await expect(page.locator('#new-enrollment-button')).toHaveText('Fechar formulário');
+    await expect(page.locator('#StudentEnrollment_enrollment_date')).not.toHaveValue('');
+
+    await page.locator('.save-student').first().click();
+    await expect(page.locator('.student-alert')).toBeVisible();
+    await expect(page.locator('.student-alert')).toContainText('Corrija o campo Nome.');
+    await expect(page.locator('.student-alert')).toContainText('Corrija o campo CPF do Responsável.');
   });
 });

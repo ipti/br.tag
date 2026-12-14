@@ -1,16 +1,13 @@
 {
     "files": {
         "app/modules/student/resources/js/form/_initialization.js": {
-            "js_toplevel": 7
+            "js_toplevel": 1
         },
         "app/modules/student/resources/js/form/functions.js": {
             "route_literal": 1
         },
         "app/modules/student/resources/js/form/pagination.js": {
             "js_toplevel": 7
-        },
-        "app/modules/student/resources/js/form/validations.js": {
-            "js_toplevel": 1
         },
         "app/modules/student/views/enrollment/_form.php": {
             "bs2_btn": 1,
@@ -36,7 +33,7 @@
             "inline_script": 1,
             "inline_style": 33,
             "js_toplevel": 5,
-            "register_script_file": 4
+            "register_script_file": 3
         },
         "app/modules/student/views/student/index.php": {
             "bs2_row_fluid": 1,
@@ -78,8 +75,8 @@
         "inline_script": 1,
         "inline_style": 46,
         "jquery_legacy": 0,
-        "js_toplevel": 23,
-        "register_script_file": 4,
+        "js_toplevel": 16,
+        "register_script_file": 3,
         "route_literal": 3
     }
 }

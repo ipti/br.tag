@@ -20,9 +20,6 @@ $cs->registerScriptFile($initJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
 $functionsJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/form/functions.js');
 $cs->registerScriptFile($functionsJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
 
-$validationsJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/form/validations.js');
-$cs->registerScriptFile($validationsJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
-
 $paginationJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/form/pagination.js');
 $cs->registerScriptFile($paginationJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
 
