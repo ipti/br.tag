@@ -14,17 +14,7 @@ foreach ($originEnrollments as $originEnrollment) {
 }
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Transfer Student'));
 
-$modulePath = Yii::app()->getModule('student')->getBasePath();
-$cs = Yii::app()->getClientScript();
-
-$initJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/transfer/_initialization.js');
-$cs->registerScriptFile($initJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
-
-$functionsJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/transfer/functions.js');
-$cs->registerScriptFile($functionsJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
-
-$validationsJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/transfer/validations.js');
-$cs->registerScriptFile($validationsJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
+TFrontend::registerEntry('pages/student/transfer.js');
 ?>
 
 <div id="mainPage" class="main">
@@ -44,6 +34,7 @@ if (Yii::app()->user->hasFlash('success')) {
     <?php $form = $this->beginWidget('CActiveForm', [
         'id' => 'transfer-form',
         'enableAjaxValidation' => false,
+        'htmlOptions' => ['data-page' => 'student/transfer'],
     ]); ?>
 
     <div class="row">
@@ -51,15 +42,15 @@ if (Yii::app()->user->hasFlash('success')) {
             <div class="t-field-select">
                 <label class="t-field-select__label"><?php echo Yii::t('default', 'Matrícula a Transferir'); ?></label>
                 <?php echo CHtml::dropDownList(
-                    'origin_enrollment_id',
-                    '',
-                    $originEnrollmentOptions,
-                    [
-                        'prompt' => Yii::t('default', 'Selecione a Matrícula/Turma de Origem'),
-                        'class' => 'select-search-on t-field-select__input select2-container',
-                        'required' => true,
-                    ]
-                ); ?>
+        'origin_enrollment_id',
+        '',
+        $originEnrollmentOptions,
+        [
+            'prompt' => Yii::t('default', 'Selecione a Matrícula/Turma de Origem'),
+            'class' => 'select-search-on t-field-select__input select2-container',
+            'required' => true,
+        ]
+    ); ?>
             </div>
         </div>
 
@@ -67,14 +58,14 @@ if (Yii::app()->user->hasFlash('success')) {
             <div class="t-field-select js-select-school-classroom">
                 <?php echo $form->label($modelEnrollment, 'school_inep_id_fk', ['class' => 't-field-select__label']); ?>
                 <?php echo $form->dropDownList(
-    $modelEnrollment,
-    'school_inep_id_fk',
-    CHtml::listData($modelSchool, 'inep_id', 'name'),
-    [
-        'prompt' => 'Selecione a Escola de Destino',
-        'class' => 'select-search-on t-field-select__input select2-container',
-    ]
-); ?>
+                    $modelEnrollment,
+                    'school_inep_id_fk',
+                    CHtml::listData($modelSchool, 'inep_id', 'name'),
+                    [
+                        'prompt' => 'Selecione a Escola de Destino',
+                        'class' => 'select-search-on t-field-select__input select2-container',
+                    ]
+                ); ?>
                 <?php echo $form->error($modelEnrollment, 'school_inep_id_fk'); ?>
             </div>
         </div>
@@ -105,6 +96,7 @@ if (Yii::app()->user->hasFlash('success')) {
                     'class' => 't-field-text__input',
                     'placeholder' => 'dd/mm/aaaa',
                     'maxlength' => 10,
+                    'data-tag-mask' => 'date',
                 ]); ?>
                 <?php echo $form->error($modelEnrollment, 'transfer_date'); ?>
             </div>
