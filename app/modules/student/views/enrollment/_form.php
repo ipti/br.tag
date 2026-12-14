@@ -10,8 +10,8 @@ $form = $this->beginWidget('CActiveForm', [
 ?>
 
 
-<div class="row" style="margin-left: 20px;">
-    <div class="span12">
+<div class="row student-enrollment-header">
+    <div class="column clearfix">
         <h1><?php echo $title; ?>
             <span> | <?php echo Yii::t('default', 'Fields with * are required.') ?>
         </h1>
@@ -25,7 +25,7 @@ $form = $this->beginWidget('CActiveForm', [
 
 <div class="tag-inner">
 
-    <div class="widget widget-tabs border-bottom-none">
+    <div class="student-enrollment-panel">
 
         <?php echo $form->errorSummary($model); ?>
         <?php if (Yii::app()->user->hasFlash('error')): ?>
@@ -39,7 +39,7 @@ $form = $this->beginWidget('CActiveForm', [
             </div>
         <?php endif ?>
         <div class="alert alert-error enrollment-error no-show"></div>
-        <h1 style="margin-left: 20px;"><?php echo $model->studentFk->name ?></h1>
+        <h1 class="student-enrollment-student-name"><?php echo $model->studentFk->name ?></h1>
         <div class="t-tabs">
             <ul class="t-tabs__list">
                 <li class="t-tabs__item active"><a href="#enrollment" class="t-tabs__link" data-toggle="tab">
@@ -49,7 +49,7 @@ $form = $this->beginWidget('CActiveForm', [
             </ul>
         </div>
 
-        <div class="widget-body form-horizontal">
+        <div class="form-horizontal">
 
             <div class="tab-content form-content">
 
@@ -78,7 +78,6 @@ echo $form->dropDownList(
     CHtml::listData($classrooms, 'id', 'name', 'schoolInepFk.name'),
     [
         'class' => 'select-search-on t-field-select__input',
-        'style' => 'width:100%',
         'options' => $options, // Adiciona os atributos data
     ]
 );
@@ -98,7 +97,7 @@ echo $form->error($model, 'classroom_fk');
         '2' => 'PRÉ-ESCOLA',
         '3' => 'NÃO POSSUI'
     ],
-    ['class' => 'select-search-off t-field-select__input', 'style' => 'width:100%']
+    ['class' => 'select-search-off t-field-select__input']
 ); ?>
                                 <?php echo $form->error($model, 'unified_class'); ?>
                             </div>
@@ -120,28 +119,24 @@ echo $form->error($model, 'classroom_fk');
                                     '7' => 'Outros',
                                 ], [
                                     'class' => 'select-search-off t-field-select__input',
-                                    'style' => 'width:100%'
                                 ]); ?>
                             </div>
 
                             <div class="t-field-select">
                                 <?php echo $form->labelEx($model, 'edcenso_stage_vs_modality_fk', ['class' => 't-field-select__label']); ?>
                                 <?php echo $form->dropDownList($model, 'edcenso_stage_vs_modality_fk', CHtml::listData(EdcensoStageVsModality::model()->findAll(), 'id', 'name'), ['prompt' => 'Selecione a etapa', 'class' => 'select-search-on t-field-select__input']); ?>
-                                <!--  <span style="margin: 0;" class="btn-action single glyphicons circle_question_mark"
-                                          data-toggle="tooltip" data-placement="top"
-                                          data-original-title="<?php echo Yii::t('help', 'Edcenso Stage Vs Modality Fk Help'); ?>"><i></i></span> -->
                                 <?php echo $form->error($model, 'edcenso_stage_vs_modality_fk'); ?>
                             </div>
 
                             <div class="t-field-select">
                                 <?php echo $form->labelEx($model, 'admission_type', ['class' => 't-field-select__label']); ?>
-                                <?php echo $form->DropDownList($model, 'admission_type', ['1' => 'Rematrícula', '2' => 'Transferência interna', '3' => 'Transferência externa'], ['prompt' => 'Selecione', 'class' => 't-field-select__input select-search-off', 'style' => 'width:100%']); ?>
+                                <?php echo $form->DropDownList($model, 'admission_type', ['1' => 'Rematrícula', '2' => 'Transferência interna', '3' => 'Transferência externa'], ['prompt' => 'Selecione', 'class' => 't-field-select__input select-search-off']); ?>
                                 <?php echo $form->error($model, 'admission_type'); ?>
                             </div>
 
                             <div class="t-field-select">
                                 <?php echo $form->labelEx($model, 'status', ['class' => 't-field-select__label']); ?>
-                                <?php echo $form->DropDownList($model, 'status', StudentEnrollment::getListStatus(), ['options' => ['1' => ['selected' => true]], 'prompt' => 'Selecione', 'class' => 'select-search-off t-field-select__input', 'style' => 'width:100%']); ?>
+                                <?php echo $form->DropDownList($model, 'status', StudentEnrollment::getListStatus(), ['options' => ['1' => ['selected' => true]], 'prompt' => 'Selecione', 'class' => 'select-search-off t-field-select__input']); ?>
                                 <?php echo $form->error($model, 'status'); ?>
                             </div>
 
@@ -187,7 +182,7 @@ echo $form->error($model, 'classroom_fk');
                                 <?php echo $form->error($model, 'previous_stage_situation'); ?>
                             </div>
 
-                            <div class="t-field-select" style="visibility: hidden;">
+                            <div class="t-field-select student-invisible">
                                 <?php echo $form->labelEx($model, 'student_entry_form', ['class' => 't-field-select__label']); ?>
                                 <?php
                                 echo $form->DropDownList($model, 'student_entry_form', [
@@ -245,11 +240,11 @@ echo $form->error($model, 'enrollment_date');
                                 <?php echo $form->dropDownList($model, 'transport_responsable_government', [null => 'Selecione o poder público do transporte', '1' => 'Estadual', '2' => 'Municipal'], ['class' => 'select-search-off t-field-select__input']); ?>
                                 <?php echo $form->error($model, 'transport_responsable_government'); ?>
                             </div>
-                            <div class="control-group hide-responsive" id="transport_type">
+                            <div class="t-field-checkbox-group hide-responsive" id="transport_type">
                                 <label
                                     class="t-field-checkbox__label--required required"><?php echo Yii::t('default', 'Transport Type'); ?>
                                 </label>
-                                <div class="uniformjs t-field-checkbox-group">
+                                <div class="uniformjs">
                                     <div class="t-field-checkbox">
                                         <?php echo $form->checkBox($model, 'vehicle_type_van', ['value' => 1, 'uncheckValue' => 0, 'class' => 't-field-checkbox__input']); ?>
                                         <label class="t-field-checkbox__label" for="StudentEnrollment_vehicle_type_van">
@@ -404,7 +399,7 @@ echo $form->error($model, 'enrollment_date');
 
                         </div>
                     </div>
-                    <span style="clear:both;display:block"></span>
+                    <span class="student-clear-block"></span>
                     <?php $this->endWidget(); ?>
                 </div>
             </div>

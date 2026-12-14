@@ -112,7 +112,7 @@ TFrontend::registerEntry('pages/student/imc-form.js');
                         <div class="column">
                             <div class="t-field-tarea">
                                 <?php echo $form->labelEx($model, 'observations', ['class' => 't-field-tarea__label']); ?>
-                                <?php echo $form->textArea($model, 'observations', ['rows' => 6, 'cols' => 60, 'maxlength' => 500, 'class' => 't-field-tarea__input', 'style' => 'height:150px;']); ?>
+                                <?php echo $form->textArea($model, 'observations', ['rows' => 6, 'cols' => 60, 'maxlength' => 500, 'class' => 't-field-tarea__input student-imc-observations']); ?>
                                 <?php echo $form->error($model, 'observations'); ?>
                             </div>
                         </div>
@@ -383,12 +383,12 @@ TFrontend::registerEntry('pages/student/imc-form.js');
 $isNew = $model->isNewRecord;
 $btnNext = "<a data-toggle='tab' class='t-button-primary next'>" . Yii::t('default', 'Next') . '</a>';
 $btnPrev = "<a data-toggle='tab' class='t-button-secondary prev' style='display:none;'>" . Yii::t('default', 'Previous') . '<i></i></a>';
-$btnSubmit = "<button class='t-button-primary last' type='submit' style='" . ($isNew ? 'display:none;' : '') . "'>" .
+$btnSubmit = "<button class='t-button-primary last' type='submit'" . ($isNew ? " style='display:none;'" : '') . '>' .
     ($isNew ? Yii::t('default', 'Create') : Yii::t('default', 'Save')) . '</button>';
 ?>
 
 <!-- Desktop -->
-<div class="row buttons show--desktop" style="justify-content: flex-end; margin-right: 20px;">
+<div class="row buttons show--desktop student-imc-actions-desktop">
     <?= $btnPrev ?>
     <?= $isNew ? $btnNext : '' ?>
     <?= $btnSubmit ?>
@@ -403,7 +403,7 @@ $btnSubmit = "<button class='t-button-primary last' type='submit' style='" . ($i
 <div class="row show--tablet">
     <div class="column">
         <?= $isNew ? str_replace('next', 't-button-primary nofloat next', $btnNext) : '' ?>
-        <button class="t-button-primary last" type="submit" style="<?= $isNew ? 'display:none;' : '' ?> width:100%;">
+        <button class="t-button-primary last student-full-width" type="submit"<?= $isNew ? ' style="display:none;"' : '' ?>>
             <?= $isNew ? Yii::t('default', 'Create') : Yii::t('default', 'Save') ?>
         </button>
     </div>
