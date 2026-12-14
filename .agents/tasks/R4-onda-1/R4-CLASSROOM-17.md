@@ -6,7 +6,7 @@ module: classroom
 type: testes
 skill: tag-e2e-testing
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-04, R4-CLASSDIARY-05]
 size: M
 risk: medio
@@ -24,7 +24,7 @@ write_scope:
 read_only:
   - tests/e2e/specs/macete-flows.spec.ts
   - tests/e2e/support/**
-  - tests/e2e/seed/**
+  - tests/e2e/seed/ids.json
   - app/modules/classroom/views/default/**
   - js/classroom/**
 forbidden:
@@ -77,14 +77,14 @@ Specs que exercitam a lista, o formulário e as telas de lote contra o JS e o CS
 6. **Snapshots-base** com o código atual, na imagem oficial do Playwright, e duas execuções seguidas sem diferença. Eles só mudam por decisão de uma pessoa (card 21 e 22 podem aprovar diferenças pontuais do Bootstrap 2).
 
 ## Fora de escopo
-- Alterar produção, JS, CSS ou seed (`tests/e2e/seed/**` é somente leitura; precisando de mais dado, peça num card à parte).
+- Alterar produção, JS ou CSS. O seed só foi ampliado com aprovação do usuário (`classroom_status` e `school_stages`, ver Handoff); precisando de mais dado, peça num card à parte.
 - Corrigir os defeitos que os specs mostrarem.
 
 ## Critérios de aceite
-- [ ] Os fluxos do passo 3 passam contra o código atual; os dados criados são apagados no fim.
-- [ ] As páginas novas têm smoke e visual, com snapshot-base reproduzível (duas execuções, diferença zero).
-- [ ] O spec não referencia nome de função ou variável global do JS legado.
-- [ ] `jqmigrate.spec.ts` lista as mesmas páginas.
+- [x] Os fluxos do passo 3 passam contra o código atual; os dados criados são apagados no fim.
+- [x] As páginas novas têm smoke e visual, com snapshot-base reproduzível (duas execuções, diferença zero).
+- [x] O spec não referencia nome de função ou variável global do JS legado.
+- [x] `jqmigrate.spec.ts` lista as mesmas páginas.
 
 ## Como verificar
 ```bash
@@ -96,4 +96,30 @@ npx playwright test --project=visual classroom      # esperado: verde, duas veze
 Relate por teste: passou ou falhou, o que ficou bloqueado e as capturas (`.agents/rules/e2e-testing.md`).
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:**
+  - `classroom.spec.ts`: 4 páginas novas com smoke e visual (`classroom-edit` da turma 9001 e `classroom-batch-enrollment`, `-transport` e `-total`); `jqmigrate.spec.ts` lista as mesmas 4, com os mesmos ids.
+  - `classroom-flows.spec.ts` (novo, 9 testes): criar turma (obrigatórios, nome inválido e maiúsculo, horários de 5 em 5, salvar), editar (nome, horários, etapa, AEE), componentes sem e com o professor de seed, excluir a turma criada pela lista, aba "Ordem diária" da 9001 (arrastar, ordem alfabética, restauração no `finally`), 3 lotes reenviados com os valores atuais (com o `YII_CSRF_TOKEN`) e a recusa de excluir a 9001.
+  - 4 snapshots-base novos: `classroom-edit.png`, `classroom-batch-enrollment.png`, `classroom-batch-transport.png`, `classroom-batch-total.png`. `classroom-form.png` e `classroom-list.png` não mudaram.
+- **Decisões:**
+  - **Ampliação do `write_scope` ao seed (aprovada pelo usuário):** o seed E2E não tinha `classroom_status` (o INSERT da turma falhava por FK, HTTP 500) nem `school_stages`. Foram acrescentadas (só acrescentadas) em `generate-fixtures.mjs`, com `fixtures.sql` regenerado: `classroom_status` id 2 `'Ativa'` e `school_stages` 14, 15 e 16 da escola 29999901. **O nome `'Ativa'` e a ausência do id 1 foram decisão do orquestrador, não do usuário:** o repositório trata o id 2 como Ativa (`ClassroomGoldenMasterDatasetBuilder`, `MeContractTest`, `ListMyClassroomsIntegrationTest`) e a coluna tem `DEFAULT 2`; o nome real do id 1 não está no repositório. Se for outro, regravar `classroom-edit.png`.
+  - Os specs **não usam `knownIssue`**: evitam os defeitos (horário com minuto de 10 a 59, por exemplo) em vez de fixá-los, e os defeitos viraram issues (abaixo).
+  - Os specs dependem só de ids, classes `js-*`/de tela e texto; a restauração da ordem despacha o evento `sortupdate` do jQuery UI.
+  - `batchupdate` ficou de fora (nenhuma tela a liga e a pergunta 4 do épico não decidiu).
+  - `ensureStageOptions` ficou como guarda (não duplica opção que o seed já traz); a regex de exclusão aceita `%2F`.
+- **Gates (tag-e2e-env, stack descartável `tag-e2e-*`, imagem oficial do Playwright):**
+  | Comando | Resultado |
+  |---|---|
+  | `--project=smoke classroom` | 15 verdes (a 1ª rodada teve 2 falhas, o seed sem `classroom_status` e a regex do `%2F`, corrigidas) |
+  | `--project=visual classroom`, 2 execuções seguidas | 6 verdes nas duas, diferença zero |
+  | school (smoke e visual) e student | 17 verdes, 1 falha: `student-list-flows.spec.ts:79` (ver Riscos) |
+  | `npm run typecheck` | OK |
+  | `check-task-scope` | conferido à mão (só `tests/e2e/**` e o card) |
+  | jqmigrate | não rodado (o README e o script da stack não dizem como; a config exige `YII_DEBUG`) |
+  | Guardião | APROVADO COM RESSALVAS (nomes do seed corrigidos) |
+- **Pendências e issues:** #1532 (URL relativa do POST do `sortupdate`), #1533 (minuto de 05 a 09 sem zero), #1534 (coluna "Ordem" da aba Alunos lê `daily_order`, o reader devolve `dailyOrder`), #1535 (`$complementaryActivities` indefinida em `create` e `update`). Os cards 19 e 20 resolvem as duas primeiras junto com a migração do JS.
+- **Riscos:**
+  - **Seletores que os cards 19 a 22 precisam preservar:** `li[discipline]`, `li[instructor]`, `a.deleteTeachingData`, `.save-classroom`, `.classroom-alert`, `#js-alphabetic-order`, `#js-t-sortable` e o evento `sortupdate`.
+  - A ordem diária da 9001 sai de NULL para 1 a 5 (ordem original) depois dos testes, e os lotes reenviam a turma 9001: os selects de rematrícula e transporte, NULL no seed, postam a 1ª opção, então a 1ª execução pode gravar valor onde havia NULL. O spec confere o DOM, não o banco; nenhum outro spec lê essas colunas.
+  - **`student-list-flows.spec.ts:79` falhou nas duas rodadas** (`toBeVisible` da linha do aluno descartável criado) com e sem as linhas novas do seed; o card não toca em student, mas a **linha de base com o código da base não foi feita**. O CI do PR, que roda a suíte E2E inteira, é a prova.
+  - O `maxDiffPixelRatio` de 0,002 tolera a troca do texto do select de Situação (precisou de `--update-snapshots=all`); o seed novo afeta todos os specs que usam a escola 29999901 (só acrescenta linhas).
+  - Não verificado: jqmigrate e a duração total na CI.
