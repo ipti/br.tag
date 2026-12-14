@@ -28,4 +28,9 @@ interface ClassroomAuditLog
      * Registra a troca da regra de nota da turma (`classroom_grade_rules`, `crud` = 'U').
      */
     public function gradeRuleChanged(int $classroomId, ?string $name): void;
+
+    /**
+     * Registra a exclusão da turma (`classroom`, `crud` = 'D').
+     */
+    public function deleted(int $classroomId, ?string $name): void;
 }

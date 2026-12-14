@@ -33,4 +33,9 @@ class YiiClassroomAuditLog implements ClassroomAuditLog
     {
         Log::saveAction('classroom_grade_rules', $classroomId, 'U', $name);
     }
+
+    public function deleted(int $classroomId, ?string $name): void
+    {
+        Log::saveAction('classroom', $classroomId, 'D', $name);
+    }
 }

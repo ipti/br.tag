@@ -149,6 +149,10 @@ final class CreateClassroomServiceTest extends TestCase
             {
                 $this->test->record("audit.gradeRuleChanged:{$classroomId}:{$name}");
             }
+
+            public function deleted(int $classroomId, ?string $name): void
+            {
+            }
         };
     }
 
