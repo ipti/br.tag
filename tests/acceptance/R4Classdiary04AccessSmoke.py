@@ -44,7 +44,6 @@ GET_PAGE_ACTIONS = [
 GET_CLASSROOM_ACTIONS = [
     ("getClassesContents", "/?r=classdiary/default/getClassesContents&classroomFk=999999999&stageFk=1&date=01/01/2026&disciplineFk=1"),
     ("renderFrequencyElementMobile", "/?r=classdiary/default/renderFrequencyElementMobile&classroomFk=999999999&stageFk=1&disciplineFk=1&date=01/01/2026"),
-    ("renderFrequencyElementDesktop", "/?r=classdiary/default/renderFrequencyElementDesktop&classroomFk=999999999&stageFk=1&disciplineFk=1&date=01/01/2026"),
     ("studentClassDiary", "/?r=classdiary/default/studentClassDiary&studentId=1&stageFk=1&classroomId=999999999&schedule=1&date=01/01/2026&disciplineFk=1&justification="),
 ]
 

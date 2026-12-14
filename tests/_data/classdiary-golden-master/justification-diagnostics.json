@@ -51,18 +51,6 @@
         "warnings": [],
         "exception_class": null
     },
-    "classes_save_justifications_minor_no_fault": {
-        "warnings": [],
-        "exception_class": null
-    },
-    "classes_save_justifications_minor_with_fault": {
-        "warnings": [],
-        "exception_class": null
-    },
-    "classes_save_justifications_other_school_403": {
-        "warnings": [],
-        "exception_class": null
-    },
     "default_student_class_diary_get_with_fault": {
         "warnings": [],
         "exception_class": null

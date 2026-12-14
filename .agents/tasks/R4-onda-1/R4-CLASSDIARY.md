@@ -206,4 +206,11 @@ Base: `php scripts/inventory-actions.php --module=classdiary` (2026-12-02), `met
 10. **Defeitos de contrato pequenos:** (a) o campo `hasNewClassContent` chega como `"false"` (string): tratar como falso; (b) o limite da justificativa: 200 ou 500 caracteres; (c) o `var_dump` e o `exit` de `StudentService::saveStudentDiary`: trocar por exceção de validação (muda o status e o corpo da resposta de erro)? Sem decisão, o card 13 **preserva** o `var_dump`/`exit` na fachada legada e só o passo 8 do card 13 faz a troca, com a decisão registrada (o épico ligava a decisão aos cards 13, 14, 20, 21, 22 e 23).
 
 ## Handoff
-_Preenchido por quem executar._
+
+### Decisões registradas (perguntas da seção 4)
+
+**2026-12-14 — aprovadas por Igor Gonçalves (coordenador de TI, GitHub `igorgoncalves`), em sessão de execução do R4-CLASSDIARY-26:**
+
+- **Decisão 1 (PR #1220, bloqueio de lançamentos):** integrar **depois** deste épico. O card 26 roda agora **sem depender do 18** (dependência removida). Quando a PR #1220 entrar, os cards 10 e 18 devem ser reescritos **sem** as actions removidas pelo 26 e sem o `ClassFaultsController`; o `write_scope` deles precisa ser revisto por quem os desbloquear.
+- **Decisão 4 (CRUD de `ClassFaults`):** **aprovada a remoção** de `ClassFaultsController` e `views/classFaults/**` no card 26. O modelo `app/models/ClassFaults.php` **fica** (a frequência o usa). A issue #1356 (`justification` não-`safe`) sai junto com o CRUD.
+- **Decisão 9 (código morto + golden masters):** **aprovada a remoção completa** de `actionSaveFrequencies`, `actionSaveJustifications`, `actionGetDisciplines` (ClassesController) e `actionRenderFrequencyElementDesktop` (DefaultController), **com** os cenários e bugs conhecidos de golden master que as cobrem (frequência e justificativa do "dia inteiro") e os campos de service que só elas usam. Cada linha de snapshot removida é listada no Handoff do 26 e revisada por uma pessoa no diff do PR.

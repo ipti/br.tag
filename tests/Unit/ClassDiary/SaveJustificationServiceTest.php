@@ -142,34 +142,6 @@ final class SaveJustificationServiceTest extends TestCase
         self::assertSame(7, $logger->entries[0]['disciplineFk']);
     }
 
-    public function testAllSchedulesOfDayVariantProcessesAllSchedulesOnMajorStage(): void
-    {
-        $freqRepo = new InMemoryJustificationFrequencyRepository();
-        $justRepo = new InMemoryJustificationRepository();
-        $justRepo->faults = [
-            21 => [101 => null],
-            22 => [101 => null],
-        ];
-        $logger = new SpyJustificationAuditLogger();
-        $service = new SaveJustificationService($freqRepo, $justRepo, $logger);
-
-        $input = SaveJustificationInput::fromClassesRequest([
-            'classroomId' => '2',
-            'studentId' => '101',
-            'day' => '10',
-            'month' => '3',
-            'year' => '2020',
-            'justification' => 'Dia inteiro',
-        ], allSchedulesOfDay: true);
-
-        $result = $service->handle($input, $this->adminUser);
-
-        self::assertSame(2, $result->schedulesProcessed);
-        self::assertSame(2, $result->savedCount);
-        self::assertSame('Dia inteiro', $justRepo->faults[21][101]);
-        self::assertSame('Dia inteiro', $justRepo->faults[22][101]);
-    }
-
     public function testMissingFaultThrowsNotFoundException(): void
     {
         $freqRepo = new InMemoryJustificationFrequencyRepository();

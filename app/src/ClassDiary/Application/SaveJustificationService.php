@@ -14,7 +14,7 @@ use function count;
 
 /**
  * Grava a justificativa de falta de um aluno, unificando:
- * - `ClassesController::actionSaveJustification` e `actionSaveJustifications`;
+ * - `ClassesController::actionSaveJustification`;
  * - `DefaultController::actionStudentClassDiary` / `SaveJustification::exec`.
  *
  * Preserva o limite silencioso de 200 caracteres de `ClassFaults::rules()` e
@@ -90,7 +90,7 @@ final class SaveJustificationService
      */
     private function resolveSchedules(SaveJustificationInput $input, int $classroomId, bool $isMinor): array
     {
-        if ($input->allSchedulesOfDay || $isMinor) {
+        if ($isMinor) {
             if ($input->filterByYear) {
                 return $this->frequencyRepository->findSchedulesForDay(
                     $classroomId,

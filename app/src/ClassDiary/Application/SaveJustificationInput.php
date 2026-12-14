@@ -30,19 +30,17 @@ final readonly class SaveJustificationInput
         public ?int $schedule,
         public ?int $disciplineId,
         public string $justification,
-        public bool $allSchedulesOfDay,
         public bool $filterByYear,
     ) {
     }
 
     /**
-     * Entrada a partir da requisicao de `ClassesController::actionSaveJustification`
-     * ou `ClassesController::actionSaveJustifications`.
+     * Entrada a partir da requisicao de `ClassesController::actionSaveJustification`.
      *
      * @param array<string, mixed> $post
      * @throws ValidationFailedException
      */
-    public static function fromClassesRequest(array $post, bool $allSchedulesOfDay = false): self
+    public static function fromClassesRequest(array $post): self
     {
         $errors = [];
 
@@ -77,7 +75,6 @@ final readonly class SaveJustificationInput
             schedule: $schedule,
             disciplineId: null,
             justification: $justification,
-            allSchedulesOfDay: $allSchedulesOfDay,
             filterByYear: true,
         );
     }
@@ -116,7 +113,6 @@ final readonly class SaveJustificationInput
             schedule: $schedule,
             disciplineId: $disciplineId,
             justification: $justification,
-            allSchedulesOfDay: false,
             filterByYear: false,
         );
     }

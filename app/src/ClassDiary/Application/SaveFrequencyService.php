@@ -11,14 +11,12 @@ use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Db\TransactionManager;
 use Tag\Shared\Exception\AccessDeniedException;
 use Tag\Shared\Exception\NotFoundException;
-use Tag\Shared\Exception\ValidationFailedException;
 
 use function count;
 
 /**
- * Unifica o lancamento e a remocao de frequencia das tres entradas legadas:
+ * Unifica o lancamento e a remocao de frequencia das duas entradas legadas:
  * - `ClassesController::actionSaveFrequency`
- * - `ClassesController::actionSaveFrequencies`
  * - `DefaultController::actionSaveFresquency`
  *
  * Sem `Yii::app()`, sem `$_POST` e sem sessao.
@@ -34,9 +32,8 @@ final class SaveFrequencyService
     }
 
     /**
-     * @throws AccessDeniedException     quando o contexto de usuario nao tem id valido
-     * @throws NotFoundException         quando a turma ou a aula nao existe
-     * @throws ValidationFailedException quando falta disciplina obrigatoria na etapa maior
+     * @throws AccessDeniedException quando o contexto de usuario nao tem id valido
+     * @throws NotFoundException     quando a turma ou a aula nao existe
      */
     public function handle(SaveFrequencyInput $input, UserContext $user): SaveFrequencyResult
     {
@@ -61,7 +58,6 @@ final class SaveFrequencyService
 
     /**
      * @return list<array{id: int, disciplineFk: ?int}>
-     * @throws ValidationFailedException
      */
     private function resolveTargetSchedules(SaveFrequencyInput $input, bool $isMinor): array
     {
@@ -71,23 +67,6 @@ final class SaveFrequencyService
                 $input->day,
                 $input->month,
                 $input->year,
-            );
-        }
-
-        if ($input->allSchedulesOfDay) {
-            if ($input->disciplineId === null) {
-                throw new ValidationFailedException(
-                    ['discipline' => ['Disciplina obrigatoria para lancar frequencia em lote na etapa maior.']],
-                    'Disciplina obrigatoria na etapa maior.',
-                );
-            }
-
-            return $this->repository->findSchedulesForDay(
-                $input->classroomId,
-                $input->day,
-                $input->month,
-                $input->year,
-                $input->disciplineId,
             );
         }
 
