@@ -12,15 +12,14 @@ use Tag\Student\Infrastructure\Yii\Health\StudentHealthRepository;
 final class UpdateStudentImcService
 {
     /**
-     * Passo 7 do R4-STUDENT-18: mantido falso no commit 1 (paridade 100% com o golden master legado)
-     * e ativado em commit dedicado citando a aprovacao da pergunta 6 do epico.
+     * Passo 7 do R4-STUDENT-18: atomicidade transacional do update ativada conforme aprovacao da pergunta 6 do epico.
      */
     private readonly bool $rollbackOnFailure;
 
     public function __construct(
         private readonly StudentHealthRepository $repository,
         private readonly TransactionManager $transactions,
-        bool $rollbackOnFailure = false,
+        bool $rollbackOnFailure = true,
     ) {
         $this->rollbackOnFailure = $rollbackOnFailure;
     }
