@@ -6,7 +6,7 @@ module: classroom
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R4-CLASSROOM-17, R3-MACETE-01]
 size: M
 risk: medio
