@@ -109,6 +109,10 @@ Relate por teste: passou ou falhou, o que ficou bloqueado e as capturas (`.agent
   - Os specs dependem só de ids, classes `js-*`/de tela e texto; a restauração da ordem despacha o evento `sortupdate` do jQuery UI.
   - `batchupdate` ficou de fora (nenhuma tela a liga e a pergunta 4 do épico não decidiu).
   - `ensureStageOptions` ficou como guarda (não duplica opção que o seed já traz); a regex de exclusão aceita `%2F`.
+  - **Correções que o CI do PR pediu (ampliações do `write_scope` aprovadas pelo usuário: `student-list-flows.spec.ts`, `auth.spec.ts` e `home.png`):**
+    - **Home:** o ciclo criar, editar e excluir turma do `classroom-flows` grava 3 linhas no log e a home (renderizada no servidor) passava a listar "Atividades Recentes" (nome aleatório e hora), deslocando "Cadastros Pendentes" em ~165 px; o `home.png` só falhava na suíte completa. O `home` saiu do `definePages` e virou smoke e visual próprios em `auth.spec.ts`; o visual esconde o `.log-widget` e o `home.png` foi regravado (2 execuções iguais e suíte completa verde).
+    - **Lista de alunos:** `student-list-flows.spec.ts:79` falhava (também em outros PRs) porque o POST de criação não enviava `StudentDocumentsAndAddress[residence_zone]` (obrigatório): a validação falhava, o `actionCreate` reexibia o formulário com HTTP 200 e o spec só conferia `status < 400`. O spec agora envia `residence_zone` e `school_inep_id_fk` e afirma que a URL final é a lista. É correção de spec, não defeito do produto.
+    - `student-enrollment-flows.spec.ts:6` também falha no CI (e em outros PRs); **fora do escopo do card**, não investigado.
 - **Gates (tag-e2e-env, stack descartável `tag-e2e-*`, imagem oficial do Playwright):**
   | Comando | Resultado |
   |---|---|
