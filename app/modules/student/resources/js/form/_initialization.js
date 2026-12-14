@@ -99,31 +99,9 @@ $(document).ready(function () {
             animate: 600,
         });
     });
-
-    if ($("#show-cpf-reason").is(":checked")) {
-        $("#cpfReasonStudents").hide();
-        $("#cpfStudents").show();
-    } else {
-        $("#cpfReasonStudents").show();
-        $("#cpfStudents").hide();
-    }
-
-    if ($("#StudentDocumentsAndAddress_cpf").val()) {
-        $("#show-student-cpf-box").hide();
-    }
 });
 
 $(document).on("change", "#StudentEnrollment_classroom_fk, #StudentEnrollment_edcenso_stage_vs_modality_fk", toggleIntegratedCourseHours);
-
-$("#show-cpf-reason").on("change", (event) => {
-    if ($("#show-cpf-reason").is(":checked")) {
-        $("#cpfReasonStudents").hide();
-        $("#cpfStudents").show();
-    } else {
-        $("#cpfReasonStudents").show();
-        $("#cpfStudents").hide();
-    }
-});
 
 $(".heading-buttons").css("width", $("#content").width());
 
