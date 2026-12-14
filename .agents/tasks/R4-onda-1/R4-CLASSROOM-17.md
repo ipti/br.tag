@@ -21,6 +21,7 @@ write_scope:
   - tests/e2e/seed/generate-fixtures.mjs
   - tests/e2e/seed/fixtures.sql
   - tests/e2e/seed/ids.json
+  - tests/e2e/specs/__snapshots__/home.png
 read_only:
   - tests/e2e/specs/macete-flows.spec.ts
   - tests/e2e/support/**
