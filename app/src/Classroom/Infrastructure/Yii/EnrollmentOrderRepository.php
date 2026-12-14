@@ -30,7 +30,7 @@ class EnrollmentOrderRepository
             ->where('id = :id', [':id' => $classroomId])
             ->queryRow();
 
-        if ($school === false) {
+        if (!is_array($school)) {
             return null;
         }
 
@@ -55,7 +55,7 @@ class EnrollmentOrderRepository
 
         $params = [];
         $placeholders = [];
-        foreach (array_values($enrollmentIds) as $index => $id) {
+        foreach ($enrollmentIds as $index => $id) {
             $placeholders[] = ':id' . $index;
             $params[':id' . $index] = $id;
         }

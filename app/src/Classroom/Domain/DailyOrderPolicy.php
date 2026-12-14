@@ -157,9 +157,7 @@ final class DailyOrderPolicy
                 continue;
             }
             foreach ($characters as $character) {
-                if (strlen($character) > 1) {
-                    $table[$character] = $base;
-                }
+                $table[$character] = $base;
             }
         }
 
