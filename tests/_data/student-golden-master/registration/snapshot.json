@@ -656,77 +656,12 @@
         },
         "rows": {
             "log": [],
-            "student_disorder": [
-                {
-                    "depressao": 0,
-                    "id": "<disorder_1>",
-                    "others": "",
-                    "student_fk": "<student_1>",
-                    "tab": 0,
-                    "tag": 0,
-                    "tcne": 0,
-                    "tdah": 0,
-                    "toc": 0,
-                    "tod": 0
-                }
-            ],
-            "student_documents_and_address": [
-                {
-                    "civil_certification_term_number": "TERM0011",
-                    "cpf": "06537343798",
-                    "id": "<student_1>",
-                    "residence_zone": 1,
-                    "school_inep_id_fk": "99000004",
-                    "student_fk": "990400000011"
-                }
-            ],
+            "student_disorder": [],
+            "student_documents_and_address": [],
             "student_enrollment": [],
-            "student_identification": [
-                {
-                    "birthday": "15/05/2018",
-                    "color_race": 3,
-                    "deficiency": 0,
-                    "edcenso_nation_fk": 76,
-                    "filiation": 1,
-                    "filiation_1": "Mae GM I Matricula Invalida",
-                    "id": "<student_1>",
-                    "id_indigenous_people": null,
-                    "inep_id": "990400000011",
-                    "last_change": "<last_change>",
-                    "name": "Aluno GM I Matricula Invalida",
-                    "nationality": 1,
-                    "school_inep_id_fk": "99000004",
-                    "send_year": 2026,
-                    "sex": 1
-                }
-            ],
-            "student_restrictions": [
-                {
-                    "celiac": 0,
-                    "diabetes": 0,
-                    "hypertension": 0,
-                    "id": "<restriction_1>",
-                    "iron_deficiency_anemia": 0,
-                    "lactose_intolerance": 0,
-                    "malnutrition": 0,
-                    "obesity": 0,
-                    "others": "",
-                    "sickle_cell_anemia": 0,
-                    "student_fk": "<student_1>"
-                }
-            ],
-            "student_vaccine": [
-                {
-                    "id": "<student_vaccine_1>",
-                    "student_id": "<student_1>",
-                    "vaccine_id": "<vacina-1>"
-                },
-                {
-                    "id": "<student_vaccine_2>",
-                    "student_id": "<student_1>",
-                    "vaccine_id": "<vacina-2>"
-                }
-            ]
+            "student_identification": [],
+            "student_restrictions": [],
+            "student_vaccine": []
         }
     },
     "j_id_indigenous_people_vazio": {
@@ -832,36 +767,9 @@
         "rows": {
             "log": [],
             "student_disorder": [],
-            "student_documents_and_address": [
-                {
-                    "civil_certification_term_number": "TERM0013",
-                    "cpf": "35080877600",
-                    "id": "<student_1>",
-                    "residence_zone": 1,
-                    "school_inep_id_fk": "99000004",
-                    "student_fk": "990400000013"
-                }
-            ],
+            "student_documents_and_address": [],
             "student_enrollment": [],
-            "student_identification": [
-                {
-                    "birthday": "15/05/2018",
-                    "color_race": 3,
-                    "deficiency": 0,
-                    "edcenso_nation_fk": 76,
-                    "filiation": 1,
-                    "filiation_1": "Mae GM K Falha Restricoes",
-                    "id": "<student_1>",
-                    "id_indigenous_people": null,
-                    "inep_id": "990400000013",
-                    "last_change": "<last_change>",
-                    "name": "Aluno GM K Falha Restricoes",
-                    "nationality": 1,
-                    "school_inep_id_fk": "99000004",
-                    "send_year": 2026,
-                    "sex": 1
-                }
-            ],
+            "student_identification": [],
             "student_restrictions": [],
             "student_vaccine": []
         }

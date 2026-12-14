@@ -18,8 +18,7 @@ final class RegisterStudentService
     public const FLASH_DUPLICATE_CERTIFICATE = 'O Nº do Termo da Certidão informado já está cadastrado';
 
     /**
-     * Passo 6 do R4-STUDENT-14: mantido falso no commit 1 (paridade 100% com o golden master legado)
-     * e ativado em commit dedicado apos aprovacao da pergunta 6 do epico.
+     * Passo 6 do R4-STUDENT-14: atomicidade transacional ativada apos aprovacao da pergunta 6 do epico.
      */
     private readonly bool $rollbackOnFailure;
 
@@ -27,7 +26,7 @@ final class RegisterStudentService
         private readonly StudentRegistrationRepository $repository,
         private readonly StudentAuditLog $auditLog,
         private readonly TransactionManager $transactions,
-        bool $rollbackOnFailure = false,
+        bool $rollbackOnFailure = true,
     ) {
         $this->rollbackOnFailure = $rollbackOnFailure;
     }

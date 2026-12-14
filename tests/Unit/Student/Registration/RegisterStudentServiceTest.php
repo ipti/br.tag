@@ -152,6 +152,8 @@ final class RegisterStudentServiceTest extends TestCase
         self::assertNull($result->flashMessage);
         self::assertSame($errors, $result->errors);
         self::assertSame(1, $transactions->calls);
+        self::assertSame(0, $transactions->completed);
+        self::assertSame(1, $transactions->failed);
         self::assertSame([], $audit->recorded);
     }
 
