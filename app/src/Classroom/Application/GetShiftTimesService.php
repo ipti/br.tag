@@ -36,7 +36,11 @@ final class GetShiftTimesService
 
         // Preserva o defeito do legado (issue do card 09); golden master do card 09 (cenario e10); remover quando a issue for corrigida.
         // Sem configuração, `$config` é `null` e cada leitura abaixo emite o E_WARNING nativo do PHP 8 e devolve `null`.
+        // O nome da coluna depende do turno (ShiftTimes::columnsFor); a leitura com nome dinâmico é a única forma de
+        // reproduzir o E_WARNING nativo do legado, que o PHPStan não aceita sem a justificativa abaixo.
+        // @phpstan-ignore property.dynamicName (preserva o legado do cenário e10; remover junto com a issue do card 09)
         $first = $config->{$columns['initial']};
+        // @phpstan-ignore property.dynamicName (idem)
         $last = $config->{$columns['final']};
 
         return new GetShiftTimesResult(is_string($first) ? $first : null, is_string($last) ? $last : null);
