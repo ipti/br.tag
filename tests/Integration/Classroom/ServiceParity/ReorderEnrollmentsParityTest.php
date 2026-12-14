@@ -65,7 +65,7 @@ use const JSON_THROW_ON_ERROR;
  * O `IntegrationTestCase` mantem uma transacao aberta e o `YiiTransactionManager` a reaproveita (nao desfaz). Por isso o
  * teste usa um `TransactionManager` sobre SAVEPOINT, que desfaz de verdade quando o trabalho lanca excecao.
  *
- * Este teste nao foi executado pelo refatorador (sem MySQL): o QA o roda.
+ * Rodado pelo QA contra o MySQL 8.0 de teste (`sql_mode=''`): passa, duas vezes, em ordem normal e invertida.
  */
 final class ReorderEnrollmentsParityTest extends ClassroomGoldenMasterTestCase
 {

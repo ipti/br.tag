@@ -14,7 +14,7 @@ use function array_keys;
  * Repositorio da ordem diaria (R4-CLASSROOM-15) contra o MySQL de teste (transacao desfeita no fim de cada teste).
  * Complementa `ReorderEnrollmentsParityTest`: cobre cada metodo isolado.
  *
- * Este teste nao foi executado pelo refatorador (sem MySQL): o QA o roda.
+ * Rodado pelo QA contra o MySQL 8.0 de teste (`sql_mode=''`): passa, duas vezes, em ordem normal e invertida.
  */
 final class EnrollmentOrderInfrastructureTest extends ClassroomGoldenMasterTestCase
 {
@@ -90,13 +90,23 @@ final class EnrollmentOrderInfrastructureTest extends ClassroomGoldenMasterTestC
         self::assertSame('0', (string) $row['reenrollment']);
     }
 
+    public function testUpdateDailyOrderStampsUpdatedAtLikeTheLegacySave(): void
+    {
+        $id = $this->enroll($this->classroomA, 'Aluno Carimbo', ['updated_at' => null]);
+        self::assertNull($this->row($id)['updated_at']);
+
+        self::assertTrue((new EnrollmentOrderRepository())->updateDailyOrder($id, 1));
+
+        self::assertNotNull($this->row($id)['updated_at'], 'o save() do legado carimbava updated_at (CTimestampBehavior); o update() com colunas tambem.');
+    }
+
     public function testUpdateDailyOrderOfAnUnknownEnrollmentIsFalse(): void
     {
         self::assertFalse((new EnrollmentOrderRepository())->updateDailyOrder(999999999, 1));
     }
 
     /**
-     * @param array<string, int|null> $columns
+     * @param array<string, int|string|null> $columns
      */
     private function enroll(int $classroom, string $name, array $columns = []): int
     {

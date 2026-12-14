@@ -18,6 +18,9 @@ use Tag\Shared\Exception\ValidationFailedException;
 use Tag\Tests\Support\Fakes\FakeTransactionManager;
 
 use function array_column;
+use function json_encode;
+
+use const JSON_THROW_ON_ERROR;
 
 final class ReorderEnrollmentsServiceTest extends TestCase
 {
@@ -149,6 +152,17 @@ final class ReorderEnrollmentsServiceTest extends TestCase
         self::assertSame([3 => 1, 1 => 2, 2 => 3, 5 => 4, 6 => 5, 4 => 6], $this->written);
         self::assertSame(1, $this->transactions->calls);
         self::assertSame(1, $this->transactions->completed);
+    }
+
+    public function testTheResultSerializesToTheJsonTheDailyOrderTabReads(): void
+    {
+        $result = $this->service()->handle($this->alphabetical([6, 5]), $this->user());
+
+        self::assertSame(
+            '[{"id":5,"name":"Jo\u00e3o Silva","daily_order":1},{"id":6,"name":"Jo\u00e3o Silva","daily_order":2}]',
+            json_encode($result->toArray(), JSON_THROW_ON_ERROR),
+            'o JS le id e daily_order como numeros, e a ordem das chaves e id, name, daily_order.'
+        );
     }
 
     public function testAlphabeticalSubsetWithARepeatedIdCountsItOnce(): void
