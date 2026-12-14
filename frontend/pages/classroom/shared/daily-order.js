@@ -52,12 +52,17 @@ export function initDailyOrder(root) {
         return;
     }
     const $tab = $root.find('#daily');
+    let busy = false;
 
     /**
      * @param {string} route Rota gerada (`DEFAULT_UPDATEDAILYORDER` ou `DEFAULT_CHANGEENROLLMENTS`).
      * @returns {Promise<void>}
      */
     async function reorder(route) {
+        if (busy) {
+            return;
+        }
+        busy = true;
         /** @type {string[]} */
         const list = $list.sortable('toArray');
         $list.sortable('destroy');
@@ -72,6 +77,7 @@ export function initDailyOrder(root) {
         } finally {
             $tab.css('opacity', 1);
             $list.sortable();
+            busy = false;
         }
     }
 

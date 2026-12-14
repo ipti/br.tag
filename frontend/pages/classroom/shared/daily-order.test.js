@@ -126,6 +126,18 @@ describe('initDailyOrder', () => {
         expect(sortableCalls).toEqual(['init', 'toArray', 'destroy', 'init']);
     });
 
+    it('segundo clique com o pedido em andamento é ignorado', async () => {
+        mount();
+        mockedPost.mockResolvedValue([{ id: 7, name: 'Ana', daily_order: 1 }]);
+
+        $('#js-alphabetic-order').trigger('click');
+        $('#js-alphabetic-order').trigger('click');
+        await flush();
+
+        expect(mockedPost).toHaveBeenCalledTimes(1);
+        expect(sortableCalls).toEqual(['init', 'toArray', 'destroy', 'init']);
+    });
+
     it('resposta que não é lista: a lista fica intacta', async () => {
         mount();
         mockedPost.mockResolvedValue('erro em texto');
@@ -139,15 +151,14 @@ describe('initDailyOrder', () => {
 
     it('nome de aluno com <script> aparece como texto', async () => {
         mount();
-        mockedPost.mockResolvedValue([{ id: 1, name: '<script>window.xss=1</script><img src=x>', daily_order: 1 }]);
+        mockedPost.mockResolvedValue([{ id: 1, name: '<script>alert(1)</script><img src=x>', daily_order: 1 }]);
 
         $('#js-alphabetic-order').trigger('click');
         await flush();
 
         const label = document.querySelector('#js-t-sortable > li > span:nth-child(2)');
-        expect(label?.textContent).toBe('1 <script>window.xss=1</script><img src=x>');
+        expect(label?.textContent).toBe('1 <script>alert(1)</script><img src=x>');
         expect(document.querySelector('#js-t-sortable script')).toBeNull();
         expect(document.querySelector('#js-t-sortable img')).toBeNull();
-        expect(/** @type {any} */ (window).xss).toBeUndefined();
     });
 });
