@@ -7,6 +7,7 @@ namespace Tag\Tests\Integration\Classroom\Security;
 use PHPUnit\Framework\TestCase;
 use Tag\Classroom\Application\BatchUpdateEnrollmentsInput;
 use Tag\Classroom\Application\CreateClassroomInput;
+use Tag\Classroom\Application\ReorderEnrollmentsInput;
 use Tag\Classroom\Application\UpdateClassroomInput;
 use Tag\Classroom\Domain\ClassroomSchoolPolicy;
 use Tag\Classroom\Domain\EnrollmentBatchKind;
@@ -651,16 +652,17 @@ final class ClassroomAccessRulesTest extends TestCase
     //  d) política: id inexistente = 404, matrícula de outra turma = 403, valor fora das opções da tela = 400, nessa
     //     ordem; `public_transport` e `reenrollment` são marcas (presença), sem lista de opções.
     //
-    // updateDailyOrder e changeEnrollments (`list` do POST) seguem no controller (card 15):
-    //  f) `list` lido com `getPost('list'` (null cai no is_array) ou `$_POST['list']` protegido por `isset(`/`??`/
-    //     `array_key_exists(`; validado com `is_array(` e `ctype_digit(` em cada item; inválido = `CHttpException(400`.
-    //  g) uma única turma da escola da sessão: antes da escrita, `classroom_fk`, `loadClassroomOfSession(` (ou
-    //     `school_inep_fk`) e `array_unique(`/`count(`; 403 para matrículas de duas turmas ou de outra turma, 404 para id
-    //     inexistente. Mantém a ordem e o formato do JSON (não testado aqui; coberto pelo smoke).
+    // Desde o R4-CLASSROOM-15, updateDailyOrder e changeEnrollments (`list` do POST) são o `ReorderEnrollmentsService`;
+    // as garantias do SEC-4 passam a ser conferidas onde vivem agora:
+    //  f) action: as duas chamam `reorderEnrollments(`, que lê `list` com `getPost('list')`, monta o Input, chama o service
+    //     com o contexto da sessão e traduz 404, 403 e 400. A action não grava nada.
+    //  g) `ReorderEnrollmentsInput::fromArray`: `list` precisa ser array (`is_array(`) e cada item um inteiro positivo
+    //     (`ctype_digit(`); inválido = `ValidationFailedException` (400), antes de qualquer leitura de matrícula.
+    //  h) política e service: id inexistente = 404 (conferido primeiro), matrículas de mais de uma turma = 403 e turma de
+    //     outra escola = 404, TUDO antes de abrir a transação e de gravar a primeira posição.
+    //  i) repositório: consulta com parâmetros nomeados (`e.id IN (:id0, ...)`), sem concatenar id.
 
     private const BATCH_ACTIONS = ['actionBatchupdate', 'actionBatchUpdateTotal', 'actionBatchUpdateTransport', 'actionBatchupdatEnrollment'];
-
-    private const LIST_ACTIONS = ['actionUpdateDailyOrder', 'actionChangeEnrollments'];
 
     private const BATCH_VIEWS = ['batchupdate.php', 'batchupdatenrollment.php', 'batchupdatetotal.php', 'batchupdatetransport.php'];
 
@@ -779,32 +781,93 @@ final class ClassroomAccessRulesTest extends TestCase
         }
     }
 
-    public function testDailyOrderActionsValidateTheListAndASingleClassroomOfTheSession(): void
+    public function testDailyOrderActionsDelegateToTheSharedHelperWithoutWriting(): void
     {
-        foreach (self::LIST_ACTIONS as $method) {
-            $body = $this->guardedBody($method);
-            $firstWrite = $this->firstWritePosition($body);
-            self::assertNotNull($firstWrite, "$method grava daily_order.");
-            $guard = substr($body, 0, $firstWrite);
-
-            if (preg_match("/\\\$_POST\\['list'\\]/", $guard) === 1) {
-                self::assertSame(
-                    1,
-                    preg_match("/isset\\(\\s*\\\$_POST\\['list'\\]|\\\$_POST\\['list'\\]\\s*\\?\\?|array_key_exists\\(\\s*'list'/", $guard),
-                    "$method: \$_POST['list'] sem isset/?? derruba com notice/Error.",
-                );
-            } else {
-                self::assertSame(1, preg_match("/getPost\\(\\s*'list'/", $guard), "$method: lê a lista com getPost('list') ou \$_POST['list'] protegido.");
-            }
-            self::assertStringContainsString('is_array(', $guard, "$method: list precisa ser array (senão 400).");
-            self::assertStringContainsString('ctype_digit(', $guard, "$method: cada item de list precisa ser inteiro (senão 400).");
-            self::assertSame(1, preg_match('/CHttpException\(\s*400/', $guard), "$method: list inválida responde 400 antes de gravar.");
-            self::assertStringContainsString('classroom_fk', $guard, "$method: as matrículas precisam ser de uma turma, conferido antes de gravar.");
-            self::assertSame(1, preg_match('/loadClassroomOfSession\(|school_inep_fk/', $guard), "$method: a turma é da escola da sessão.");
-            self::assertSame(1, preg_match('/array_unique\(|\bcount\(/', $guard), "$method: matrículas de turmas diferentes (ou id inexistente) são detectadas antes de gravar.");
-            self::assertSame(1, preg_match('/CHttpException\(\s*403/', $guard), "$method: matrículas de fora da turma/escola ou de duas turmas respondem 403.");
-            self::assertSame(1, preg_match('/CHttpException\(\s*404/', $guard), "$method: id inexistente responde 404.");
+        $modes = ['actionUpdateDailyOrder' => 'ALPHABETICAL', 'actionChangeEnrollments' => 'EXPLICIT'];
+        foreach ($modes as $method => $mode) {
+            $body = $this->stripComments($this->methodBody($method));
+            self::assertStringContainsString("\$this->reorderEnrollments(ReorderEnrollmentsInput::$mode)", $body, "$method: delega ao service pelo helper.");
+            self::assertNull($this->firstWritePosition($this->guardedBody($method)), "$method não grava: a gravação é do service.");
         }
+    }
+
+    public function testTheDailyOrderHelperReadsTheListUsesTheSessionContextAndMapsTheThreeRejections(): void
+    {
+        $helper = $this->stripComments($this->methodBody('reorderEnrollments'));
+
+        self::assertSame(1, preg_match('/ReorderEnrollmentsInput::fromArray\(\s*\$mode,\s*Yii::app\(\)->request->getPost\(\s*\'list\'\s*\)/', $helper), "lê a lista com getPost('list') (null cai na validação do Input).");
+        self::assertStringContainsString('$this->userContext()', $helper, 'o service recebe o contexto da sessão.');
+        self::assertSame(1, preg_match('/catch\s*\(\s*NotFoundException\b[^{]*\{\s*throw new CHttpException\(\s*404/', $helper), 'id inexistente ou turma de outra escola vira 404.');
+        self::assertSame(1, preg_match('/catch\s*\(\s*AccessDeniedException\b[^{]*\{\s*throw new CHttpException\(\s*403/', $helper), 'matrículas de duas turmas viram 403.');
+        self::assertSame(1, preg_match('/catch\s*\(\s*ValidationFailedException\b[^{]*\{\s*throw new CHttpException\(\s*400/', $helper), 'list inválida vira 400.');
+        self::assertStringContainsString('echo json_encode($result->toArray())', $helper, 'o contrato com o JS (`JSON.parse`, sem cabeçalho) não muda.');
+        self::assertStringNotContainsString('renderJson', $helper, 'a resposta sai sem cabeçalho de tipo, como hoje.');
+        self::assertNull($this->firstWritePosition($helper), 'o controller não grava matrículas.');
+        self::assertStringNotContainsString('beginTransaction', $helper);
+        self::assertStringNotContainsString('StudentEnrollment', $helper, 'o controller não carrega matrículas.');
+    }
+
+    public function testTheDailyOrderInputOnlyAcceptsAnArrayOfPositiveIntegers(): void
+    {
+        $input = $this->stripComments((string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Application/ReorderEnrollmentsInput.php'));
+
+        self::assertStringContainsString('is_array($list)', $input, 'list precisa ser array (senão 400).');
+        self::assertStringContainsString('ctype_digit((string) $item)', $input, 'cada item de list precisa ser inteiro (senão 400).');
+        self::assertStringContainsString('(int) $item < 1', $input, 'ids menores que 1 são recusados.');
+        self::assertStringContainsString('throw ValidationFailedException::forField', $input);
+        self::assertStringNotContainsString('$_POST', $input);
+
+        foreach ([null, '5', [1, 'abc'], [1, 0], [1, '-1'], [1, [1]]] as $invalid) {
+            try {
+                ReorderEnrollmentsInput::fromArray(ReorderEnrollmentsInput::EXPLICIT, $invalid);
+                self::fail('list inválida precisa ser recusada (400).');
+            } catch (ValidationFailedException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function testTheDailyOrderPolicyChecksExistenceThenASingleClassroom(): void
+    {
+        $policy = $this->stripComments((string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Domain/DailyOrderPolicy.php'));
+        $exist = strpos($policy, 'assertAllExist(');
+        $single = strpos($policy, 'throw new AccessDeniedException');
+        self::assertNotFalse($exist);
+        self::assertNotFalse($single);
+        self::assertLessThan($single, $exist, '404 (existência) antes do 403 (mais de uma turma).');
+        self::assertStringContainsString('count($classrooms) !== 1', $policy, 'matrículas de turmas diferentes são detectadas antes de gravar.');
+    }
+
+    public function testTheDailyOrderServiceValidatesEverythingBeforeTheTransactionAndTheFirstWrite(): void
+    {
+        $service = $this->stripComments((string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Application/ReorderEnrollmentsService.php'));
+
+        $load = strpos($service, '->enrollmentsOf(');
+        $classroom = strpos($service, 'DailyOrderPolicy::classroomOf(');
+        $school = strpos($service, '(string) $user->school');
+        $transaction = strpos($service, 'transactional(');
+        $write = strpos($service, '->updateDailyOrder(');
+        self::assertNotFalse($load, 'o service carrega as matrículas pelo repositório.');
+        self::assertNotFalse($classroom, 'o service confere a turma única com a política.');
+        self::assertNotFalse($school, 'o service confere a escola da turma (SEC-2).');
+        self::assertNotFalse($transaction, 'o service grava dentro de TransactionManager::transactional.');
+        self::assertNotFalse($write, 'o service grava a posição.');
+        self::assertLessThan($classroom, $load);
+        self::assertLessThan($school, $classroom, '403 (duas turmas) antes de conferir a escola.');
+        self::assertLessThan($transaction, $school, 'TUDO é validado antes de abrir a transação (tudo ou nada).');
+        self::assertLessThan($write, $transaction, 'a gravação fica dentro da transação.');
+        self::assertStringContainsString('throw new NotFoundException', $service, 'turma de outra escola vira 404.');
+        self::assertStringContainsString('throw new BusinessRuleException', $service, 'gravação recusada desfaz o lote.');
+    }
+
+    public function testTheDailyOrderRepositoryBindsEveryEnrollmentId(): void
+    {
+        $repository = $this->stripComments((string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Infrastructure/Yii/EnrollmentOrderRepository.php'));
+
+        self::assertStringContainsString("'e.id IN (' . implode(', ', \$placeholders) . ')', \$params", $repository, 'os ids entram por parâmetros nomeados.');
+        self::assertStringContainsString("\$placeholders[] = ':id' . \$index;", $repository);
+        self::assertSame(0, preg_match('/IN\s*\(\s*[\'"]\s*\.\s*implode\(\s*[\'"],\s*\$(ids|enrollmentIds)/', $repository), 'nada de implode dos ids dentro do SQL.');
+        self::assertStringContainsString("'id = :id', [':id' => \$classroomId]", $repository, 'a turma entra por parâmetro nomeado.');
     }
 
     public function testBatchViewsOnlyRenderTheListTheActionPasses(): void

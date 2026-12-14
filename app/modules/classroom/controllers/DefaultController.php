@@ -6,6 +6,8 @@ use Tag\Classroom\Application\CreateClassroomInput;
 use Tag\Classroom\Application\CreateClassroomService;
 use Tag\Classroom\Application\DeleteClassroomInput;
 use Tag\Classroom\Application\DeleteClassroomService;
+use Tag\Classroom\Application\ReorderEnrollmentsInput;
+use Tag\Classroom\Application\ReorderEnrollmentsService;
 use Tag\Classroom\Application\TeachingAssignmentInput;
 use Tag\Classroom\Application\UpdateClassroomInput;
 use Tag\Classroom\Application\UpdateClassroomService;
@@ -633,112 +635,40 @@ class DefaultController extends Controller
     }
 
     /**
-     * Lista `list` do POST (ordem diária): array de inteiros positivos; ausente ou fora do formato = 400.
+     * Ordem diária das matrículas (SEC-4, R4-CLASSROOM-15): o service valida a lista e a turma ANTES de gravar e grava
+     * numa transação. `list` ausente ou fora do formato = 400; id inexistente = 404; matrículas de mais de uma turma = 403;
+     * turma de outra escola = 404. Responde `[{id, name, daily_order}]` como o JS da aba lê (`JSON.parse`, sem cabeçalho).
      */
-    private function readEnrollmentIdList()
+    private function reorderEnrollments(string $mode)
     {
-        $posted = Yii::app()->request->getPost('list');
-        if (!is_array($posted)) {
+        try {
+            $result = $this->service(ReorderEnrollmentsService::class)->handle(
+                ReorderEnrollmentsInput::fromArray($mode, Yii::app()->request->getPost('list')),
+                $this->userContext(),
+            );
+        } catch (NotFoundException) {
+            throw new CHttpException(404, 'The requested page does not exist.');
+        } catch (AccessDeniedException) {
+            throw new CHttpException(403, 'Acesso negado.');
+        } catch (ValidationFailedException) {
             throw new CHttpException(400, self::INVALID_REQUEST);
         }
-        $ids = [];
-        foreach ($posted as $item) {
-            if (!is_scalar($item) || !ctype_digit((string) $item) || (int) $item < 1) {
-                throw new CHttpException(400, self::INVALID_REQUEST);
-            }
-            $ids[] = (int) $item;
-        }
 
-        return $ids;
+        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
+        echo json_encode($result->toArray());
     }
 
-    /**
-     * Matrículas da lista, todas de UMA única turma da escola da sessão. Id inexistente = 404; matrículas de mais de
-     * uma turma = 403; turma de outra escola = 404 (loadClassroomOfSession). Nada é gravado aqui.
-     */
-    private function loadEnrollmentsOfOneClassroom(array $ids)
-    {
-        if ($ids === []) {
-            return [];
-        }
-
-        $enrollments = StudentEnrollment::model()->findAllByPk($ids);
-        if (count($enrollments) !== count(array_unique($ids))) {
-            throw new CHttpException(404, 'The requested page does not exist.');
-        }
-
-        $classrooms = array_values(array_unique(array_map(static fn ($enrollment) => (int) $enrollment->classroom_fk, $enrollments)));
-        if (count($classrooms) !== 1) {
-            throw new CHttpException(403, 'Acesso negado.');
-        }
-        $this->loadClassroomOfSession($classrooms[0]);
-
-        return $enrollments;
-    }
-
+    /** Ordem alfabética (pt-BR) pelo nome do aluno. */
     public function actionUpdateDailyOrder()
     {
-        $ids = $this->readEnrollmentIdList();
-        $enrollments = $this->loadEnrollmentsOfOneClassroom($ids);
-        $studentsNames = [];
-
-        foreach ($enrollments as $enrollment) {
-            $studentsNames[] = $enrollment->studentFk->name;
-        }
-
-        sort($studentsNames);
-
-        foreach ($enrollments as $enrollment) {
-            $currentName = $enrollment->studentFk->name;
-            $position = array_search($currentName, $studentsNames);
-            $enrollment->daily_order = $position + 1;
-            $enrollment->save();
-        }
-
-        $result = array_map(function ($enrollment) {
-            return [
-                'id' => $enrollment->id,
-                'name' => $enrollment->studentFk->name,
-                'daily_order' => $enrollment->daily_order
-            ];
-        }, $enrollments);
-
-        usort($result, function ($a, $b) {
-            return $a['daily_order'] - $b['daily_order'];
-        });
-
-        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
-        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
-        echo json_encode($result);
+        $this->reorderEnrollments(ReorderEnrollmentsInput::ALPHABETICAL);
     }
 
+    /** Ordem escolhida na tela: a da lista postada. */
     public function actionChangeEnrollments()
     {
-        $ids = $this->readEnrollmentIdList();
-        $enrollments = $this->loadEnrollmentsOfOneClassroom($ids);
-
-        usort($enrollments, function ($a, $b) use ($ids) {
-            $posA = array_search($a->id, $ids);
-            $posB = array_search($b->id, $ids);
-            return $posA - $posB;
-        });
-
-        foreach ($enrollments as $i => $enrollment) {
-            $enrollment->daily_order = $i + 1;
-            $enrollment->save();
-        }
-
-        $result = array_map(function ($enrollment) {
-            return [
-                'id' => $enrollment->id,
-                'name' => $enrollment->studentFk->name,
-                'daily_order' => $enrollment->daily_order
-            ];
-        }, $enrollments);
-
-        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
-        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
-        echo json_encode($result);
+        $this->reorderEnrollments(ReorderEnrollmentsInput::EXPLICIT);
     }
 
     public function getSchoolStagesModels()

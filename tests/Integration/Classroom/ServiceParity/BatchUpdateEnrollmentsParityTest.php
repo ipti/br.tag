@@ -50,9 +50,10 @@ use const JSON_THROW_ON_ERROR;
  * Paridade do `BatchUpdateEnrollmentsService` e do `ClassroomBatchEnrollmentReader` (R4-CLASSROOM-14) com o golden master
  * dos lotes de matricula (R4-CLASSROOM-08), grupos a, b, c, d, e e z (os grupos k e l, da ordem diaria, sao do card 15).
  *
- * Sem divergencia aceita: o service grava o lote numa transacao (decisao do usuario em 2026-12-11, issue #1459), mas
- * nenhum cenario do snapshot tem falha real de gravacao no meio do lote, e o resultado precisa ser IGUAL ao
- * `batches.snapshot.json` (somente leitura). Por isso NAO existe `batches.accepted-divergences.json`. O transporte
+ * Sem divergencia aceita nestes grupos: o service grava o lote numa transacao (decisao do usuario em 2026-12-11, issue
+ * #1459), mas nenhum cenario dos grupos a, b, c, d, e e z tem falha real de gravacao no meio do lote, e o resultado
+ * precisa ser IGUAL ao `batches.snapshot.json` (somente leitura). O `batches.accepted-divergences.json` (card 15) so
+ * tem cenarios do grupo k, que este teste nao roda. O transporte
  * desmarcado grava NULL explicito (o legado atribuia texto vazio e o typecast do Yii o trocava por NULL: mesmo banco).
  *
  * Monta o MESMO dataset do `ClassroomBatchGoldenMasterTest` (mesma semente e mesma ordem de insercao; copiado porque o
@@ -121,14 +122,6 @@ final class BatchUpdateEnrollmentsParityTest extends ClassroomGoldenMasterTestCa
         foreach ($expected as $key => $expectedScenario) {
             self::assertSame($expectedScenario, $this->normalize($actual[$key]), "Divergencia no cenario {$key}: a paridade nao tem divergencia aceita.");
         }
-    }
-
-    public function testThereIsNoAcceptedDivergenceFile(): void
-    {
-        self::assertFileDoesNotExist(
-            dirname(__DIR__, 4) . '/tests/_data/classroom-golden-master/batches.accepted-divergences.json',
-            'Nenhum cenario do snapshot muda: a falha real de gravacao no meio do lote nao esta coberta. Se algum divergir, registre o cenario, o antigo, o novo e a decisao do usuario em 2026-12-11.'
-        );
     }
 
     public function testAFailureInTheMiddleOfTheBatchRollsEveryRowBack(): void
