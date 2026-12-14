@@ -502,40 +502,18 @@
   },
   "js/classroom/form/_initialization.js": {
     "no-jquery/no-event-shorthand": {
-      "count": 2
+      "count": 1
     },
     "no-jquery/no-ready-shorthand": {
       "count": 1
     },
     "no-restricted-syntax": {
-      "count": 5
-    }
-  },
-  "js/classroom/form/dialogs.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 1
-    },
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
+      "count": 2
     }
   },
   "js/classroom/form/functions.js": {
-    "no-jquery/no-parse-json": {
+    "no-restricted-syntax": {
       "count": 2
-    },
-    "no-jquery/no-sizzle": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 13
-    }
-  },
-  "js/classroom/form/validations.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 8
-    },
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "js/enrollment/form/_initialization.js": {

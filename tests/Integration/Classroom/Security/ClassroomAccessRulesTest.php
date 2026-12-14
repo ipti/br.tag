@@ -452,18 +452,27 @@ final class ClassroomAccessRulesTest extends TestCase
         self::assertSame([], $raw, "Impressões sem CHtml::encode em _form.php:\n" . implode("\n", $raw));
     }
 
-    public function testTheFormScriptBlockEncodesEveryJsonVariableWithTheHexFlags(): void
+    /**
+     * R4-CLASSROOM-19: os dados do formulário vão num `TFrontend::jsonScript` (que codifica com JSON_HEX_TAG, JSON_HEX_AMP,
+     * JSON_HEX_APOS e JSON_HEX_QUOT) e o `_form.php` não tem mais `<script>` inline nem `var x = json_encode(...)`.
+     */
+    public function testTheFormHandsEveryJsonVariableToTheScriptThroughJsonScript(): void
     {
         $form = $this->formSource();
 
-        foreach (['teachingData', 'disciplines', 'disciplinesLabels', 'teachingDataNames'] as $var) {
+        self::assertSame(0, preg_match('/<script\b/i', $form), 'O _form.php não pode ter <script> inline.');
+        self::assertSame(0, preg_match('/var\s+\w+\s*=\s*<\?=/', $form), 'O _form.php não pode montar `var x = <?= ... ?>`.');
+        self::assertSame(
+            1,
+            preg_match('/<\?=\s*TFrontend::jsonScript\(\s*\'classroom-form-config\'/', $form),
+            'Os dados do formulário saem por TFrontend::jsonScript(\'classroom-form-config\', ...).',
+        );
+
+        foreach (['teachingData', 'disciplines', 'disciplinesLabels', 'teachingDataNames'] as $key) {
             self::assertSame(
                 1,
-                preg_match(
-                    '/var\s+' . $var . '\s*=\s*<\?=\s*json_encode\([^;]*JSON_HEX_TAG\s*\|\s*JSON_HEX_AMP\s*\|\s*JSON_HEX_APOS\s*\|\s*JSON_HEX_QUOT/',
-                    $form,
-                ),
-                "var $var = json_encode(..., JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) no <script> do formulário.",
+                preg_match('/\'' . $key . '\'\s*=>\s*\$' . $key . '(Array)?,/', $form),
+                "O jsonScript do formulário leva a chave '$key'.",
             );
         }
     }

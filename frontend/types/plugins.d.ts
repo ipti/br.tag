@@ -148,8 +148,29 @@ interface DataTablesFunction {
 /** Comandos do modal, do tooltip e do collapse do Bootstrap 2. */
 type Bootstrap2Command = 'show' | 'hide' | 'toggle' | 'destroy';
 
+/** Botão do diálogo do jQuery UI. */
+interface JQueryUiDialogButton {
+    text: string;
+    click: () => void;
+}
+
+/** Opções do `.dialog()` do jQuery UI (vendor) que o TAG usa. */
+interface JQueryUiDialogOptions {
+    autoOpen?: boolean;
+    height?: number | string;
+    width?: number | string;
+    modal?: boolean;
+    draggable?: boolean;
+    resizable?: boolean;
+    buttons?: JQueryUiDialogButton[];
+}
+
 // O @types/jquery declara `interface JQuery<TElement = HTMLElement>`; é preciso repetir os parâmetros de tipo.
 interface JQuery<TElement = HTMLElement> {
+    /** jQuery UI Dialog (formulário da turma). O jQuery UI move o elemento para o fim do `<body>` ao criar o diálogo. */
+    dialog(options?: JQueryUiDialogOptions): this;
+    dialog(command: 'open' | 'close' | 'destroy'): this;
+
     select2(options?: Select2Options): this;
     select2(command: 'val'): string | string[];
     select2(command: 'val', value: string | number | Array<string | number> | null): this;

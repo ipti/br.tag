@@ -1,4 +1,4 @@
-<div id="mainPage" class="main">
+<div id="mainPage" class="main" data-page="classroom/form" data-config-id="classroom-form-config">
     <?php
     $this->setPageTitle('TAG - ' . Yii::t('default', 'Create a new Classroom'));
     $title = Yii::t('default', 'Create a new Classroom');

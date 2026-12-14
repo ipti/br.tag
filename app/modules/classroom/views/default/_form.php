@@ -10,11 +10,10 @@
 $baseUrl = Yii::app()->baseUrl;
 $themeUrl = Yii::app()->theme->baseUrl;
 $cs = Yii::app()->getClientScript();
+TFrontend::registerEntry('pages/classroom/form.js');
+// Só a aba "Ordem diária" ainda usa JS legado (ordenação por arrastar). Sai no R4-CLASSROOM-20.
 $cs->registerScriptFile($baseUrl . '/js/classroom/form/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseUrl . '/js/classroom/form/dialogs.js?v=' . TAG_VERSION, CClientScript::POS_END);
 $cs->registerScriptFile($baseUrl . '/js/classroom/form/functions.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseUrl . '/js/classroom/form/validations.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseUrl . '/js/classroom/form/pagination.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
 $form = $this->beginWidget(
     'CActiveForm',
@@ -329,13 +328,6 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                                     [
                                         'class' => 'select-search-off t-field-select__input',
                                         'style' => 'width: 100%',
-                                        'ajax' => [
-                                            'type' => 'POST',
-                                            'url' => Yii::app()->createUrl('classroom/default/updateTime'),
-                                            'success' => 'function(data){
-                                                				updateTime(data);
-                                                		}',
-                                        ],
                                     ]
                                 );
 ?>
@@ -1062,56 +1054,6 @@ if (isset($_GET['censo']) && isset($_GET['id'])) {
 }
 ?>
 
-<script type="text/javascript">
-    ////////////////////////////////////////////////
-    // Variables and Initialization               //
-    ////////////////////////////////////////////////
-    var teachingData = <?= json_encode($teachingDataArray, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-    var disciplines = <?= json_encode($disciplinesArray, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-    var disciplinesLabels = <?= json_encode($disciplinesLabels, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-    var teachingDataNames = <?= json_encode($teachingDataNames, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-
-    var form = '#Classroom_';
-    var formTeaching = '#InstructorTeachingData_';
-    var lesson = {};
-    var lessons = {};
-    var lesson_id = 1;
-    var lesson_start = 1;
-    var lesson_end = 2;
-
-    var date = new Date();
-    var d = date.getDate();
-    var m = date.getMonth();
-    var y = date.getFullYear();
-
-    var myTeachingDataDialog;
-
-    var instructor = $("#insertclass-instructor");
-    var uInstructor = $("#insertclass-update-instructor");
-    var discipline = $("#discipline");
-    var role = $("#Role");
-    var instructors = $("#Instructors");
-    var uDiscipline = $("#update-discipline");
-
-    var classroomId = '<?= $modelClassroom->id; ?>';
-
-    var firstTime = true;
-
-    var baseURL = '<?= Yii::app()->theme->baseUrl; ?>';
-    var getAssistanceURL = '<?= Yii::app()->createUrl('classroom/default/getassistancetype') ?>';
-    var jsonCompActv = '<?= json_encode($complementaryActivities); ?>';
-    var updateLessonUrl = '<?= Yii::app()->createUrl('classroom/default/updateLesson'); ?>';
-    var addLessonUrl = '<?= Yii::app()->createUrl('classroom/default/addLesson'); ?>';
-    var deleteLessonUrl = '<?= Yii::app()->createUrl('classroom/default/deleteLesson'); ?>';
-
-    var btnCreate = "<?= Yii::t('default', 'Create'); ?>";
-    var btnCancel = "<?= Yii::t('default', 'Cancel'); ?>";
-
-    $("#print").on('click', function () {
-        window.print();
-    });
-</script>
-
 <?php
 $multiGradeIds = [];
 foreach ($edcensoStageVsModalities as $modality) {
@@ -1120,28 +1062,13 @@ foreach ($edcensoStageVsModalities as $modality) {
     }
 }
 ?>
-<script>
-    $(document).ready(function () {
-        var multiStages = <?= json_encode($multiGradeIds) ?>;
-        var alternanciaRestrictedStages = <?= json_encode([1, 2, 3, 14, 15, 16, 17, 18, 56]) ?>;
-
-        $('#Classroom_edcenso_stage_vs_modality_fk').on('change', function () {
-            var selectedStage = $(this).val();
-            var selectedStageInt = parseInt(selectedStage, 10);
-
-            if (multiStages.indexOf(selectedStage) !== -1) {
-                $('#prosic-container').show();
-            } else {
-                $('#prosic-container').hide();
-                $('#Classroom_is_prosic').prop('checked', false);
-            }
-
-            if (selectedStageInt > 0 && alternanciaRestrictedStages.indexOf(selectedStageInt) === -1) {
-                $('#turma-alternancia-container').show();
-            } else {
-                $('#turma-alternancia-container').hide();
-                $('#Classroom_is_alternance').val('');
-            }
-        });
-    });
-</script>
+<?= TFrontend::jsonScript('classroom-form-config', [
+    'teachingData' => $teachingDataArray,
+    'disciplines' => $disciplinesArray,
+    'disciplinesLabels' => $disciplinesLabels,
+    'teachingDataNames' => $teachingDataNames,
+    'multiStages' => $multiGradeIds,
+    'alternanciaRestrictedStages' => $turmaAlternanciaRestrictedStages,
+    'btnCreate' => Yii::t('default', 'Create'),
+    'btnCancel' => Yii::t('default', 'Cancel'),
+]) ?>
