@@ -1,10 +1,8 @@
-"""R4-CLASSDIARY-01: smoke HTTP da guarda de acesso do ClassFaultsController.
+"""R4-CLASSDIARY-01 / R4-CLASSDIARY-26: smoke HTTP do CRUD ClassFaults removido.
 
-Confere, por perfil, que todas as actions do ClassFaultsController exigem superuser ou admin:
-visitante -> 302 para o login; instrutor e gerente -> 403; admin e superuser -> passa da guarda.
-
-NAO executa actions com efeito (create POST, update POST, delete): so confere que as negacoes acontecem
-e que as actions de leitura/formulario passam da guarda quando o perfil tem permissao.
+O ClassFaultsController e as views/classFaults/** foram removidos no R4-CLASSDIARY-26
+(decisao 4 do epico, aprovada por Igor Goncalves em 2026-12-14). Este smoke confirma
+que todas as rotas classdiary/classFaults/* respondem 404 para visitante e autenticados.
 
 Rode contra um ambiente de desenvolvimento semeado com `seedtestusers` (docs/seed_usuarios_teste.md).
 
@@ -27,24 +25,16 @@ HOST = os.environ.get("TAG_HOST_HEADER", "localhost")
 if not BASE or not PASSWORD:
     sys.exit("Defina TAG_BASE_URL e TAG_TEST_PASSWORD.")
 
-# Todas as actions exigem superuser ou admin (mesmo nivel)
-LEVEL = {"admin": 1, "superuser": 2}
-ACTIONS = {
-    "index": "admin",
-    "view&id=1": "admin",
-    "create": "admin",
-    "update&id=1": "admin",
-    "admin": "admin",
-    "delete&id=1": "admin",
-}
-# Actions seguras para executar GET quando o perfil tem permissao
-SAFE_WHEN_ALLOWED = {"index", "create", "admin"}
-ROLES = [
-    ("teste_instructor", 0),
-    ("teste_manager", 0),
-    ("teste_admin", 1),
-    ("teste_superuser", 2),
+# Rotas do CRUD removido: todas devem responder 404.
+REMOVED_ROUTES = [
+    "index",
+    "view&id=1",
+    "create",
+    "update&id=1",
+    "admin",
+    "delete&id=1",
 ]
+ROLES = ["teste_instructor", "teste_manager", "teste_admin", "teste_superuser"]
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -68,7 +58,6 @@ def request(opener, path, data=None):
 
 
 def extract_csrf_token(html):
-    """Extrai o token CSRF do HTML da pagina de login."""
     match = re.search(r'name="YII_CSRF_TOKEN"\s+value="([^"]*)"', html)
     if match:
         return match.group(1)
@@ -102,29 +91,20 @@ def check(label, ok, detail):
     print("%-5s %-62s %s" % ("OK" if ok else "FALHA", label, detail))
 
 
-# Visitante: todas as actions devem redirecionar para login
-for action in ACTIONS:
-    status, location, _ = request(session(), "/?r=classdiary/classFaults/" + action)
-    check("visitante %s -> login" % action, status == 302 and "login" in location.lower(), "%s %s" % (status, location[:50]))
+# Visitante: rotas removidas -> 404
+for route in REMOVED_ROUTES:
+    status, _, _ = request(session(), "/?r=classdiary/classFaults/" + route)
+    check("visitante classFaults/%s -> 404" % route, status == 404, "status %s" % status)
 
-# Perfis autenticados
-for username, rank in ROLES:
+# Autenticados: rotas removidas -> 404
+for username in ROLES:
     opener = login(username)
     if opener is None:
         check("login de %s" % username, False, "falhou (rode seedtestusers?)")
         continue
-    for action, level in ACTIONS.items():
-        if rank >= LEVEL[level]:
-            # Perfil tem permissao
-            if action not in SAFE_WHEN_ALLOWED:
-                continue  # Nao executa actions com efeito
-            status, _, _ = request(opener, "/?r=classdiary/classFaults/" + action)
-            # view e update com id=1 podem dar 404 se o registro nao existir, mas nao devem dar 302 nem 403
-            check("%s %s passa da guarda" % (username, action), status not in (302, 403), "status %s" % status)
-        else:
-            # Perfil nao tem permissao
-            status, _, _ = request(opener, "/?r=classdiary/classFaults/" + action)
-            check("%s %s nega (admin/superuser)" % (username, action), status == 403, "status %s" % status)
+    for route in REMOVED_ROUTES:
+        status, _, _ = request(opener, "/?r=classdiary/classFaults/" + route)
+        check("%s classFaults/%s -> 404" % (username, route), status == 404, "status %s" % status)
 
 print("\n%s: %d falha(s)" % ("REPROVADO" if failures else "APROVADO", failures))
 sys.exit(1 if failures else 0)

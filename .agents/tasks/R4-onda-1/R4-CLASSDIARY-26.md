@@ -6,8 +6,8 @@ module: classdiary
 type: refactor
 skill: tag-module-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: bloqueado
-depends_on: [R4-CLASSDIARY-17, R4-CLASSDIARY-18, R4-CLASSDIARY-23]
+status: em-revisao
+depends_on: [R4-CLASSDIARY-17, R4-CLASSDIARY-23]
 size: M
 risk: medio
 human_review: obrigatoria
@@ -119,6 +119,67 @@ Fumaça de acesso: `R4Classdiary01/03/04AccessSmoke.py` com a URL e as senhas do
 Rollback: reverter o commit (a remoção é um commit só, com as rotas geradas, os testes e as baselines); nada de dados ou de schema muda.
 
 ## Handoff
-_Preenchido por quem executar._
 
-**Motivo do status `bloqueado` (R4-REFINE-01):** Bloqueado: depende do R4-CLASSDIARY-18, que depende da PR ipti/br.tag#1220 (decisão 1 do épico). Se a PR for recusada, esta limpeza só pode andar depois de o 18 ser reescrito ou de o card ser refeito sem ele (`write_scope` do 18 e do 26 se cruzam nos controllers e na baseline do PHPStan).
+### Decisões do épico (registradas por escrito)
+- **Decisão 4** (remoção do CRUD `ClassFaults`): **aprovada** por **Igor Gonçalves** (coordenador de TI, GitHub `igorgoncalves`) em **2026-12-14**, em sessão de execução. Remove `ClassFaultsController` + `views/classFaults/**`; o modelo `app/models/ClassFaults.php` fica.
+- **Decisão 9** (remoção de código morto + golden masters): **aprovada** por **Igor Gonçalves** em **2026-12-14**. Remove as 4 actions sem chamador com os cenários/bugs de golden master e os campos de service órfãos.
+- **Decisão 1** (PR #1220): integrar **depois**; dependência do R4-CLASSDIARY-18 removida deste card. Ver Handoff do épico.
+
+### O que foi removido (arquivo por arquivo)
+**Controllers:**
+- `ClassesController.php`: `actionSaveFrequencies` (13 linhas), `actionSaveJustifications` (13 linhas), `actionGetDisciplines` (28 linhas, 2 consultas SQL cruas); entradas `saveFrequencies`/`saveJustifications`/`getDisciplines` de `accessRules()`; constante `define('YEAR', ':year')` (só usada por `actionGetDisciplines`). 71 linhas a menos.
+- `DefaultController.php`: `actionRenderFrequencyElementDesktop` (7 linhas) + entrada em `accessRules()`. 9 linhas a menos.
+- `ClassFaultsController.php`: **arquivo removido** (174 linhas, 6 actions).
+
+**Views:**
+- `views/classFaults/**`: 7 arquivos removidos (`_form`, `_view`, `admin`, `create`, `index`, `update`, `view`).
+- `views/default/_frequencyElementDesktop.php`: removido (29 bytes, view órfã).
+
+**Services (campos órfãos `allSchedulesOfDay`, decisão 9):**
+- `SaveFrequencyInput.php`: removido campo `allSchedulesOfDay`, parâmetro de `fromClassesRequest` e args dos construtores.
+- `SaveFrequencyService.php`: removido o branch "lote na etapa maior" de `resolveTargetSchedules` (só `actionSaveFrequencies` o usava); import `ValidationFailedException` órfão removido; docblock atualizado (3→2 entradas).
+- `SaveJustificationInput.php`: removido campo `allSchedulesOfDay`, parâmetro e args.
+- `SaveJustificationService.php`: `resolveSchedules` agora usa só `$isMinor` (a etapa menor continua gravando o dia inteiro; o "dia inteiro" da etapa maior, que só `actionSaveJustifications` usava, saiu); docblock atualizado.
+
+**Rotas geradas:** `ClassdiaryRoutes.php` e `frontend/routes/classdiary.js` regenerados com `php scripts/generate-routes.php classdiary` (12 constantes removidas: 3 de ClassesController, 6 de ClassFaults, 1 de DefaultController; bloco ClassFaults inteiro). Regeneração idempotente (sem diff na 2ª execução).
+
+### Cenários e bugs de golden master removidos (decisão 9, revisar diff no PR)
+- `FrequencySaveGoldenMasterTest.php`: 8 cenários `classes_save_frequencies_*` (minor_individual_fault_1/0, minor_all_empty_student_fault_1, minor_all_missing_student_fault_1, minor_all_fault_0, major_all_day_fault_1, other_school_403, nonexistent_classroom_404) + linha do docblock. Snapshots: `frequency-save.json` (278 linhas) e `frequency-save-diagnostics.json` (32 linhas) — 8 chaves cada.
+- `FrequencySaveKnownBugsTest.php`: bug (d) `testSaveFrequenciesFiltersByDisciplineOnMajorStage` (#1378, 33 linhas). Os bugs (a) #1375, (b) #1376, (c) #1377, (e) #1379 ficam.
+- `JustificationGoldenMasterTest.php`: closure `$saveJusts` + 3 cenários `classes_save_justifications_*` (minor_with_fault, minor_no_fault, other_school_403) + linha do docblock. Snapshots: `justification.json` (303 linhas) e `justification-diagnostics.json` (12 linhas) — 3 chaves cada.
+- **Testes unitários:** `SaveFrequencyServiceTest::testMajorStageTargetsOnlyRequestedScheduleUnlessAllSchedulesOfDay` → renomeado para `testMajorStageTargetsOnlyRequestedSchedule` (parte "allDay" removida); `SaveJustificationServiceTest::testAllSchedulesOfDayVariantProcessesAllSchedulesOnMajorStage` removido.
+- Nenhum outro snapshot foi regenerado; remoções são puras deleções (625 linhas nos 4 JSON, 0 inserções).
+
+### PHPStan (antes → depois)
+`phpstan/baseline/classdiary.neon`: 3 entradas → 1. Removidas as 2 de `ClassesController` (`Classroom::$edcenso_stage_vs_modality_fk` e `Classroom::$id`, count 1 cada — só existiam em `actionGetDisciplines`). Mantida a de `DefaultController` (`Classroom::$name`, count 1, ainda usada na linha 317). Nenhuma linha nova.
+
+### Inventário de actions (antes → depois)
+`php scripts/inventory-actions.php --module=classdiary`: 3 controllers → **2** (ClassFaultsController saiu); 21 actions; `actionsWithRawSql` **0** (actionGetDisciplines era a única com SQL cru no ClassesController). ClassesController com 9 actions, DefaultController com 12.
+
+### Fumaça de acesso
+- `R4Classdiary01AccessSmoke.py`: reescrito — como o CRUD foi removido, confirma que as 6 rotas `classdiary/classFaults/*` respondem **404** para visitante e autenticados.
+- `R4Classdiary03AccessSmoke.py`: `getDisciplines` removido de `DATA_ACTIONS`; comentário da matriz atualizado. As rotas removidas deixam de ser exercitadas (o grep de aceite proíbe os nomes literais em `tests`).
+- `R4Classdiary04AccessSmoke.py`: `renderFrequencyElementDesktop` removido de `GET_CLASSROOM_ACTIONS`.
+- Execução HTTP pendente: requer URL e senhas dos `teste_*` (`.agents/rules/e2e-testing.md`).
+
+### O que ficou (e por quê)
+- `actionSaveFrequency`, `actionSaveJustification`, `actionGetMonthsAndDisciplines`, `actionRenderFrequencyElementMobile`, `actionSaveFresquency`, `actionStudentClassDiary`: têm chamador (frontend/views).
+- `InstructorService::getDisciplines`, usecase `GetDisciplines`, `actionGetDisciplines` de outros módulos (courseplan, grades, macete, schoolreport, timesheet): não são do classdiary.
+- Modelo `ClassFaults` e relações (`Schedule`, `StudentEnrollment`): a frequência e outros módulos usam.
+- `access-baseline.json`: sem órfãos (as rotas removidas exigiam autenticação; não estavam na baseline de desprotegidas). `AccessPolicyCoverage` deve passar sem `ACCESS_BASELINE_UPDATE`.
+
+### Gates
+| Comando | Resultado |
+|---|---|
+| `php -l` (controllers + testes alterados) | OK, sem erros de sintaxe |
+| `php scripts/generate-routes.php classdiary` (2ª execução) | sem diff (idempotente) |
+| `git grep` de aceite (nomes removidos em app/modules/classdiary, frontend, tests) | sem resultados |
+| `php scripts/inventory-actions.php --module=classdiary` | 2 controllers, 21 actions, 0 SQL cru |
+| `composer lint` / `analyse` / `test:unit` / `test:integration` / `npm typecheck` / `npm test` | pendente — CI (worktree não montada no container Docker) |
+| `AccessPolicyCoverage` | pendente — CI |
+| Fumaça HTTP | pendente — requer ambiente + credenciais |
+
+### Rollback
+Reverter o commit único (remoção + rotas geradas + testes + baselines). Nada de dados ou schema muda.
+
+**Desbloqueio (2026-12-14, decisão 1 do épico):** a dependência do R4-CLASSDIARY-18 foi removida por aprovação de Igor Gonçalves — a PR ipti/br.tag#1220 será integrada **depois** deste card. Quando ela entrar, os cards 10 e 18 devem ser reescritos sem as actions removidas e sem o `ClassFaultsController` (`write_scope` revisto por quem os desbloquear). Decisões 4 e 9 aprovadas na mesma data (ver Handoff do épico).

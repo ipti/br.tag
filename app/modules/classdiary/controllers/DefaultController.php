@@ -65,7 +65,6 @@ class DefaultController extends Controller
                     'saveClassContents',
                     'renderAccordion',
                     'renderFrequencyElementMobile',
-                    'renderFrequencyElementDesktop',
                     'saveFresquency',
                     'studentClassDiary',
                 ],
@@ -243,14 +242,6 @@ class DefaultController extends Controller
         $getFrequency = new GetFrequency();
         $frequency = $getFrequency->exec($classroomFk, $stageFk, $disciplineFk, $date);
         $this->renderPartial('_frequencyElementMobile', ['frequency' => $frequency, 'date' => $date, 'disciplineFk' => $disciplineFk, 'stageFk' => $stageFk, 'classroomFk' => $classroomFk]);
-    }
-
-    public function actionRenderFrequencyElementDesktop($classroomFk, $stageFk, $disciplineFk, $date)
-    {
-        $this->authorizeClassroom($classroomFk);
-        $getFrequency = new GetFrequency();
-        $frequency = $getFrequency->exec($classroomFk, $stageFk, $disciplineFk, $date);
-        $this->renderPartial('frequencyElementDesktop', ['frequency' => $frequency]);
     }
 
     public function actionSaveFresquency()

@@ -62,7 +62,6 @@ use const JSON_UNESCAPED_UNICODE;
 /**
  * Golden master da justificativa de falta e da observacao do aluno (R4-CLASSDIARY-08):
  * - ClassesController::actionSaveJustification
- * - ClassesController::actionSaveJustifications
  * - DefaultController::actionStudentClassDiary
  *
  * Regravar snapshots exige `GM_UPDATE=1` e aprovacao humana registrada no card.
@@ -256,12 +255,6 @@ final class JustificationGoldenMasterTest extends IntegrationTestCase
             'exec' => fn (): CapturedAction => $this->runner->run(ClassesController::class, 'actionSaveJustification', $post),
         ];
 
-        $saveJusts = fn (array $post): array => [
-            'entry' => 'ClassesController::actionSaveJustifications',
-            'post' => $post,
-            'exec' => fn (): CapturedAction => $this->runner->run(ClassesController::class, 'actionSaveJustifications', $post),
-        ];
-
         $studentDiary = function (array $args, array $post = [], ?callable $setup = null, ?callable $summarizeOutput = null): array {
             $def = [
                 'entry' => 'DefaultController::actionStudentClassDiary',
@@ -415,32 +408,6 @@ final class JustificationGoldenMasterTest extends IntegrationTestCase
                 'month' => $month,
                 'year' => $year,
                 'schedule' => '1',
-                'studentId' => (string) $studentNoJust,
-                'justification' => 'Bloqueado',
-            ]),
-
-            // --- ClassesController::actionSaveJustifications (dia inteiro) ---
-            'classes_save_justifications_minor_with_fault' => $saveJusts([
-                'classroomId' => (string) $minorId,
-                'day' => $day,
-                'month' => $month,
-                'year' => $year,
-                'studentId' => (string) $studentNoJust,
-                'justification' => 'Justificativa dia inteiro',
-            ]),
-            'classes_save_justifications_minor_no_fault' => $saveJusts([
-                'classroomId' => (string) $minorId,
-                'day' => $day,
-                'month' => $month,
-                'year' => $year,
-                'studentId' => (string) $studentNoFault,
-                'justification' => 'Sem falta',
-            ]),
-            'classes_save_justifications_other_school_403' => $saveJusts([
-                'classroomId' => (string) $otherId,
-                'day' => $day,
-                'month' => $month,
-                'year' => $year,
                 'studentId' => (string) $studentNoJust,
                 'justification' => 'Bloqueado',
             ]),

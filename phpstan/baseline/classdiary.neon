@@ -1,18 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classdiary/controllers/ClassesController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classdiary/controllers/ClassesController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1

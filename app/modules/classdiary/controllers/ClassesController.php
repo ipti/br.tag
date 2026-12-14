@@ -32,8 +32,6 @@ use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
 use Tag\Shared\Http\ExceptionMapper;
 
-define('YEAR', ':year');
-
 class ClassesController extends Controller
 {
     /**
@@ -74,17 +72,17 @@ class ClassesController extends Controller
                 'users' => ['@'],
                 'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::COORDINATOR])',
             ],
-            // getClassContents, getMonthsAndDisciplines, getDisciplines: todos os perfis autenticados
+            // getClassContents, getMonthsAndDisciplines: todos os perfis autenticados
             [
                 'allow',
-                'actions' => ['getClassContents', 'getMonthsAndDisciplines', 'getDisciplines'],
+                'actions' => ['getClassContents', 'getMonthsAndDisciplines'],
                 'users' => ['@'],
                 'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::COORDINATOR, TRole::INSTRUCTOR, TRole::READER])',
             ],
-            // saveFrequency, saveFrequencies, saveJustification, saveJustifications, saveClassContents: SUPERUSER, ADMIN, MANAGER, INSTRUCTOR
+            // saveFrequency, saveJustification, saveClassContents: SUPERUSER, ADMIN, MANAGER, INSTRUCTOR
             [
                 'allow',
-                'actions' => ['saveFrequency', 'saveFrequencies', 'saveJustification', 'saveJustifications', 'saveClassContents'],
+                'actions' => ['saveFrequency', 'saveJustification', 'saveClassContents'],
                 'users' => ['@'],
                 'expression' => 'TagUtils::checkAccess([TRole::SUPERUSER, TRole::ADMIN, TRole::MANAGER, TRole::INSTRUCTOR])',
             ],
@@ -202,20 +200,6 @@ class ClassesController extends Controller
         }
     }
 
-    public function actionSaveFrequencies()
-    {
-        $this->authorizeClassroom($_POST['classroomId'] ?? null);
-        try {
-            $this->service(SaveFrequencyService::class)->handle(
-                SaveFrequencyInput::fromClassesRequest($_POST, true),
-                $this->userContext(),
-            );
-        } catch (\Throwable $e) {
-            $error = $this->service(ExceptionMapper::class)->map($e);
-            $this->renderJson($error->body, $error->status);
-        }
-    }
-
     /**
      * Save the frequency for each student and class.
      */
@@ -250,20 +234,6 @@ class ClassesController extends Controller
         return $this->service(FaultEligibilityPolicy::class)->isEligible($window, $classDate, true);
     }
 
-    public function actionSaveJustifications()
-    {
-        $this->authorizeClassroom($_POST['classroomId'] ?? null);
-        try {
-            $this->service(SaveJustificationService::class)->handle(
-                SaveJustificationInput::fromClassesRequest($_POST, true),
-                $this->userContext(),
-            );
-        } catch (\Throwable $e) {
-            $error = $this->service(ExceptionMapper::class)->map($e);
-            $this->renderJson($error->body, $error->status);
-        }
-    }
-
     public function actionSaveJustification()
     {
         $this->authorizeClassroom($_POST['classroomId'] ?? null);
@@ -291,38 +261,5 @@ class ClassesController extends Controller
         echo json_encode( // nosemgrep
             $this->service(LegacyNavigationPresenter::class)->toMonthsAndDisciplinesArray($result),
         );
-    }
-
-    /**
-     * Get all disciplines by classroom
-     */
-    public function actionGetDisciplines()
-    {
-        $this->authorizeClassroom($_POST['classroom']);
-        $classroom = Classroom::model()->findByPk($_POST['classroom']);
-        $disciplinesLabels = ClassroomHelper::classroomDisciplineLabelArray();
-        if (Yii::app()->getAuthManager()->checkAccess('instructor', Yii::app()->user->loginInfos->id)) {
-            $disciplines = Yii::app()->db->createCommand(
-                'select ed.id from teaching_matrixes tm
-                join instructor_teaching_data itd on itd.id = tm.teaching_data_fk
-                join instructor_identification ii on ii.id = itd.instructor_fk
-                join curricular_matrix cm on cm.id = tm.curricular_matrix_fk
-                join edcenso_discipline ed on ed.id = cm.discipline_fk
-                where ii.users_fk = :userid and itd.classroom_id_fk = :crid order by ed.name'
-            )
-                ->bindParam(':userid', Yii::app()->user->loginInfos->id)->bindParam(':crid', $classroom->id)->queryAll();
-            echo CHtml::tag('option', ['value' => ''], CHtml::encode('Selecione o componente curricular/eixo'), true);
-            foreach ($disciplines as $discipline) {
-                echo htmlspecialchars(CHtml::tag('option', ['value' => $discipline['id']], CHtml::encode($disciplinesLabels[$discipline['id']]), true));
-            }
-        } else {
-            echo CHtml::tag('option', ['value' => ''], CHtml::encode('Selecione o componente curricular/eixo'), true);
-            $classr = Yii::app()->db->createCommand('select curricular_matrix.discipline_fk from curricular_matrix join edcenso_discipline ed on ed.id = curricular_matrix.discipline_fk where stage_fk = :stage_fk and school_year = :year order by ed.name')->bindParam(':stage_fk', $classroom->edcenso_stage_vs_modality_fk)->bindParam(YEAR, Yii::app()->user->year)->queryAll();
-            foreach ($classr as $discipline) {
-                if (isset($discipline['discipline_fk'])) {
-                    echo htmlspecialchars(CHtml::tag('option', ['value' => $discipline['discipline_fk']], CHtml::encode($disciplinesLabels[$discipline['discipline_fk']]), true));
-                }
-            }
-        }
     }
 }

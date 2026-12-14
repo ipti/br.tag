@@ -28,8 +28,8 @@ if not BASE or not PASSWORD:
 # Matriz de acesso: action -> set de roles permitidos
 # frequency, classContents, getFrequency: SUPERUSER, ADMIN, MANAGER, INSTRUCTOR, READER
 # validateClassContents: SUPERUSER, COORDINATOR
-# getClassContents, getMonthsAndDisciplines, getDisciplines: todos os perfis autenticados
-# saveFrequency, saveFrequencies, saveJustification, saveJustifications, saveClassContents: SUPERUSER, ADMIN, MANAGER, INSTRUCTOR
+# getClassContents, getMonthsAndDisciplines: todos os perfis autenticados
+# saveFrequency, saveJustification, saveClassContents: SUPERUSER, ADMIN, MANAGER, INSTRUCTOR
 PAGE_ACTIONS = {
     "classContents": {"superuser", "admin", "manager", "instructor", "reader"},
     "frequency": {"superuser", "admin", "manager", "instructor", "reader"},
@@ -39,7 +39,6 @@ PAGE_ACTIONS = {
 DATA_ACTIONS = {
     "getClassContents": {"superuser", "admin", "manager", "coordinator", "instructor", "reader"},
     "getMonthsAndDisciplines": {"superuser", "admin", "manager", "coordinator", "instructor", "reader"},
-    "getDisciplines": {"superuser", "admin", "manager", "coordinator", "instructor", "reader"},
     "getFrequency": {"superuser", "admin", "manager", "instructor", "reader"},
 }
 

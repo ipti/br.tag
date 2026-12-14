@@ -151,39 +151,6 @@ final class FrequencySaveKnownBugsTest extends IntegrationTestCase
         self::assertSame(1, $this->countFaults($this->dataset['schedules']['minor_d1_s1'], $studentId));
     }
 
-    // --- Bug (d): actionSaveFrequencies exige e filtra disciplina na etapa maior (#1378) ---
-
-    public function testSaveFrequenciesFiltersByDisciplineOnMajorStage(): void
-    {
-        $studentId = $this->dataset['students']['matriculado_antes']['id'];
-
-        // Sem disciplina na etapa maior -> erro de validacao controlado
-        $withoutDiscipline = $this->runner->run(ClassesController::class, 'actionSaveFrequencies', [
-            'classroomId' => (string) $this->dataset['majorClassroomId'],
-            'day' => (string) ClassDiaryDatasetBuilder::DAY_ONE,
-            'month' => (string) ClassDiaryDatasetBuilder::MONTH_ONE,
-            'year' => (string) ClassDiaryDatasetBuilder::SCHOOL_YEAR,
-            'studentId' => (string) $studentId,
-            'fault' => '1',
-        ]);
-        self::assertStringContainsString('validation_failed', $withoutDiscipline->output);
-        self::assertSame(0, $this->countFaults($this->dataset['schedules']['major_d1_s1'], $studentId));
-        self::assertSame(0, $this->countFaults($this->dataset['schedules']['major_d1_s2'], $studentId));
-
-        // Com disciplina Matematica -> grava apenas em schedule 1, nao afeta Ciencias (schedule 2)
-        $this->runner->run(ClassesController::class, 'actionSaveFrequencies', [
-            'classroomId' => (string) $this->dataset['majorClassroomId'],
-            'day' => (string) ClassDiaryDatasetBuilder::DAY_ONE,
-            'month' => (string) ClassDiaryDatasetBuilder::MONTH_ONE,
-            'year' => (string) ClassDiaryDatasetBuilder::SCHOOL_YEAR,
-            'discipline' => (string) ClassDiaryDatasetBuilder::DISCIPLINE_MATEMATICA,
-            'studentId' => (string) $studentId,
-            'fault' => '1',
-        ]);
-        self::assertSame(1, $this->countFaults($this->dataset['schedules']['major_d1_s1'], $studentId));
-        self::assertSame(0, $this->countFaults($this->dataset['schedules']['major_d1_s2'], $studentId));
-    }
-
     // --- Bug (e): aula inexistente na etapa maior retorna erro controlado 404 sem warnings (#1379) ---
 
     public function testMissingScheduleOnMajorStageReturnsControlledNotFoundWithoutWarnings(): void

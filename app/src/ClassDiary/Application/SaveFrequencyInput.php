@@ -30,7 +30,6 @@ final readonly class SaveFrequencyInput
         public ?int $schedule,
         public ?int $studentId,
         public bool $fault,
-        public bool $allSchedulesOfDay,
         public bool $batchWhenStudentMissing,
         public bool $logWhenScheduleMissing,
         public ?int $disciplineId = null,
@@ -38,13 +37,12 @@ final readonly class SaveFrequencyInput
     }
 
     /**
-     * Constroi a entrada a partir do POST de `ClassesController::actionSaveFrequency`
-     * ou `ClassesController::actionSaveFrequencies`.
+     * Constroi a entrada a partir do POST de `ClassesController::actionSaveFrequency`.
      *
      * @param array<string, mixed> $post
      * @throws ValidationFailedException
      */
-    public static function fromClassesRequest(array $post, bool $allSchedulesOfDay = false): self
+    public static function fromClassesRequest(array $post): self
     {
         $errors = [];
 
@@ -77,7 +75,6 @@ final readonly class SaveFrequencyInput
             schedule: $schedule,
             studentId: $studentId,
             fault: self::parseFaultFlag($post['fault'] ?? null),
-            allSchedulesOfDay: $allSchedulesOfDay,
             batchWhenStudentMissing: true,
             logWhenScheduleMissing: false,
             disciplineId: $disciplineId,
@@ -114,7 +111,6 @@ final readonly class SaveFrequencyInput
             schedule: $schedule,
             studentId: $studentId,
             fault: self::parseFaultFlag($post['fault'] ?? null),
-            allSchedulesOfDay: false,
             batchWhenStudentMissing: false,
             logWhenScheduleMissing: true,
         );

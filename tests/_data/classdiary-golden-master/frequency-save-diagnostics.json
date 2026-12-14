@@ -1,36 +1,4 @@
 {
-    "classes_save_frequencies_major_all_day_fault_1": {
-        "warnings": [],
-        "exception_class": null
-    },
-    "classes_save_frequencies_minor_all_empty_student_fault_1": {
-        "warnings": [],
-        "exception_class": null
-    },
-    "classes_save_frequencies_minor_all_fault_0": {
-        "warnings": [],
-        "exception_class": null
-    },
-    "classes_save_frequencies_minor_all_missing_student_fault_1": {
-        "warnings": [],
-        "exception_class": null
-    },
-    "classes_save_frequencies_minor_individual_fault_0": {
-        "warnings": [],
-        "exception_class": null
-    },
-    "classes_save_frequencies_minor_individual_fault_1": {
-        "warnings": [],
-        "exception_class": null
-    },
-    "classes_save_frequencies_nonexistent_classroom_404": {
-        "warnings": [],
-        "exception_class": null
-    },
-    "classes_save_frequencies_other_school_403": {
-        "warnings": [],
-        "exception_class": null
-    },
     "classes_save_frequency_duplicate_fault_twice": {
         "warnings": [],
         "exception_class": null

@@ -149,7 +149,7 @@ final class SaveFrequencyServiceTest extends TestCase
         self::assertSame([], $repo->faults);
     }
 
-    public function testMajorStageTargetsOnlyRequestedScheduleUnlessAllSchedulesOfDay(): void
+    public function testMajorStageTargetsOnlyRequestedSchedule(): void
     {
         $repo = $this->createInMemoryRepository();
         $logger = $this->createSpyLogger();
@@ -163,40 +163,11 @@ final class SaveFrequencyServiceTest extends TestCase
             'schedule' => '2',
             'studentId' => '101',
             'fault' => '1',
-        ], false);
+        ]);
 
         $singleResult = $service->handle($single, $this->adminUser);
         self::assertSame(1, $singleResult->schedulesProcessed);
         self::assertSame([['scheduleId' => 22, 'studentId' => 101]], $repo->faults);
-
-        $allDayWithoutDiscipline = SaveFrequencyInput::fromClassesRequest([
-            'classroomId' => '2',
-            'day' => '10',
-            'month' => '3',
-            'year' => '2020',
-            'studentId' => '101',
-            'fault' => '1',
-        ], true);
-
-        try {
-            $service->handle($allDayWithoutDiscipline, $this->adminUser);
-            self::fail('Esperava ValidationFailedException sem disciplina na etapa maior (#1378).');
-        } catch (ValidationFailedException $e) {
-            self::assertArrayHasKey('discipline', $e->errors());
-        }
-
-        $allDayWithDiscipline = SaveFrequencyInput::fromClassesRequest([
-            'classroomId' => '2',
-            'day' => '10',
-            'month' => '3',
-            'year' => '2020',
-            'discipline' => '3',
-            'studentId' => '101',
-            'fault' => '1',
-        ], true);
-
-        $allResult = $service->handle($allDayWithDiscipline, $this->adminUser);
-        self::assertSame(1, $allResult->schedulesProcessed);
     }
 
     public function testDiaryRequestWithEmptyStudentDoesNotRunBatchAndLogsEmptyStudentLabel(): void
