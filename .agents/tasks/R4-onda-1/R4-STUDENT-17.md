@@ -6,7 +6,7 @@ module: student
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-07, R4-STUDENT-16]
 size: M
 risk: alto
@@ -77,10 +77,10 @@ Fatos conferidos em 2026-12-02, no estado atual do código (depois do PR #1354: 
 - Alterar `app/models/**`, os testes do golden master e os outros snapshots.
 
 ## Critérios de aceite
-- [ ] As duas actions não têm regra nem SQL próprios.
-- [ ] O golden master da exclusão passa; qualquer caso alterado tem a aprovação da pergunta 6 citada em commit dedicado.
-- [ ] `Domain` e `Application` sem Yii, ActiveRecord e superglobais; PHPStan max sem baseline.
-- [ ] Cobertura do código novo >= 80%.
+- [x] As duas actions não têm regra nem SQL próprios.
+- [x] O golden master da exclusão passa; qualquer caso alterado tem a aprovação da pergunta 6 citada em commit dedicado.
+- [x] `Domain` e `Application` sem Yii, ActiveRecord e superglobais; PHPStan max sem baseline.
+- [x] Cobertura do código novo >= 80%.
 
 ## Como verificar
 ```bash
@@ -94,4 +94,27 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-17 --base=origin/docs/plan
 Teste de navegador (excluir aluno; excluir matrícula na ficha) segue `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Decisão da Pergunta 6 do épico (aprovada pela revisão humana em 2026-12-14 no `R4-STUDENT-14`):**
+  - Commit 1: extração completa de `DeleteStudentService` e `DeleteEnrollmentIfEmptyService` preservando 100% dos golden masters (`delete.snapshot.json` intocado).
+  - Commit 2 (dedicado): ativação da atomicidade transacional em `DeleteStudentService` (`$rollbackOnFailure = true`) e atualização **exclusiva** do único caso parcial em `tests/_data/student-golden-master/transfer-delete/delete.snapshot.json` (`03_delete_aluno_com_matricula_bloqueada_estado_parcial`: `enrollments_after` de `1` para `2`, pois a matrícula apagada antes da falha de FK agora é restaurada pelo rollback).
+- **O que foi feito:**
+  - **Domain (`app/src/Student/Domain/Deletion/`):**
+    - `StudentDeletionOutcome` (enum: `Deleted`, `NotDeletable`) e `StudentFileEnrollmentCounts` (`final readonly`).
+    - Reutilizada a política `EnrollmentDeletionPolicy::evaluateStudentFileCheck()` do `R4-STUDENT-12` (segunda regra divergente de exclusão de matrícula — pergunta 4 do épico preservada sem unificação).
+  - **Infrastructure (`app/src/Student/Infrastructure/Yii/Deletion/StudentDeletionRepository.php`):**
+    - Concreto e não `final`: `assertScopedStudentExists()` (com herança RBAC de `admin`/`superuser`), `deleteStudentCascade()` (ordem legada: matrículas → documentos → restrições → ficha, com `SAVEPOINT r4_student_delete` quando há transação ativa), `countStudentFileEnrollmentDependencies()` (faltas por aluno + turma via `schedule` e `Grade` diferente de zero, ignorando `GradeResults`) e `deleteEnrollmentWithHistory()`.
+  - **Application (`app/src/Student/Application/Deletion/`):**
+    - `DeleteStudentInput` / `DeleteStudentResult` / `DeleteStudentAbortedException` / `DeleteStudentService` (`TransactionManager` + rollback em falha; confirmado que `actionDelete` legado não grava `Log`, comportamento preservado).
+    - `DeleteEnrollmentIfEmptyInput` / `DeleteEnrollmentIfEmptyResult` / `DeleteEnrollmentIfEmptyService` (`handle(Input, UserContext): Result`, autowirados pelo PHP-DI).
+  - **Controller (`app/modules/student/controllers/StudentController.php`):**
+    - `actionDelete` e `actionGetGradesAndFrequency` reduzidas a fachadas magras delegando aos dois services, preservando flashes (inclusive a mensagem exata do `catch`), redirects (`['index']` e `'?r=student/student'`), JSON `{success, message}` e `Yii::app()->end()`.
+  - **Baseline (`phpstan/baseline/student.neon`):**
+    - Removida a última entrada de `StudentController.php` (`Classroom::$id`) — `StudentController.php` agora tem **0 entradas** na baseline estática.
+- **Verificações executadas:**
+  - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php`): 0 violações.
+  - `phpstan -c phpstan.src.neon app/src/Student`: `[OK] No errors` (nível max, sem baseline).
+  - `phpstan -c phpstan.legacy.neon app/modules/student/controllers/StudentController.php`: `[OK] No errors` (0 entradas no baseline).
+  - `phpunit --testsuite Unit --filter Student`: 85 testes, 357 asserções (**100.00%** de métodos e linhas em todas as classes novas de `Domain/Deletion` e `Application/Deletion`, com `FakeTransactionManager`).
+  - `phpunit --testsuite Integration --filter "StudentDeleteGoldenMaster|StudentTransferGoldenMaster|DeleteStudent|ContainerServicesTest"`: OK (7 testes, 39 assertions).
+  - `git grep -nE 'Yii::app\(\)|::model\(\)|\$_(GET|POST|REQUEST)' -- app/src/Student/Domain app/src/Student/Application`: 0 ocorrências.
+  - `git diff --stat origin/docs/plano-modernizacao...HEAD -- tests/Integration/Student/GoldenMaster`: vazio.

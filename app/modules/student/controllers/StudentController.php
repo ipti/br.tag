@@ -5,6 +5,10 @@ use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
 use Tag\Shared\Infrastructure\Yii\ContainerComponent;
 use Tag\Shared\Infrastructure\Yii\YiiTransactionManager;
+use Tag\Student\Application\Deletion\DeleteEnrollmentIfEmptyInput;
+use Tag\Student\Application\Deletion\DeleteEnrollmentIfEmptyService;
+use Tag\Student\Application\Deletion\DeleteStudentInput;
+use Tag\Student\Application\Deletion\DeleteStudentService;
 use Tag\Student\Application\Registration\RegisterStudentInput;
 use Tag\Student\Application\Registration\RegisterStudentService;
 use Tag\Student\Application\Registration\UpdateStudentInput;
@@ -13,9 +17,12 @@ use Tag\Student\Application\Transfer\ListTransferClassroomsInput;
 use Tag\Student\Application\Transfer\ListTransferClassroomsService;
 use Tag\Student\Application\Transfer\TransferStudentInput;
 use Tag\Student\Application\Transfer\TransferStudentService;
+use Tag\Student\Domain\Deletion\StudentDeletionOutcome;
+use Tag\Student\Domain\Enrollment\EnrollmentDeletionPolicy;
 use Tag\Student\Domain\Registration\RegistrationOutcome;
 use Tag\Student\Domain\Registration\UpdateStudentOutcome;
 use Tag\Student\Domain\Transfer\TransferOutcome;
+use Tag\Student\Infrastructure\Yii\Deletion\StudentDeletionRepository;
 use Tag\Student\Infrastructure\Yii\Registration\StudentRegistrationRepository;
 use Tag\Student\Infrastructure\Yii\StudentAuditLog;
 use Tag\Student\Infrastructure\Yii\Transfer\TransferRepository;
@@ -184,57 +191,23 @@ class StudentController extends Controller
      */
     public function actionGetGradesAndFrequency()
     {
-        $idEnrollment = filter_var(Yii::app()->request->getPost('enrollmentId'), FILTER_VALIDATE_INT);
-
-        if ($idEnrollment === false || $idEnrollment <= 0) {
-            throw new CHttpException(400, 'ID de matrícula inválido.');
-        }
-        $stdEnrollment = StudentEnrollment::model()->findByPk($idEnrollment);
-        if ($stdEnrollment === null) {
-            throw new CHttpException(404, 'Matrícula não encontrada.');
-        }
-
-        if (!TagUtils::isAdmin() && !TagUtils::isSuperuser()) {
-            $userSchool = (string) Yii::app()->user->school;
-            $enrollmentSchool = (string) $stdEnrollment->school_inep_id_fk;
-            $studentSchool = $stdEnrollment->studentFk !== null ? (string) $stdEnrollment->studentFk->school_inep_id_fk : '';
-            if ($enrollmentSchool !== $userSchool && $studentSchool !== $userSchool) {
-                throw new CHttpException(404, 'Matrícula não encontrada.');
-            }
+        try {
+            $input = DeleteEnrollmentIfEmptyInput::fromRaw(Yii::app()->request->getPost('enrollmentId'));
+            $service = $this->resolveService(
+                DeleteEnrollmentIfEmptyService::class,
+                static fn (): DeleteEnrollmentIfEmptyService => new DeleteEnrollmentIfEmptyService(
+                    new StudentDeletionRepository(),
+                    new EnrollmentDeletionPolicy()
+                )
+            );
+            $result = $service->handle($input, $this->resolveUserContext());
+        } catch (ValidationFailedException $e) {
+            throw new CHttpException(400, $e->getMessage());
+        } catch (NotFoundException $e) {
+            throw new CHttpException(404, $e->getMessage());
         }
 
-        $stdIdentification = $stdEnrollment->studentFk;
-        $classroom = $stdEnrollment->classroomFk;
-        if ($stdIdentification === null || $classroom === null) {
-            throw new CHttpException(404, 'Matrícula não encontrada.');
-        }
-
-        $criteria = new CDbCriteria();
-        $criteria->join = 'INNER JOIN schedule s ON s.id = t.schedule_fk';
-        $criteria->condition = 't.student_fk = :student_fk AND s.classroom_fk = :classroom_id';
-        $criteria->params = [
-            ':student_fk' => $stdIdentification->id,
-            ':classroom_id' => $classroom->id
-        ];
-
-        $classFaults = ClassFaults::model()->count($criteria);
-
-        $criteria = new CDbCriteria();
-        $criteria->condition = 'enrollment_fk = :idEnrollment AND (grade IS NOT NULL AND grade != 0)';
-        $criteria->params = [':idEnrollment' => $idEnrollment];
-
-        $grades = Grade::model()->count($criteria);
-
-        if ($classFaults == 0 && $grades == 0) {
-            StudentEnrollmentHistory::model()->deleteAll('student_enrollment_fk = :enrollment_fk', [':enrollment_fk' => $stdEnrollment->id]);
-            $stdEnrollment->delete();
-            echo json_encode(['success' => true, 'message' => 'matricula excluida com sucesso']);
-        } else {
-            echo json_encode([
-                'success' => false,
-                'message' => 'A matrícula não pode ser excluída, pois já contém notas e/ou frequência cadastradas.'
-            ]);
-        }
+        echo json_encode($result->toPayload());
 
         Yii::app()->end();
     }
@@ -779,47 +752,27 @@ class StudentController extends Controller
      */
     public function actionDelete($id)
     {
-        $identification = $this->loadScopedStudent($id);
-        $studentId = $identification->id;
-
         try {
-            $enrollment = $this->loadModel($studentId, $this->studentEnrollment);
-            $delete = true;
-            foreach ($enrollment as $e) {
-                if (isset($e->id) && $e->id > 0) {
-                    $delete = $delete && $e->delete();
-                }
-            }
-
-            $documentsAndAddress = $this->loadModel($studentId, $this->studentDocumentsAndAddress);
-            if (isset($documentsAndAddress->id) && $documentsAndAddress->id > 0) {
-                $documentsAndAddress->delete();
-            }
-
-            $studentRestriction = $this->loadModel($studentId, $this->studentRestrictions);
-            if (isset($studentRestriction->id) && $studentRestriction->id > 0) {
-                $studentRestriction->delete();
-            }
-
-            if (isset($identification->id) && $identification->id > 0) {
-                $identification->delete();
-            }
-
-            if ($delete) {
-                Yii::app()->user->setFlash('success', Yii::t('default', 'Aluno excluído com sucesso!'));
-                $this->redirect(['index']);
-            } else {
-                throw new CHttpException(404, 'The requested page does not exist.');
-            }
-        } catch (\Throwable $th) {
-            Yii::app()->user->setFlash(
-                'error',
-                Yii::t(
-                    'default',
-                    'Esse aluno não pode ser excluído,
-                    pois existem dados de frequência, notas ou matrículadas vinculadas a ele!'
+            $input = DeleteStudentInput::fromRaw($id);
+            $service = $this->resolveService(
+                DeleteStudentService::class,
+                static fn (): DeleteStudentService => new DeleteStudentService(
+                    new StudentDeletionRepository(),
+                    new YiiTransactionManager()
                 )
             );
+            $result = $service->handle($input, $this->resolveUserContext());
+        } catch (ValidationFailedException $e) {
+            throw new CHttpException(400, $e->getMessage());
+        } catch (NotFoundException $e) {
+            throw new CHttpException(404, $e->getMessage());
+        }
+
+        Yii::app()->user->setFlash($result->flashType, Yii::t('default', $result->flashMessage));
+
+        if ($result->outcome === StudentDeletionOutcome::Deleted) {
+            $this->redirect(['index']);
+        } else {
             $this->redirect('?r=student/student');
         }
     }
