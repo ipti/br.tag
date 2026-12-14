@@ -4,19 +4,20 @@ declare(strict_types=1);
 
 namespace Tag\Classroom\Application;
 
-use RuntimeException;
 use Tag\Classroom\Domain\ShiftTimes;
 use Tag\Classroom\Infrastructure\Yii\ClassroomLookupQuery;
 use Tag\Shared\Auth\UserContext;
+
+use function is_string;
 
 /**
  * Horário inicial e final de um turno da turma, lido da configuração da escola da sessão, extraído de
  * `DefaultController::actionUpdateTime` (R4-CLASSROOM-16).
  *
- * Preserva o legado (issue do card 09): turno conhecido numa escola sem `SchoolConfiguration` derruba a consulta (o legado
- * lia propriedade de `null`, e o Yii transformava o aviso em erro 500). Aqui o service lança `RuntimeException`, que
- * a action não captura, e o resultado para o usuário continua o mesmo. Turno ausente ou desconhecido nunca consulta o banco
- * e devolve `:` nos dois campos.
+ * Preserva o legado (issue do card 09, decisão do usuário): turno conhecido numa escola sem `SchoolConfiguration` lê
+ * a propriedade de `null`, o que emite o E_WARNING nativo do PHP 8 ('Attempt to read property "morning_initial" on null',
+ * um por campo) e devolve `null` nos dois horários, sem lançar exceção (o modo YII_DEBUG do config.php silencia o aviso,
+ * como na precedente #1440 do card 10). Turno ausente ou desconhecido nunca consulta o banco e devolve `:` nos dois campos.
  */
 final class GetShiftTimesService
 {
@@ -24,9 +25,6 @@ final class GetShiftTimesService
     {
     }
 
-    /**
-     * @throws RuntimeException o turno é conhecido e a escola da sessão não tem configuração de horários
-     */
     public function handle(GetShiftTimesInput $input, UserContext $user): GetShiftTimesResult
     {
         $columns = ShiftTimes::columnsFor($input->turn);
@@ -34,11 +32,13 @@ final class GetShiftTimesService
             return new GetShiftTimesResult(ShiftTimes::NO_TIME, ShiftTimes::NO_TIME);
         }
 
-        $times = $user->school === null ? null : $this->query->shiftTimesOf($user->school);
-        if ($times === null) {
-            throw new RuntimeException('A escola da sessão não tem configuração de horários (SchoolConfiguration).');
-        }
+        $config = $user->school === null ? null : $this->query->shiftTimesOf($user->school);
 
-        return new GetShiftTimesResult($times[$columns['initial']] ?? null, $times[$columns['final']] ?? null);
+        // Preserva o defeito do legado (issue do card 09); golden master do card 09 (cenario e10); remover quando a issue for corrigida.
+        // Sem configuração, `$config` é `null` e cada leitura abaixo emite o E_WARNING nativo do PHP 8 e devolve `null`.
+        $first = $config->{$columns['initial']};
+        $last = $config->{$columns['final']};
+
+        return new GetShiftTimesResult(is_string($first) ? $first : null, is_string($last) ? $last : null);
     }
 }

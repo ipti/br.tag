@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tag\Classroom\Infrastructure\Yii;
 
 use CDbConnection;
+use stdClass;
 use Tag\Shared\Auth\SqlRowMapper;
+
 use Yii;
 
 use function array_key_exists;
@@ -24,7 +26,8 @@ use function is_string;
  * sai daqui, e toda consulta usa parâmetros (`bindValue`).
  *
  * Mantém as consultas do legado, com o mesmo conjunto de linhas e a mesma ordem: as listas de catálogo saem por `id`
- * (a ordem em que o MySQL já as devolvia pela chave primária); as regras da turma não têm `ORDER BY`, como antes.
+ * (o legado não tinha `ORDER BY`, e o MySQL as devolvia na ordem do índice primário, que é a de `id`; o `ORDER BY id`
+ * só fixa essa ordem, e o golden master do card 09 é o árbitro); as regras da turma não têm `ORDER BY`, como antes.
  *
  * Não é `final` para o teste unitário dos services poder substituí-la por um dublê.
  */
@@ -159,11 +162,11 @@ class ClassroomLookupQuery
     }
 
     /**
-     * Os horários dos turnos da escola (`school_configuration`), ou `null` se a escola não tem configuração.
-     *
-     * @return array<string, string|null>|null coluna => horário (`HH:MM:SS`) ou `null`
+     * A configuração de horários da escola (`school_configuration`): um objeto com uma propriedade por coluna de
+     * `SHIFT_COLUMNS` (`HH:MM:SS` ou `null`), ou `null` se a escola não tem a configuração. É objeto (e não lista) para o
+     * service ler a propriedade como o legado lia (`$config->morning_initial`).
      */
-    public function shiftTimesOf(string $school): ?array
+    public function shiftTimesOf(string $school): ?stdClass
     {
         $command = $this->db()->createCommand(
             'SELECT ' . implode(', ', self::SHIFT_COLUMNS) . ' FROM school_configuration WHERE school_inep_id_fk = :school LIMIT 1',
@@ -175,10 +178,10 @@ class ClassroomLookupQuery
             return null;
         }
 
-        $times = [];
+        $times = new stdClass();
         foreach (self::SHIFT_COLUMNS as $column) {
             $value = array_key_exists($column, $row) ? $row[$column] : null;
-            $times[$column] = is_string($value) ? $value : null;
+            $times->{$column} = is_string($value) ? $value : null;
         }
 
         return $times;

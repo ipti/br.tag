@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tag\Tests\Integration\Classroom\ServiceParity;
 
+use stdClass;
 use Tag\Classroom\Infrastructure\Yii\ClassroomLookupQuery;
 use Tag\Tests\Integration\Classroom\GoldenMaster\ClassroomGoldenMasterTestCase;
 use Tag\Tests\Support\Builders\ClassroomGoldenMasterDatasetBuilder as Builder;
@@ -15,6 +16,7 @@ use function array_slice;
 use function array_values;
 use function dirname;
 use function file_get_contents;
+use function get_object_vars;
 use function in_array;
 use function is_string;
 use function sort;
@@ -173,6 +175,7 @@ final class ClassroomLookupQueryTest extends ClassroomGoldenMasterTestCase
 
         $times = $query->shiftTimesOf($this->base['schoolInepId']);
 
+        self::assertInstanceOf(stdClass::class, $times);
         self::assertSame(
             [
                 'morning_initial' => '07:30:00',
@@ -184,7 +187,7 @@ final class ClassroomLookupQueryTest extends ClassroomGoldenMasterTestCase
                 'allday_initial' => '07:00:00',
                 'allday_final' => '17:00:00',
             ],
-            $times,
+            get_object_vars($times),
         );
         self::assertNull($query->shiftTimesOf(self::OTHER_SCHOOL));
     }

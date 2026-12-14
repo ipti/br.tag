@@ -6,7 +6,7 @@ namespace Tag\Tests\Unit\Classroom\Application;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
+use stdClass;
 use Tag\Classroom\Application\GetShiftTimesInput;
 use Tag\Classroom\Application\GetShiftTimesService;
 use Tag\Classroom\Application\ListClassroomGradeRulesInput;
@@ -24,6 +24,8 @@ use Tag\Shared\Exception\ValidationFailedException;
 
 use function array_column;
 use function in_array;
+use function restore_error_handler;
+use function set_error_handler;
 
 /**
  * Os cinco services de consulta do formulário da turma (R4-CLASSROOM-16) com a `ClassroomLookupQuery` trocada por um
@@ -156,11 +158,11 @@ final class ClassroomLookupServicesTest extends TestCase
                 return $kept;
             }
 
-            public function shiftTimesOf(string $school): ?array
+            public function shiftTimesOf(string $school): ?stdClass
             {
                 $this->test->calls[] = 'shiftTimesOf';
 
-                return $this->test->times[$school] ?? null;
+                return isset($this->test->times[$school]) ? (object) $this->test->times[$school] : null;
             }
 
             public function disciplinesOfStage(int $stageId, int $year): array
@@ -618,21 +620,45 @@ final class ClassroomLookupServicesTest extends TestCase
         self::assertSame([], $this->calls, 'turno desconhecido não consulta o banco, mesmo numa escola sem configuração.');
     }
 
-    public function testAKnownShiftInASchoolWithoutConfigurationBreaksLikeTheLegacyAction(): void
+    /**
+     * @return iterable<string, array{string, string|null, string, string}>
+     */
+    public static function missingConfigurationProvider(): iterable
     {
-        $input = GetShiftTimesInput::fromArray(['Classroom' => ['turn' => 'M']]);
-
-        $this->expectException(RuntimeException::class);
-
-        (new GetShiftTimesService($this->query))->handle($input, $this->user('99000003'));
+        yield 'manhã' => ['M', '99000003', 'morning_initial', 'morning_final'];
+        yield 'tarde' => ['T', '99000003', 'afternoom_initial', 'afternoom_final'];
+        yield 'noite' => ['N', '99000003', 'night_initial', 'night_final'];
+        yield 'integral' => ['I', '99000003', 'allday_initial', 'allday_final'];
+        yield 'sem escola na sessão' => ['M', null, 'morning_initial', 'morning_final'];
     }
 
-    public function testAKnownShiftWithoutSchoolInTheSessionBreaksToo(): void
+    #[DataProvider('missingConfigurationProvider')]
+    public function testAKnownShiftWithoutConfigurationKeepsTheLegacyWarningsAndAnswersNull(string $turn, ?string $school, string $initial, string $final): void
     {
-        $input = GetShiftTimesInput::fromArray(['Classroom' => ['turn' => 'T']]);
+        $input = GetShiftTimesInput::fromArray(['Classroom' => ['turn' => $turn]]);
 
-        $this->expectException(RuntimeException::class);
+        $warnings = [];
+        set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+            $warnings[] = [$severity, $message];
 
-        (new GetShiftTimesService($this->query))->handle($input, $this->user(null));
+            return true;
+        });
+
+        try {
+            $result = (new GetShiftTimesService($this->query))->handle($input, $this->user($school));
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertNull($result->first);
+        self::assertNull($result->last);
+        self::assertSame(
+            [
+                [E_WARNING, 'Attempt to read property "' . $initial . '" on null'],
+                [E_WARNING, 'Attempt to read property "' . $final . '" on null'],
+            ],
+            $warnings,
+            'o aviso é o E_WARNING nativo do PHP 8, um por campo, como o legado.',
+        );
     }
 }

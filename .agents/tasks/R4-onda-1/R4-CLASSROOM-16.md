@@ -6,7 +6,7 @@ module: classroom
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-revisao
+status: em-andamento
 depends_on: [R4-CLASSROOM-15, R4-CLASSROOM-09]
 size: M
 risk: medio
@@ -128,11 +128,11 @@ Com um usuário de teste, chame cada consulta por POST antes e depois do PR (mes
 - Testes: Unit (Domain e Application), Integration FormLookupsParityTest e ClassroomLookupQueryTest, secao SEC-1 em ClassroomAccessRulesTest.
 
 ### Decisoes
-- Tautologia de $modality e SchoolConfiguration ausente preservados (o service lanca RuntimeException; a action responde 500 como hoje).
+- Tautologia de $modality e SchoolConfiguration ausente preservados (decisao do usuario): o service le a propriedade de null como o legado (E_WARNING nativo, first/last nulos), sem excecao e sem 500.
 - Filtro de etapas como predicado PHP sobre o catalogo completo (ORDER BY id nos catalogos, que o legado nao tinha).
 - lookup() mapeia NotFound 404, AccessDenied 403, ValidationFailed 400.
 - nosemgrep tambem em actionUpdateTime (o legado nao tinha).
-- Nao foi criado form-lookups.accepted-divergences.json (depende de decisao do usuario).
+- Nao foi criado form-lookups.accepted-divergences.json.
 
 ### Gates
 - php -l e php-cs-fixer (src, tests, modulo): limpos. PHPStan max em app/src/Classroom: sem erros (sem as extensoes strict-rules, que faltam no vendor do host). PHPStan nivel 2 do modulo: sem erros, sem entradas sobrando.
@@ -140,7 +140,7 @@ Com um usuário de teste, chame cada consulta por POST antes e depois do PR (mes
 - NAO rodados (precisam do docker/QA): Integration (GM, FormLookupsParity, ClassroomLookupQuery, Container), composer lint/analyse completos, check-task-scope, Semgrep.
 
 ### Pendencias e cards sugeridos
-- Diferencas conhecidas na paridade: e10 (service lanca RuntimeException; o snapshot tem nulos mais warning) e b13/c16/d06 (o Input nao emite o warning Undefined array key; o texto e identico). Se quiser registrar como divergencia aceita, precisa de decisao do usuario.
+- Diferenca conhecida na paridade: b13/c16/d06 (o Input nao emite o warning Undefined array key; o texto e identico). Se quiser registrar como divergencia aceita, precisa de decisao do usuario.
 - Validacao do tag-qa e revisao do tag-plan-guardian.
 
 ### Riscos

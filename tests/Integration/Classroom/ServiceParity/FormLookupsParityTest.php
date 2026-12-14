@@ -61,13 +61,14 @@ use const JSON_THROW_ON_ERROR;
  * Reproduz o que cada action faz em volta do service: monta o Input do POST e traduz 404, 403 e 400 em `CHttpException`.
  * A sessao vem do `UserContext` (escola e ano do cenario).
  *
- * DIFERENCAS CONHECIDAS (nenhuma muda o texto devolvido; todas vem do aviso do PHP que o legado emitia):
+ * DIFERENCA CONHECIDA (nao muda o texto devolvido; vem do aviso do PHP que o legado emitia):
  *  - `b13`, `c16` e `d06` (POST sem `Classroom`): o legado lia `$_POST['Classroom']` e emitia o aviso "Undefined array key"
  *    (no app real o Yii o transformava em erro 500; o runner do golden master o engole). O Input novo trata a ausencia como
- *    "nenhum campo postado" e nao emite aviso: o texto e o mesmo, o campo `warnings` fica vazio;
- *  - `e10` (turno conhecido numa escola sem `SchoolConfiguration`): o legado lia propriedade de `null` (aviso; no app real,
- *    erro 500; o runner devolve `first` e `last` nulos). O service LANCA `RuntimeException` e a action nao a captura, o que
- *    preserva o erro. O teste exige a excecao.
+ *    "nenhum campo postado" e nao emite aviso: o texto e o mesmo, o campo `warnings` fica vazio.
+ *
+ * `e10` (turno conhecido numa escola sem `SchoolConfiguration`) NAO diverge: por decisao do usuario o legado e preservado, e
+ * o service le a propriedade de `null` como antes (E_WARNING nativo, um por campo; `first` e `last` nulos), entao o cenario
+ * e comparado com o snapshot inteiro, avisos incluidos.
  *
  * Roda no MySQL 8.0 de teste (`sql_mode=''`), como o golden master. Nao rodado no ambiente do refatorador (sem docker): fica
  * para a validacao do `tag-qa`.
@@ -106,8 +107,8 @@ final class FormLookupsParityTest extends ClassroomGoldenMasterTestCase
         'd06-sem-classroom-no-post',
     ];
 
-    /** Cenario em que o legado quebrava (propriedade de `null`) e o service lanca `RuntimeException`. */
-    private const string LEGACY_CRASH = 'e10-escola-sem-configuracao-turno-m';
+    /** Cenario do defeito preservado (propriedade de `null`): comparado com o snapshot, avisos nativos incluidos. */
+    private const string LEGACY_NULL_CONFIG = 'e10-escola-sem-configuracao-turno-m';
 
     /** @var array<string, array<int, string>> */
     private array $labels = [];
@@ -126,15 +127,12 @@ final class FormLookupsParityTest extends ClassroomGoldenMasterTestCase
         foreach ($this->scenarios() as $scenario) {
             /** @var string $key */
             $key = $scenario['key'];
-            if ($key === self::LEGACY_CRASH) {
-                continue;
-            }
             $actual[$key] = $this->runScenario($runner, $scenario);
         }
         ksort($actual);
 
-        self::assertSame(array_keys($expected), array_keys($actual), 'Os cenarios do caminho novo precisam ser os do snapshot (menos o que quebra).');
-        self::assertCount(count($this->scenarios()) - 1, $actual);
+        self::assertSame(array_keys($expected), array_keys($actual), 'Os cenarios do caminho novo precisam ser os do snapshot.');
+        self::assertCount(count($this->scenarios()), $actual);
         foreach ($expected as $key => $expectedScenario) {
             self::assertSame($expectedScenario, $this->normalize($actual[$key]), "Divergencia no cenario {$key}.");
         }
@@ -149,10 +147,10 @@ final class FormLookupsParityTest extends ClassroomGoldenMasterTestCase
             self::assertSame(['Undefined array key "Classroom"'], $snapshot[$key]['result']['warnings'], "{$key}: o legado so emitia o aviso de POST sem Classroom.");
         }
 
-        self::assertArrayHasKey(self::LEGACY_CRASH, $snapshot);
+        self::assertArrayHasKey(self::LEGACY_NULL_CONFIG, $snapshot);
         self::assertSame(
             ['Attempt to read property "morning_initial" on null', 'Attempt to read property "morning_final" on null'],
-            $snapshot[self::LEGACY_CRASH]['result']['warnings'],
+            $snapshot[self::LEGACY_NULL_CONFIG]['result']['warnings'],
         );
 
         $withWarnings = [];
@@ -161,16 +159,7 @@ final class FormLookupsParityTest extends ClassroomGoldenMasterTestCase
                 $withWarnings[] = $key;
             }
         }
-        self::assertSame([...self::LEGACY_WARNING_ONLY, self::LEGACY_CRASH], $withWarnings, 'Nenhum outro cenario do snapshot tem aviso do PHP.');
-    }
-
-    public function testAKnownShiftInASchoolWithoutConfigurationThrowsLikeTheLegacyCrash(): void
-    {
-        $this->seedDataset();
-
-        $this->expectException(RuntimeException::class);
-
-        $this->respond('actionUpdateTime', ['Classroom' => ['turn' => 'M']], $this->user(self::SCHOOL_B, self::YEAR));
+        self::assertSame([...self::LEGACY_WARNING_ONLY, self::LEGACY_NULL_CONFIG], $withWarnings, 'Nenhum outro cenario do snapshot tem aviso do PHP.');
     }
 
     public function testTheContainerResolvesTheFiveServices(): void
@@ -299,7 +288,7 @@ final class FormLookupsParityTest extends ClassroomGoldenMasterTestCase
     }
 
     /**
-     * Os cenarios do snapshot, sem o que quebra (`e10`) e com o campo `warnings` vazio nos tres que so emitiam o aviso de
+     * Os cenarios do snapshot, com o campo `warnings` vazio nos tres que so emitiam o aviso de
      * POST sem `Classroom`.
      *
      * @return array<string, array<string, mixed>>
@@ -307,7 +296,6 @@ final class FormLookupsParityTest extends ClassroomGoldenMasterTestCase
     private function expectedScenarios(): array
     {
         $expected = $this->readSnapshot();
-        unset($expected[self::LEGACY_CRASH]);
         foreach (self::LEGACY_WARNING_ONLY as $key) {
             $expected[$key]['result']['warnings'] = [];
         }
