@@ -6,7 +6,7 @@ module: classroom
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-14, R4-CLASSROOM-08]
 size: P
 risk: alto
@@ -81,10 +81,10 @@ As duas actions só montam o `Input`, chamam o `ReorderEnrollmentsService` e res
 - Lotes de matrícula (card 14).
 
 ## Critérios de aceite
-- [ ] As duas actions não carregam nem gravam matrícula.
-- [ ] O golden master do card 08 passa sem alteração; a paridade passa.
-- [ ] Os defeitos (nomes iguais, ordem de bytes) seguem presentes e cobertos por teste de caracterização e por teste de bug incompleto.
-- [ ] `Domain` e `Application` limpos; PHPStan máximo sem baseline; cobertura de pelo menos 80% no código novo.
+- [x] As duas actions não carregam nem gravam matrícula.
+- [x] O golden master do card 08 passa sem alteração; a paridade passa.
+- [x] Os defeitos (nomes iguais, ordem de bytes) seguem presentes e cobertos por teste de caracterização e por teste de bug incompleto.
+- [x] `Domain` e `Application` limpos; PHPStan máximo sem baseline; cobertura de pelo menos 80% no código novo.
 
 ## Como verificar
 ```bash
@@ -96,4 +96,35 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/Classroom/Go
 Com a mesma turma de teste, chame `updateDailyOrder` e `changeEnrollments` por POST (com o token) antes e depois do PR e compare o JSON devolvido: idêntico. Navegador (aba "Ordem diária"): `.agents/rules/e2e-testing.md`.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Feito:**
+  - `Domain/DailyOrderPolicy` (posições da ordem alfabética e da ordem escolhida, com a colação pt_BR por tabela própria de acentos, sem `intl`), `Application/ReorderEnrollmentsInput`, `ReorderEnrollmentsResult` e `ReorderEnrollmentsService::handle()` (valida tudo, depois grava em `TransactionManager::transactional`) e `Infrastructure/Yii/EnrollmentOrderRepository` (uma consulta com JOIN e binds; grava com `update(['daily_order','updated_at'])`).
+  - Controller: `actionUpdateDailyOrder` e `actionChangeEnrollments` só delegam ao helper `reorderEnrollments`; o `echo json_encode` sem cabeçalho de tipo e o `nosemgrep` foram preservados; `readEnrollmentIdList` e `loadEnrollmentsOfOneClassroom` saíram.
+  - Testes: `DailyOrderPolicyTest`, `ReorderEnrollmentsServiceTest` (inclui o contrato do JSON), `ReorderEnrollmentsParityTest` (27 cenários k e l; rollback por SAVEPOINT), `EnrollmentOrderInfrastructureTest` e `ClassroomAccessRulesTest` reapontado.
+- **Decisões (do usuário, 2026-12-11 e hoje):**
+  - **Ordem alfabética corrigida no service** (#1457 e #1458): posições distintas de 1 a N, desempate por id da matrícula, caixa e acento ignorados (Álvaro, Ana, ana, João, João, Zeca = 1 a 6). O legado dava Ana=1, João=2, João=2, Zeca=4, ana=5, Álvaro=6. As 4 divergências (k1, k2, k14, k15) estão em `batches.accepted-divergences.json`, recalculadas pelo QA contra o snapshot; o golden master e o snapshot não mudaram. `changeEnrollments` (ordem escolhida) não mudou.
+  - **Gravação transacional** (#1459): falha de `update()` desfaz o lote inteiro (`BusinessRuleException`).
+  - **`update()` com colunas no lugar de `save()`:** não revalida a matrícula inteira (o `save()` legado ignorava o retorno e deixava o JSON com a posição só em memória); `updated_at` continua carimbado (teste de infra). Igual ao repositório do card 14.
+  - **Ampliações do `write_scope` aprovadas pelo usuário:** `ClassroomAccessRulesTest`, `EnrollmentOrderInfrastructureTest` (novo) e `BatchUpdateEnrollmentsParityTest` (do card 14: saiu só o teste que afirmava a inexistência de `batches.accepted-divergences.json`, que agora existe com cenários do grupo k).
+  - Contrato SEC-4 preservado: 400 (formato), 404 (id inexistente), 403 (mais de uma turma), 404 (turma de outra escola), tudo antes de gravar; lista vazia devolve `[]` sem transação.
+  - Quantas falhas de `save()` o golden master mostra: **nenhuma** (nenhum cenário do snapshot tem matrícula que deixe de salvar).
+- **Gates (QA, MySQL 8.0 descartável):**
+  | Comando | Resultado |
+  |---|---|
+  | Integration do GM de lotes + paridades + infra + `ClassroomAccessRules` | OK, 68 testes, 4 incompletos (bugs do GM, #1457, #1458 e #1459 já corrigidos no service) |
+  | GM, paridade e infra de create, update e delete + `ContainerServices` | OK, 48 testes |
+  | Unit completa | OK, 1007 testes |
+  | Integration completa (2x, e 1x em ordem reversa) | OK, 431 testes, 2 skipped, sem efeito de ordem |
+  | PHPStan `phpstan.src.neon` (máximo, sem baseline) | OK (a 1ª rodada achou 3 erros, corrigidos); legacy só com ruído `C:\` do sedsp |
+  | php-cs-fixer src e dist | limpo no QA; depois dele, 2 imports sem uso e 1 faltando (`is_array`) foram acertados à mão, **sem rerodar o fixer (confira no CI)** |
+  | `check-task-scope` | OK, 14 arquivos |
+  | Diff do GM e do snapshot contra a base | vazio |
+  | Cobertura pcov | `DailyOrderPolicy` 100% (Unit), `ReorderEnrollmentsService`, `Input` e `Result` 100%, repositório 100% |
+  | JSON antes x depois (lógica literal da base, ActiveRecord real) | idêntico byte a byte em turma sem empate nem acento e em `changeEnrollments`; `id` sai `int` nos dois; com empate e acento, exatamente o previsto |
+  | Guardião | APROVADO COM RESSALVAS (a ressalva, o import faltando, foi corrigida) |
+- **Pendências e issues:** nenhuma issue nova. #1457, #1458 e #1459 ficam resolvidas no service; os 4 testes de bug do golden master seguem `markTestIncomplete` (o arquivo é intocável: decisão humana se quiser retirá-los). Os docblocks de `EnrollmentBatchKind.php` (card 14) citam `!empty()`; fora do escopo.
+- **Riscos:**
+  - **Revisão humana obrigatória (matrícula):** `DailyOrderPolicy` (tabela de acentos e desempate), `ReorderEnrollmentsService` (ordem 400/404/403/404 e validar antes de gravar), `EnrollmentOrderRepository::updateDailyOrder` e o arquivo de divergências.
+  - **Mudança visível ao usuário:** a ordem alfabética muda (acento, caixa, nomes iguais).
+  - **Falha de gravação vira HTTP 500:** o controller não captura `BusinessRuleException` (o `ExceptionMapper` só é usado em classdiary e grades), então cai no `errorHandler` do Yii e o AJAX mostra o erro genérico; antes o legado respondia 200. Igual ao card 14. Decisão humana: manter ou mapear para 422.
+  - Limites da colação: nome em NFD, pontuação, dígitos e letras fora da tabela latina não seguem o ICU.
+  - Não verificado: E2E no navegador (aba "Ordem diária"), resposta HTTP real do controller (cabeçalhos e status), dados reais de produção (apóstrofo, hífen). Uma consulta por matrícula antes do `update` (N+1, como no legado).

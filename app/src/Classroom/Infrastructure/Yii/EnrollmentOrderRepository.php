@@ -8,6 +8,7 @@ use StudentEnrollment;
 use Yii;
 
 use function implode;
+use function is_array;
 use function is_scalar;
 
 /**
