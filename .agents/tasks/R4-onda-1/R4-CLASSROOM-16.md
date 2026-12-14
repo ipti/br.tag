@@ -6,7 +6,7 @@ module: classroom
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R4-CLASSROOM-15, R4-CLASSROOM-09]
 size: M
 risk: medio
@@ -42,6 +42,8 @@ write_scope:
   - tests/Unit/Classroom/Application/ClassroomLookupServicesTest.php
   - tests/Integration/Classroom/ServiceParity/FormLookupsParityTest.php
   - tests/_data/classroom-golden-master/form-lookups.accepted-divergences.json
+  - tests/Integration/Classroom/Security/ClassroomAccessRulesTest.php
+  - tests/Integration/Classroom/ServiceParity/ClassroomLookupQueryTest.php
 read_only:
   - app/models/Classroom.php
   - app/models/SchoolStructure.php
