@@ -62,9 +62,11 @@ describe('student/imc-list.js', () => {
         expect(reportLink?.getAttribute('href')).toBe(schoolReportUrl(FORMS_STUDENTIMCREPORT, { classroomId: '42' }));
         expect(reportLink?.textContent).toContain('Relatório de Acompanhamento de Saúde da Turma');
 
-        expect(mockedGet).toHaveBeenCalledWith(studentUrl(STUDENTIMC_RENDERSTUDENTTABLE, { classroomId: '42' }), {
-            silent: true,
-        });
+        expect(mockedGet).toHaveBeenCalledWith(
+            studentUrl(STUDENTIMC_RENDERSTUDENTTABLE, { classroomId: '42' }),
+            undefined,
+            { silent: true },
+        );
 
         const tableWrap = /** @type {HTMLElement} */ (document.querySelector('.js-studentTable'));
         expect(tableWrap.querySelector('script')).toBeNull();

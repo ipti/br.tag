@@ -60,7 +60,9 @@ export function initStudentImcList(root) {
         const currentSeq = ++requestSeq;
 
         try {
-            const response = await get(studentUrl(STUDENTIMC_RENDERSTUDENTTABLE, { classroomId }), { silent: true });
+            const response = await get(studentUrl(STUDENTIMC_RENDERSTUDENTTABLE, { classroomId }), undefined, {
+                silent: true,
+            });
             if (currentSeq !== requestSeq) {
                 return;
             }
