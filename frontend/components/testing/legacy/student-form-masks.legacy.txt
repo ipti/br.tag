@@ -1,0 +1,43 @@
+// Origem: app/modules/student/resources/js/form/validations.js (commit 0f6e6d622, 2026-12-14) — cópia congelada: não editar.
+
+let SPMaskBehavior = function (val) {
+    return val.replace(/\D/g, "").length === 11
+        ? "(00) 00000-0000"
+        : "(00) 0000-00009";
+};
+let spOptions = {
+    onKeyPress: function (val, e, field, options) {
+        field.mask(SPMaskBehavior.apply({}, arguments), options);
+    },
+    placeholder: "(__) _____-____",
+};
+
+$(formIdentification + "responsable_telephone").mask(SPMaskBehavior, spOptions);
+
+$(formIdentification + "responsable_cpf").mask("000.000.000-00", {
+    placeholder: "___.___.___-__",
+});
+
+$(formDocumentsAndAddress + "cep").mask("00000-000", {
+    placeholder: "_____-___",
+});
+
+$(formDocumentsAndAddress + "civil_register_enrollment_number")
+    .removeAttr("maxlength")
+    .mask("000000.00.00.0000.0.00000.000.0000000-XX", {
+        placeholder: "______.__.__.____._._____.___._______-__",
+        translation: {
+            X: { pattern: /[xX0-9]/ },
+        },
+    });
+
+$(
+    formDocumentsAndAddress +
+    "rg_number_expediction_date, " +
+    formDocumentsAndAddress +
+    "civil_certification_date"
+).mask("99/99/9999", { placeholder: "dd/mm/aaaa" });
+
+$(formEnrollment + "enrollment_date").mask("00/00/0000", {
+    placeholder: "dd/mm/aaaa",
+});
