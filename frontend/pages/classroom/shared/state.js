@@ -81,8 +81,10 @@ export function sameId(a, b) {
 export function createFormState(config, regentCount) {
     /** @type {TeachingEntry[]} */
     const teachingData = Array.isArray(config.teachingData) ? config.teachingData : [];
-    /** @type {DisciplineFlags} */
-    const disciplines = config.disciplines !== null && typeof config.disciplines === 'object' ? config.disciplines : {};
+    const serverDisciplines = config.disciplines;
+    const disciplines = /** @type {DisciplineFlags} */ (
+        serverDisciplines && typeof serverDisciplines === 'object' ? serverDisciplines : {}
+    );
     let regents = regentCount;
 
     /**
