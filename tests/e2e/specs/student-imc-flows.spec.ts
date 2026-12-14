@@ -46,10 +46,12 @@ test.describe('Student: acompanhamento de saúde (IMC)', () => {
     await expect(weightInput).toHaveValue('64.0');
     await expect(imcInput).toHaveValue('25.00');
 
-    // Troca para a aba "Doenças e Distúrbios" e testa toggles de alergia.
-    await page.locator('#tab-student-diseases a').click();
+    // Navega para a aba "Doenças e Distúrbios" pelo botão .next e valida que .last (Criar) fica visível.
+    await page.locator('#student-imc-form .show--desktop .next').click();
     await expect(page.locator('#student-diseases')).toHaveClass(/active/);
+    await expect(page.locator('#student-imc-form .show--desktop .last')).toBeVisible();
 
+    // Testa toggles de alergias alimentares e "Outras".
     const allergyToggle = page.locator('.js-food-allergies-toggle');
     const allergyDetail = page.locator('.js-food-allergies-detail');
     if (!(await allergyToggle.isChecked())) {
@@ -57,8 +59,15 @@ test.describe('Student: acompanhamento de saúde (IMC)', () => {
     }
     await expect(allergyDetail).not.toHaveClass(/hide/);
 
-    // Volta para a primeira aba sem submeter o formulário.
-    await page.locator('#tab-student-imc a').click();
+    const otherAllergyToggle = page.locator('#food_allergy_type_OUTRAS');
+    const otherAllergyWrap = page.locator('.js-food-allergy-other');
+    if (!(await otherAllergyToggle.isChecked())) {
+      await otherAllergyToggle.check();
+    }
+    await expect(otherAllergyWrap).not.toHaveClass(/hide/);
+
+    // Volta para a primeira aba pelo botão .prev sem submeter o formulário.
+    await page.locator('#student-imc-form .show--desktop .prev').click();
     await expect(page.locator('#student-imc')).toHaveClass(/active/);
   });
 });

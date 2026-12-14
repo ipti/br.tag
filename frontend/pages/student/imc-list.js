@@ -44,7 +44,7 @@ export function initStudentImcList(root) {
     const $root = $(root);
     let requestSeq = 0;
 
-    $root.on('change', '.js-classroom', async (event) => {
+    $root.on('change', 'select.js-classroom', async (event) => {
         const classroomId = String($(event.currentTarget).val() ?? '');
         const reportContainer = root.querySelector('.js-report-button');
         const tableContainer = root.querySelector('.js-studentTable');

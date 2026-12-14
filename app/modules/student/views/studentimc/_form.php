@@ -378,8 +378,6 @@ TFrontend::registerEntry('pages/student/imc-form.js');
         </div>
     </div>
 
-</div>
-
 
 <?php
 $isNew = $model->isNewRecord;

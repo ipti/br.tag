@@ -88,6 +88,7 @@ export function initFormTabs(root, options) {
     }
 
     $root.on('click', '.js-tab-control li a', (event) => {
+        event.preventDefault();
         const clickedId = $(event.currentTarget).parent().attr('id') ?? '';
         const targetIndex = tabs.indexOf(clickedId);
         changeTab(targetIndex);
