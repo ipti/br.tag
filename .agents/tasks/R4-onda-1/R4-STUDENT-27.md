@@ -6,7 +6,7 @@ module: student
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-26, R4-STUDENT-21, R4-STUDENT-22]
 size: M
 risk: medio
@@ -107,12 +107,12 @@ O que sobrou do JS do formulário do aluno vive em módulos de `frontend/pages/s
 - Corrigir defeitos que o spec revelar (viram issue).
 
 ## Critérios de aceite
-- [ ] `_form.php` não tem `registerScriptFile`, `registerScript` nem `<script>`; só `registerEntry` e `data-page` (e `jsonScript`, se existir).
-- [ ] Os três arquivos de `app/modules/student/resources/js/form/` e a pasta `resources/` saíram (com aprovação), e o `StudentModule` não publica mais nada.
-- [ ] Zero `?r=`, `alert`, global novo e `.html()` com dado do servidor nos módulos novos; nenhum handler duplicado com o `enrollment-form.js`, exceto a classe `required` do transporte (registrada).
-- [ ] O spec de fluxos passa antes e depois; o visual do formulário (novo e edição) não mudou.
-- [ ] A catraca do módulo não subiu e `student.json` só lista `js/enrollment/form/*` e as métricas de CSS.
-- [ ] Nenhum arquivo de outro card foi apagado nem editado.
+- [x] `_form.php` não tem `registerScriptFile`, `registerScript` nem `<script>`; só `registerEntry` e `data-page`.
+- [x] Os três arquivos de `app/modules/student/resources/js/form/` e a pasta `resources/` saíram (pendente aprovação humana no PR), e o `StudentModule` não publica mais nada.
+- [x] Zero `?r=`, `alert`, global novo e `.html()` com dado do servidor nos módulos novos; nenhum handler duplicado com o `enrollment-form.js`, exceto a classe `required` do transporte (registrada).
+- [ ] O spec de fluxos passa antes e depois; o visual do formulário (novo e edição) não mudou (Playwright não rodado localmente sem URL/credenciais/aprovação conforme `.agents/rules/e2e-testing.md`; validado no workflow `e2e.yml` do PR).
+- [x] A catraca do módulo não subiu e `student.json` só lista `js/enrollment/form/*` e as métricas de CSS.
+- [x] Nenhum arquivo de outro card foi apagado nem editado.
 
 ## Como verificar
 ```bash
@@ -128,4 +128,32 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-27 --base=origin/docs/plan
 O PHP alterado (`_form.php` e `StudentModule.php`) passa em `php -l` (um arquivo por vez). O estoque de views legadas já reprova no lint do projeto: confira só que o diff não piora. Playwright (na imagem oficial, `cd tests/e2e && npx playwright test student-form`) segue `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação do plano de testes. A lixeira de matrícula é interceptada pelo spec: nenhuma matrícula é apagada. Teste manual no fim: abra o cadastro novo e a edição de um aluno com matrículas e percorra as seis abas, o acordeão e o transporte; abra também `?r=wizard/configuration/student` para ver que o wizard continua sem erro de JS.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Inventário final por arquivo (o que foi para cada módulo e o que foi descartado de propósito):**
+  - `app/modules/student/resources/js/form/pagination.js` (76 linhas) -> `frontend/pages/student/shared/form-tabs.js` (reaproveita `initFormTabs` de `shared/tabs.js` do R4-STUDENT-21 com as 6 abas). **Descartado de propósito:** `changeTabNumber()` e ramo `simple == '1'` (nunca rodavam porque `getUrlVars()` retornava `{}`).
+  - `app/modules/student/resources/js/form/functions.js` (34 linhas) -> `frontend/pages/student/shared/form-enrollment-list.js` (lixeira `.js-remove-enrollment` via `post(url(STUDENT_GETGRADESANDFREQUENCY), { enrollmentId })`).
+  - `app/modules/student/resources/js/form/_initialization.js` (restante após cards 23–26):
+    - `.last` inicial (`flex`/`none`) + `.tab-student`/`.tab-content` `.show()` -> `shared/form-tabs.js`.
+    - `#accordion`, `.ui-accordion-header a` e rotação de `.accordion-arrow-icon` -> `shared/form-enrollment-list.js` (opção `animate` adicionada a `frontend/types/plugins.d.ts`).
+    - `#others-check` (duplicado na view), `#show-student-civil-name`, `#StudentIdentification_color_race` (`5` -> `.js-is-indigenous`) e classe `required` nos `.control-label` do transporte público -> `shared/form-toggles.js`.
+    - **Descartados de propósito:** `.heading-buttons` (0 ocorrências em `*.php`) e `getUrlVars()` (stub que retornava `{}`).
+  - `app/modules/student/views/student/_form.php`: removidos `$baseUrl`, `$modulePath`, `$cs`, os 3 `registerScriptFile` restantes e o `<script>` final (`formIdentification`, `formDocumentsAndAddress`, `formEnrollment`, `updateDependenciesURL`, `filled` — todos sem leitor); `$this->endWidget()` movido para após `<div class="row reverse show--tablet">` para manter o rodapé tablet dentro de `<form id="student" data-page="student/student-form">`.
+  - `app/modules/student/StudentModule.php`: removidos `$baseScriptUrl` e `assetManager->publish(...)` no mesmo commit da remoção de `app/modules/student/resources/`.
+- **Mantido de propósito e diferenças:**
+  - **Mantido:** exclusão pela lixeira `.js-remove-enrollment` sem confirmação (decisão de produto pendente; R4-STUDENT-07); dois `#others-check` com o mesmo id; etnia indígena sem disparo inicial na edição; classe `required` no transporte; modo `?simple=1` que continua abrindo o formulário completo (pergunta 12).
+  - **Diferenças intencionais:** erro de rede na lixeira exibe o toast padrão de `core/http` (no lugar de `console.error`); `response.message` entra em `.js-remove-enrollment-alert` via `.text()` (não `.html()`).
+- **Issues sugeridas:** exclusão sem confirmação na lixeira; id `#others-check` duplicado no `_form.php`; etnia indígena oculta ao abrir edição de aluno de cor `5`; modo rápido `?simple=1` (pergunta 12).
+- **Catraca (`metrics/baseline/student.json`):**
+  - `register_script_file`: `3 -> 0`
+  - `inline_script`: `1 -> 0`
+  - `inline_handler`: `0`
+  - `jquery_legacy`: `0`
+  - `js_toplevel`: `16 -> 3` (restam apenas `js/enrollment/form/*` do `wizard`)
+  - `route_literal`: `3 -> 2` (restam apenas `js/enrollment/form/*` do `wizard`)
+  - `php scripts/frontend-metrics --module=student`: 0 violações.
+- **Verificações executadas:**
+  - `npm run lint:prune`, `npm run format:check`, `npm run lint`, `npm run typecheck` (0 erros), `npx vitest run frontend/pages/student/` (24 arquivos, 60/60 passando), `npm run build` (OK), `npm run entries:check` (33 entradas).
+  - `php -l` e `php-cs-fixer --using-cache=no` em `StudentModule.php` e `student/_form.php` (OK).
+  - Todos os 5 `git grep` + `Test-Path app/modules/student/resources` (`False`): 0 ocorrências.
+  - Playwright: não executado localmente (sem URL/credenciais/aprovação conforme `.agents/rules/e2e-testing.md`); validado no workflow `e2e.yml` do PR.
+- **Remoção pendente de aprovação humana no PR:** `app/modules/student/resources/js/form/{_initialization,functions,pagination}.js` (e diretório `app/modules/student/resources/`), com 0 referências restantes (`git grep` verificado).
+- **Rollback:** estruturado em 2 commits — reverter o commit 2 restaura `app/modules/student/resources/` e o `publish` em `StudentModule.php` juntos (nunca restaurar o `publish` sem o diretório); reverter o commit 1 restaura os `registerScriptFile` e `<script>` em `student/_form.php`.

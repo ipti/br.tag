@@ -13,7 +13,6 @@ class StudentModule extends CWebModule
 
     /** @var string Layout used by all controllers in this module */
     public $layout = 'webroot.themes.default.views.layouts.fullmenu';
-    public $baseScriptUrl;
     public $baseUrl;
 
     /**
@@ -24,9 +23,6 @@ class StudentModule extends CWebModule
     public function init()
     {
         $this->baseUrl = Yii::app()->createUrl('student');
-        $this->baseScriptUrl = Yii::app()->getAssetManager()->publish(
-            Yii::getPathOfAlias('application.modules.student.resources')
-        );
 
         $this->setImport([
 

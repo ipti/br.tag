@@ -382,53 +382,6 @@
       "count": 1
     }
   },
-  "app/modules/student/resources/health/functions.js": {
-    "no-alert": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
-  "app/modules/student/resources/health/pagination.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 3
-    }
-  },
-  "app/modules/student/resources/js/form/_initialization.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 3
-    },
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
-    }
-  },
-  "app/modules/student/resources/js/form/functions.js": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "app/modules/student/resources/js/form/pagination.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 3
-    }
-  },
-  "app/modules/student/resources/js/form/validations.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 31
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "app/modules/student/resources/js/transfer/functions.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "app/modules/timesheet/resources/common/js/instructors.js": {
     "no-jquery/no-event-shorthand": {
       "count": 2
