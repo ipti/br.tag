@@ -48,11 +48,9 @@ export function initEnrollmentList(root, options = {}) {
     $root.on('click', '.ui-accordion-header', (event) => {
         const $header = $(event.currentTarget);
         const $arrow = $header.find('.accordion-arrow-icon');
-        if (!$header.hasClass('ui-accordion-header-active')) {
-            $arrow.addClass('rotate');
-        } else {
-            $arrow.removeClass('rotate');
-        }
+        // Como este handler é delegado em `root`, ele roda após o handler direto do jQuery UI Accordion,
+        // quando `ui-accordion-header-active` já reflete o estado pós-clique.
+        $arrow.toggleClass('rotate', $header.hasClass('ui-accordion-header-active'));
     });
 
     $root.on('click', '.js-remove-enrollment', async (event) => {

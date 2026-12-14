@@ -41,9 +41,10 @@ describe('student/shared/form-enrollment-list.js', () => {
         $('.ui-accordion-header a').trigger('click');
         expect(navSpy).toHaveBeenCalledWith('/enrollment/55');
 
-        $('.ui-accordion-header').trigger('click');
-        expect($('.accordion-arrow-icon').hasClass('rotate')).toBe(true);
+        // Simula o estado pós-toggle do jQuery UI Accordion (handler direto atualiza `ui-accordion-header-active` antes de borbulhar até `root`).
         $('.ui-accordion-header').addClass('ui-accordion-header-active').trigger('click');
+        expect($('.accordion-arrow-icon').hasClass('rotate')).toBe(true);
+        $('.ui-accordion-header').removeClass('ui-accordion-header-active').trigger('click');
         expect($('.accordion-arrow-icon').hasClass('rotate')).toBe(false);
 
         // Falha retornada pelo servidor -> alert-error com texto puro (sem interpretar HTML).
