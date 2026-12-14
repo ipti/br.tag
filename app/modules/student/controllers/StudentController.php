@@ -1,11 +1,16 @@
 <?php
 
 use Tag\Shared\Auth\UserContext;
+use Tag\Shared\Exception\NotFoundException;
+use Tag\Shared\Exception\ValidationFailedException;
 use Tag\Shared\Infrastructure\Yii\ContainerComponent;
 use Tag\Shared\Infrastructure\Yii\YiiTransactionManager;
 use Tag\Student\Application\Registration\RegisterStudentInput;
 use Tag\Student\Application\Registration\RegisterStudentService;
+use Tag\Student\Application\Registration\UpdateStudentInput;
+use Tag\Student\Application\Registration\UpdateStudentService;
 use Tag\Student\Domain\Registration\RegistrationOutcome;
+use Tag\Student\Domain\Registration\UpdateStudentOutcome;
 use Tag\Student\Infrastructure\Yii\Registration\StudentRegistrationRepository;
 use Tag\Student\Infrastructure\Yii\StudentAuditLog;
 
@@ -565,8 +570,6 @@ class StudentController extends Controller
 
         $modelStudentIdentification->name = trim($modelStudentIdentification->name);
 
-        $oldCpf = $modelStudentDocumentsAndAddress->cpf;
-
         $vaccines = Vaccine::model()->findAll(['order' => 'name']);
         $studentVaccinesSaves = StudentVaccine::model()->findAll(['select' => 'vaccine_id', 'condition' => 'student_id=:student_id', 'params' => [':student_id' => $id]]);
         if ($studentVaccinesSaves) {
@@ -577,107 +580,83 @@ class StudentController extends Controller
         $modelEnrollment = new StudentEnrollment();
 
         if (
-            isset($_POST[$this->studentIdentification]) && isset($_POST[$this->studentDocumentsAndAddress])
-            && isset($_POST[$this->studentRestrictions]) && isset($_POST[$this->studentDisorder])
+            isset($_POST[$this->studentIdentification], $_POST[$this->studentDocumentsAndAddress], $_POST[$this->studentRestrictions], $_POST[$this->studentDisorder])
+            && is_array($_POST[$this->studentIdentification])
+            && is_array($_POST[$this->studentDocumentsAndAddress])
+            && is_array($_POST[$this->studentRestrictions])
+            && is_array($_POST[$this->studentDisorder])
         ) {
-            $modelStudentIdentification->attributes = $_POST[$this->studentIdentification];
-
-            $idIndigenousPeople = $_POST[$this->studentIdentification]['id_indigenous_people'];
-            $modelStudentIdentification->id_indigenous_people = $idIndigenousPeople === '' ? null : $idIndigenousPeople;
-
-            $modelStudentDocumentsAndAddress->attributes = $_POST[$this->studentDocumentsAndAddress];
-            $modelStudentRestrictions->attributes = $_POST[$this->studentRestrictions];
-            $modelStudentDisorder->attributes = $_POST[$this->studentDisorder];
-            $modelStudentDocumentsAndAddress->id = $modelStudentIdentification->id;
-            $modelStudentDocumentsAndAddress->school_inep_id_fk = $modelStudentIdentification->school_inep_id_fk;
-            $modelStudentDocumentsAndAddress->student_fk = $modelStudentIdentification->id;
             date_default_timezone_set('America/Recife');
-            $modelStudentIdentification->last_change = date('Y-m-d G:i:s');
+            $today = date('Y-m-d');
+            $lastChange = date('Y-m-d G:i:s');
 
-            $newCpf = $_POST[$this->studentDocumentsAndAddress]['cpf'];
+            $enrollmentPayload = isset($_POST[$this->studentEnrollment]) && is_array($_POST[$this->studentEnrollment])
+                ? $_POST[$this->studentEnrollment]
+                : null;
+            $vaccineGroup = isset($_POST['Vaccine']) && is_array($_POST['Vaccine'])
+                ? $_POST['Vaccine']
+                : null;
 
-            if ($oldCpf !== $newCpf && $newCpf !== '') {
-                $existCpf = StudentDocumentsAndAddress::model()->findByAttributes(['cpf' => $modelStudentDocumentsAndAddress->cpf]);
+            try {
+                $input = UpdateStudentInput::fromArray(
+                    rawStudentId: $id,
+                    identification: $_POST[$this->studentIdentification],
+                    documentsAndAddress: $_POST[$this->studentDocumentsAndAddress],
+                    restrictions: $_POST[$this->studentRestrictions],
+                    disorder: $_POST[$this->studentDisorder],
+                    enrollment: $enrollmentPayload,
+                    rawVaccineIds: RegisterStudentInput::extractVaccineIds($vaccineGroup),
+                    today: $today,
+                    lastChange: $lastChange,
+                );
 
-                if ($existCpf !== null) {
-                    Yii::app()->user->setFlash(
-                        'error',
-                        Yii::t('default', 'Já existe um registro associado a este CPF de um aluno cadastrado!')
-                    );
-                    $this->redirect(['/student/student/update', 'id' => $modelStudentDocumentsAndAddress->id]);
-                }
+                $service = $this->resolveService(
+                    UpdateStudentService::class,
+                    static fn (): UpdateStudentService => new UpdateStudentService(
+                        new StudentRegistrationRepository(),
+                        new StudentAuditLog(),
+                        new YiiTransactionManager()
+                    )
+                );
+
+                $result = $service->handle($input, $this->resolveUserContext());
+            } catch (ValidationFailedException $e) {
+                throw new CHttpException(400, $e->getMessage());
+            } catch (NotFoundException $e) {
+                throw new CHttpException(404, $e->getMessage());
             }
 
-            if ($modelStudentIdentification->validate() && $modelStudentDocumentsAndAddress->validate() && $modelStudentIdentification->save()) {
-                $modelStudentRestrictions->student_fk = $modelStudentIdentification->id;
-                $modelStudentDisorder->student_fk = $modelStudentIdentification->id;
-                $modelStudentDocumentsAndAddress->id = $modelStudentIdentification->id;
-                if ($modelStudentDocumentsAndAddress->save() && $modelStudentRestrictions->save() && $modelStudentDisorder->save()) {
-                    $saved = true;
-                    if (
-                        isset($_POST[$this->studentEnrollment], $_POST[$this->studentEnrollment]['classroom_fk'])
-                        && !empty($_POST[$this->studentEnrollment]['classroom_fk'])
-                    ) {
-                        $modelEnrollment = new StudentEnrollment();
-                        $modelEnrollment->attributes = $_POST[$this->studentEnrollment];
-                        $modelEnrollment->enrollment_date = $modelEnrollment->enrollment_date !== '' ? DateTime::createFromFormat('d/m/Y', $modelEnrollment->enrollment_date) : new DateTime();
-
-                        $modelEnrollment->enrollment_date = $modelEnrollment->enrollment_date->format('Y-m-d');
-                        $modelEnrollment->school_inep_id_fk = $modelStudentIdentification->school_inep_id_fk;
-                        $modelEnrollment->student_fk = $modelStudentIdentification->id;
-                        $modelEnrollment->student_inep_id = $modelStudentIdentification->inep_id;
-                        $modelEnrollment->create_date = date('Y-m-d');
-                        $modelEnrollment->daily_order = $modelEnrollment->getDailyOrder();
-                        $saved = false;
-
-                        $hasDuplicate = $modelEnrollment->alreadyExists();
-                        if ($modelEnrollment->validate() && !$hasDuplicate) {
-                            $saved = $modelEnrollment->save();
-                        }
-
-                        if ($hasDuplicate) {
-                            Yii::app()->user->setFlash(
-                                'error',
-                                Yii::t('default', 'Aluno já está matriculado nessa turma.')
-                            );
-                        }
-                    }
-
-                    if (isset($_POST['Vaccine']['vaccine_id']) && count($_POST['Vaccine']['vaccine_id']) > 0) {
-                        if ($studentVaccinesSaves) {
-                            StudentVaccine::model()->deleteAll('student_id = :id', [':id' => (int) $modelStudentIdentification->id]);
-                        }
-
-                        foreach ($_POST['Vaccine']['vaccine_id'] as $vaccineId) {
-                            $studentVaccine = new StudentVaccine();
-                            $studentVaccine->student_id = $modelStudentIdentification->id;
-                            $studentVaccine->vaccine_id = $vaccineId;
-                            $studentVaccine->save();
-                        }
-                    }
-
-                    if ($saved) {
-                        $flash = 'success';
-                        $msg = 'O Cadastro de ' . $modelStudentIdentification->name . ' foi alterado com sucesso!';
-
-                        Log::model()->saveAction(
-                            'student',
-                            $modelStudentIdentification->id,
-                            'U',
-                            $modelStudentIdentification->name
-                        );
-
-                        Yii::app()->user->setFlash($flash, Yii::t('default', $msg));
-                        $this->redirect(['index', 'id' => $modelStudentIdentification->id]);
-                    } else {
-                        $msg = 'Não foi possível realizar as modificações do aluno: ' .
-                            $modelStudentIdentification->name;
-
-                        Yii::app()->user->setFlash('error', Yii::t('default', $msg));
-                        $this->redirect(['index', 'id' => $modelStudentIdentification->id]);
-                    }
+            if ($result->outcome === UpdateStudentOutcome::DuplicateCpf) {
+                if ($result->flashType !== null && $result->flashMessage !== null) {
+                    Yii::app()->user->setFlash($result->flashType, Yii::t('default', $result->flashMessage));
                 }
+                $this->redirect(['/student/student/update', 'id' => $result->studentId]);
             }
+
+            if (
+                $result->outcome === UpdateStudentOutcome::Updated
+                || $result->outcome === UpdateStudentOutcome::DuplicateEnrollment
+                || $result->outcome === UpdateStudentOutcome::EnrollmentFailed
+            ) {
+                if ($result->flashType !== null && $result->flashMessage !== null) {
+                    Yii::app()->user->setFlash($result->flashType, Yii::t('default', $result->flashMessage));
+                }
+                $this->redirect(['index', 'id' => $result->studentId]);
+            }
+
+            $modelStudentIdentification->attributes = $input->identification;
+            $modelStudentDocumentsAndAddress->attributes = $input->documentsAndAddress;
+            $modelStudentRestrictions->attributes = $input->restrictions;
+            $modelStudentDisorder->attributes = $input->disorder;
+            if ($input->enrollment !== null) {
+                $modelEnrollment->attributes = $input->enrollment;
+            }
+
+            $modelStudentIdentification->addErrors($result->errors->identification);
+            $modelStudentDocumentsAndAddress->addErrors($result->errors->documentsAndAddress);
+            $modelStudentRestrictions->addErrors($result->errors->restrictions);
+            $modelStudentDisorder->addErrors($result->errors->disorder);
+            $modelEnrollment->addErrors($result->errors->enrollment);
         }
 
         $this->render('update', [
@@ -687,7 +666,7 @@ class StudentController extends Controller
             'modelStudentDisorder' => $modelStudentDisorder,
             'modelEnrollment' => $modelEnrollment,
             'vaccines' => $vaccines,
-            'studentVaccinesSaves' => $studentVaccinesSaves
+            'studentVaccinesSaves' => $studentVaccinesSaves,
         ]);
     }
 
