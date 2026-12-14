@@ -66,7 +66,9 @@ describe('student/transfer.js', () => {
             "<option value='101'>1º Ano A (+3 Vagas)</option><option value='102'>2º Ano B (+1 Vaga)</option>",
         );
 
-        const school = /** @type {HTMLSelectElement} */ (document.getElementById('StudentEnrollment_school_inep_id_fk'));
+        const school = /** @type {HTMLSelectElement} */ (
+            document.getElementById('StudentEnrollment_school_inep_id_fk')
+        );
         const classroom = /** @type {HTMLSelectElement} */ (document.getElementById('StudentEnrollment_classroom_fk'));
         school.value = '28000001';
         $(school).trigger('change');
@@ -84,7 +86,9 @@ describe('student/transfer.js', () => {
     it('resposta vazia limpa o select e o habilita sem erro', async () => {
         mockedPost.mockResolvedValueOnce('');
 
-        const school = /** @type {HTMLSelectElement} */ (document.getElementById('StudentEnrollment_school_inep_id_fk'));
+        const school = /** @type {HTMLSelectElement} */ (
+            document.getElementById('StudentEnrollment_school_inep_id_fk')
+        );
         const classroom = /** @type {HTMLSelectElement} */ (document.getElementById('StudentEnrollment_classroom_fk'));
         school.value = '28000002';
         $(school).trigger('change');
@@ -97,7 +101,9 @@ describe('student/transfer.js', () => {
     it('em erro de rede mantém o select desabilitado e descarta resposta atrasada', async () => {
         mockedPost.mockRejectedValueOnce(new Error('Falha de rede'));
 
-        const school = /** @type {HTMLSelectElement} */ (document.getElementById('StudentEnrollment_school_inep_id_fk'));
+        const school = /** @type {HTMLSelectElement} */ (
+            document.getElementById('StudentEnrollment_school_inep_id_fk')
+        );
         const classroom = /** @type {HTMLSelectElement} */ (document.getElementById('StudentEnrollment_classroom_fk'));
         school.value = '28000001';
         $(school).trigger('change');
