@@ -1,6 +1,6 @@
 import $ from 'jquery';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import studentFormSource from '../../app/modules/student/resources/js/form/validations.js?raw';
+import legacyMaskSource from './testing/legacy/student-form-masks.legacy.txt?raw';
 import { MASK_PRESETS, applyMask, initMask, isMaskPreset, phoneMaskBehavior } from './mask.js';
 import { loadPlugins } from './testing/plugins.js';
 
@@ -28,8 +28,8 @@ function field(value = '') {
     return input;
 }
 
-describe('components/mask.js: presets contra o código legado do formulário de aluno', () => {
-    // As máscaras e os placeholders são conferidos no TEXTO do arquivo legado, não copiados à mão.
+describe('components/mask.js: presets contra a cópia congelada do formulário de aluno', () => {
+    // As máscaras e os placeholders são conferidos no TEXTO da cópia congelada, não copiados à mão.
     it.each([
         ['cpf', '.mask("000.000.000-00"', 'placeholder: "___.___.___-__"'],
         ['cep', '.mask("00000-000"', 'placeholder: "_____-___"'],
@@ -40,30 +40,33 @@ describe('components/mask.js: presets contra o código legado do formulário de 
             '.mask("000000.00.00.0000.0.00000.000.0000000-XX"',
             'placeholder: "______.__.__.____._._____.___._______-__"',
         ],
-    ])('%s: a máscara e o placeholder estão no validations.js', (name, maskCall, placeholderLine) => {
-        expect(studentFormSource).toContain(maskCall);
-        expect(studentFormSource).toContain(placeholderLine);
+    ])(
+        '%s: a máscara e o placeholder estão na cópia congelada do formulário de aluno',
+        (name, maskCall, placeholderLine) => {
+            expect(legacyMaskSource).toContain(maskCall);
+            expect(legacyMaskSource).toContain(placeholderLine);
 
-        const preset = MASK_PRESETS[/** @type {keyof typeof MASK_PRESETS} */ (name)];
-        // A máscara do preset é a que está dentro da chamada `.mask("...")` do legado.
-        expect(maskCall).toBe(`.mask("${preset.mask}"`);
-        expect(placeholderLine).toBe(`placeholder: "${preset.options.placeholder}"`);
-    });
+            const preset = MASK_PRESETS[/** @type {keyof typeof MASK_PRESETS} */ (name)];
+            // A máscara do preset é a que está dentro da chamada `.mask("...")` do legado.
+            expect(maskCall).toBe(`.mask("${preset.mask}"`);
+            expect(placeholderLine).toBe(`placeholder: "${preset.options.placeholder}"`);
+        },
+    );
 
-    it('civilRegister traduz X para [xX0-9] e remove o maxlength antes de mascarar, como o legado', () => {
-        expect(studentFormSource).toContain('X: { pattern: /[xX0-9]/ }');
-        expect(studentFormSource).toContain('.removeAttr("maxlength")');
+    it('civilRegister traduz X para [xX0-9] e remove o maxlength antes de mascarar, como na cópia congelada do formulário de aluno', () => {
+        expect(legacyMaskSource).toContain('X: { pattern: /[xX0-9]/ }');
+        expect(legacyMaskSource).toContain('.removeAttr("maxlength")');
         expect(MASK_PRESETS.civilRegister.options.translation?.X?.pattern.source).toBe('[xX0-9]');
         expect(MASK_PRESETS.civilRegister.removeMaxLength).toBe(true);
     });
 
-    it('phone: a função e o placeholder são os do SPMaskBehavior do legado', () => {
-        expect(studentFormSource).toContain('placeholder: "(__) _____-____"');
+    it('phone: a função e o placeholder são os do SPMaskBehavior da cópia congelada do formulário de aluno', () => {
+        expect(legacyMaskSource).toContain('placeholder: "(__) _____-____"');
         expect(MASK_PRESETS.phone.options.placeholder).toBe('(__) _____-____');
         expect(MASK_PRESETS.phone.mask).toBe(phoneMaskBehavior);
 
-        // Executa o `SPMaskBehavior` que está no arquivo legado e compara a resposta para muitos valores.
-        const match = studentFormSource.match(/let SPMaskBehavior = function \(val\) \{[\s\S]*?\n\};/);
+        // Executa o `SPMaskBehavior` que está na cópia congelada e compara a resposta para muitos valores.
+        const match = legacyMaskSource.match(/let SPMaskBehavior = function \(val\) \{[\s\S]*?\n\};/);
         expect(match).not.toBeNull();
         const legacyBehavior = /** @type {(value: string) => string} */ (
             new Function(`${match?.[0]}\nreturn SPMaskBehavior;`)()
