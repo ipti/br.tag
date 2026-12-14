@@ -1,5 +1,7 @@
 <?php
 
+use Tag\Classroom\Application\BatchUpdateEnrollmentsInput;
+use Tag\Classroom\Application\BatchUpdateEnrollmentsService;
 use Tag\Classroom\Application\CreateClassroomInput;
 use Tag\Classroom\Application\CreateClassroomService;
 use Tag\Classroom\Application\DeleteClassroomInput;
@@ -7,8 +9,11 @@ use Tag\Classroom\Application\DeleteClassroomService;
 use Tag\Classroom\Application\TeachingAssignmentInput;
 use Tag\Classroom\Application\UpdateClassroomInput;
 use Tag\Classroom\Application\UpdateClassroomService;
+use Tag\Classroom\Domain\EnrollmentBatchKind;
+use Tag\Classroom\Infrastructure\Yii\ClassroomBatchEnrollmentReader;
 use Tag\Classroom\Infrastructure\Yii\ClassroomEnrollmentReader;
 use Tag\Classroom\Infrastructure\Yii\ClassroomGradeRulesRepository;
+use Tag\Shared\Exception\AccessDeniedException;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
 
@@ -232,133 +237,62 @@ class DefaultController extends Controller
     }
 
     /**
-     * Entrada dos lotes (SEC-4): monta o mapa {id => ['enrollment' => matrícula, 'fields' => campos]} só com as chaves
-     * inteiras positivas do POST cujo valor é array (descarta YII_CSRF_TOKEN e o resto) e valida TUDO antes de a
-     * action gravar a primeira linha. Id inexistente = 404; matrícula de outra turma (ou escola) = 403; valor fora das
-     * opções da tela = 400. Em $fieldOptions, a lista são os valores aceitos; null é só marca (presença), sem lista.
+     * Grava um lote de matrículas (SEC-4, R4-CLASSROOM-14): o service valida TUDO antes de gravar a primeira linha e
+     * grava numa transação. Id de matrícula inexistente = 404; matrícula de outra turma (ou escola) = 403; valor fora
+     * das opções da tela = 400. Só roda com POST (abrir a tela não grava).
      */
-    private function collectBatchEnrollments($modelClassroom, array $fieldOptions)
+    private function applyEnrollmentBatch(EnrollmentBatchKind $kind, $modelClassroom)
     {
-        $classroomId = (int) $modelClassroom->id;
-        $posted = array_filter($_POST, static fn ($value) => is_array($value));
-        $map = [];
-        foreach ($posted as $key => $fields) {
-            if (is_int($key) && $key > 0) {
-                $map[$key] = $fields;
-            }
-        }
-        if ($map === []) {
-            return [];
+        if (empty($_POST)) {
+            return;
         }
 
-        $byId = [];
-        foreach (StudentEnrollment::model()->findAllByPk(array_keys($map)) as $found) {
-            $byId[(int) $found->id] = $found;
+        try {
+            $this->service(BatchUpdateEnrollmentsService::class)->handle(
+                BatchUpdateEnrollmentsInput::fromArray($kind, (int) $modelClassroom->id, $_POST),
+                $this->userContext(),
+            );
+        } catch (NotFoundException) {
+            throw new CHttpException(404, 'The requested page does not exist.');
+        } catch (AccessDeniedException) {
+            throw new CHttpException(403, 'Acesso negado.');
+        } catch (ValidationFailedException) {
+            throw new CHttpException(400, self::INVALID_REQUEST);
         }
-        foreach (array_keys($map) as $enrollmentId) {
-            if (!isset($byId[$enrollmentId])) {
-                throw new CHttpException(404, 'The requested page does not exist.');
-            }
-        }
-        foreach ($byId as $found) {
-            if ((int) $found->classroom_fk !== $classroomId) {
-                throw new CHttpException(403, 'Acesso negado.');
-            }
-        }
-        foreach ($map as $fields) {
-            foreach ($fieldOptions as $name => $options) {
-                if ($options === null) {
-                    continue;
-                }
-                $value = $fields[$name] ?? null;
-                if (!is_scalar($value) || !in_array((string) $value, array_map('strval', $options), true)) {
-                    throw new CHttpException(400, self::INVALID_REQUEST);
-                }
-            }
-        }
-
-        $result = [];
-        foreach ($map as $enrollmentId => $fields) {
-            $result[$enrollmentId] = ['enrollment' => $byId[$enrollmentId], 'fields' => $fields];
-        }
-
-        return $result;
     }
 
     public function actionBatchupdate($id)
     {
         $modelClassroom = $this->loadModel($id, $this->modelClassroom);
-
-        if (!empty($_POST)) {
-            $batch = $this->collectBatchEnrollments($modelClassroom, [
-                'admission_type' => ['0', '1', '3', '4'],
-                'current_stage_situation' => ['0', '1', '2'],
-            ]);
-            foreach ($batch as $item) {
-                $enro = $item['enrollment'];
-                $enro->admission_type = $item['fields']['admission_type'];
-                $enro->current_stage_situation = $item['fields']['current_stage_situation'];
-                $enro->update(['admission_type', 'current_stage_situation']);
-            }
-        }
+        $this->applyEnrollmentBatch(EnrollmentBatchKind::Admission, $modelClassroom);
 
         $this->render('batchupdate', [
             'modelClassroom' => $modelClassroom,
+            'enrollments' => $this->service(ClassroomBatchEnrollmentReader::class)->enrollmentsOf((int) $modelClassroom->id),
         ]);
     }
 
     public function actionBatchUpdateTotal($id)
     {
         $modelClassroom = $this->loadModel($id, $this->modelClassroom);
+        $this->applyEnrollmentBatch(EnrollmentBatchKind::StageAndStatus, $modelClassroom);
 
-        if (!empty($_POST)) {
-            $batch = $this->collectBatchEnrollments($modelClassroom, [
-                'edcenso_stage_vs_modality_fk' => [1, 2, 14, 15, 16, 17, 18, 19, 20, 21, 41, 39, 40, 69, 70],
-                'status' => array_keys(StudentEnrollment::getListStatus()),
-            ]);
-            foreach ($batch as $item) {
-                $enro = $item['enrollment'];
-                $enro->edcenso_stage_vs_modality_fk = $item['fields']['edcenso_stage_vs_modality_fk'];
-                $enro->status = $item['fields']['status'];
-                $enro->update(['edcenso_stage_vs_modality_fk', 'status']);
-            }
-        }
-
-        $sql1 = 'SELECT id,name FROM edcenso_stage_vs_modality where id in(1, 2, 14, 15, 16, 17, 18, 19, 20, 21,41,39,40,69,70)';
-        $stages = Yii::app()->db->createCommand($sql1)->queryAll();
-        $optionsStage = [];
-        foreach ($stages as $stage) {
-            $optionsStage[$stage['id']] = $stage['name'];
-        }
+        $reader = $this->service(ClassroomBatchEnrollmentReader::class);
         $this->render('batchupdatetotal', [
             'modelClassroom' => $modelClassroom,
-            'optionsStage' => $optionsStage
+            'enrollments' => $reader->enrollmentsOf((int) $modelClassroom->id),
+            'optionsStage' => $reader->stageOptions(),
         ]);
     }
 
     public function actionBatchUpdateTransport($id)
     {
         $modelClassroom = $this->loadModel($id, $this->modelClassroom);
-
-        if (!empty($_POST)) {
-            $batch = $this->collectBatchEnrollments($modelClassroom, ['public_transport' => null]);
-            foreach ($batch as $item) {
-                $enro = $item['enrollment'];
-                if (!empty($item['fields']['public_transport'])) {
-                    $enro->public_transport = '1';
-                    $enro->transport_responsable_government = '2';
-                    $enro->vehicle_type_bus = '1';
-                } else {
-                    $enro->public_transport = '0';
-                    $enro->transport_responsable_government = '';
-                    $enro->vehicle_type_bus = '';
-                }
-                $enro->update(['public_transport', 'transport_responsable_government', 'vehicle_type_bus']);
-            }
-        }
+        $this->applyEnrollmentBatch(EnrollmentBatchKind::Transport, $modelClassroom);
 
         $this->render('batchupdatetransport', [
             'modelClassroom' => $modelClassroom,
+            'enrollments' => $this->service(ClassroomBatchEnrollmentReader::class)->enrollmentsOf((int) $modelClassroom->id),
         ]);
     }
 
@@ -369,28 +303,11 @@ class DefaultController extends Controller
         }
 
         $modelClassroom = $this->loadModel($id, $this->modelClassroom);
-        if (!empty($_POST)) {
-            $batch = $this->collectBatchEnrollments($modelClassroom, ['reenrollment' => null]);
-            foreach ($batch as $item) {
-                $enro = $item['enrollment'];
-                $enro->reenrollment = !empty($item['fields']['reenrollment']) ? '1' : '0';
-                $enro->update(['reenrollment']);
-            }
-        }
-
-        $classroom = (int) $id;
-        $criteria = new CDbCriteria();
-        $criteria->alias = 'e';
-        $criteria->select = '*';
-        $criteria->join = 'JOIN student_identification s ON s.id = e.student_fk';
-        $criteria->condition = 'classroom_fk = :classroom_fk';
-        $criteria->params = [':classroom_fk' => $classroom];
-        $criteria->order = 's.name';
-        $enrollments = StudentEnrollment::model()->findAll($criteria);
+        $this->applyEnrollmentBatch(EnrollmentBatchKind::Reenrollment, $modelClassroom);
 
         $this->render('batchupdatenrollment', [
             'modelClassroom' => $modelClassroom,
-            'enrollments' => $enrollments,
+            'enrollments' => $this->service(ClassroomBatchEnrollmentReader::class)->enrollmentsOf((int) $id),
         ]);
     }
 

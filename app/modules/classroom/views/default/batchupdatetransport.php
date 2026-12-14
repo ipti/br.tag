@@ -27,16 +27,7 @@ $form = $this->beginWidget('CActiveForm', [
                     <div class="row-fluid">
                         <div id="widget-StudentsList" class="widget" style="margin-top: 8px;">
                             <?php
-                            if (!$modelClassroom->isNewRecord) {
-                                $classroom = $modelClassroom->id;
-                                $criteria = new CDbCriteria();
-                                $criteria->alias = 'e';
-                                $criteria->select = '*';
-                                $criteria->join = 'JOIN student_identification s ON s.id = e.student_fk';
-                                $criteria->condition = 'classroom_fk = :classroom_fk';
-                                $criteria->params = [':classroom_fk' => (int) $classroom];
-                                $criteria->order = 's.name';
-                                $enrollments = StudentEnrollment::model()->findAll($criteria); ?>
+                            if (!$modelClassroom->isNewRecord) { ?>
                             <style type="text/css" media="print">
                                 a[href]:after {
                                     content:"" !important;
@@ -51,9 +42,9 @@ $form = $this->beginWidget('CActiveForm', [
                                      <?php
                                      if (isset($enrollments)) {
                                          foreach ($enrollments as $enr) {
-                                             $namepublic = $enr->id . '[public_transport]';
-                                             echo '<tr><td>' . CHtml::encode($enr->studentFk->name) . '</a></td>';
-                                             echo '<td>' . CHtml::dropDownList($namepublic, $enr->public_transport, ['1' => 'SIM', '0' => 'NÃO']) . '</td></tr>';
+                                             $namepublic = $enr['id'] . '[public_transport]';
+                                             echo '<tr><td>' . CHtml::encode($enr['studentName']) . '</a></td>';
+                                             echo '<td>' . CHtml::dropDownList($namepublic, $enr['publicTransport'], ['1' => 'SIM', '0' => 'NÃO']) . '</td></tr>';
                                          }
                                          echo '<tr><th>Total:</th><td>' . count($enrollments) . '</td></tr>';
                                      } else {

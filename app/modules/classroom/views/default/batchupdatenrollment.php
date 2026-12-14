@@ -41,9 +41,9 @@ $form = $this->beginWidget('CActiveForm', [
                                      <?php
                                      if (isset($enrollments)) {
                                          foreach ($enrollments as $enr) {
-                                             $namepublic = $enr->id . '[reenrollment]';
-                                             echo '<tr><td>' . CHtml::encode($enr->studentFk->name) . '</a></td>';
-                                             echo '<td>' . CHtml::dropDownList($namepublic, $enr->reenrollment, ['1' => 'SIM', '0' => 'NÃO']) . '</td></tr>';
+                                             $namepublic = $enr['id'] . '[reenrollment]';
+                                             echo '<tr><td>' . CHtml::encode($enr['studentName']) . '</a></td>';
+                                             echo '<td>' . CHtml::dropDownList($namepublic, $enr['reenrollment'], ['1' => 'SIM', '0' => 'NÃO']) . '</td></tr>';
                                          }
                                          echo '<tr><th>Total:</th><td>' . count($enrollments) . '</td></tr>';
                                      } else {

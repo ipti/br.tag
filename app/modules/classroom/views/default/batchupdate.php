@@ -27,16 +27,7 @@ $form = $this->beginWidget('CActiveForm', [
                     <div class="row-fluid">
                         <div id="widget-StudentsList" class="widget" style="margin-top: 8px;">
                             <?php
-                            if (!$modelClassroom->isNewRecord) {
-                                $classroom = $modelClassroom->id;
-                                $criteria = new CDbCriteria();
-                                $criteria->alias = 'e';
-                                $criteria->select = '*';
-                                $criteria->join = 'JOIN student_identification s ON s.id = e.student_fk';
-                                $criteria->condition = 'classroom_fk = :classroom_fk';
-                                $criteria->params = [':classroom_fk' => (int) $classroom];
-                                $criteria->order = 's.name';
-                                $enrollments = StudentEnrollment::model()->findAll($criteria); ?>
+                            if (!$modelClassroom->isNewRecord) { ?>
                             <style type="text/css" media="print">
                                 a[href]:after {
                                     content:"" !important;
@@ -53,10 +44,10 @@ $form = $this->beginWidget('CActiveForm', [
                                          foreach ($enrollments as $enr) {
                                              $optionsAdt = ['0' => 'MI', '1' => 'MC', '4' => 'MR', '3' => 'MT'];
                                              $optionsCss = ['0' => 'N', '1' => 'P', '2' => 'R'];
-                                             $namecss = $enr->id . '[current_stage_situation]';
-                                             $nameadt = $enr->id . '[admission_type]';
-                                             echo '<tr><td>' . CHtml::encode($enr->studentFk->name) . '</a></td><td>' . CHtml::dropDownList($nameadt, $enr->admission_type, $optionsAdt) . '</td>';
-                                             echo '<td>' . CHtml::dropDownList($namecss, $enr->current_stage_situation, $optionsCss) . '</td></tr>';
+                                             $namecss = $enr['id'] . '[current_stage_situation]';
+                                             $nameadt = $enr['id'] . '[admission_type]';
+                                             echo '<tr><td>' . CHtml::encode($enr['studentName']) . '</a></td><td>' . CHtml::dropDownList($nameadt, $enr['admissionType'], $optionsAdt) . '</td>';
+                                             echo '<td>' . CHtml::dropDownList($namecss, $enr['currentStageSituation'], $optionsCss) . '</td></tr>';
                                          }
                                          echo '<tr><th>Total:</th><td>' . count($enrollments) . '</td></tr>';
                                      } else {

@@ -5,14 +5,18 @@ declare(strict_types=1);
 namespace Tag\Tests\Integration\Classroom\Security;
 
 use PHPUnit\Framework\TestCase;
+use Tag\Classroom\Application\BatchUpdateEnrollmentsInput;
 use Tag\Classroom\Application\CreateClassroomInput;
 use Tag\Classroom\Application\UpdateClassroomInput;
 use Tag\Classroom\Domain\ClassroomSchoolPolicy;
+use Tag\Classroom\Domain\EnrollmentBatchKind;
+use Tag\Classroom\Domain\EnrollmentBatchPolicy;
 use Tag\Scripts\Inventory\AccessRuleEvaluator;
 use Tag\Shared\Exception\ValidationFailedException;
 
 use function array_diff;
 use function array_key_last;
+use function array_keys;
 use function array_values;
 use function dirname;
 use function file_get_contents;
@@ -634,27 +638,20 @@ final class ClassroomAccessRulesTest extends TestCase
 
     // ---- R4-CLASSROOM-04 (SEC-4): lotes de matrícula e ordem diária só sobre matrículas da turma da escola ----
     //
-    // Formas aceitas (o refatorador pode escolher a sintaxe, dentro destes limites). O teste lê o fonte sem
-    // comentários e, em cada action, expande NO LUGAR DA CHAMADA o corpo dos métodos auxiliares do próprio controller
-    // chamados como `$this->helper(` (um nível dentro do outro, até 2; `loadModel` e `loadClassroomOfSession` NÃO são
-    // expandidos). Tudo o que segue vale sobre esse corpo expandido, e as guardas precisam aparecer ANTES da primeira
-    // escrita (`->save(`, `->update(`, `->saveAttributes(`, `->insert(`, `->delete()`): tudo ou nada.
+    // Desde o R4-CLASSROOM-14 os quatro lotes (batchupdate, batchUpdateTotal, batchUpdateTransport, batchupdatEnrollment)
+    // são o `BatchUpdateEnrollmentsService`; as garantias do SEC-4 continuam as mesmas e passam a ser conferidas onde
+    // vivem agora (o teste lê o fonte sem comentários):
+    //  a) action: a turma da URL vem de `loadModel(` (escola da sessão: 400 id malformado, 404 outra escola) ANTES de
+    //     `applyEnrollmentBatch(`, que monta o Input do `$_POST` inteiro (nunca itera `$_POST`), chama o service com o
+    //     contexto da sessão e traduz 404, 403 e 400. A action não grava nada.
+    //  b) `BatchUpdateEnrollmentsInput::fromArray`: só chaves inteiras positivas com valor array (descarta
+    //     `YII_CSRF_TOKEN` e o resto).
+    //  c) service: confere a escola da turma e valida TUDO (`EnrollmentBatchPolicy::verify`) ANTES de abrir a transação
+    //     e de gravar a primeira linha: tudo ou nada.
+    //  d) política: id inexistente = 404, matrícula de outra turma = 403, valor fora das opções da tela = 400, nessa
+    //     ordem; `public_transport` e `reenrollment` são marcas (presença), sem lista de opções.
     //
-    // Lotes (batchupdate, batchUpdateTotal, batchUpdateTransport, batchupdatEnrollment):
-    //  a) nada de `... = $_POST;` nem `foreach ($_POST ...)`: o corpo inteiro não vira lista de matrículas.
-    //  b) filtro de chaves: só chaves inteiras positivas. Formas: `ctype_digit((string) $k) && (int) $k > 0` (em
-    //     qualquer ordem) ou `is_int($k) && $k > 0`; e o valor precisa passar por `is_array(`. Descarta, entre outras,
-    //     a chave `YII_CSRF_TOKEN` (CActiveForm a emite no mesmo $_POST).
-    //  c) pertencimento: antes da primeira escrita aparece `classroom_fk` (consulta restrita à turma da URL, p.ex.
-    //     `findAllByAttributes(['classroom_fk' => ...])`, ou comparação com `$enrollment->classroom_fk`), e a turma da
-    //     URL vem de `loadModel(`/`loadClassroomOfSession(` (escola da sessão).
-    //  d) respostas: `CHttpException(403` (id de matrícula de outra turma/escola), `CHttpException(404` (id inexistente)
-    //     e `CHttpException(400` (valor fora das opções), todas antes da primeira escrita.
-    //  e) valores (400): `in_array(` com os campos da tela antes da escrita (lista fixa de etapas e `admission_type`/
-    //     `current_stage_situation`; `status` por `StudentEnrollment::getListStatus(`). `public_transport` e
-    //     `reenrollment` são marcas (presença), sem lista de opções.
-    //
-    // updateDailyOrder e changeEnrollments (`list` do POST):
+    // updateDailyOrder e changeEnrollments (`list` do POST) seguem no controller (card 15):
     //  f) `list` lido com `getPost('list'` (null cai no is_array) ou `$_POST['list']` protegido por `isset(`/`??`/
     //     `array_key_exists(`; validado com `is_array(` e `ctype_digit(` em cada item; inválido = `CHttpException(400`.
     //  g) uma única turma da escola da sessão: antes da escrita, `classroom_fk`, `loadClassroomOfSession(` (ou
@@ -677,68 +674,109 @@ final class ClassroomAccessRulesTest extends TestCase
         }
     }
 
-    public function testNoBatchActionIteratesTheWholePostBody(): void
+    public function testBatchActionsLoadTheClassroomOfTheSessionThenDelegateToTheServiceWithoutWriting(): void
     {
         foreach (self::BATCH_ACTIONS as $method) {
+            $action = $this->stripComments($this->methodBody($method));
+            $load = strpos($action, 'loadModel(');
+            $apply = strpos($action, 'applyEnrollmentBatch(');
+            self::assertNotFalse($load, "$method: a turma da URL vem de loadModel (escola da sessão).");
+            self::assertNotFalse($apply, "$method: o lote vai pelo applyEnrollmentBatch (service).");
+            self::assertLessThan($apply, $load, "$method: a turma da escola da sessão é carregada ANTES de aplicar o lote.");
+
             $body = $this->guardedBody($method);
+            self::assertNull($this->firstWritePosition($body), "$method não grava: a gravação é do service.");
             self::assertSame(0, preg_match('/=\s*\$_POST\s*;/', $body), "$method: o corpo inteiro do POST não pode virar a lista de matrículas.");
             self::assertSame(0, preg_match('/foreach\s*\(\s*\$_POST\b/', $body), "$method: não itere \$_POST inteiro.");
             self::assertSame(0, preg_match('/foreach\s*\(\s*Yii::app\(\)->request->getPost\(\s*\)/', $body), "$method: não itere o getPost() inteiro.");
         }
     }
 
-    public function testBatchActionsKeepOnlyPositiveIntegerKeysWithArrayValues(): void
+    public function testTheBatchHelperUsesTheSessionContextAndMapsTheThreeRejections(): void
     {
-        $forms = [
-            '/ctype_digit\(\s*\(string\)\s*\$(\w+)\s*\)[^;{}]*\(int\)\s*\$\1\s*>\s*0/',
-            '/\(int\)\s*\$(\w+)\s*>\s*0[^;{}]*ctype_digit\(\s*\(string\)\s*\$\1\s*\)/',
-            '/is_int\(\s*\$(\w+)\s*\)\s*&&\s*\$\1\s*>\s*0/',
-            '/\$(\w+)\s*>\s*0\s*&&\s*is_int\(\s*\$\1\s*\)/',
-        ];
+        $helper = $this->stripComments($this->methodBody('applyEnrollmentBatch'));
 
-        foreach (self::BATCH_ACTIONS as $method) {
-            $body = $this->guardedBody($method);
-            $matched = false;
-            foreach ($forms as $form) {
-                $matched = $matched || preg_match($form, $body) === 1;
-            }
-            self::assertTrue($matched, "$method: filtre as chaves (ctype_digit((string) \$k) && (int) \$k > 0, ou is_int(\$k) && \$k > 0); descarta YII_CSRF_TOKEN.");
-            self::assertStringContainsString('is_array(', $body, "$method: o valor de cada chave precisa ser array.");
-        }
+        self::assertStringContainsString('BatchUpdateEnrollmentsInput::fromArray($kind, (int) $modelClassroom->id, $_POST)', $helper, 'a turma do Input é a da URL, já carregada da escola da sessão.');
+        self::assertStringContainsString('$this->userContext()', $helper, 'o service recebe o contexto da sessão.');
+        self::assertSame(1, preg_match('/catch\s*\(\s*NotFoundException\b[^{]*\{\s*throw new CHttpException\(\s*404/', $helper), 'id inexistente vira 404.');
+        self::assertSame(1, preg_match('/catch\s*\(\s*AccessDeniedException\b[^{]*\{\s*throw new CHttpException\(\s*403/', $helper), 'matrícula de outra turma ou escola vira 403.');
+        self::assertSame(1, preg_match('/catch\s*\(\s*ValidationFailedException\b[^{]*\{\s*throw new CHttpException\(\s*400/', $helper), 'valor fora das opções vira 400.');
+        self::assertNull($this->firstWritePosition($helper), 'o controller não grava matrículas.');
+        self::assertStringNotContainsString('beginTransaction', $helper);
     }
 
-    public function testBatchActionsValidateMembershipAndRejectBeforeTheFirstWrite(): void
+    public function testTheBatchInputKeepsOnlyPositiveIntegerKeysWithArrayValues(): void
     {
-        foreach (self::BATCH_ACTIONS as $method) {
-            $body = $this->guardedBody($method);
-            $firstWrite = $this->firstWritePosition($body);
-            self::assertNotNull($firstWrite, "$method grava matrículas.");
-            $guard = substr($body, 0, $firstWrite);
+        $input = $this->stripComments((string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Application/BatchUpdateEnrollmentsInput.php'));
+        self::assertSame(1, preg_match('/is_array\(\s*\$fields\s*\)\s*&&\s*is_int\(\s*\$key\s*\)\s*&&\s*\$key\s*>\s*0/', $input), 'só chaves inteiras positivas com valor array.');
+        self::assertStringNotContainsString('$_POST', $input);
 
-            self::assertSame(1, preg_match('/loadModel\(|loadClassroomOfSession\(/', $body), "$method: a turma da URL vem de loadModel/loadClassroomOfSession (escola da sessão).");
-            self::assertStringContainsString('classroom_fk', $guard, "$method: pertencimento à turma da URL conferido ANTES de gravar (todos os ids, tudo ou nada).");
-            self::assertSame(1, preg_match('/CHttpException\(\s*403/', $guard), "$method: id de matrícula de outra turma/escola responde 403 antes de gravar.");
-            self::assertSame(1, preg_match('/CHttpException\(\s*404/', $guard), "$method: id de matrícula inexistente responde 404 antes de gravar.");
-            self::assertSame(1, preg_match('/CHttpException\(\s*400/', $guard), "$method: valor fora das opções responde 400 antes de gravar.");
-        }
+        $kept = BatchUpdateEnrollmentsInput::fromArray(EnrollmentBatchKind::Reenrollment, 10, [
+            'YII_CSRF_TOKEN' => ['escalar-no-codigo-real' => '1'],
+            0 => ['reenrollment' => '1'],
+            -3 => ['reenrollment' => '1'],
+            'abc' => ['reenrollment' => '1'],
+            7 => 'texto',
+            8 => ['reenrollment' => '1'],
+        ]);
+        self::assertSame([8], array_keys($kept->fieldsByEnrollment));
+    }
+
+    public function testTheServiceValidatesEverythingBeforeTheTransactionAndTheFirstWrite(): void
+    {
+        $service = $this->stripComments((string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Application/BatchUpdateEnrollmentsService.php'));
+
+        $school = strpos($service, '(string) $user->school');
+        $verify = strpos($service, 'EnrollmentBatchPolicy::verify(');
+        $transaction = strpos($service, 'transactional(');
+        $write = strpos($service, '->update(');
+        self::assertNotFalse($school, 'o service confere a escola da turma (SEC-2).');
+        self::assertNotFalse($verify, 'o service valida o lote inteiro com a política.');
+        self::assertNotFalse($transaction, 'o service grava dentro de TransactionManager::transactional.');
+        self::assertNotFalse($write, 'o service grava as matrículas.');
+        self::assertLessThan($verify, $school, 'a escola é conferida antes da política.');
+        self::assertLessThan($transaction, $verify, 'TUDO é validado antes de abrir a transação (tudo ou nada).');
+        self::assertLessThan($write, $transaction, 'a gravação fica dentro da transação.');
+    }
+
+    public function testThePolicyChecksExistenceThenClassroomThenValuesInThisOrder(): void
+    {
+        $policy = $this->stripComments((string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Domain/EnrollmentBatchPolicy.php'));
+        $verify = strpos($policy, 'assertAllExist(array_keys');
+        $classroom = strpos($policy, 'assertAllInClassroom($classroomId');
+        $values = strpos($policy, 'assertValuesAreOffered($kind');
+        self::assertNotFalse($verify);
+        self::assertNotFalse($classroom);
+        self::assertNotFalse($values);
+        self::assertLessThan($classroom, $verify, '404 (existência) antes do 403 (turma).');
+        self::assertLessThan($values, $classroom, '403 (turma) antes do 400 (valores).');
+        self::assertStringContainsString('throw new NotFoundException', $policy);
+        self::assertStringContainsString('throw new AccessDeniedException', $policy);
+        self::assertStringContainsString('throw ValidationFailedException::forField', $policy);
+        self::assertStringContainsString('in_array((string) $value, $accepted, true)', $policy, 'valores só dentro das listas da tela.');
     }
 
     public function testBatchActionsOnlyAcceptTheValuesTheScreenOffers(): void
     {
-        $fields = [
-            'actionBatchupdate' => ['admission_type', 'current_stage_situation'],
-            'actionBatchUpdateTotal' => ['edcenso_stage_vs_modality_fk', 'status'],
-        ];
+        self::assertSame(['admission_type', 'current_stage_situation'], array_keys(EnrollmentBatchKind::Admission->acceptedValues()));
+        self::assertSame(['edcenso_stage_vs_modality_fk', 'status'], array_keys(EnrollmentBatchKind::StageAndStatus->acceptedValues()));
+        self::assertSame([], EnrollmentBatchKind::Transport->acceptedValues(), 'public_transport é marca (presença).');
+        self::assertSame([], EnrollmentBatchKind::Reenrollment->acceptedValues(), 'reenrollment é marca (presença).');
 
-        foreach ($fields as $method => $names) {
-            $guard = $this->guardBeforeWrite($method);
-            self::assertStringContainsString('in_array(', $guard, "$method: valores só dentro das listas da tela (in_array) antes de gravar.");
-            foreach ($names as $name) {
-                self::assertStringContainsString($name, $guard, "$method: o campo $name é validado antes de gravar.");
+        $expected = [
+            [EnrollmentBatchKind::Admission, [1 => ['admission_type' => '2', 'current_stage_situation' => '0']]],
+            [EnrollmentBatchKind::Admission, [1 => ['admission_type' => '1', 'current_stage_situation' => '3']]],
+            [EnrollmentBatchKind::StageAndStatus, [1 => ['edcenso_stage_vs_modality_fk' => '3', 'status' => '1']]],
+            [EnrollmentBatchKind::StageAndStatus, [1 => ['edcenso_stage_vs_modality_fk' => '15', 'status' => '99']]],
+        ];
+        foreach ($expected as [$kind, $rows]) {
+            try {
+                EnrollmentBatchPolicy::assertValuesAreOffered($kind, $rows);
+                self::fail('Valor fora das opções da tela precisa ser recusado (400).');
+            } catch (ValidationFailedException) {
+                $this->addToAssertionCount(1);
             }
         }
-
-        self::assertStringContainsString('getListStatus(', $this->guardBeforeWrite('actionBatchUpdateTotal'), 'status só dentro de StudentEnrollment::getListStatus().');
     }
 
     public function testDailyOrderActionsValidateTheListAndASingleClassroomOfTheSession(): void
@@ -769,28 +807,29 @@ final class ClassroomAccessRulesTest extends TestCase
         }
     }
 
-    public function testBatchViewsEncodeStudentNamesAndBindTheClassroom(): void
+    public function testBatchViewsOnlyRenderTheListTheActionPasses(): void
     {
         $dir = dirname(__DIR__, 4) . '/app/modules/classroom/views/default/';
         foreach (self::BATCH_VIEWS as $view) {
             $code = (string) file_get_contents($dir . $view);
             self::assertNotSame('', $code, "$view não encontrada.");
 
-            self::assertStringContainsString('CHtml::encode($enr->studentFk->name)', $code, "$view: nome do aluno escapado.");
+            self::assertStringContainsString("CHtml::encode(\$enr['studentName'])", $code, "$view: nome do aluno escapado.");
             $offset = 0;
-            while (($pos = strpos($code, '$enr->studentFk->name', $offset)) !== false) {
-                self::assertStringEndsWith('CHtml::encode(', substr($code, max(0, $pos - 14), 14), "$view: \$enr->studentFk->name sem CHtml::encode (offset $pos).");
+            while (($pos = strpos($code, "\$enr['studentName']", $offset)) !== false) {
+                self::assertStringEndsWith('CHtml::encode(', substr($code, max(0, $pos - 14), 14), "$view: \$enr['studentName'] sem CHtml::encode (offset $pos).");
                 $offset = $pos + 1;
             }
 
-            self::assertSame(0, preg_match('/classroom_fk\s*=\s*[\'"]?\s*\.?\s*\$/', $code), "$view: nada de classroom_fk = \$variavel concatenado/interpolado.");
-            self::assertStringNotContainsString('classroom_fk = $classroom', $code, "$view: git grep 'classroom_fk = \$classroom' sem resultados.");
-            if (str_contains($code, 'CDbCriteria')) {
-                self::assertStringContainsString('classroom_fk = :classroom_fk', $code, "$view: condição com parâmetro nomeado.");
-                self::assertMatchesRegularExpression("/params\\s*=\\s*\\[\\s*':classroom_fk'\\s*=>/", $code, "$view: params com :classroom_fk.");
-            }
+            self::assertStringNotContainsString('CDbCriteria', $code, "$view: a view não monta consulta.");
+            self::assertStringNotContainsString('StudentEnrollment::model()', $code, "$view: a view não consulta o banco.");
+            self::assertStringNotContainsString('->findAll', $code, "$view: a view não consulta o banco.");
+            self::assertStringNotContainsString('studentFk', $code, "$view: o nome do aluno vem da lista da action.");
         }
 
+        $reader = (string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Infrastructure/Yii/ClassroomBatchEnrollmentReader.php');
+        self::assertStringContainsString("'e.classroom_fk = :classroom_fk', [':classroom_fk' => \$classroomId]", $reader, 'a turma entra por parâmetro nomeado.');
+        self::assertSame(0, preg_match('/classroom_fk\s*=\s*[\'"]?\s*\.?\s*\$/', $reader), 'nada de classroom_fk = $variavel concatenado/interpolado.');
         self::assertStringNotContainsString('classroom_fk = $classroom', $this->source(), 'Nem no controller.');
     }
 
