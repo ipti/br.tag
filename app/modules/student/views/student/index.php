@@ -1,14 +1,19 @@
-<div id="mainPage" class="main">
+<?php TFrontend::registerEntry('pages/student/student-list.js'); ?>
+<div id="mainPage" class="main" data-page="student/student-list">
+    <?= TFrontend::jsonScript('student-list-config', [
+        'csrfTokenName' => Yii::app()->request->csrfTokenName,
+        'csrfToken' => Yii::app()->request->csrfToken,
+    ]) ?>
     <?php
 $this->setPageTitle('TAG - ' . Yii::t('default', 'Student Identifications'));
-    $contextDesc = Yii::t('default', 'Available actions that may be taken on StudentIdentification.');
-    $this->menu = [
-        ['label' => Yii::t('default', 'Create a new StudentIdentification'), 'url' => ['student/create'], 'description' => Yii::t('default', 'This action create a new StudentIdentification')],
-    ];
-    $themeUrl = Yii::app()->theme->baseUrl;
-    $cs = Yii::app()->getClientScript();
+$contextDesc = Yii::t('default', 'Available actions that may be taken on StudentIdentification.');
+$this->menu = [
+    ['label' => Yii::t('default', 'Create a new StudentIdentification'), 'url' => ['student/create'], 'description' => Yii::t('default', 'This action create a new StudentIdentification')],
+];
+$themeUrl = Yii::app()->theme->baseUrl;
+$cs = Yii::app()->getClientScript();
 
-    ?>
+?>
 
     <div class="row-fluid">
         <div class="span12">
@@ -36,9 +41,9 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Student Identifications'));
             <?php echo Yii::app()->user->getFlash('error')?>
         </div>
         <?php
-        if (isset($buttons)) {
-            echo $buttons;
-        }
+    if (isset($buttons)) {
+        echo $buttons;
+    }
             ?>
         <br />
         <?php
@@ -87,23 +92,3 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Student Identifications'));
         text-align: center;
     }
 </style>
-
-<script>
-    $(document).on("click", "#student-delete", function (event) {
-        event.preventDefault();
-        var confirmation = confirm("Tem certeza que deseja excluir? Essa ação não pode ser desfeita!");
-        if (confirmation) {
-            var form = document.createElement("form");
-            form.method = "POST";
-            form.action = event.currentTarget.href;
-            var csrfInput = document.createElement("input");
-            csrfInput.type = "hidden";
-            csrfInput.name = <?= json_encode(Yii::app()->request->csrfTokenName) ?>;
-            csrfInput.value = <?= json_encode(Yii::app()->request->csrfToken) ?>;
-            form.appendChild(csrfInput);
-            document.body.appendChild(form);
-            form.submit();
-        }
-    });
-
-</script>

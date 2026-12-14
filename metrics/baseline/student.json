@@ -58,8 +58,6 @@
             "bs2_row_fluid": 1,
             "bs2_span": 1,
             "bs2_widget": 1,
-            "dialogs": 1,
-            "inline_script": 1,
             "inline_style": 3
         },
         "app/modules/student/views/student/transfer.php": {
@@ -98,9 +96,9 @@
         "bs2_row_fluid": 4,
         "bs2_span": 4,
         "bs2_widget": 7,
-        "dialogs": 5,
+        "dialogs": 4,
         "inline_handler": 2,
-        "inline_script": 3,
+        "inline_script": 2,
         "inline_style": 46,
         "jquery_legacy": 1,
         "js_toplevel": 65,
