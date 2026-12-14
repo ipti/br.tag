@@ -6,7 +6,7 @@ module: classdiary
 type: refactor
 skill: tag-module-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-revisao
+status: concluido
 depends_on: [R4-CLASSDIARY-17, R4-CLASSDIARY-23]
 size: M
 risk: medio
