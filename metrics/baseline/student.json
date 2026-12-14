@@ -1,13 +1,5 @@
 {
     "files": {
-        "app/modules/student/resources/health/functions.js": {
-            "dialogs": 1,
-            "js_toplevel": 1,
-            "route_literal": 2
-        },
-        "app/modules/student/resources/health/pagination.js": {
-            "js_toplevel": 5
-        },
         "app/modules/student/resources/js/form/_initialization.js": {
             "js_toplevel": 8
         },
@@ -57,8 +49,7 @@
             "inline_style": 3
         },
         "app/modules/student/views/studentimc/_form.php": {
-            "inline_style": 4,
-            "register_script_file": 2
+            "inline_style": 4
         },
         "app/modules/student/views/studentimc/_studentTable.php": {
             "bs2_widget": 1
@@ -67,9 +58,6 @@
             "bs2_row_fluid": 1,
             "bs2_span": 1,
             "bs2_widget": 1
-        },
-        "app/modules/student/views/studentimc/studentIndex.php": {
-            "register_script_file": 1
         },
         "js/enrollment/form/_initialization.js": {
             "dialogs": 3,
@@ -89,13 +77,13 @@
         "bs2_row_fluid": 4,
         "bs2_span": 4,
         "bs2_widget": 7,
-        "dialogs": 4,
+        "dialogs": 3,
         "inline_handler": 2,
         "inline_script": 2,
         "inline_style": 46,
         "jquery_legacy": 0,
-        "js_toplevel": 65,
-        "register_script_file": 13,
-        "route_literal": 5
+        "js_toplevel": 59,
+        "register_script_file": 10,
+        "route_literal": 3
     }
 }

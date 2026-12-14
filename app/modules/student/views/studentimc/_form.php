@@ -3,10 +3,7 @@
 /* @var $model StudentIMC */
 /* @var $form CActiveForm */
 
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseScriptUrl . '/health/functions.js', CClientScript::POS_END);
-$cs->registerScriptFile($baseScriptUrl . '/health/pagination.js', CClientScript::POS_END);
+TFrontend::registerEntry('pages/student/imc-form.js');
 
 ?>
 
@@ -19,6 +16,7 @@ $cs->registerScriptFile($baseScriptUrl . '/health/pagination.js', CClientScript:
         // There is a call to performAjaxValidation() commented in generated controller code.
         // See class documentation of CActiveForm for details on this.
         'enableAjaxValidation' => false,
+        'htmlOptions' => ['data-page' => 'student/imc-form'],
     ]);
 ?>
     <div class="main form-content">
@@ -244,10 +242,10 @@ $cs->registerScriptFile($baseScriptUrl . '/health/pagination.js', CClientScript:
                                     <?php foreach (StudentFoodAllergy::typeLabels() as $type => $label): ?>
                                         <div class="t-field-checkbox">
                                             <?php echo CHtml::checkBox(
-                                                'food_allergy_types[]',
-                                                in_array($type, $foodAllergies['types'], true),
-                                                ['value' => $type, 'uncheckValue' => null, 'id' => 'food_allergy_type_' . $type]
-                                            ); ?>
+                                    'food_allergy_types[]',
+                                    in_array($type, $foodAllergies['types'], true),
+                                    ['value' => $type, 'uncheckValue' => null, 'id' => 'food_allergy_type_' . $type]
+                                ); ?>
                                             <label for="food_allergy_type_<?php echo $type; ?>" class="t-field-checkbox">
                                                 <?php echo CHtml::encode($label); ?>
                                             </label>
@@ -379,8 +377,6 @@ $cs->registerScriptFile($baseScriptUrl . '/health/pagination.js', CClientScript:
 
         </div>
     </div>
-
-</div>
 
 
 <?php
