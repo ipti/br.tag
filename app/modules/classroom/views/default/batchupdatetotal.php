@@ -27,16 +27,7 @@ $form = $this->beginWidget('CActiveForm', [
                     <div class="row-fluid">
                         <div id="widget-StudentsList" class="widget" style="margin-top: 8px;">
                             <?php
-                            if (!$modelClassroom->isNewRecord) {
-                                $classroom = $modelClassroom->id;
-                                $criteria = new CDbCriteria();
-                                $criteria->alias = 'e';
-                                $criteria->select = '*';
-                                $criteria->join = 'JOIN student_identification s ON s.id = e.student_fk';
-                                $criteria->condition = 'classroom_fk = :classroom_fk';
-                                $criteria->params = [':classroom_fk' => (int) $classroom];
-                                $criteria->order = 's.name';
-                                $enrollments = StudentEnrollment::model()->findAll($criteria); ?>
+                            if (!$modelClassroom->isNewRecord) { ?>
                                 <style type="text/css" media="print">
                                     a[href]:after {
                                         content: "" !important;
@@ -55,11 +46,11 @@ $form = $this->beginWidget('CActiveForm', [
                                         <?php
                                         if (isset($enrollments)) {
                                             foreach ($enrollments as $enr) {
-                                                $namestg = $enr->id . '[edcenso_stage_vs_modality_fk]';
-                                                $status = $enr->id . '[status]';
-                                                echo '<tr><td>' . CHtml::encode($enr->studentFk->name) . '</a></td>';
-                                                echo '<td>' . CHtml::dropDownList($namestg, $enr->edcenso_stage_vs_modality_fk, $optionsStage, ['class' => 'select-search-on t-field-select__input select2-container']) . '</td>';
-                                                echo '<td>' . CHtml::dropDownList($status, $enr->status, StudentEnrollment::getListStatus()) . '</td></tr>';
+                                                $namestg = $enr['id'] . '[edcenso_stage_vs_modality_fk]';
+                                                $status = $enr['id'] . '[status]';
+                                                echo '<tr><td>' . CHtml::encode($enr['studentName']) . '</a></td>';
+                                                echo '<td>' . CHtml::dropDownList($namestg, $enr['stageId'], $optionsStage, ['class' => 'select-search-on t-field-select__input select2-container']) . '</td>';
+                                                echo '<td>' . CHtml::dropDownList($status, $enr['status'], StudentEnrollment::getListStatus()) . '</td></tr>';
                                             }
                                             echo "<tr><th>Total:</th><td colspan='2'>" . count($enrollments) . '</td></tr>';
                                         } else {
