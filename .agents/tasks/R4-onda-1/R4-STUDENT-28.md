@@ -6,7 +6,7 @@ module: student
 type: css
 skill: tag-css-cleanup
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-26, R4-STUDENT-27]
 size: P
 risk: baixo
@@ -97,9 +97,9 @@ Zero `style=`, zero `<style>` e zero `'style' =>` nas quatro views, o que for es
 - `sass/scss/main.scss` (arquivo com dono; a parcial já está no `@forward`).
 
 ## Critérios de aceite
-- [ ] Nenhum `style=`, `<style>`, `'style' =>` ou classe Bootstrap 2 (`span*`, `row-fluid`, `innerLR`, `widget`, `btn`) nas quatro views, salvo o justificado.
+- [x] Nenhum `style=`, `<style>`, `'style' =>` ou classe Bootstrap 2 (`span*`, `row-fluid`, `innerLR`, `widget`, `btn`) nas quatro views, salvo o justificado.
 - [ ] O visual das listas não tem diferença não aprovada (larguras das colunas e centralização incluídas); duas execuções seguidas dão diferença zero.
-- [ ] A catraca do módulo caiu e a baseline foi commitada; `composer run sass:build` sem avisos.
+- [x] A catraca do módulo caiu e a baseline foi commitada; `composer run sass:build` sem avisos.
 
 ## Como verificar
 ```bash
@@ -113,4 +113,33 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-28 --base=origin/docs/plan
 Visual: `.agents/rules/e2e-testing.md` (pedir URL, credenciais e aprovação; imagem oficial do Playwright; `cd tests/e2e && npx playwright test --project=visual student`).
 
 ## Handoff
-_Preenchido por quem executar._
+- **Catraca (`metrics/baseline/student.json`) — antes → depois:**
+  - `inline_style`: `46 → 43` (`student/index.php` 3→0)
+  - `bs2_btn`: `4 → 1` (`enrollment/index.php` 3→0)
+  - `bs2_innerLR`: `1 → 0` (`enrollment/index.php` 1→0)
+  - `bs2_row_fluid`: `4 → 1` (`student/index.php` 1→0, `studentimc/index.php` 1→0, `enrollment/index.php` 1→0)
+  - `bs2_span`: `4 → 1` (`student/index.php` 1→0, `studentimc/index.php` 1→0, `enrollment/index.php` 1→0)
+  - `bs2_widget`: `7 → 3` (`student/index.php` 1→0, `studentimc/index.php` 1→0, `studentimc/_studentTable.php` 1→0, `enrollment/index.php` 1→0)
+  - Demais métricas (`bs2_control_group=2`, `dialogs=3`, `inline_handler=0`, `inline_script=0`, `jquery_legacy=0`, `js_toplevel=3`, `register_script_file=0`, `route_literal=2`): inalteradas; as quatro views alvo saíram completamente da baseline (todas em 0).
+- **CSS movido para `sass/scss/pages/_student.scss` (escopado em `.tag-m-student`, com `@use '../abstracts' as *;`):**
+  - `.student-table-panel`: substitui `.widget.clearmargin > .widget-body` / `.widget > .widget-body` (`background: $colorsBaseWhiteNormal; margin: 0; position: relative;`).
+  - `#student-identification-table`: `width: 100%` (antes `style="width:100%"` na `<table>` de `student/index.php`) e centralização das colunas 5 (CPF) e 6 (ID INEP) do `tbody` (antes bloco `<style>` em `student/index.php`).
+  - `.student-actions-col`: `text-align: center;` (antes `style="width: 104px;text-align: center;"` no `<th>` "Ações" de `student/index.php` e `'style' => 'text-align: center'` no `CButtonColumn` de `studentimc/index.php`). No `<th>` de `student/index.php`, a largura foi movida para o atributo HTML `width="104px"` porque `themes/default/js/datatables.min.js` inicializa `sWidthOrig` lendo `o.attr("width")` antes de `o.attr("style")` (e não lê largura de classe CSS), preservando exatamente a largura de 104px no DataTables sem `style=`.
+  - `.student-imc-action-edit` (`margin-right: 20px; // sem token em _tokens.scss`) e `.student-imc-action-delete` (`cursor: pointer;`): substituem `'style'` em `updateButtonOptions` e `deleteButtonOptions` do `CButtonColumn` de `studentimc/index.php`, preservando as classes padrão `update` e `delete` do Yii (`'class' => 'update student-imc-action-edit'` e `'class' => 'delete student-imc-action-delete'`).
+  - **Cascata:** as regras antes inline (`style=` e `<style>` da view) agora entram pelo `main.scss` compilado pelo Vite dentro de `.tag-m-student`, sem uso de `!important`.
+- **Trocas de Bootstrap 2 → TAG design system:**
+  - `row-fluid` + `span12` (`student/index.php`, `studentimc/index.php`, `enrollment/index.php`) → `row` + `column clearfix` (`sass/scss/_grid.scss`, mesmo padrão de `R4-CLASSDIARY-25`, com `.clearfix` zerando as margens horizontais de `.column`).
+  - `widget clearmargin` / `widget` + `widget-body` (nas 4 views) → `student-table-panel`.
+  - `innerLR` (`enrollment/index.php`) → `tag-inner` (mesmo container usado em `student/index.php`, `studentimc/index.php` e `studentimc/_studentTable.php`).
+  - `buttons` + `btn btn-primary btn-icon glyphicons circle_plus` (`enrollment/index.php`) → `t-buttons-container` + `t-button-primary` (mesmo padrão de `student/index.php` e `studentimc/index.php`).
+  - **Ganchos JS preservados:** `js-tag-table`, `#student-identification-table`, `.js-studentTable`, `.js-classroom` e markup do `CGridView`.
+- **Destino de `enrollment/index.php`:** mantida ativa na base pelo `R4-STUDENT-03` (`EnrollmentController::actionIndex` endurecida com escopo de escola), portanto limpa junto com as demais listas.
+- **Pendência fora de escopo (controller):** `StudentController::actionGetStudentAjax` continua emitindo `style='cursor: pointer;'` nos links "Editar" e "Excluir" da coluna "Ações" (`app/modules/student/controllers/**` é proibido neste card; abrir card separado se desejado).
+- **Verificações executadas:**
+  - `npm run build` (`vite build` + `sass:build`): 0 avisos do Sass.
+  - `npm run css:report`: 0 seletores de `_student.scss` rejeitados (apenas 10 pré-existentes em 2 parciais: 9 sem uso confirmado e 1 dúvida).
+  - `php scripts/frontend-metrics --module=student`: 0 violações; as 4 views alvo zeradas.
+  - Greps de aceite (`style=|<style|'style' *=>|span*|row-fluid|control-group|innerLR` e `class="...widget|btn"`): 0 resultados.
+  - `php-cs-fixer` (`--using-cache=no`), `php -l` nas 4 views PHP e `npm run format:check`: todos verdes.
+  - **Visual Playwright:** não executado localmente (exige URL, credenciais e aprovação conforme `.agents/rules/e2e-testing.md`; cobertura visual roda no workflow `e2e.yml` da PR; nenhum snapshot alterado).
+- **Rollback:** reverter o commit (`_student.scss` volta ao cabeçalho e as 4 views recuperam os atributos `style=`, `<style>` e classes BS2).

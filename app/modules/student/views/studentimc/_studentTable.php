@@ -1,6 +1,5 @@
 <div class="tag-inner">
-    <div class="widget clearmargin">
-        <div class="widget-body">
+    <div class="student-table-panel">
             <?php
             $this->widget('zii.widgets.grid.CGridView', [
                 'dataProvider' => $dataProvider,
@@ -41,6 +40,5 @@
                 ],
             ]);
             ?>
-        </div>
     </div>
 </div>

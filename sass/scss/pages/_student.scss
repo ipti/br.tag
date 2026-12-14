@@ -1,2 +1,33 @@
 // Escopo obrigatório: .tag-m-student; o card do módulo é o dono deste arquivo (módulo student).
 // Toda regra daqui fica dentro do seletor .tag-m-student. Para usar os tokens e os mixins, carregue abstracts no topo do arquivo (@use, caminho ../abstracts, as *).
+@use '../abstracts' as *;
+
+.tag-m-student {
+    .student-table-panel {
+        background: $colorsBaseWhiteNormal;
+        margin: 0;
+        position: relative;
+    }
+
+    #student-identification-table {
+        width: 100%;
+
+        tbody tr td:nth-child(5),
+        tbody tr td:nth-child(6) {
+            text-align: center;
+        }
+    }
+
+    .student-actions-col {
+        text-align: center;
+    }
+
+    .student-imc-action-edit {
+        margin-right: 20px; // sem token em _tokens.scss
+    }
+
+    .student-imc-action-delete {
+        cursor: pointer;
+    }
+}
+
