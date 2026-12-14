@@ -632,7 +632,7 @@
                 "id": "<student>",
                 "residence_zone": 1,
                 "school_inep_id_fk": "99000004",
-                "student_fk": "<student>"
+                "student_fk": "990500000001"
             },
             "student_enrollment": [
                 {
@@ -654,8 +654,8 @@
                 "id": "<student>",
                 "id_indigenous_people": null,
                 "inep_id": "990500000001",
-                "last_change": "<last_change>",
-                "name": "Nome Gravado Antes Excecao G1",
+                "last_change": null,
+                "name": "Aluno GM Update Principal",
                 "nationality": 1,
                 "school_inep_id_fk": "99000004",
                 "send_year": 2026,
@@ -703,7 +703,7 @@
                 "id": "<student>",
                 "residence_zone": 1,
                 "school_inep_id_fk": "99000004",
-                "student_fk": "<student>"
+                "student_fk": "990500000001"
             },
             "student_enrollment": [
                 {
@@ -725,8 +725,8 @@
                 "id": "<student>",
                 "id_indigenous_people": null,
                 "inep_id": "990500000001",
-                "last_change": "<last_change>",
-                "name": "Nome Gravado Antes Excecao G2",
+                "last_change": null,
+                "name": "Aluno GM Update Principal",
                 "nationality": 1,
                 "school_inep_id_fk": "99000004",
                 "send_year": 2026,
@@ -779,7 +779,7 @@
                 "id": "<student>",
                 "residence_zone": 1,
                 "school_inep_id_fk": "99000004",
-                "student_fk": "<student>"
+                "student_fk": "990500000001"
             },
             "student_enrollment": [
                 {
@@ -801,7 +801,7 @@
                 "id": "<student>",
                 "id_indigenous_people": null,
                 "inep_id": "990500000001",
-                "last_change": "<last_change>",
+                "last_change": null,
                 "name": "Aluno GM Update Principal",
                 "nationality": 1,
                 "school_inep_id_fk": "99000004",

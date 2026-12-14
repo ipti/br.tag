@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace Tag\Student\Infrastructure\Yii\Registration;
 
+use DateTime;
+use Error;
+use IAuthManager;
 use StudentDisorder;
 use StudentDocumentsAndAddress;
 use StudentEnrollment;
 use StudentIdentification;
 use StudentRestrictions;
 use StudentVaccine;
+use Tag\Shared\Auth\UserContext;
+use Tag\Shared\Exception\NotFoundException;
 use Tag\Student\Domain\Registration\EnrollmentDatePolicy;
 use Tag\Student\Domain\Registration\StudentRegistrationErrors;
 use Tag\Student\Domain\Registration\StudentRegistrationPersistenceResult;
+use Tag\Student\Domain\Registration\StudentUpdatePersistenceResult;
+use Tag\Student\Domain\Registration\UpdateStudentOutcome;
 use Throwable;
 use Yii;
 
@@ -41,6 +48,85 @@ class StudentRegistrationRepository
             'civil_certification_term_number=:civil_certification_term_number',
             [':civil_certification_term_number' => $termNumber],
         ) !== null;
+    }
+
+    public function findStudentCurrentCpf(int $studentId, UserContext $user): ?string
+    {
+        $student = $this->loadScopedStudent($studentId, $user);
+        $resolvedId = $this->intAttr($student->getAttribute('id'));
+        $documents = StudentDocumentsAndAddress::model()->findByAttributes(['id' => $resolvedId]);
+        if (!$documents instanceof StudentDocumentsAndAddress) {
+            return null;
+        }
+
+        return $this->nullableStringAttr($documents->getAttribute('cpf'));
+    }
+
+    /**
+     * Atualiza ficha, documentos, restricoes, transtornos, matricula inline (opcional) e vacinas.
+     *
+     * Quando `$rollbackOnFailure` e verdadeiro e ja existe transacao ativa (ex.: `IntegrationTestCase`),
+     * usa `SAVEPOINT` para desfazer escritas parciais (inclusive em `Error` por data invalida).
+     *
+     * @param array<string, mixed>      $identification
+     * @param array<string, mixed>      $documentsAndAddress
+     * @param array<string, mixed>      $restrictions
+     * @param array<string, mixed>      $disorder
+     * @param array<string, mixed>|null $enrollment
+     * @param list<int|string>          $vaccineIds
+     */
+    public function updateStudent(
+        int $studentId,
+        array $identification,
+        array $documentsAndAddress,
+        array $restrictions,
+        array $disorder,
+        ?array $enrollment,
+        array $vaccineIds,
+        string $today,
+        string $lastChange,
+        UserContext $user,
+        bool $rollbackOnFailure = false,
+    ): StudentUpdatePersistenceResult {
+        $useSavepoint = $rollbackOnFailure && $this->hasActiveTransaction();
+        if ($useSavepoint) {
+            Yii::app()->getDb()->createCommand('SAVEPOINT r4_student_update')->execute();
+        }
+
+        try {
+            $result = $this->executeUpdate(
+                $studentId,
+                $identification,
+                $documentsAndAddress,
+                $restrictions,
+                $disorder,
+                $enrollment,
+                $vaccineIds,
+                $today,
+                $lastChange,
+                $user,
+            );
+
+            if ($useSavepoint) {
+                if ($result->outcome !== UpdateStudentOutcome::Updated) {
+                    Yii::app()->getDb()->createCommand('ROLLBACK TO SAVEPOINT r4_student_update')->execute();
+                }
+                Yii::app()->getDb()->createCommand('RELEASE SAVEPOINT r4_student_update')->execute();
+            }
+
+            return $result;
+        } catch (Throwable $exception) {
+            if ($useSavepoint) {
+                try {
+                    Yii::app()->getDb()->createCommand('ROLLBACK TO SAVEPOINT r4_student_update')->execute();
+                    Yii::app()->getDb()->createCommand('RELEASE SAVEPOINT r4_student_update')->execute();
+                } catch (Throwable) {
+                    // Preserva a excecao original.
+                }
+            }
+
+            throw $exception;
+        }
     }
 
     /**
@@ -235,6 +321,202 @@ class StudentRegistrationRepository
     private function hasActiveTransaction(): bool
     {
         return $this->isNotNull(Yii::app()->getDb()->getCurrentTransaction());
+    }
+
+    /**
+     * @param array<string, mixed>      $identification
+     * @param array<string, mixed>      $documentsAndAddress
+     * @param array<string, mixed>      $restrictions
+     * @param array<string, mixed>      $disorder
+     * @param array<string, mixed>|null $enrollment
+     * @param list<int|string>          $vaccineIds
+     */
+    private function executeUpdate(
+        int $studentId,
+        array $identification,
+        array $documentsAndAddress,
+        array $restrictions,
+        array $disorder,
+        ?array $enrollment,
+        array $vaccineIds,
+        string $today,
+        string $lastChange,
+        UserContext $user,
+    ): StudentUpdatePersistenceResult {
+        $modelIdentification = $this->loadScopedStudent($studentId, $user);
+        $resolvedId = $this->intAttr($modelIdentification->getAttribute('id'));
+
+        $modelDocuments = StudentDocumentsAndAddress::model()->findByAttributes(['id' => $resolvedId]);
+        if (!$modelDocuments instanceof StudentDocumentsAndAddress) {
+            $modelDocuments = new StudentDocumentsAndAddress();
+        }
+
+        $modelRestrictions = StudentRestrictions::model()->findByAttributes(['student_fk' => $resolvedId]);
+        if (!$modelRestrictions instanceof StudentRestrictions) {
+            $modelRestrictions = new StudentRestrictions();
+        }
+
+        $modelDisorder = StudentDisorder::model()->findByAttributes(['student_fk' => $resolvedId]);
+        if (!$modelDisorder instanceof StudentDisorder) {
+            $modelDisorder = new StudentDisorder();
+        }
+
+        $modelEnrollment = new StudentEnrollment();
+
+        $hadExistingVaccines = StudentVaccine::model()->count(
+            'student_id=:student_id',
+            [':student_id' => $resolvedId],
+        ) > 0;
+
+        $modelIdentification->attributes = $identification;
+
+        $idIndigenousPeople = array_key_exists('id_indigenous_people', $identification)
+            ? $identification['id_indigenous_people']
+            : null;
+        $modelIdentification->setAttribute(
+            'id_indigenous_people',
+            $idIndigenousPeople === '' ? null : $idIndigenousPeople,
+        );
+
+        $modelDocuments->attributes = $documentsAndAddress;
+        $modelRestrictions->attributes = $restrictions;
+        $modelDisorder->attributes = $disorder;
+
+        // Preserva comportamento legado (R4-STUDENT-05): student_fk recebe o id (diferente do create).
+        $modelDocuments->setAttribute('id', $resolvedId);
+        $modelDocuments->setAttribute('school_inep_id_fk', $modelIdentification->getAttribute('school_inep_id_fk'));
+        $modelDocuments->setAttribute('student_fk', $resolvedId);
+        $modelIdentification->setAttribute('last_change', $lastChange);
+
+        $studentName = $this->stringAttr($modelIdentification->getAttribute('name'));
+
+        if ($modelIdentification->validate() && $modelDocuments->validate() && $modelIdentification->save()) {
+            $modelRestrictions->setAttribute('student_fk', $resolvedId);
+            $modelDisorder->setAttribute('student_fk', $resolvedId);
+            $modelDocuments->setAttribute('id', $resolvedId);
+
+            if ($modelDocuments->save() && $modelRestrictions->save() && $modelDisorder->save()) {
+                $saved = true;
+                $hasDuplicate = false;
+
+                $rawClassroomFk = $enrollment !== null && array_key_exists('classroom_fk', $enrollment)
+                    ? $enrollment['classroom_fk']
+                    : null;
+                if ($enrollment !== null && $rawClassroomFk !== null && $rawClassroomFk !== '' && $rawClassroomFk !== 0 && $rawClassroomFk !== '0') {
+                    $modelEnrollment = new StudentEnrollment();
+                    $modelEnrollment->attributes = $enrollment;
+
+                    $rawEnrollmentDate = $modelEnrollment->getAttribute('enrollment_date');
+                    if ($rawEnrollmentDate !== '') {
+                        $parsedDate = DateTime::createFromFormat('d/m/Y', $this->stringAttr($rawEnrollmentDate));
+                        if ($parsedDate === false) {
+                            // Preserva comportamento legado (R4-STUDENT-05): data invalida ou nula dispara Error.
+                            throw new Error('Call to a member function format() on false');
+                        }
+                        $modelEnrollment->setAttribute('enrollment_date', $parsedDate->format('Y-m-d'));
+                    } else {
+                        $modelEnrollment->setAttribute('enrollment_date', $today);
+                    }
+
+                    $modelEnrollment->setAttribute(
+                        'school_inep_id_fk',
+                        $modelIdentification->getAttribute('school_inep_id_fk'),
+                    );
+                    $modelEnrollment->setAttribute('student_fk', $resolvedId);
+                    $modelEnrollment->setAttribute('student_inep_id', $modelIdentification->getAttribute('inep_id'));
+                    $modelEnrollment->setAttribute('create_date', $today);
+                    $modelEnrollment->setAttribute('daily_order', $modelEnrollment->getDailyOrder());
+
+                    $saved = false;
+                    $hasDuplicate = (bool) $modelEnrollment->alreadyExists();
+                    if ($modelEnrollment->validate() && !$hasDuplicate) {
+                        $saved = $modelEnrollment->save();
+                    }
+                }
+
+                if (count($vaccineIds) > 0) {
+                    if ($hadExistingVaccines) {
+                        StudentVaccine::model()->deleteAll('student_id = :id', [':id' => $resolvedId]);
+                    }
+
+                    foreach ($vaccineIds as $vaccineId) {
+                        $studentVaccine = new StudentVaccine();
+                        $studentVaccine->setAttribute('student_id', $resolvedId);
+                        $studentVaccine->setAttribute('vaccine_id', $vaccineId);
+                        $studentVaccine->save();
+                    }
+                }
+
+                if ($saved) {
+                    return new StudentUpdatePersistenceResult(
+                        outcome: UpdateStudentOutcome::Updated,
+                        studentId: $resolvedId,
+                        studentName: $studentName,
+                        errors: StudentRegistrationErrors::empty(),
+                    );
+                }
+
+                return new StudentUpdatePersistenceResult(
+                    outcome: $hasDuplicate
+                        ? UpdateStudentOutcome::DuplicateEnrollment
+                        : UpdateStudentOutcome::EnrollmentFailed,
+                    studentId: $resolvedId,
+                    studentName: $studentName,
+                    errors: new StudentRegistrationErrors(
+                        enrollment: $this->normalizeModelErrors($modelEnrollment->getErrors()),
+                    ),
+                );
+            }
+        }
+
+        return new StudentUpdatePersistenceResult(
+            outcome: UpdateStudentOutcome::ValidationFailed,
+            studentId: $resolvedId,
+            studentName: $studentName,
+            errors: new StudentRegistrationErrors(
+                identification: $this->normalizeModelErrors($modelIdentification->getErrors()),
+                documentsAndAddress: $this->normalizeModelErrors($modelDocuments->getErrors()),
+                restrictions: $this->normalizeModelErrors($modelRestrictions->getErrors()),
+                disorder: $this->normalizeModelErrors($modelDisorder->getErrors()),
+                enrollment: $this->normalizeModelErrors($modelEnrollment->getErrors()),
+            ),
+        );
+    }
+
+    private function loadScopedStudent(int $studentId, UserContext $user): StudentIdentification
+    {
+        $student = StudentIdentification::model()->findByPk($studentId);
+        if (!$student instanceof StudentIdentification) {
+            throw new NotFoundException('Aluno não encontrado.');
+        }
+
+        if (!$this->canAccessAllSchools($user)) {
+            $studentSchool = $this->stringAttr($student->getAttribute('school_inep_id_fk'));
+            if ($studentSchool !== (string) $user->school) {
+                throw new NotFoundException('Aluno não encontrado.');
+            }
+        }
+
+        return $student;
+    }
+
+    private function canAccessAllSchools(UserContext $user): bool
+    {
+        if ($user->hasRole('admin') || $user->hasRole('superuser')) {
+            return true;
+        }
+
+        if ($user->userId <= 0) {
+            return false;
+        }
+
+        $authManager = Yii::app()->getComponent('authManager');
+        if (!$authManager instanceof IAuthManager) {
+            return false;
+        }
+
+        return $authManager->checkAccess('admin', $user->userId)
+            || $authManager->checkAccess('superuser', $user->userId);
     }
 
     private function isNotNull(mixed $value): bool

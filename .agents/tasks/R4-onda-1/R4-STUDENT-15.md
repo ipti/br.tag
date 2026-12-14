@@ -6,7 +6,7 @@ module: student
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-05, R4-STUDENT-14]
 size: M
 risk: alto
@@ -75,11 +75,11 @@ Fatos conferidos em 2026-12-02, no estado atual do código (depois do PR #1354: 
 - Alterar `app/models/**`, os testes do golden master e os outros snapshots.
 
 ## Critérios de aceite
-- [ ] `actionUpdate` não tem regra, SQL nem `Log` próprios.
-- [ ] O golden master da atualização passa; só os casos parciais aprovados mudaram, em commit dedicado.
-- [ ] A atualização grava numa transação (testado com `FakeTransactionManager`) e o `Log` só sai depois do commit.
-- [ ] `Domain` e `Application` sem Yii, ActiveRecord e superglobais; PHPStan max sem baseline.
-- [ ] Cobertura do código novo >= 80%.
+- [x] `actionUpdate` não tem regra, SQL nem `Log` próprios.
+- [x] O golden master da atualização passa; só os casos parciais aprovados mudaram, em commit dedicado.
+- [x] A atualização grava numa transação (testado com `FakeTransactionManager`) e o `Log` só sai depois do commit.
+- [x] `Domain` e `Application` sem Yii, ActiveRecord e superglobais; PHPStan max sem baseline.
+- [x] Cobertura do código novo >= 80%.
 
 ## Como verificar
 ```bash
@@ -93,4 +93,27 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-15 --base=origin/docs/plan
 Teste de navegador (editar aluno, trocar CPF, adicionar matrícula) segue `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Decisão da Pergunta 6 do épico (aprovada pela revisão humana em 2026-12-14 no `R4-STUDENT-14`):**
+  - Commit 1 (`d4372b88f`): extração completa do `UpdateStudentService` preservando 100% dos 16 subcasos do golden master `R4-STUDENT-05` (`snapshot.json` intocado).
+  - Commit 2 (dedicado): ativação da atomicidade transacional (`$rollbackOnFailure = true`) e atualização **exclusiva** dos 3 casos parciais em `tests/_data/student-golden-master/update/snapshot.json` (`g1` data inválida, `g2` data ausente e `h` matrícula duplicada — todas as gravações parciais de ficha/documentos agora são desfeitas integralmente; os outros 13 subcasos permaneceram idênticos).
+- **O que foi feito:**
+  - **Domain (`app/src/Student/Domain/Registration/`):**
+    - `UpdateStudentOutcome` (enum: `Updated`, `ValidationFailed`, `DuplicateCpf`, `DuplicateEnrollment`, `EnrollmentFailed`) e `StudentUpdatePersistenceResult` (`final readonly`).
+  - **Infrastructure (`app/src/Student/Infrastructure/Yii/Registration/StudentRegistrationRepository.php`):**
+    - Métodos `findStudentCurrentCpf()` e `updateStudent()` com verificação de escopo por escola (incluindo herança RBAC de `admin`/`superuser`) e `SAVEPOINT r4_student_update` quando há transação ativa em testes de integração.
+  - **Application (`app/src/Student/Application/Registration/`):**
+    - `UpdateStudentInput`, `UpdateStudentResult`, `UpdateStudentAbortedException` e `UpdateStudentService` (`handle(Input, UserContext): Result`, autowirado pelo PHP-DI).
+    - Ordem: checagem de CPF (compara com CPF anterior, sem checagem de certidão) → `TransactionManager::transactional(...)` (com rollback via `UpdateStudentAbortedException` ou exceção de data) → `StudentAuditLog::record('student', id, 'U', name)` **somente após o commit**.
+  - **Controller (`app/modules/student/controllers/StudentController.php`):**
+    - `actionUpdate` reduzida a fachada magra delegando a `UpdateStudentService`, preservando flashes, redirects (`/student/student/update` em CPF duplicado e `index` nos demais), `addErrors` e render `'update'`.
+- **Comportamentos legados preservados (fora de escopo, issues do `R4-STUDENT-05`):**
+  - **Exceção em data de matrícula inválida ou ausente (`#1477`):** `StudentRegistrationRepository::executeUpdate()` lança `Error` (`Call to a member function format() on false`) quando `enrollment_date !== ''` falha em `DateTime::createFromFormat('d/m/Y', ...)`, agora desfazendo as alterações da ficha/documentos via rollback.
+  - **Ausência de checagem de certidão duplicada (`#1476`), `student_fk = id` nos documentos, sobrescrita do flash de matrícula duplicada pela mensagem genérica (`#1478`) e vacinas que não se desmarcam quando nenhuma vem selecionada (`#1479`):** todos preservados integralmente.
+- **Verificações executadas:**
+  - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php`): 0 violações.
+  - `phpstan -c phpstan.src.neon app/src/Student`: `[OK] No errors` (nível max, sem baseline).
+  - `phpstan -c phpstan.legacy.neon app/modules/student/controllers/StudentController.php`: `[OK] No errors`.
+  - `phpunit --testsuite Unit --filter Student`: 74 testes, 290 asserções (**100.00%** de métodos e linhas em todas as classes novas de `UpdateStudent*` e `StudentUpdatePersistenceResult`, com `FakeTransactionManager`).
+  - `phpunit --testsuite Integration --filter "StudentUpdateGoldenMaster|UpdateStudent|ContainerServicesTest"`: OK (4 testes, 28 asserções).
+  - `git grep -nE 'Yii::app\(\)|::model\(\)|\$_(GET|POST|REQUEST)' -- app/src/Student/Domain app/src/Student/Application`: 0 ocorrências.
+  - `git diff --stat origin/docs/plano-modernizacao...HEAD -- tests/Integration/Student/GoldenMaster`: vazio.
