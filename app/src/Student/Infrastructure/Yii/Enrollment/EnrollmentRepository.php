@@ -6,20 +6,26 @@ namespace Tag\Student\Infrastructure\Yii\Enrollment;
 
 use ClassFaults;
 use Classroom;
+use DateTime;
+use Error;
 use Exception;
 use Grade;
 use GradeResults;
 use IAuthManager;
 use StudentEnrollment;
+use StudentEnrollmentHistory;
 use StudentIdentification;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
 use Tag\Student\Domain\Enrollment\EnrollmentDeletionCounts;
 use Tag\Student\Domain\Enrollment\EnrollmentPersistenceResult;
+use Tag\Student\Domain\Enrollment\EnrollmentStatusChange;
+use Tag\Student\Domain\Enrollment\EnrollmentStatusChangeOutcome;
 use Tag\Student\Domain\Enrollment\EnrollmentSummary;
 use Yii;
 
+use function array_key_exists;
 use function filter_var;
 use function is_array;
 use function is_scalar;
@@ -126,6 +132,155 @@ class EnrollmentRepository
         );
     }
 
+    /**
+     * Atualiza uma matricula existente preservando validacao dupla, conversao de data,
+     * regra legada de historico de status (pergunta 5 / issue #1481) e gravacao sem transacao nova.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    public function update(int $enrollmentId, array $attributes, UserContext $user): EnrollmentStatusChangeOutcome
+    {
+        $model = StudentEnrollment::model()->with('studentFk')->findByPk($enrollmentId);
+        if (!$model instanceof StudentEnrollment) {
+            throw new NotFoundException('The requested page does not exist.');
+        }
+
+        if (!$this->canAccessAllSchools($user)) {
+            $enrollmentSchool = $this->stringAttr($model->getAttribute('school_inep_id_fk'));
+            if ($enrollmentSchool !== (string) $user->school) {
+                throw new NotFoundException('The requested page does not exist.');
+            }
+        }
+
+        $model->setAttribute(
+            'enrollment_date',
+            EnrollmentStatusChange::formatDateForForm($this->nullableStringAttr($model->getAttribute('enrollment_date'))),
+        );
+
+        if ($model->getAttribute('student_fk') === null && $model->getAttribute('classroom_fk') === null) {
+            $studentByInep = StudentIdentification::model()->findByAttributes([
+                'inep_id' => $model->getAttribute('student_inep_id'),
+            ]);
+            if ($studentByInep instanceof StudentIdentification) {
+                $model->setAttribute('student_fk', $studentByInep->getAttribute('id'));
+            }
+
+            $classroomByInep = Classroom::model()->findByAttributes([
+                'inep_id' => $model->getAttribute('classroom_inep_id'),
+            ]);
+            if ($classroomByInep instanceof Classroom) {
+                $model->setAttribute('classroom_fk', $classroomByInep->getAttribute('id'));
+            }
+        }
+
+        if (!$model->validate()) {
+            return new EnrollmentStatusChangeOutcome(
+                saved: false,
+                enrollment: null,
+                displayEnrollmentDate: null,
+                historyRecorded: false,
+                statusChange: null,
+                errors: $this->normalizeModelErrors($model->getErrors()),
+            );
+        }
+
+        $classroomId = filter_var($attributes['classroom_fk'] ?? null, FILTER_VALIDATE_INT);
+        if ($classroomId === false || $classroomId <= 0) {
+            throw new ValidationFailedException(['classroom_fk' => ['Turma inválida.']], 'Turma inválida.');
+        }
+
+        $classroom = Classroom::model()->findByPk($classroomId);
+        if (!$classroom instanceof Classroom) {
+            throw new NotFoundException('Turma não encontrada.');
+        }
+
+        $classroomSchool = $this->stringAttr($classroom->getAttribute('school_inep_fk'));
+        if (!$this->canAccessAllSchools($user)) {
+            $classroomYear = $this->intAttr($classroom->getAttribute('school_year'));
+            if ($classroomSchool !== (string) $user->school || $classroomYear !== (int) $user->year) {
+                throw new NotFoundException('Turma não encontrada.');
+            }
+        }
+
+        $previousStatus = $this->nullableStringAttr($model->getAttribute('status'));
+
+        $model->attributes = $attributes;
+
+        $parsedDate = DateTime::createFromFormat('d/m/Y', $this->stringAttr($model->getAttribute('enrollment_date')));
+        if ($parsedDate === false) {
+            // Preserva comportamento legado (R4-STUDENT-06): data invalida dispara Error.
+            throw new Error('Call to a member function format() on false');
+        }
+        $model->setAttribute('enrollment_date', $parsedDate->format('Y-m-d'));
+        $model->setAttribute('school_inep_id_fk', $classroomSchool);
+
+        if (!$model->validate()) {
+            return new EnrollmentStatusChangeOutcome(
+                saved: false,
+                enrollment: null,
+                displayEnrollmentDate: null,
+                historyRecorded: false,
+                statusChange: null,
+                errors: $this->normalizeModelErrors($model->getErrors()),
+            );
+        }
+
+        $assignedStatus = $this->nullableStringAttr($model->getAttribute('status'));
+        $postedStatus = array_key_exists('status', $attributes)
+            ? $this->nullableStringAttr($attributes['status'])
+            : null;
+        $statusChange = new EnrollmentStatusChange($previousStatus, $assignedStatus, $postedStatus);
+
+        $historyRecorded = false;
+        if ($statusChange->shouldRecordHistoryLegacy()) {
+            $history = new StudentEnrollmentHistory();
+            $history->setAttribute('student_enrollment_fk', $model->getAttribute('id'));
+            $history->setAttribute('status', $model->getAttribute('status'));
+            $history->setAttribute('enrollment_date', $model->getAttribute('enrollment_date'));
+            $history->setAttribute('transfer_date', $model->getAttribute('transfer_date'));
+            $history->setAttribute('class_transfer_date', $model->getAttribute('class_transfer_date'));
+            $history->setAttribute('school_readmission_date', $model->getAttribute('school_readmission_date'));
+            $historyRecorded = $history->save();
+        }
+
+        if ($model->save()) {
+            $savedDate = DateTime::createFromFormat('Y-m-d', $this->stringAttr($model->getAttribute('enrollment_date')));
+            $displayDate = $savedDate !== false
+                ? $savedDate->format('d/m/Y')
+                : $this->stringAttr($model->getAttribute('enrollment_date'));
+
+            $studentFk = $model->getRelated('studentFk');
+            $studentName = $studentFk instanceof StudentIdentification
+                ? $this->stringAttr($studentFk->getAttribute('name'))
+                : '';
+
+            return new EnrollmentStatusChangeOutcome(
+                saved: true,
+                enrollment: new EnrollmentSummary(
+                    id: $this->intAttr($model->getAttribute('id')),
+                    schoolInepId: $classroomSchool,
+                    studentId: $this->intAttr($model->getAttribute('student_fk')),
+                    studentName: $studentName,
+                    classroomId: $this->intAttr($classroom->getAttribute('id')),
+                    classroomName: $this->stringAttr($classroom->getAttribute('name')),
+                ),
+                displayEnrollmentDate: $displayDate,
+                historyRecorded: $historyRecorded,
+                statusChange: $statusChange,
+                errors: [],
+            );
+        }
+
+        return new EnrollmentStatusChangeOutcome(
+            saved: false,
+            enrollment: null,
+            displayEnrollmentDate: null,
+            historyRecorded: $historyRecorded,
+            statusChange: $statusChange,
+            errors: $this->normalizeModelErrors($model->getErrors()),
+        );
+    }
+
     public function deleteById(int $enrollmentId): bool
     {
         $model = StudentEnrollment::model()->findByPk($enrollmentId);
@@ -209,6 +364,11 @@ class EnrollmentRepository
     private function stringAttr(mixed $value): string
     {
         return is_scalar($value) ? (string) $value : '';
+    }
+
+    private function nullableStringAttr(mixed $value): ?string
+    {
+        return is_scalar($value) ? (string) $value : null;
     }
 
     private function intAttr(mixed $value): int

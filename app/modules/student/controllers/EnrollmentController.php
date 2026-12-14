@@ -4,6 +4,8 @@ use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
 use Tag\Shared\Infrastructure\Yii\ContainerComponent;
+use Tag\Student\Application\Enrollment\ChangeEnrollmentInput;
+use Tag\Student\Application\Enrollment\ChangeEnrollmentService;
 use Tag\Student\Application\Enrollment\CheckEnrollmentDeletionInput;
 use Tag\Student\Application\Enrollment\CheckEnrollmentDeletionService;
 use Tag\Student\Application\Enrollment\DeleteEnrollmentInput;
@@ -11,6 +13,7 @@ use Tag\Student\Application\Enrollment\DeleteEnrollmentService;
 use Tag\Student\Application\Enrollment\RegisterEnrollmentInput;
 use Tag\Student\Application\Enrollment\RegisterEnrollmentService;
 use Tag\Student\Domain\Enrollment\EnrollmentDeletionPolicy;
+use Tag\Student\Domain\Enrollment\EnrollmentStatusChange;
 use Tag\Student\Infrastructure\Yii\Enrollment\EnrollmentRepository;
 use Tag\Student\Infrastructure\Yii\StudentAuditLog;
 
@@ -67,37 +70,6 @@ class EnrollmentController extends Controller
                 'users' => ['*'],
             ],
         ];
-    }
-
-    /**
-     * Carrega a turma validando o id e, para perfis fora de admin/superuser,
-     * garante que pertence a escola e ao ano letivo da sessao.
-     *
-     * @param mixed $classroomId
-     * @return Classroom
-     * @throws CHttpException 400 se o id e invalido; 404 se nao existe ou fora do escopo
-     */
-    private function loadScopedClassroom($classroomId)
-    {
-        $parsedId = filter_var($classroomId, FILTER_VALIDATE_INT);
-        if ($parsedId === false || $parsedId <= 0) {
-            throw new CHttpException(400, 'Turma inválida.');
-        }
-
-        $classroom = Classroom::model()->findByPk($parsedId);
-        if ($classroom === null) {
-            throw new CHttpException(404, 'Turma não encontrada.');
-        }
-
-        if (!TagUtils::isAdmin() && !TagUtils::isSuperuser()) {
-            $userSchool = (string) Yii::app()->user->school;
-            $userYear = (int) Yii::app()->user->year;
-            if ((string) $classroom->getAttribute('school_inep_fk') !== $userSchool || (int) $classroom->getAttribute('school_year') !== $userYear) {
-                throw new CHttpException(404, 'Turma não encontrada.');
-            }
-        }
-
-        return $classroom;
     }
 
     public function actionCheckEnrollmentDelete($enrollmentId)
@@ -227,14 +199,9 @@ class EnrollmentController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->loadModel($id);
-
-        $rawDate = $model->enrollment_date ?? '';
-
-        $date = (!empty($rawDate) && $rawDate !== '0000-00-00')
-            ? DateTime::createFromFormat('Y-m-d', $rawDate) ?: new DateTime()
-            : new DateTime();
-
-        $model->enrollment_date = $date->format('d/m/Y');
+        $model->enrollment_date = EnrollmentStatusChange::formatDateForForm(
+            $model->enrollment_date !== null ? (string) $model->enrollment_date : null
+        );
 
         $modelStudentIdentification = StudentIdentification::model()->findByAttributes(['inep_id' => $model->student_inep_id]);
         if ($model->student_fk == null && $model->classroom_fk == null) {
@@ -248,7 +215,6 @@ class EnrollmentController extends Controller
         }
 
         $isAdmin = TagUtils::isAdmin() || TagUtils::isSuperuser();
-
         if ($isAdmin) {
             $classrooms = Classroom::model()->findAll(
                 'school_year = :year order by name',
@@ -266,33 +232,34 @@ class EnrollmentController extends Controller
             );
         }
 
-        if (isset($_POST['StudentEnrollment']) && $model->validate()) {
-            $classroom = $this->loadScopedClassroom($_POST['StudentEnrollment']['classroom_fk'] ?? null);
-            $model->attributes = $_POST['StudentEnrollment'];
-            $model->enrollment_date = DateTime::createFromFormat('d/m/Y', $model->enrollment_date);
-            $model->enrollment_date = $model->enrollment_date->format('Y-m-d');
-            $model->school_inep_id_fk = $classroom->school_inep_fk;
-            if ($model->validate()) {
-                if ($model->status != $_POST['StudentEnrollment']['status']) {
-                    $studentEnrollmentHistory = new StudentEnrollmentHistory();
-                    $studentEnrollmentHistory->student_enrollment_fk = $model->id;
-                    $studentEnrollmentHistory->status = $model->status;
-                    $studentEnrollmentHistory->enrollment_date = $model->enrollment_date;
-                    $studentEnrollmentHistory->transfer_date = $model->transfer_date;
-                    $studentEnrollmentHistory->class_transfer_date = $model->class_transfer_date;
-                    $studentEnrollmentHistory->school_readmission_date = $model->school_readmission_date;
-                    $studentEnrollmentHistory->save();
-                }
+        if (isset($_POST['StudentEnrollment']) && is_array($_POST['StudentEnrollment'])) {
+            try {
+                $service = $this->resolveService(
+                    ChangeEnrollmentService::class,
+                    static fn (): ChangeEnrollmentService => new ChangeEnrollmentService(
+                        new EnrollmentRepository(),
+                        new StudentAuditLog()
+                    )
+                );
+                $result = $service->handle(
+                    ChangeEnrollmentInput::fromRaw($id, $_POST['StudentEnrollment']),
+                    $this->resolveUserContext()
+                );
+            } catch (ValidationFailedException $e) {
+                throw new CHttpException(400, $e->getMessage());
+            } catch (NotFoundException $e) {
+                throw new CHttpException(404, $e->getMessage());
+            }
 
-                if ($model->save()) {
-                    $model->enrollment_date = DateTime::createFromFormat('Y-m-d', $model->enrollment_date);
-                    $model->enrollment_date = $model->enrollment_date->format('d/m/Y');
-                    $message = '';
-                    $flash = 'success';
-                    $message .= 'Matrícula alterada com sucesso!';
-                    Log::model()->saveAction('enrollment', $model->id, 'U', $model->studentFk->name . '|' . $model->classroomFk->name);
-                    Yii::app()->user->setFlash($flash, $message);
+            if ($result->saved) {
+                $model->refresh();
+                $model->enrollment_date = $result->displayEnrollmentDate;
+                if ($result->flashType !== null && $result->flashMessage !== null) {
+                    Yii::app()->user->setFlash($result->flashType, $result->flashMessage);
                 }
+            } else {
+                $model->attributes = $_POST['StudentEnrollment'];
+                $model->addErrors($result->errors);
             }
         }
 
@@ -301,7 +268,7 @@ class EnrollmentController extends Controller
             [
                 'model' => $model,
                 'modelStudentIdentification' => $modelStudentIdentification,
-                'classrooms' => $classrooms
+                'classrooms' => $classrooms,
             ]
         );
     }
