@@ -208,7 +208,7 @@ class ClassesController extends Controller
         $this->authorizeClassroom($_POST['classroomId'] ?? null);
         try {
             $this->service(SaveFrequencyService::class)->handle(
-                SaveFrequencyInput::fromClassesRequest($_POST, false),
+                SaveFrequencyInput::fromClassesRequest($_POST),
                 $this->userContext(),
             );
         } catch (\Throwable $e) {
@@ -239,7 +239,7 @@ class ClassesController extends Controller
         $this->authorizeClassroom($_POST['classroomId'] ?? null);
         try {
             $this->service(SaveJustificationService::class)->handle(
-                SaveJustificationInput::fromClassesRequest($_POST, false),
+                SaveJustificationInput::fromClassesRequest($_POST),
                 $this->userContext(),
             );
         } catch (\Throwable $e) {
