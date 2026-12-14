@@ -122,7 +122,8 @@ class DefaultController extends Controller
             $this->userContext(),
         ));
 
-        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
+        // Anotação que já existia. Atenção: o campo `val` devolve o `assistance_type` postado, sem escape de HTML e sem
+        // Content-Type (comportamento do legado, preservado na extração; issue aberta), então aqui o echo reflete a requisição.
         // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo ClassroomOptionsPresenter::assistanceTypes($result);
     }
