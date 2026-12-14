@@ -175,9 +175,11 @@ Rollback: reverter o commit (a remoção é um commit só, com as rotas geradas,
 | `php scripts/generate-routes.php classdiary` (2ª execução) | sem diff (idempotente) |
 | `git grep` de aceite (nomes removidos em app/modules/classdiary, frontend, tests) | sem resultados |
 | `php scripts/inventory-actions.php --module=classdiary` | 2 controllers, 21 actions, 0 SQL cru |
-| `composer lint` / `analyse` / `test:unit` / `test:integration` / `npm typecheck` / `npm test` | pendente — CI (worktree não montada no container Docker) |
-| `AccessPolicyCoverage` | pendente — CI |
-| Fumaça HTTP | pendente — requer ambiente + credenciais |
+| `composer lint` / `analyse` / `test:unit` / `test:integration` / `npm typecheck` / `npm test` | CI verde (PHPStan corrigido: removido `, false` residual de `fromClassesRequest`) |
+| `AccessPolicyCoverage` | verde no CI |
+| E2E visual classdiary (frequency, index, class-days, class-diary) | verde no CI |
+| E2E smoke `student-enrollment-flows.spec.ts:57` | **falha pré-existente** (timeout 60s no accordion de exclusão de matrícula, módulo student). Confirmada em `task/R4-STUDENT-23` e `task/R4-CLASSROOM-17`. Fora do `write_scope` deste card. Issue **#1540**. |
+| Fumaça HTTP (`R4Classdiary01/03/04`) | pendente — requer ambiente + credenciais |
 
 ### Rollback
 Reverter o commit único (remoção + rotas geradas + testes + baselines). Nada de dados ou schema muda.
