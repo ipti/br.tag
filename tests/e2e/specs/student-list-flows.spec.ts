@@ -73,8 +73,8 @@ test.describe('Student: lista de alunos', () => {
     await page.waitForLoadState('networkidle');
 
     const token = await page.locator('meta[name="csrf-token"]').getAttribute('content');
-    const schoolInep = await page.locator('input[name="StudentIdentification[school_inep_id_fk]"]').inputValue();
-    const sendYear = await page.locator('input[name="StudentIdentification[send_year]"]').inputValue();
+    const schoolInep = await page.locator('input[name="StudentIdentification[school_inep_id_fk]"]').first().inputValue();
+    const sendYear = process.env.TAG_TEST_YEAR ?? '2026';
 
     const createResponse = await page.request.post('/?r=student/student/create', {
       form: {
