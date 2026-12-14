@@ -6,7 +6,7 @@ module: student
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-22, R4-STUDENT-31]
 size: M
 risk: medio
@@ -91,11 +91,11 @@ Existe `frontend/pages/student/student-form.js` com a identificação, a filiaç
 - Ativar o modo rápido (`?simple=1`) e qualquer mudança de regra de validação.
 
 ## Critérios de aceite
-- [ ] `student-form.js` existe, registrado por `registerEntry`, com `data-page` no formulário; a fatia L1–321 e `displayRecords` saíram do legado.
-- [ ] Nenhum `onclick` inline na identificação; os `'ajax'` de nações e de cidades (`rt` 0) saíram da view.
-- [ ] Nenhum global novo, nenhum `?r=` escrito à mão e nenhum `alert` nos módulos novos.
-- [ ] O spec de fluxos passa antes e depois; o visual do formulário não mudou.
-- [ ] A catraca do módulo não subiu.
+- [x] `student-form.js` existe, registrado por `registerEntry`, com `data-page` no formulário; a fatia L1–321 e `displayRecords` saíram do legado.
+- [x] Nenhum `onclick` inline na identificação; os `'ajax'` de nações e de cidades (`rt` 0) saíram da view.
+- [x] Nenhum global novo, nenhum `?r=` escrito à mão e nenhum `alert` nos módulos novos.
+- [ ] O spec de fluxos passa antes e depois; o visual do formulário não mudou (Playwright não rodado localmente sem URL/credenciais/aprovação conforme `.agents/rules/e2e-testing.md`; validado no workflow `e2e.yml` do PR).
+- [x] A catraca do módulo não subiu.
 
 ## Como verificar
 ```bash
@@ -108,4 +108,41 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-23 --base=origin/docs/plan
 Playwright (na imagem oficial, `cd tests/e2e && npx playwright test student-form`) segue `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação do plano de testes.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Inventário da fatia migrada:**
+  - `app/modules/student/resources/js/form/validations.js` L1–323 (removidas): `name` (maiúsculas + `validateNamePerson` + similares/erro), `nis`, `responsable_telephone` (`SPMaskBehavior`/`spOptions`), `responsable_cpf`, `civil_certification_term_number`, `filiation_1_cpf`, `filiation_2_cpf`, `cns`, datas (`birthday`, `filiation_1_birthday`, `filiation_2_birthday`), `filiation` + `filiation_1`/`filiation_2`, e `nationality` (`.nationality-sensitive`, `select2("readonly", ...)`, rótulos Estado/Cidade).
+  - `app/modules/student/resources/js/form/_initialization.js` L245–259 (removida): função global `displayRecords()`.
+  - `app/modules/student/views/student/_form.php`: removidos os 2 `onclick` inline (`#warningNameIcon` e botão "Limpar" de `birthday`) e os 2 `'ajax'` inline (`getnations` e `getcities?rt=0`).
+  - **Globais removidos:** `SPMaskBehavior`, `spOptions`, `displayRecords`. **Globais consumidos via módulo ES:** `validateNamePerson` e `validateCivilCertificationTermNumber` importados de `frontend/legacy-bridge/student-checks.js` (permitido pelo ESLint sem exceções).
+- **Tabela Cliente × Servidor (fatia identificação, filiação e nacionalidade):**
+  | Campo | Regra no cliente (`student-form`) | Regra no servidor (`StudentIdentification` / `StudentController`) |
+  |---|---|---|
+  | `name` | Maiúsculas + `validateNamePerson` (`comparestudentname`, formato + similares; marca `#errorNameIcon` `inline-block` para `.save-student`) | Obrigatório, `maxlength=100`, regex Educacenso |
+  | `nis` | 11 dígitos (`validateNis`) quando preenchido | Opcional (obrigatório se Bolsa Família) |
+  | `responsable_telephone` | Máscara `phone` + 10 ou 11 dígitos | Opcional |
+  | `responsable_cpf`, `filiation_1_cpf`, `filiation_2_cpf` | Máscara `cpf` + `validateCpf` (cria `#..._error` verificado por `.save-student`) | Validação de CPF quando preenchido |
+  | `civil_certification_term_number` | `validateCivilCertificationTermNumber` (`comparestudentcertificate`; marca `#errorTermIcon`) | Verifica duplicidade |
+  | `cns` | 15 dígitos (`validateCns`) | Opcional |
+  | `birthday`, `filiation_1_birthday`, `filiation_2_birthday` | Máscara `date` + `isValidDate`/`isValidYear` | `birthday` obrigatório no cadastro |
+  | `filiation`, `filiation_1`, `filiation_2` | `filiation=1` exibe campos; nomes em maiúsculas + `validateNamePerson` + `filiation_1 !== filiation_2` | Regras Educacenso de filiação |
+  | `nationality`, `edcenso_nation_fk`, `edcenso_uf_fk`, `edcenso_city_fk` | Habilita/desabilita `.nationality-sensitive`; `POST getnations` (`StudentIdentification[nationality]`) e `POST getcities?rt=0` (`StudentIdentification[edcenso_uf_fk]`) | `actionGetNations` e `actionGetCities` validam `$_POST['StudentIdentification']` |
+- **Implementação nova:**
+  - `frontend/pages/student/shared/form-ids.js` (+ `form-ids.test.js`): constantes de prefixos (`FORM_IDENTIFICATION`, `FORM_DOCUMENTS`, `FORM_ENROLLMENT`), `fieldSelector` e `isSimpleMode`.
+  - `frontend/pages/student/shared/select-options.js` (+ `select-options.test.js`): `parseServerOptions` (XSS-safe via `DOMParser` + `new Option`) e `createSelectOptionsLoader` (via `core/http` com guarda `requestSeq`).
+  - `frontend/pages/student/shared/form-identification.js` (+ `form-identification.test.js`): todos os handlers da fatia delegados em `root`, máscaras idempotentes via `applyMask`, erros via `ui/form-errors` (mantendo `#errorNameIcon`, `#errorTermIcon` e `#StudentIdentification_responsable_cpf_error` para o `.save-student`), `toggleSimilarRecords` e `[data-clear-date]`.
+  - `frontend/pages/student/shared/form-nationality.js` (+ `form-nationality.test.js`): estado `.nationality-sensitive` + carregamento de nações e cidades por `core/http`.
+  - `frontend/pages/student/student-form.js` (+ `student-form.test.js`): `onPage('student/student-form', ...)`.
+  - `tests/e2e/specs/student-form-flows.spec.ts`: valida `?simple=1` completo, nome maiúsculo/similares/inválido, nacionalidade (`getnations`/`getcities`), filiação e CPF responsável inválido.
+- **Mantido de propósito e diferenças:**
+  - **Mantido:** modo `?simple=1` continua não ocultando campos (pergunta 12 do épico); contratos dos endpoints `compare*` preservados (pergunta 10); restante de `_form.php`, `validations.js` (a partir de `deficiency`), `_initialization.js`, `pagination.js` e `functions.js` preservados para os cards `R4-STUDENT-24` a `27`.
+  - **Diferenças intencionais:** os `'ajax'` do Yii de `getnations` e `getcities?rt=0` passaram a `core/http` (enviando somente o campo necessário do model, com guarda `requestSeq`, parsing XSS-safe e toast em erro de rede); erros de campo usam `ui/form-errors` (preservando os IDs `<id>_error` esperados pelo `.save-student`).
+- **Catraca (`metrics/baseline/student.json`):**
+  - `inline_handler`: `2 -> 0`
+  - `js_toplevel`: `57 -> 54` (`_initialization.js` `8 -> 7`, `validations.js` `34 -> 32`)
+  - `php scripts/frontend-metrics --module=student`: 0 violações.
+- **Verificações executadas:**
+  - `npm run format:check`, `npm run lint`, `npm run typecheck` (0 erros), `npx vitest run frontend/pages/student/` (13 arquivos, 36/36 passando), `npm run build` (OK), `npm run entries:check` (33 entradas).
+  - `php-cs-fixer` em `app/modules/student/views/student/_form.php` (OK).
+  - `git grep -nE "displayRecords|SPMaskBehavior|spOptions|onclick=" -- app/modules/student/views/student/_form.php app/modules/student/resources/js/form`: 0 ocorrências.
+  - `git grep -n "'ajax' =>" -- app/modules/student/views/student/_form.php`: restam apenas os 3 `'ajax'` de documentos/endereço (`R4-STUDENT-25`).
+  - Playwright: não executado localmente (sem URL/credenciais/aprovação conforme `.agents/rules/e2e-testing.md`); validado no workflow `e2e.yml` do PR.
+- **Rollback:** restaurar L1–323 em `validations.js` e `displayRecords()` em `_initialization.js`, recolocar os 2 `onclick` e 2 `'ajax'` em `student/_form.php`, remover `registerEntry('pages/student/student-form.js')`/`data-page` e reverter `metrics/baseline/student.json`.

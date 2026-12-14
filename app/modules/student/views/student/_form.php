@@ -26,6 +26,7 @@ $cs->registerScriptFile($validationsJs . '?v=' . TAG_VERSION, CClientScript::POS
 $paginationJs = Yii::app()->getAssetManager()->publish($modulePath . '/resources/js/form/pagination.js');
 $cs->registerScriptFile($paginationJs . '?v=' . TAG_VERSION, CClientScript::POS_END);
 
+TFrontend::registerEntry('pages/student/student-form.js');
 TFrontend::registerEntry('pages/student/enrollment-form.js');
 
 $form = $this->beginWidget(
@@ -33,6 +34,7 @@ $form = $this->beginWidget(
     [
         'id' => 'student',
         'enableAjaxValidation' => false,
+        'htmlOptions' => ['data-page' => 'student/student-form'],
     ]
 );
 /**
@@ -157,7 +159,7 @@ echo $form->errorSummary($modelStudentDocumentsAndAddress);
 ); ?>
                                 <span id="similarMessage" data-toggle="tooltip" data-placement="top"
                                     data-original-title="">
-                                    <img id="warningNameIcon" onclick="displayRecords()" style="display: none;"
+                                    <img id="warningNameIcon" style="display: none;"
                                         src="<?php echo $themeUrl . '/img/warning-icon.svg' ?>" alt="icone aviso">
                                     <img id="errorNameIcon" style="display: none;"
                                         src="<?php echo $themeUrl . '/img/error-icon.svg' ?>" alt="icone erro">
@@ -172,7 +174,8 @@ echo $form->errorSummary($modelStudentDocumentsAndAddress);
                                     <?php if ($modelStudentIdentification->civil_name != null) {
                                         echo 'checked';
                                     } ?>>
-                                <label for="show-student-civil-name" class="t-field-checkbox__label">Esse é um nome social?</label>
+                                <label for="show-student-civil-name" class="t-field-checkbox__label">Esse é um nome
+                                    social?</label>
                             </div>
                             <div class="t-field-text student-civil-name" id="civilName" style="display: none;">
                                 <?php echo $form->label($modelStudentIdentification, 'civil_name', ['class' => 't-field-text__label--required']); ?>
@@ -199,7 +202,7 @@ echo $form->errorSummary($modelStudentDocumentsAndAddress);
                                 <?php
                                 $this->widget('zii.widgets.jui.CJuiDatePicker', DatePickerWidget::renderDatePicker($modelStudentIdentification, 'birthday'));
 echo CHtml::link('	Limpar', '#', [
-    'onclick' => '$("#' . CHtml::activeId($modelStudentIdentification, 'birthday') . '").datepicker("setDate", null); return false;',
+    'data-clear-date' => '#' . CHtml::activeId($modelStudentIdentification, 'birthday'),
 ]);
 echo $form->error($modelStudentIdentification, 'birthday');
 ?>
@@ -290,14 +293,7 @@ echo $form->error($modelStudentIdentification, 'birthday');
         $modelStudentIdentification,
         'nationality',
         [null => 'Selecione a nacionalidade', '1' => 'Brasileira', '2' => 'Brasileira: Nascido no exterior ou Naturalizado', '3' => 'Estrangeira'],
-        ['class' => 'select-search-off t-field-select__input select2-container'],
-        [
-            'ajax' => [
-                'type' => 'POST',
-                'url' => Yii::app()->createUrl('student/student/getnations'),
-                'update' => '#StudentIdentification_edcenso_nation_fk'
-            ]
-        ]
+        ['class' => 'select-search-off t-field-select__input select2-container']
     );
 ?>
                                 <?php echo $form->error($modelStudentIdentification, 'nationality'); ?>
@@ -331,11 +327,6 @@ echo $form->dropDownList(
     'edcenso_uf_fk',
     CHtml::listData(EdcensoUf::model()->findAll(['order' => 'name']), 'id', 'name'),
     [
-        'ajax' => [
-            'type' => 'POST',
-            'url' => Yii::app()->createUrl('student/student/getcities', ['rt' => 0]),
-            'update' => '#StudentIdentification_edcenso_city_fk'
-        ],
         'prompt' => 'Selecione um estado',
         'class' => 'select-search-on nationality-sensitive br t-field-select__input select2-container',
         'disabled' => 'disabled',
@@ -1777,7 +1768,7 @@ echo $form->dropDownList(
                             <div class="t-buttons-container">
                                 <a href="#" class="t-button-primary" id="new-enrollment-button">Adicionar Matrícula</a>
                                 <?php
-echo $modelStudentIdentification->isNewRecord ? '' : '<a href=' . @Yii::app()->createUrl(
+                                echo $modelStudentIdentification->isNewRecord ? '' : '<a href=' . @Yii::app()->createUrl(
                                     'student/student/transfer',
                                     ['id' => $modelStudentIdentification->id]
                                 ) . ' class="t-button-secondary" id="transfer-student">Transferir Matrícula</a>'
@@ -2200,7 +2191,7 @@ foreach ($studentEnrollmentStages as $studentEnrollmentStage) {
                         </div>
                     </div>
                     <div class="row-fluid">
-<?php $error = $modelEnrollment->getErrors('enrollmentId');
+                        <?php $error = $modelEnrollment->getErrors('enrollmentId');
 if (!empty($error)):
     ?>
                             <div class="alert alert-error">

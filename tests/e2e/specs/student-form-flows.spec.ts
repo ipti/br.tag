@@ -1,0 +1,81 @@
+import { test, expect } from '../support/guard';
+
+// R4-STUDENT-23: fluxos do formulário do aluno — parte 1 (identificação, filiação, nacionalidade e ?simple=1).
+// Não submete o formulário (gravação coberta pelos golden masters R4-STUDENT-04/05).
+test.describe('Student: formulário do aluno (identificação, filiação e nacionalidade)', () => {
+  test('valida nome/similares, CPF responsável, filiação, nacionalidade e ?simple=1 abre completo @smoke', async ({
+    page,
+  }) => {
+    // 1. Confirma que ?simple=1 continua abrindo o formulário completo (comportamento atual preservado).
+    const simpleResp = await page.goto('/?r=student/student/create&simple=1');
+    expect(simpleResp?.status()).toBeLessThan(400);
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#tab-student-documents')).toBeVisible();
+
+    // 2. Nome em maiúsculas + nome parecido via comparestudentname interceptado + clique em #warningNameIcon.
+    await page.route('**/*comparestudentname*', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'text/plain',
+        body: JSON.stringify({ 'MARIA SOUZA SILVA': 999 }),
+      }),
+    );
+
+    const nameInput = page.locator('#StudentIdentification_name');
+    await nameInput.fill('maria souza silva');
+    await nameInput.blur();
+
+    await expect(nameInput).toHaveValue('MARIA SOUZA SILVA');
+    await expect(page.locator('#warningNameIcon')).toBeVisible();
+    await page.locator('#warningNameIcon').click();
+    await expect(page.locator('#registrosSimilares')).toBeVisible();
+    await page.locator('#warningNameIcon').click();
+    await expect(page.locator('#registrosSimilares')).toBeHidden();
+
+    // Nome inválido marca #errorNameIcon (contrato com .save-student).
+    await nameInput.fill('MARIA 1234');
+    await nameInput.blur();
+    await expect(page.locator('#errorNameIcon')).toBeVisible();
+
+    await page.unroute('**/*comparestudentname*');
+
+    // 3. Nacionalidade: Brasileira (1) habilita UF/cidade e dispara getnations; UF dispara getcities?rt=0.
+    const nationalitySelect = page.locator('select#StudentIdentification_nationality');
+    const ufSelect = page.locator('select#StudentIdentification_edcenso_uf_fk');
+    const citySelect = page.locator('select#StudentIdentification_edcenso_city_fk');
+
+    await Promise.all([
+      page.waitForResponse((res) => /getnations/i.test(res.url()) && res.ok()),
+      nationalitySelect.selectOption('1', { force: true }),
+    ]);
+    await expect(ufSelect).toBeEnabled();
+    await expect(citySelect).toBeEnabled();
+
+    const firstUfValue = await ufSelect.locator('option[value]:not([value=""])').first().getAttribute('value');
+    if (firstUfValue) {
+      await Promise.all([
+        page.waitForResponse((res) => /getcities/i.test(res.url()) && res.ok()),
+        ufSelect.selectOption(firstUfValue, { force: true }),
+      ]);
+    }
+
+    // Estrangeira (3) desabilita UF/cidade e habilita país de origem.
+    await Promise.all([
+      page.waitForResponse((res) => /getnations/i.test(res.url()) && res.ok()),
+      nationalitySelect.selectOption('3', { force: true }),
+    ]);
+    await expect(ufSelect).toBeDisabled();
+    await expect(page.locator('select#StudentIdentification_edcenso_nation_fk')).toBeEnabled();
+
+    // 4. Filiação (aba 2): selecionar "Mãe e/ou Pai" exibe os campos de filiação e CPF inválido cria #..._error.
+    await page.locator('#tab-student-affiliation a').click();
+    const filiationSelect = page.locator('select#StudentIdentification_filiation');
+    await filiationSelect.selectOption('1', { force: true });
+    await expect(page.locator('#StudentIdentification_filiation_1')).toBeVisible();
+
+    const respCpf = page.locator('#StudentIdentification_responsable_cpf');
+    await respCpf.fill('11111111111');
+    await respCpf.blur();
+    await expect(page.locator('#StudentIdentification_responsable_cpf_error')).toBeVisible();
+  });
+});
