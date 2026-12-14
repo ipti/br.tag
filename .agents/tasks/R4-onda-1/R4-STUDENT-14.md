@@ -6,7 +6,7 @@ module: student
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-04, R4-STUDENT-13]
 size: M
 risk: alto
@@ -76,11 +76,11 @@ Fatos conferidos em 2026-12-02, no estado atual do código (depois do PR #1354: 
 - Alterar `app/models/**`, os testes do golden master e os outros snapshots.
 
 ## Critérios de aceite
-- [ ] `actionCreate` não tem regra, SQL nem `Log` próprios.
-- [ ] O golden master do cadastro passa; só os casos parciais aprovados mudaram, num commit dedicado com a decisão citada.
-- [ ] O cadastro grava numa transação (testado com `FakeTransactionManager`) e o `Log` só sai depois do commit.
-- [ ] `Domain` e `Application` sem Yii, ActiveRecord e superglobais; PHPStan max sem baseline.
-- [ ] Cobertura do código novo >= 80%.
+- [x] `actionCreate` não tem regra, SQL nem `Log` próprios.
+- [x] O golden master do cadastro passa; só os casos parciais aprovados mudaram, num commit dedicado com a decisão citada.
+- [x] O cadastro grava numa transação (testado com `FakeTransactionManager`) e o `Log` só sai depois do commit.
+- [x] `Domain` e `Application` sem Yii, ActiveRecord e superglobais; PHPStan max sem baseline.
+- [x] Cobertura do código novo >= 80%.
 
 ## Como verificar
 ```bash
@@ -94,4 +94,30 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-14 --base=origin/docs/plan
 Teste de navegador (cadastrar aluno com e sem matrícula) segue `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Decisão da Pergunta 6 do épico (aprovada pela revisão humana em 2026-12-14):**
+  - Aprovada a ativação da atomicidade transacional no cadastro de aluno (`RegisterStudentService` com `$rollbackOnFailure = true`).
+  - Commit 1 (`589cdc2c8`): extração completa do `RegisterStudentService` preservando 100% do golden master (`snapshot.json` intocado).
+  - Commit 2 (dedicado): ativação da transação/rollback atômico e atualização **exclusiva** dos casos `i_matricula_invalida_com_vacinas` e `k_falha_restricoes_estado_parcial` em `tests/_data/student-golden-master/registration/snapshot.json` (todos os demais 10 casos idênticos; linhas órfãs de ficha, documentos, restrições, transtornos e vacinas agora são desfeitas integralmente em caso de falha).
+- **O que foi feito:**
+  - **Domain (`app/src/Student/Domain/Registration/`):**
+    - `EnrollmentDatePolicy::resolve(string $status, ?string $postedDate, string $today): string`
+    - `RegistrationOutcome` (enum: `Created`, `ValidationFailed`, `DuplicateCpf`, `DuplicateCertificate`)
+    - `StudentRegistrationErrors` e `StudentRegistrationPersistenceResult` (`final readonly`)
+  - **Infrastructure (`app/src/Student/Infrastructure/Yii/Registration/StudentRegistrationRepository.php`):**
+    - Concreto e não `final`: `cpfExists()`, `certificateTermExists()`, `saveStudent()` (com `SAVEPOINT r4_student_register` quando já existe transação ativa no `IntegrationTestCase`, garantindo rollback real tanto em produção via `YiiTransactionManager` quanto em testes de integração).
+    - Preserva os comportamentos fora de escopo: `id_indigenous_people === ''` → `null`, `trim(name)`, `student_fk = inep_id` em `StudentDocumentsAndAddress` no create (`#1473`), `daily_order = getDailyOrder()`, mensagem de CPF "do responsável" (`#1474`).
+  - **Application (`app/src/Student/Application/Registration/`):**
+    - `RegisterStudentInput`, `RegisterStudentResult`, `RegisterStudentAbortedException` e `RegisterStudentService` (`handle(Input, UserContext): Result`), autowirado pelo PHP-DI (`ContainerServicesTest` verde).
+    - Ordem: duplicidade de CPF → duplicidade de termo de certidão → `TransactionManager::transactional(...)` (com rollback via `RegisterStudentAbortedException` em falha) → `StudentAuditLog::record('student', id, 'C', name)` **somente após o commit**.
+  - **Controller (`app/modules/student/controllers/StudentController.php`):**
+    - `actionCreate` reduzida a fachada magra delegando a `RegisterStudentService`, preservando flashes, redirects (`['index']` e `['index', 'sid' => id]`), `addErrors` nos 5 models e render `'create'`.
+- **Verificações executadas:**
+  - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php`): 0 violações.
+  - `phpstan -c phpstan.src.neon app/src/Student`: `[OK] No errors` (nível max, sem baseline).
+  - `phpstan -c phpstan.legacy.neon app/modules/student/controllers/StudentController.php`: `[OK] No errors`.
+  - `phpunit --testsuite Unit --filter Student`: 68 testes, 247 asserções (cobertura > 93% em `Domain/Registration` e `Application/Registration`, com `FakeTransactionManager` validando commit, rollback em falha e `Log` apenas após commit).
+  - `phpunit --testsuite Integration --filter "StudentRegistrationGoldenMaster|RegisterStudent|ContainerServicesTest"`: OK (4 testes, 31 asserções).
+  - `git grep -nE 'Yii::app\(\)|::model\(\)|\$_(GET|POST|REQUEST)' -- app/src/Student/Domain app/src/Student/Application`: 0 ocorrências.
+  - `git diff --stat origin/docs/plano-modernizacao...HEAD -- tests/Integration/Student/GoldenMaster`: vazio.
+- **Issues possivelmente resolvidas com o merge (para conferência):**
+  - `#1471` (cadastro sem transação deixa ficha órfã) e `#1472` (vacinas gravadas mesmo com falha de matrícula) passam a ficar resolvidas pela atomicidade ativada neste card (os testes em `StudentRegistrationKnownBugsTest` ficam para atualização futura, pois `tests/Integration/Student/GoldenMaster/**` está em `forbidden` neste card).

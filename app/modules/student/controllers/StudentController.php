@@ -1,5 +1,14 @@
 <?php
 
+use Tag\Shared\Auth\UserContext;
+use Tag\Shared\Infrastructure\Yii\ContainerComponent;
+use Tag\Shared\Infrastructure\Yii\YiiTransactionManager;
+use Tag\Student\Application\Registration\RegisterStudentInput;
+use Tag\Student\Application\Registration\RegisterStudentService;
+use Tag\Student\Domain\Registration\RegistrationOutcome;
+use Tag\Student\Infrastructure\Yii\Registration\StudentRegistrationRepository;
+use Tag\Student\Infrastructure\Yii\StudentAuditLog;
+
 /**
  * StudentController handles all student-related operations:
  * identification, enrollment, documents and transfers.
@@ -456,104 +465,75 @@ class StudentController extends Controller
         $modelStudentDisorder = new StudentDisorder();
 
         $vaccines = Vaccine::model()->findAll(['order' => 'name']);
-        $studentVaccinesSaves = StudentVaccine::model()->findAll(['select' => 'vaccine_id', 'condition' => 'student_id=:student_id', 'params' => [':student_id' => $modelStudentIdentification->id]]);
-        if ($studentVaccinesSaves) {
-            $studentVaccinesSaves = array_map(function ($item) {
-                return $item->vaccine_id;
-            }, $studentVaccinesSaves);
-        }
+        $studentVaccinesSaves = [];
 
         if (
-            isset($_POST[$this->studentIdentification]) && isset($_POST[$this->studentDocumentsAndAddress])
-            && isset($_POST[$this->studentRestrictions]) && isset($_POST[$this->studentDisorder])
+            isset($_POST[$this->studentIdentification], $_POST[$this->studentDocumentsAndAddress], $_POST[$this->studentRestrictions], $_POST[$this->studentDisorder])
+            && is_array($_POST[$this->studentIdentification])
+            && is_array($_POST[$this->studentDocumentsAndAddress])
+            && is_array($_POST[$this->studentRestrictions])
+            && is_array($_POST[$this->studentDisorder])
         ) {
-            $modelStudentIdentification->attributes = $_POST[$this->studentIdentification];
-
-            $idIndigenousPeople = $_POST[$this->studentIdentification]['id_indigenous_people'];
-            $modelStudentIdentification->id_indigenous_people = $idIndigenousPeople === '' ? null : $idIndigenousPeople;
-
-            $modelStudentDocumentsAndAddress->attributes = $_POST[$this->studentDocumentsAndAddress];
-            $modelStudentRestrictions->attributes = $_POST[$this->studentRestrictions];
-            $modelStudentDisorder->attributes = $_POST[$this->studentDisorder];
-
-            $modelStudentIdentification->name = trim($modelStudentIdentification->name);
-
-            if ($modelStudentDocumentsAndAddress->cpf != null) {
-                $studentTestCpf = StudentDocumentsAndAddress::model()->find('cpf=:cpf', [':cpf' => $modelStudentDocumentsAndAddress->cpf]);
-                if (isset($studentTestCpf)) {
-                    Yii::app()->user->setFlash('error', Yii::t('default', 'O CPF do responsável informado já está cadastrado'));
-                    $this->redirect(['index']);
-                }
-            }
-            if ($modelStudentDocumentsAndAddress->civil_certification_term_number != null) {
-                $studentTestCertificate = StudentDocumentsAndAddress::model()->find('civil_certification_term_number=:civil_certification_term_number', [':civil_certification_term_number' => $modelStudentDocumentsAndAddress->civil_certification_term_number]);
-                if (isset($studentTestCertificate)) {
-                    Yii::app()->user->setFlash('error', Yii::t('default', 'O Nº do Termo da Certidão informado já está cadastrado'));
-                    $this->redirect(['index']);
-                }
-            }
-
-            $modelStudentDocumentsAndAddress->school_inep_id_fk = $modelStudentIdentification->school_inep_id_fk;
-            $modelStudentDocumentsAndAddress->student_fk = $modelStudentIdentification->inep_id;
             date_default_timezone_set('America/Recife');
-            $modelStudentIdentification->last_change = date('Y-m-d G:i:s');
+            $today = date('Y-m-d');
+            $lastChange = date('Y-m-d G:i:s');
 
-            if ($modelStudentIdentification->validate() && $modelStudentDocumentsAndAddress->validate() && $modelStudentIdentification->save()) {
-                $modelStudentDocumentsAndAddress->id = $modelStudentIdentification->id;
-                $modelStudentRestrictions->student_fk = $modelStudentIdentification->id;
-                $modelStudentDisorder->student_fk = $modelStudentIdentification->id;
+            $enrollmentPayload = isset($_POST[$this->studentEnrollment]) && is_array($_POST[$this->studentEnrollment])
+                ? $_POST[$this->studentEnrollment]
+                : null;
+            $vaccineGroup = isset($_POST['Vaccine']) && is_array($_POST['Vaccine'])
+                ? $_POST['Vaccine']
+                : null;
 
-                if ($modelStudentDocumentsAndAddress->validate() && $modelStudentDocumentsAndAddress->save() && $modelStudentRestrictions->save() && $modelStudentDisorder->save()) {
-                    $saved = true;
-                    if (
-                        isset($_POST[$this->studentEnrollment], $_POST[$this->studentEnrollment]['classroom_fk'])
-                        && !empty($_POST[$this->studentEnrollment]['classroom_fk'])
-                    ) {
-                        $modelEnrollment = new StudentEnrollment();
-                        $modelEnrollment->attributes = $_POST[$this->studentEnrollment];
-                        $modelEnrollment->school_inep_id_fk = $modelStudentIdentification->school_inep_id_fk;
-                        $modelEnrollment->student_fk = $modelStudentIdentification->id;
-                        $modelEnrollment->create_date = date('Y-m-d');
-                        if ($modelEnrollment->status == 1) {
-                            $modelEnrollment->enrollment_date = date('Y-m-d');
-                        } else {
-                            $parsedDate = DateTime::createFromFormat('d/m/Y', $modelEnrollment->enrollment_date ?: '');
-                            $modelEnrollment->enrollment_date = $parsedDate ? $parsedDate->format('Y-m-d') : date('Y-m-d');
-                        }
-                        $modelEnrollment->daily_order = $modelEnrollment->getDailyOrder();
-                        $saved = false;
-                        if ($modelEnrollment->validate()) {
-                            $saved = $modelEnrollment->save();
-                        }
-                    }
+            $input = RegisterStudentInput::fromArray(
+                identification: $_POST[$this->studentIdentification],
+                documentsAndAddress: $_POST[$this->studentDocumentsAndAddress],
+                restrictions: $_POST[$this->studentRestrictions],
+                disorder: $_POST[$this->studentDisorder],
+                enrollment: $enrollmentPayload,
+                rawVaccineIds: RegisterStudentInput::extractVaccineIds($vaccineGroup),
+                today: $today,
+                lastChange: $lastChange,
+            );
 
-                    if (isset($_POST['Vaccine']['vaccine_id']) && (count($_POST['Vaccine']['vaccine_id']) > 0)) {
-                        StudentVaccine::model()->deleteAll('student_id = :id', [':id' => (int) $modelStudentIdentification->id]);
+            $service = $this->resolveService(
+                RegisterStudentService::class,
+                static fn (): RegisterStudentService => new RegisterStudentService(
+                    new StudentRegistrationRepository(),
+                    new StudentAuditLog(),
+                    new YiiTransactionManager()
+                )
+            );
 
-                        foreach ($_POST['Vaccine']['vaccine_id'] as $vaccineId) {
-                            $studentVaccine = new StudentVaccine();
-                            $studentVaccine->student_id = $modelStudentIdentification->id;
-                            $studentVaccine->vaccine_id = $vaccineId;
-                            $studentVaccine->save();
-                        }
-                    }
+            $result = $service->handle($input, $this->resolveUserContext());
 
-                    if ($saved) {
-                        $flash = 'success';
-                        $msg = 'O Cadastro de ' . $modelStudentIdentification->name . ' foi criado com sucesso!';
-
-                        Log::model()->saveAction(
-                            'student',
-                            $modelStudentIdentification->id,
-                            'C',
-                            $modelStudentIdentification->name
-                        );
-                        Yii::app()->user->setFlash($flash, Yii::t('default', $msg));
-
-                        $this->redirect(['index', 'sid' => $modelStudentIdentification->id]);
-                    }
+            if ($result->outcome === RegistrationOutcome::DuplicateCpf || $result->outcome === RegistrationOutcome::DuplicateCertificate) {
+                if ($result->flashType !== null && $result->flashMessage !== null) {
+                    Yii::app()->user->setFlash($result->flashType, Yii::t('default', $result->flashMessage));
                 }
+                $this->redirect(['index']);
             }
+
+            if ($result->outcome === RegistrationOutcome::Created) {
+                if ($result->flashType !== null && $result->flashMessage !== null) {
+                    Yii::app()->user->setFlash($result->flashType, Yii::t('default', $result->flashMessage));
+                }
+                $this->redirect(['index', 'sid' => $result->studentId]);
+            }
+
+            $modelStudentIdentification->attributes = $input->identification;
+            $modelStudentDocumentsAndAddress->attributes = $input->documentsAndAddress;
+            $modelStudentRestrictions->attributes = $input->restrictions;
+            $modelStudentDisorder->attributes = $input->disorder;
+            if ($input->enrollment !== null) {
+                $modelEnrollment->attributes = $input->enrollment;
+            }
+
+            $modelStudentIdentification->addErrors($result->errors->identification);
+            $modelStudentDocumentsAndAddress->addErrors($result->errors->documentsAndAddress);
+            $modelStudentRestrictions->addErrors($result->errors->restrictions);
+            $modelStudentDisorder->addErrors($result->errors->disorder);
+            $modelEnrollment->addErrors($result->errors->enrollment);
         }
 
         $this->render('create', [
@@ -563,7 +543,7 @@ class StudentController extends Controller
             'modelStudentDisorder' => $modelStudentDisorder,
             'modelEnrollment' => $modelEnrollment,
             'vaccines' => $vaccines,
-            'studentVaccinesSaves' => $studentVaccinesSaves
+            'studentVaccinesSaves' => $studentVaccinesSaves,
         ]);
     }
 
@@ -1037,5 +1017,48 @@ class StudentController extends Controller
             echo CActiveForm::validate($model);
             Yii::app()->end();
         }
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @param callable(): T   $fallback
+     * @return T
+     */
+    private function resolveService(string $class, callable $fallback): object
+    {
+        if (Yii::app()->getComponent('container') instanceof ContainerComponent) {
+            return $this->service($class);
+        }
+
+        return $fallback();
+    }
+
+    private function resolveUserContext(): UserContext
+    {
+        if (Yii::app()->getComponent('container') instanceof ContainerComponent) {
+            return $this->userContext();
+        }
+
+        $roles = [];
+        if (TagUtils::isAdmin()) {
+            $roles[] = 'admin';
+        }
+        if (TagUtils::isSuperuser()) {
+            $roles[] = 'superuser';
+        }
+
+        $userId = isset(Yii::app()->user->loginInfos->id) ? (int) Yii::app()->user->loginInfos->id : 0;
+        $school = isset(Yii::app()->user->school) ? (string) Yii::app()->user->school : null;
+        $year = isset(Yii::app()->user->year) ? (int) Yii::app()->user->year : null;
+
+        return new UserContext(
+            userId: $userId,
+            isMachine: false,
+            school: $school,
+            year: $year,
+            roles: $roles,
+            scopes: []
+        );
     }
 }
