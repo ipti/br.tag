@@ -39,7 +39,7 @@
     },
     "03_delete_aluno_com_matricula_bloqueada_estado_parcial": {
         "documents_still_exists": true,
-        "enrollments_after": 1,
+        "enrollments_after": 2,
         "enrollments_before": 2,
         "faults_remaining": 0,
         "flashes": {

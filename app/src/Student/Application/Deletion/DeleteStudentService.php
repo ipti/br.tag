@@ -16,15 +16,14 @@ final class DeleteStudentService
     public const FLASH_ERROR = "Esse aluno não pode ser excluído,\n                    pois existem dados de frequência, notas ou matrículadas vinculadas a ele!";
 
     /**
-     * Passo 7 do R4-STUDENT-17: mantido falso no commit 1 (paridade 100% com o golden master legado)
-     * e ativado em commit dedicado citando a aprovacao da pergunta 6 do epico.
+     * Passo 7 do R4-STUDENT-17: atomicidade transacional ativada conforme aprovacao da pergunta 6 do epico.
      */
     private readonly bool $rollbackOnFailure;
 
     public function __construct(
         private readonly StudentDeletionRepository $repository,
         private readonly TransactionManager $transactions,
-        bool $rollbackOnFailure = false,
+        bool $rollbackOnFailure = true,
     ) {
         $this->rollbackOnFailure = $rollbackOnFailure;
     }
