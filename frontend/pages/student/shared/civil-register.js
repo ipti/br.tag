@@ -13,8 +13,6 @@ export const CIVIL_REGISTER_MESSAGES = Object.freeze({
 
 /**
  * Regra pura de validação da matrícula de registro civil (certidão nova, 32 dígitos).
- * Nota: `checkCivilRegisterEnrollmentNumberValidity` permanece temporariamente em
- * `app/modules/student/resources/js/form/validations.js` até o R4-STUDENT-26 (usada por `.save-student`).
  *
  * @param {string} rawValue
  * @param {{ currentYear?: number, birthday?: string }} [options]

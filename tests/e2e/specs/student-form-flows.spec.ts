@@ -118,9 +118,13 @@ test.describe('Student: formulário do aluno (identificação, filiação e naci
     await expect(page.locator('#new-enrollment-button')).toHaveText('Fechar formulário');
     await expect(page.locator('#StudentEnrollment_enrollment_date')).not.toHaveValue('');
 
-    await page.locator('.save-student').first().click();
-    await expect(page.locator('.student-alert')).toBeVisible();
-    await expect(page.locator('.student-alert')).toContainText('Corrija o campo Nome.');
-    await expect(page.locator('.student-alert')).toContainText('Corrija o campo CPF do Responsável.');
+    // Em modo create, o botão `.last` (`.save-student`) só fica visível na última aba (`#tab-student-health`).
+    await page.locator('#tab-student-health a').click();
+    await page.locator('.save-student:visible').first().click();
+
+    const alertBox = page.locator('.student-alert:not(.js-remove-enrollment-alert)');
+    await expect(alertBox).toBeVisible();
+    await expect(alertBox).toContainText('Corrija o campo Nome.');
+    await expect(alertBox).toContainText('Corrija o campo CPF do Responsável.');
   });
 });

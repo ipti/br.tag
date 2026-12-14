@@ -137,5 +137,8 @@ Playwright (na imagem oficial, `cd tests/e2e && npx playwright test student-form
   - `php-cs-fixer --using-cache=no` em `app/modules/student/views/student/_form.php` (OK).
   - `git grep -nE "isIntegratedCourseHoursRequired|checkCivilRegisterEnrollmentNumberValidity" -- app/modules/student`: 0 ocorrências.
   - Playwright: não executado localmente (sem URL/credenciais/aprovação conforme `.agents/rules/e2e-testing.md`); validado no workflow `e2e.yml` do PR.
+- **Diferenças sutis registradas:**
+  - `.save-student` chama a função pura `validateCivilRegisterNumber` em vez da antiga global com efeito colateral no DOM (`#registerIcon` já é atualizado no `focusout` de `form-documents.js`).
+  - `#new-enrollment-button` agora chama `event.preventDefault()` ao clicar no `<a href="#">`.
 - **Remoção pendente de aprovação humana no PR:** `app/modules/student/resources/js/form/validations.js`.
 - **Rollback:** restaurar `validations.js` e as linhas removidas em `_initialization.js` e `_form.php`, remover `initIntegratedCourseHours`/`initFormSubmit` de `student-form.js` e reverter `metrics/baseline/student.json`.
