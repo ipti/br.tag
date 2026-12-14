@@ -51,21 +51,29 @@ test.describe('Student: lista de alunos', () => {
       }
     });
 
+    const isStudentAjax = (url: string) => /getstudentajax/i.test(url);
+
     const searchInput = page.locator('#student-identification-table_filter input[type="search"]');
-    await searchInput.fill('a');
-    await page.waitForLoadState('networkidle');
+    await Promise.all([
+      page.waitForResponse((res) => isStudentAjax(res.url()) && res.ok()),
+      searchInput.fill('a'),
+    ]);
     expect(ajaxRequests.length, 'busca dispara chamada server-side a getStudentAjax').toBeGreaterThanOrEqual(1);
 
     const nameHeader = page.locator('#student-identification-table thead th').nth(1);
-    await nameHeader.click();
-    await page.waitForLoadState('networkidle');
+    await Promise.all([
+      page.waitForResponse((res) => isStudentAjax(res.url()) && res.ok()),
+      nameHeader.click(),
+    ]);
     await expect(nameHeader).toHaveAttribute('aria-sort', /ascending|descending/);
 
     const firstSort = await nameHeader.getAttribute('aria-sort');
-    await nameHeader.click();
-    await page.waitForLoadState('networkidle');
-    const secondSort = await nameHeader.getAttribute('aria-sort');
-    expect(secondSort).not.toBe(firstSort);
+    const expectedSecondSort = firstSort === 'ascending' ? 'descending' : 'ascending';
+    await Promise.all([
+      page.waitForResponse((res) => isStudentAjax(res.url()) && res.ok()),
+      nameHeader.click(),
+    ]);
+    await expect(nameHeader).toHaveAttribute('aria-sort', expectedSecondSort);
   });
 
   test('cancelar e confirmar exclusão de aluno descartável @smoke', async ({ page }) => {
