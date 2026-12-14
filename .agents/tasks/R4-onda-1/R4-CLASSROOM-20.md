@@ -6,7 +6,7 @@ module: classroom
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R4-CLASSROOM-19]
 size: P
 risk: medio
@@ -22,6 +22,8 @@ write_scope:
   - js/classroom/form/functions.js
   - metrics/baseline/classroom.json
   - eslint-suppressions.json
+  - app/modules/classroom/views/default/_form.php
+  - tests/Integration/Classroom/Security/ClassroomAccessRulesTest.php
 read_only:
   - frontend/core/**
   - frontend/ui/**
@@ -29,7 +31,6 @@ read_only:
   - frontend/routes/classroom.js
   - frontend/pages/macete/**
   - app/components/utils/TFrontend.php
-  - app/modules/classroom/views/default/_form.php
   - tests/e2e/specs/classroom-flows.spec.ts
 forbidden:
   - composer.json

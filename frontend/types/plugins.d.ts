@@ -197,6 +197,10 @@ interface JQuery<TElement = HTMLElement> {
     ): this;
     collapse(command?: Bootstrap2Command | { toggle?: boolean; parent?: string }): this;
 
+    /** jQuery UI Sortable (aba "Ordem diária"): ids dos itens na ordem atual e destruição do plugin. */
+    sortable(command: 'toArray'): string[];
+    sortable(command: 'destroy'): this;
+
     /** jQuery UI Accordion (usado no diário de classe). */
     accordion(command: 'destroy'): this;
     accordion(options?: {
