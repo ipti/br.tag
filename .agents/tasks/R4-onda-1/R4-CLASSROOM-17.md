@@ -23,6 +23,7 @@ write_scope:
   - tests/e2e/seed/ids.json
   - tests/e2e/specs/__snapshots__/home.png
   - tests/e2e/specs/student-list-flows.spec.ts
+  - tests/e2e/specs/auth.spec.ts
 read_only:
   - tests/e2e/specs/macete-flows.spec.ts
   - tests/e2e/support/**
