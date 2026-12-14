@@ -9,10 +9,16 @@ use Tag\Student\Application\Registration\RegisterStudentInput;
 use Tag\Student\Application\Registration\RegisterStudentService;
 use Tag\Student\Application\Registration\UpdateStudentInput;
 use Tag\Student\Application\Registration\UpdateStudentService;
+use Tag\Student\Application\Transfer\ListTransferClassroomsInput;
+use Tag\Student\Application\Transfer\ListTransferClassroomsService;
+use Tag\Student\Application\Transfer\TransferStudentInput;
+use Tag\Student\Application\Transfer\TransferStudentService;
 use Tag\Student\Domain\Registration\RegistrationOutcome;
 use Tag\Student\Domain\Registration\UpdateStudentOutcome;
+use Tag\Student\Domain\Transfer\TransferOutcome;
 use Tag\Student\Infrastructure\Yii\Registration\StudentRegistrationRepository;
 use Tag\Student\Infrastructure\Yii\StudentAuditLog;
+use Tag\Student\Infrastructure\Yii\Transfer\TransferRepository;
 
 /**
  * StudentController handles all student-related operations:
@@ -689,86 +695,37 @@ class StudentController extends Controller
             }
         );
 
-        if (isset($_POST['StudentEnrollment'])) {
-            $targetSchoolInep = isset($_POST['StudentEnrollment']['school_inep_id_fk']) ? (string) $_POST['StudentEnrollment']['school_inep_id_fk'] : '';
-            $targetClassroomId = filter_var($_POST['StudentEnrollment']['classroom_fk'] ?? null, FILTER_VALIDATE_INT);
-            if ($targetSchoolInep === '' || $targetClassroomId === false || $targetClassroomId <= 0) {
-                throw new CHttpException(400, 'Escola ou turma de destino inválida.');
-            }
-            $targetClassroom = Classroom::model()->findByAttributes([
-                'id' => $targetClassroomId,
-                'school_inep_fk' => $targetSchoolInep,
-            ]);
-            if ($targetClassroom === null) {
-                throw new CHttpException(404, 'Turma de destino não encontrada.');
-            }
-
-            $currentEnrollment = StudentEnrollment::model()->findByPk($_POST['origin_enrollment_id'] ?? null);
-            if ($currentEnrollment == null || $currentEnrollment->student_fk != $modelStudentIdentification->id) {
-                Yii::app()->user->setFlash('error', Yii::t('default', 'Selecione qual matrícula do aluno será transferida.'));
-                $this->redirect(['transfer', 'id' => $modelStudentIdentification->id]);
-            }
-            $currentEnrollmentHistory = new StudentEnrollmentHistory();
-            $currentEnrollmentHistory->student_enrollment_fk = $currentEnrollment->id;
-            $currentEnrollmentHistory->status = $currentEnrollment->status;
-            $currentEnrollmentHistory->enrollment_date = $currentEnrollment->enrollment_date;
-            if ($currentEnrollment->status == 2) {
-                $currentEnrollmentHistory->transfer_date = $currentEnrollment->transfer_date;
-            }
-            if ($currentEnrollment->status == 13) {
-                $currentEnrollmentHistory->class_transfer_date = $currentEnrollment->class_transfer_date;
-                $currentEnrollmentHistory->school_readmission_date = $currentEnrollment->school_readmission_date;
-            }
-            $currentEnrollmentHistory->save();
-
-            $currentEnrollment->status = 2;
-            $currentEnrollment->transfer_date = date_create_from_format(
-                'd/m/Y',
-                $_POST['StudentEnrollment']['transfer_date']
-            )->format('Y-m-d');
-            $currentEnrollment->current_enrollment = 0;
-            if ($currentEnrollment->save()) {
-                Log::model()->saveAction(
-                    'enrollment',
-                    $currentEnrollment->id,
-                    'U',
-                    $currentEnrollment->studentFk->name . '|' . $currentEnrollment->classroomFk->name
+        if (isset($_POST['StudentEnrollment']) && is_array($_POST['StudentEnrollment'])) {
+            try {
+                $input = TransferStudentInput::fromRaw(
+                    rawStudentId: $modelStudentIdentification->id,
+                    rawOriginEnrollmentId: $_POST['origin_enrollment_id'] ?? null,
+                    enrollmentPayload: $_POST['StudentEnrollment'],
+                    today: date('Y-m-d'),
                 );
+
+                $service = $this->resolveService(
+                    TransferStudentService::class,
+                    static fn (): TransferStudentService => new TransferStudentService(
+                        new TransferRepository(),
+                        new StudentAuditLog()
+                    )
+                );
+
+                $result = $service->handle($input, $this->resolveUserContext());
+            } catch (ValidationFailedException $e) {
+                throw new CHttpException(400, $e->getMessage());
+            } catch (NotFoundException $e) {
+                throw new CHttpException(404, $e->getMessage());
             }
 
-            $modelEnrollment = StudentEnrollment::model()->findByAttributes(['student_fk' => $modelStudentIdentification->id, 'classroom_fk' => $_POST['StudentEnrollment']['classroom_fk']]);
-            if ($modelEnrollment != null) {
-                $studentEnrollmentHistory = new StudentEnrollmentHistory();
-                $studentEnrollmentHistory->student_enrollment_fk = $modelEnrollment->id;
-                $studentEnrollmentHistory->status = $modelEnrollment->status;
-                $studentEnrollmentHistory->enrollment_date = $modelEnrollment->enrollment_date;
-                if ($modelEnrollment->status == 2) {
-                    $studentEnrollmentHistory->transfer_date = $modelEnrollment->transfer_date;
-                }
-                if ($modelEnrollment->status == 13) {
-                    $studentEnrollmentHistory->class_transfer_date = $modelEnrollment->class_transfer_date;
-                    $studentEnrollmentHistory->school_readmission_date = $modelEnrollment->school_readmission_date;
-                }
-                $studentEnrollmentHistory->save();
-            } else {
-                $modelEnrollment = new StudentEnrollment();
-            }
-            $modelEnrollment->school_inep_id_fk = $_POST['StudentEnrollment']['school_inep_id_fk'];
-            $modelEnrollment->classroom_fk = $_POST['StudentEnrollment']['classroom_fk'];
-            $modelEnrollment->student_fk = $modelStudentIdentification->id;
-            $modelEnrollment->student_inep_id = $modelStudentIdentification->inep_id;
-            $modelEnrollment->status = 1;
-            $modelEnrollment->observation = $_POST['StudentEnrollment']['observation'];
-            $modelEnrollment->create_date = date('Y-m-d');
-            $modelEnrollment->daily_order = $modelEnrollment->getDailyOrder();
-            $modelEnrollment->enrollment_date = $currentEnrollment->transfer_date;
-            $modelEnrollment->current_enrollment = 1;
+            Yii::app()->user->setFlash($result->flashType, Yii::t('default', $result->flashMessage));
 
-            if ($modelEnrollment->validate()) {
-                $modelEnrollment->save();
+            if ($result->outcome === TransferOutcome::OriginNotSelected) {
+                $this->redirect(['transfer', 'id' => $result->studentId]);
             }
-            Yii::app()->user->setFlash('success', Yii::t('default', 'transferred enrollment'));
-            $this->redirect(['/student/student/update', 'id' => $modelStudentIdentification->id]);
+
+            $this->redirect(['/student/student/update', 'id' => $result->studentId]);
         } else {
             $this->render('transfer', [
                 'modelStudentIdentification' => $modelStudentIdentification,
@@ -787,23 +744,26 @@ class StudentController extends Controller
      */
     public function actionGetTransferClassrooms()
     {
-        $schoolInepId = Yii::app()->request->getPost('inep_id');
-        if ($schoolInepId === null || $schoolInepId === '') {
-            throw new CHttpException(400, 'Escola não informada.');
+        try {
+            $input = ListTransferClassroomsInput::fromRaw(Yii::app()->request->getPost('inep_id'));
+            $service = $this->resolveService(
+                ListTransferClassroomsService::class,
+                static fn (): ListTransferClassroomsService => new ListTransferClassroomsService(
+                    new TransferRepository()
+                )
+            );
+            $result = $service->handle($input, $this->resolveUserContext());
+        } catch (ValidationFailedException $e) {
+            throw new CHttpException(400, $e->getMessage());
+        } catch (NotFoundException $e) {
+            throw new CHttpException(404, $e->getMessage());
         }
-        $school = SchoolIdentification::model()->findByPk($schoolInepId);
-        if ($school === null) {
-            throw new CHttpException(404, 'Escola não encontrada.');
-        }
-        $classrooms = $school->classrooms;
-        foreach ($classrooms as $class) {
-            $availableSeats = $class->capacity - $class->activeEnrollmentsCount;
-            $seatsLabel = $availableSeats == 1 ? 'Vaga' : 'Vagas';
-            if ($class->school_year == Yii::app()->user->year && $class->capacity > $class->activeEnrollmentsCount) {
-                // Falso positivo que já existia: id, nome e rótulo já passam por htmlspecialchars.
-                // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
-                echo "<option value='" . htmlspecialchars($class->id) . "'>" . htmlspecialchars($class->name) . ' (+' . ($availableSeats) . ' ' . htmlspecialchars($seatsLabel) . ')</option>';
-            }
+
+        foreach ($result->options as $option) {
+            // Falso positivo que já existia: id, nome e rótulo já passam por htmlspecialchars.
+            // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
+            echo "<option value='" . htmlspecialchars((string) $option->classroomId) . "'>"
+                . htmlspecialchars($option->name) . ' (+' . $option->availableSeats . ' ' . htmlspecialchars($option->seatsLabel()) . ')</option>';
         }
     }
 

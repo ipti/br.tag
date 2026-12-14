@@ -13,31 +13,7 @@ parameters:
 			path: ../../app/modules/student/controllers/EnrollmentController.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$activeEnrollmentsCount\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/modules/student/controllers/StudentController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$capacity\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/modules/student/controllers/StudentController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/modules/student/controllers/StudentController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/modules/student/controllers/StudentController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$school_year\.$#'
 			identifier: property.notFound
 			count: 1
 			path: ../../app/modules/student/controllers/StudentController.php
