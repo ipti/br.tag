@@ -78,116 +78,6 @@ $(document).ready(function () {
     $(".tab-student").show();
     $(".tab-content").show();
 
-    if ($(formStudentIdentification + "deficiency_type_blindness").is(":checked")) {
-        $(formStudentIdentification + "deficiency_type_low_vision").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_monocular_vision").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_deafness").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_deafblindness").attr(
-            "disabled",
-            "disabled"
-        );
-    }
-    if ($(formStudentIdentification + "deficiency_type_low_vision").is(":checked")) {
-        $(formStudentIdentification + "deficiency_type_blindness").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_deafblindness").attr(
-            "disabled",
-            "disabled"
-        );
-    }
-    if (
-        $(formStudentIdentification + "deficiency_type_monocular_vision").is(
-            ":checked"
-        )
-    ) {
-        $(formStudentIdentification + "deficiency_type_blindness").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_deafblindness").attr(
-            "disabled",
-            "disabled"
-        );
-    }
-    if ($(formStudentIdentification + "deficiency_type_deafness").is(":checked")) {
-        $(formStudentIdentification + "deficiency_type_blindness").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_disability_hearing").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_deafblindness").attr(
-            "disabled",
-            "disabled"
-        );
-    }
-    if (
-        $(formStudentIdentification + "deficiency_type_disability_hearing").is(
-            ":checked"
-        )
-    ) {
-        $(formStudentIdentification + "deficiency_type_deafness").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_deafblindness").attr(
-            "disabled",
-            "disabled"
-        );
-    }
-    if (
-        $(formStudentIdentification + "deficiency_type_deafblindness").is(":checked")
-    ) {
-        $(formStudentIdentification + "deficiency_type_blindness").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_low_vision").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_monocular_vision").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_deafness").attr(
-            "disabled",
-            "disabled"
-        );
-        $(formStudentIdentification + "deficiency_type_disability_hearing").attr(
-            "disabled",
-            "disabled"
-        );
-    }
-    if (
-        $(formStudentIdentification + "deficiency_type_intelectual_disability").is(
-            ":checked"
-        )
-    ) {
-        $(formStudentIdentification + "deficiency_type_gifted").attr(
-            "disabled",
-            "disabled"
-        );
-    }
-    if ($(formStudentIdentification + "deficiency_type_gifted").is(":checked")) {
-        $(formStudentIdentification + "deficiency_type_intelectual_disability").attr(
-            "disabled",
-            "disabled"
-        );
-    }
     $(".ui-accordion-header a").click(function (event) {
         event.preventDefault();
         let url = $(this).attr("href");
@@ -242,20 +132,6 @@ function getUrlVars() {
     return vars;
 }
 
-$(document).on(
-    "change",
-    ".resources-container input[type=checkbox]",
-    function () {
-        if ($(this).attr("id") !== "StudentIdentification_resource_none") {
-            $("#StudentIdentification_resource_none").prop("checked", false);
-        } else {
-            $(".resources-container input[type=checkbox]")
-                .not("#StudentIdentification_resource_none")
-                .prop("checked", false);
-        }
-    }
-);
-
 $(document).on("change", "#StudentEnrollment_public_transport", function () {
     if ($(this).is(":checked")) {
         $("#transport_responsable, #transport_type")
@@ -299,16 +175,3 @@ $(document).on("change", "#StudentIdentification_color_race", function() {
         $(".js-is-indigenous").hide()
     }
 });
-
-  $('.js-disorder-impact-learning').on('change', function () {
-    const isChecked = $('.js-disorder-impact-learning:checked').length > 0;
-
-    $('.js-disorders-impact-learning').prop('checked', isChecked);
-
-    if(isChecked) {
-        $(".resources-container").show();
-    } else if (!isChecked && !$('#StudentIdentification_deficiency').is(":checked")) {
-         $(".resources-container").hide();
-        $(".resources-container input[type=checkbox]").prop("checked", false);
-    }
-  });
