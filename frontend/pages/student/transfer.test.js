@@ -1,5 +1,6 @@
 import $ from 'jquery';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadPlugins } from '../../components/testing/plugins.js';
 import { post } from '../../core/http.js';
 import { setBody } from '../../legacy-bridge/testing/dom.js';
 import { STUDENT_GETTRANSFERCLASSROOMS, url } from '../../routes/student.js';
@@ -14,14 +15,14 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const PAGE = `
 <form id="transfer-form" data-page="student/transfer">
     <div class="t-field-select js-select-school-classroom">
-        <select id="StudentEnrollment_school_inep_id_fk">
+        <select id="StudentEnrollment_school_inep_id_fk" class="select-search-on">
             <option value="">Selecione a Escola de Destino</option>
             <option value="28000001">Escola A</option>
             <option value="28000002">Escola B</option>
         </select>
     </div>
     <div class="t-field-select">
-        <select id="StudentEnrollment_classroom_fk" disabled>
+        <select id="StudentEnrollment_classroom_fk" class="select-search-on" disabled>
             <option value="">Selecione a Turma de Destino</option>
         </select>
     </div>
@@ -31,9 +32,14 @@ const PAGE = `
 </form>`;
 
 describe('student/transfer.js', () => {
+    beforeAll(() => {
+        loadPlugins();
+    });
+
     beforeEach(() => {
         mockedPost.mockReset();
         setBody(document, PAGE);
+        $('.select-search-on').select2();
         initStudentTransfer(/** @type {HTMLElement} */ (document.getElementById('transfer-form')));
     });
 
@@ -68,6 +74,7 @@ describe('student/transfer.js', () => {
 
         expect(mockedPost).toHaveBeenCalledWith(url(STUDENT_GETTRANSFERCLASSROOMS), { inep_id: '28000001' });
         expect(classroom.disabled).toBe(false);
+        expect(classroom.previousElementSibling?.classList.contains('select2-container-disabled')).toBe(false);
         expect(Array.from(classroom.options).map((o) => [o.value, o.textContent])).toEqual([
             ['101', '1º Ano A (+3 Vagas)'],
             ['102', '2º Ano B (+1 Vaga)'],
@@ -117,6 +124,16 @@ describe('student/transfer.js', () => {
         await flush();
 
         expect(Array.from(classroom.options).map((o) => o.value)).toEqual(['202']);
+    });
+
+    it('aplica máscara de data (dd/mm/aaaa) no campo de data de transferência', () => {
+        const input = /** @type {HTMLInputElement} */ (document.getElementById('StudentEnrollment_transfer_date'));
+
+        expect($.data(input, 'mask')).toBeDefined();
+        expect(input.getAttribute('placeholder')).toBe('dd/mm/aaaa');
+        input.value = '15032026';
+        $(input).trigger('input');
+        expect(input.value).toBe('15/03/2026');
     });
 
     it('valida data de transferência no focusout: inválida mostra erro, válida ou vazia limpa', () => {

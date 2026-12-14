@@ -1,4 +1,5 @@
 import $ from 'jquery';
+import { initMask } from '../../components/mask.js';
 import { post } from '../../core/http.js';
 import { onPage } from '../../core/page.js';
 import { STUDENT_GETTRANSFERCLASSROOMS, url } from '../../routes/student.js';
@@ -9,7 +10,7 @@ export const DATE_ERROR_MESSAGE = 'Informe uma data válida no formato Dia/Mês/
 
 /**
  * Interpreta as `<option>` devolvidas por `StudentController::actionGetTransferClassrooms`
- * usando `DOMParser` e `new Option`, mantendo o texto como texto puro (sem `decodeHtml` nem `.html()`).
+ * usando `DOMParser` e `new Option`, mantendo o texto como texto puro (sem decodificação HTML nem `.html()`).
  *
  * @param {unknown} rawHtml resposta bruta do servidor
  * @returns {HTMLOptionElement[]}
@@ -56,8 +57,8 @@ export function validateTransferDateField(field) {
 
 /**
  * Inicializa a página de transferência de aluno:
- * - valida a data de transferência no `focusout` (máscara aplicada por `data-tag-mask="date"`);
- * - ao mudar a escola de destino, busca as turmas disponíveis via `core/http` e preenche o select sem `decodeHtml`.
+ * - aplica a máscara declarativa (`[data-tag-mask]`) e valida a data de transferência no `focusout`;
+ * - ao mudar a escola de destino, busca as turmas disponíveis via `core/http` e preenche o select como texto puro.
  *
  * @param {HTMLElement} root elemento `[data-page="student/transfer"]`
  * @returns {void}
@@ -65,6 +66,8 @@ export function validateTransferDateField(field) {
 export function initStudentTransfer(root) {
     const $root = $(root);
     let requestSeq = 0;
+
+    root.querySelectorAll('[data-tag-mask]').forEach(initMask);
 
     $root.on('focusout', '#StudentEnrollment_transfer_date', (event) => {
         if (event.currentTarget instanceof HTMLInputElement) {
@@ -90,7 +93,7 @@ export function initStudentTransfer(root) {
 
             const options = parseClassroomOptions(response);
             classroomSelect.replaceChildren(...options);
-            classroomSelect.disabled = false;
+            $(classroomSelect).prop('disabled', false).trigger('change');
         } catch {
             // `core/http` já exibe o toast de erro; mantém o estado atual do select.
         }

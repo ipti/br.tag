@@ -99,9 +99,9 @@ Playwright (na imagem oficial, `cd tests/e2e && npx playwright test student-tran
   - **Globais consumidos da ponte legada:** `initDateFieldMaskAndValidation`, `decodeHtml`, `addError`/`removeError`. **Globais definidos:** nenhum.
   - **Conferência de referências:** `git grep -n "js/transfer" -- app themes js frontend` confirmou que apenas `app/modules/student/views/student/transfer.php` referenciava os três arquivos.
 - **Implementação nova:**
-  - `frontend/pages/student/transfer.js`: `onPage('student/transfer', ...)`; validação no `focusout` de `#StudentEnrollment_transfer_date` usando `isValidDate`/`isValidYear`/`stringToDate` + `showFieldError`/`clearFieldError` com a mesma mensagem da ponte (`Informe uma data válida no formato Dia/Mês/Ano.`); busca de turmas com `post(url(STUDENT_GETTRANSFERCLASSROOMS), { inep_id })` + `DOMParser` e `new Option(option.textContent ?? '', option.value)` + proteção contra respostas fora de ordem (`requestSeq`).
+  - `frontend/pages/student/transfer.js`: `onPage('student/transfer', ...)`; aplica `initMask` em `[data-tag-mask]` (máscara `00/00/0000` + `placeholder="dd/mm/aaaa"`), valida `#StudentEnrollment_transfer_date` no `focusout` com `isValidDate`/`isValidYear`/`stringToDate` + `showFieldError`/`clearFieldError` (mesma mensagem da ponte: `Informe uma data válida no formato Dia/Mês/Ano.`), busca turmas com `post(url(STUDENT_GETTRANSFERCLASSROOMS), { inep_id })` + `DOMParser` e `new Option(option.textContent ?? '', option.value)`, sincroniza o Select2 com `$(classroomSelect).prop('disabled', false).trigger('change')` e protege contra respostas fora de ordem (`requestSeq`).
   - `app/modules/student/views/student/transfer.php`: trocou os três `registerScriptFile` por `TFrontend::registerEntry('pages/student/transfer.js')`, adicionou `data-page="student/transfer"` no `CActiveForm` (`htmlOptions`) e `data-tag-mask="date"` em `transfer_date`.
-  - `frontend/pages/student/transfer.test.js`: 5 testes Vitest cobrindo XSS-safety em `parseClassroomOptions`, carregamento de turmas ao mudar a escola, resposta vazia, erro de rede (toast) + descarte de resposta obsoleta, e validação da data no `focusout`.
+  - `frontend/pages/student/transfer.test.js`: 6 testes Vitest com plugins reais (`loadPlugins()`: `jquery.mask` + `select2`) cobrindo XSS-safety em `parseClassroomOptions`, carregamento de turmas + sincronização do Select2, resposta vazia, erro de rede (toast) + descarte de resposta obsoleta, máscara de data (`15032026` -> `15/03/2026`) e validação da data no `focusout`.
   - `tests/e2e/specs/student-transfer-flows.spec.ts`: spec de fluxo (seleção de escola de destino + espera por `getTransferClassrooms` + select de turma habilitado + data inválida `31/02/2026` exibindo erro, sem submeter a transferência).
 - **Diferenças de comportamento e o que foi mantido de propósito:**
   - **Diferença intencional (segurança):** removido `decodeHtml` + `.html()`. Nomes de turma contendo `<`, `>` ou `&` agora são renderizados estritamente como texto puro dentro das `<option>` em vez de serem reinterpretados como HTML.
@@ -112,7 +112,7 @@ Playwright (na imagem oficial, `cd tests/e2e && npx playwright test student-tran
   - `route_literal`: `6 -> 5`
   - Demais métricas inalteradas; `php scripts/frontend-metrics --module=student` passou com 0 violações.
 - **Verificações executadas:**
-  - `npm run lint` (0 erros), `npm run typecheck` (0 erros), `npm test` (63 arquivos, 990 testes passando), `npm run build` (OK), `npm run entries:check` (28 entradas conferidas).
+  - `npm run lint` (0 erros), `npm run typecheck` (0 erros), `npm test` (63 arquivos, 991 testes passando; 6/6 em `transfer.test.js` com plugins reais), `npm run build` (OK), `npm run entries:check` (28 entradas conferidas).
   - `php-cs-fixer` em `app/modules/student/views/student/transfer.php` (OK).
   - `git grep -nE '\?r=|registerScriptFile|decodeHtml' -- app/modules/student/views/student/transfer.php frontend/pages/student/transfer.js` (0 ocorrências).
   - Playwright: não executado localmente (sem URL/credenciais/aprovação explícita conforme `.agents/rules/e2e-testing.md`); validado no workflow `e2e.yml` do PR.
