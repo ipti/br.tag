@@ -69,5 +69,51 @@
         clear: both;
         display: block;
     }
+
+    .student-hidden {
+        display: none;
+    }
+
+    .student-form-panel {
+        background: $colorsBaseWhiteNormal;
+        margin: 0 auto 10px; // 10px sem token em _tokens.scss (reproduz .widget)
+        position: relative;
+
+        .tab-content {
+            padding: 0;
+        }
+    }
+
+    .student-form-tab-content {
+        display: none;
+    }
+
+    .student-cpf-toggle-row {
+        display: flex;
+        flex-direction: row;
+        gap: 0 0.5rem; // 0.5rem sem token em _tokens.scss
+    }
+
+    .student-cpf-error-msg {
+        margin-top: 5px; // 5px sem token em _tokens.scss
+        color: $colorsTextError;
+    }
+
+    .student-disorders-offset {
+        margin-left: $SizeSmall;
+    }
+
+    .student-checkbox-center {
+        align-items: center;
+    }
+
+    .student-enrollments-section {
+        width: 100%;
+    }
+
+    .student-remove-enrollment-icon {
+        color: $colorsTextError;
+        margin-left: $SizeXSmall;
+    }
 }
 
