@@ -98,12 +98,18 @@ test.describe('Student: lista de alunos', () => {
         'StudentIdentification[edcenso_nation_fk]': '76',
         'StudentIdentification[deficiency]': '0',
         'StudentIdentification[id_indigenous_people]': '',
+        // `residence_zone` é obrigatório no model (coluna NOT NULL sem padrão): sem ele a criação é recusada, o servidor
+        // reexibe o formulário com 200 e nenhum aluno é gravado (falha silenciosa para quem só confere o status)
+        'StudentDocumentsAndAddress[school_inep_id_fk]': schoolInep,
+        'StudentDocumentsAndAddress[residence_zone]': '1',
         'StudentDocumentsAndAddress[cpf]': '',
         'StudentRestrictions[celiac]': '0',
         'StudentDisorder[tdah]': '0',
       },
     });
     expect(createResponse.status()).toBeLessThan(400);
+    // criado = redireciona para a lista com `sid`; recusado = reexibe o formulário de criação com 200
+    expect(createResponse.url(), 'a criação deve terminar na lista de alunos').toMatch(/r=student(\/|%2F)student(\/|%2F)index/i);
 
     await openStudentList(page);
     const searchInput = page.locator('#student-identification-table_filter input[type="search"]');
