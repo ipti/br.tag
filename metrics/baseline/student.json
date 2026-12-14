@@ -20,10 +20,6 @@
         "app/modules/student/resources/js/form/validations.js": {
             "js_toplevel": 34
         },
-        "app/modules/student/resources/js/transfer/functions.js": {
-            "jquery_legacy": 1,
-            "route_literal": 1
-        },
         "app/modules/student/views/enrollment/_form.php": {
             "bs2_btn": 1,
             "bs2_control_group": 1,
@@ -59,9 +55,6 @@
             "bs2_span": 1,
             "bs2_widget": 1,
             "inline_style": 3
-        },
-        "app/modules/student/views/student/transfer.php": {
-            "register_script_file": 3
         },
         "app/modules/student/views/studentimc/_form.php": {
             "inline_style": 4,
@@ -100,9 +93,9 @@
         "inline_handler": 2,
         "inline_script": 2,
         "inline_style": 46,
-        "jquery_legacy": 1,
+        "jquery_legacy": 0,
         "js_toplevel": 65,
-        "register_script_file": 16,
-        "route_literal": 6
+        "register_script_file": 13,
+        "route_literal": 5
     }
 }
