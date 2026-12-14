@@ -77,5 +77,23 @@ test.describe('Student: formulário do aluno (identificação, filiação e naci
     await respCpf.fill('11111111111');
     await respCpf.blur();
     await expect(page.locator('#StudentIdentification_responsable_cpf_error')).toBeVisible();
+
+    // 5. Deficiências e recursos (R4-STUDENT-24): marcar deficiência exibe recursos; cegueira desabilita baixa visão; resource_none exclui demais.
+    await page.locator('#tab-student-identify a').click();
+    const defBox = page.locator('#StudentIdentification_deficiency');
+    await defBox.check();
+    await expect(page.locator('.resources-container')).toBeVisible();
+
+    await page.locator('#StudentIdentification_deficiency_type_blindness').check();
+    await expect(page.locator('#StudentIdentification_deficiency_type_low_vision')).toBeDisabled();
+    await page.locator('#StudentIdentification_deficiency_type_blindness').uncheck();
+    await expect(page.locator('#StudentIdentification_deficiency_type_low_vision')).toBeEnabled();
+
+    const lector = page.locator('#StudentIdentification_resource_aid_lector');
+    const none = page.locator('#StudentIdentification_resource_none');
+    await lector.check();
+    await none.check();
+    await expect(lector).not.toBeChecked();
+    await expect(none).toBeChecked();
   });
 });

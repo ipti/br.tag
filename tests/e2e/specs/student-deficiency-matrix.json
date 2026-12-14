@@ -1,0 +1,54 @@
+{
+    "deficiency_type_blindness": {
+        "disabled": [
+            "deficiency_type_low_vision",
+            "deficiency_type_monocular_vision",
+            "deficiency_type_deafness",
+            "deficiency_type_deafblindness"
+        ]
+    },
+    "deficiency_type_low_vision": {
+        "disabled": [
+            "deficiency_type_blindness",
+            "deficiency_type_deafblindness"
+        ]
+    },
+    "deficiency_type_monocular_vision": {
+        "disabled": [
+            "deficiency_type_blindness",
+            "deficiency_type_deafblindness"
+        ]
+    },
+    "deficiency_type_deafness": {
+        "disabled": [
+            "deficiency_type_blindness",
+            "deficiency_type_disability_hearing",
+            "deficiency_type_deafblindness"
+        ]
+    },
+    "deficiency_type_disability_hearing": {
+        "disabled": [
+            "deficiency_type_deafness",
+            "deficiency_type_deafblindness"
+        ]
+    },
+    "deficiency_type_deafblindness": {
+        "disabled": [
+            "deficiency_type_blindness",
+            "deficiency_type_low_vision",
+            "deficiency_type_monocular_vision",
+            "deficiency_type_deafness",
+            "deficiency_type_disability_hearing"
+        ]
+    },
+    "deficiency_type_intelectual_disability": {
+        "disabled": [
+            "deficiency_type_gifted"
+        ]
+    },
+    "deficiency_type_gifted": {
+        "disabled": [
+            "deficiency_type_intelectual_disability"
+        ]
+    }
+}
