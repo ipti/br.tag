@@ -12,11 +12,9 @@ $this->menu = [
     ['label' => 'Create StudentIMC', 'url' => ['create']],
     ['label' => 'Manage StudentIMC', 'url' => ['admin']],
 ];
-$baseScriptUrl = Yii::app()->controller->module->baseScriptUrl;
-$cs = Yii::app()->getClientScript();
-$cs->registerScriptFile($baseScriptUrl . '/health/functions.js', CClientScript::POS_END);
+TFrontend::registerEntry('pages/student/imc-list.js');
 ?>
-<div class="main">
+<div class="main" data-page="student/imc-list">
 
     <h1>Alunos</h1>
     <div class="row justify-content--end">
