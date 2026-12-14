@@ -111,5 +111,20 @@ test.describe('Student: formulário do aluno (identificação, filiação e naci
         addressUf.selectOption(firstAddrUf, { force: true }),
       ]);
     }
+
+    // 7. Envio (.save-student) e botão "Adicionar Matrícula" (R4-STUDENT-26): com campos inválidos, exibe .student-alert sem enviar.
+    await page.locator('#tab-student-enrollment a').click();
+    await page.locator('#new-enrollment-button').click();
+    await expect(page.locator('#new-enrollment-button')).toHaveText('Fechar formulário');
+    await expect(page.locator('#StudentEnrollment_enrollment_date')).not.toHaveValue('');
+
+    // Em modo create, o botão `.last` (`.save-student`) só fica visível na última aba (`#tab-student-health`).
+    await page.locator('#tab-student-health a').click();
+    await page.locator('.save-student:visible').first().click();
+
+    const alertBox = page.locator('.student-alert:not(.js-remove-enrollment-alert)');
+    await expect(alertBox).toBeVisible();
+    await expect(alertBox).toContainText('Corrija o campo Nome.');
+    await expect(alertBox).toContainText('Corrija o campo CPF do Responsável.');
   });
 });

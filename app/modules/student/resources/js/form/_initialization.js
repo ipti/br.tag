@@ -2,40 +2,6 @@ window.location.search.includes("update")
     ? $(".last").css("display", "flex")
     : $(".last").css("display", "none");
 
-
-const formStudentIdentification = '#StudentIdentification_';
-const censo2026TechnicalProfessionalStageIds = ["39", "40", "67", "68", "73", "75"];
-const censo2026ProfessionalCourseTypes = ["1", "2"];
-
-function selectedOptionAttribute(selector, attributeName) {
-    return $(selector).find(":selected").attr(attributeName) || "";
-}
-
-function isIntegratedCourseHoursRequired() {
-    const classroomCourse = selectedOptionAttribute("#StudentEnrollment_classroom_fk", "data-course");
-    const classroomStage = selectedOptionAttribute("#StudentEnrollment_classroom_fk", "data-stage");
-    const classroomAssociatedStage = selectedOptionAttribute("#StudentEnrollment_classroom_fk", "data-associated-stage");
-    const enrollmentStage = $("#StudentEnrollment_edcenso_stage_vs_modality_fk").val() || "";
-    const enrollmentAssociatedStage = selectedOptionAttribute("#StudentEnrollment_edcenso_stage_vs_modality_fk", "data-associated-stage");
-    const stageIds = [classroomStage, classroomAssociatedStage, enrollmentStage, enrollmentAssociatedStage].map(String);
-
-    return censo2026ProfessionalCourseTypes.includes(String(classroomCourse))
-        || stageIds.some(function (stageId) {
-            return censo2026TechnicalProfessionalStageIds.includes(stageId);
-        });
-}
-
-function toggleIntegratedCourseHours() {
-    const required = isIntegratedCourseHoursRequired();
-
-    if (required && $(".new-enrollment-form").is(":visible")) {
-        $(".js-integrated-course-hours-container").show();
-    } else {
-        $("#StudentEnrollment_integrated_course_hours").val("");
-        $(".js-integrated-course-hours-container").hide();
-    }
-}
-
 $(document).ready(function () {
     if ($("#others-check").is(":checked")) {
         $(".others-text-box").show();
@@ -47,25 +13,6 @@ $(document).ready(function () {
         $(".student-civil-name").show();
         $("#show-student-civil-name-box").hide();
     }
-
-    $("#new-enrollment-button").click(function () {
-        if ($(".new-enrollment-form").css("display") == "none") {
-            $(".new-enrollment-form").show();
-            $("#new-enrollment-button").text("Fechar formulário");
-            toggleIntegratedCourseHours();
-            let $dateField = $("#StudentEnrollment_enrollment_date");
-            if ($dateField.val() === "") {
-                let now = new Date();
-                let d = String(now.getDate()).padStart(2, "0");
-                let m = String(now.getMonth() + 1).padStart(2, "0");
-                $dateField.val(d + "/" + m + "/" + now.getFullYear());
-            }
-        } else {
-            $(".new-enrollment-form").hide();
-            $("#new-enrollment-button").text("Adicionar Matrícula");
-            toggleIntegratedCourseHours();
-        }
-    });
 
     let simple = getUrlVars()["simple"];
     if (simple == "1") {
@@ -100,8 +47,6 @@ $(document).ready(function () {
         });
     });
 });
-
-$(document).on("change", "#StudentEnrollment_classroom_fk, #StudentEnrollment_edcenso_stage_vs_modality_fk", toggleIntegratedCourseHours);
 
 $(".heading-buttons").css("width", $("#content").width());
 
@@ -143,7 +88,6 @@ $(document).on("change", "#show-student-civil-name", function () {
     }
 });
 $("#StudentEnrollment_public_transport").trigger("change");
-toggleIntegratedCourseHours();
 
 $(document).on("change", "#StudentIdentification_color_race", function() {
     if ($(this).val() == "5") {
