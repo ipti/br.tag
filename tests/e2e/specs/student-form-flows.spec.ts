@@ -126,5 +126,12 @@ test.describe('Student: formulário do aluno (identificação, filiação e naci
     await expect(alertBox).toBeVisible();
     await expect(alertBox).toContainText('Corrija o campo Nome.');
     await expect(alertBox).toContainText('Corrija o campo CPF do Responsável.');
+
+    // 8. Toggles residuais (R4-STUDENT-27): nome social/civil e cor/raça indígena.
+    await page.locator('#tab-student-identify a').click();
+    await page.locator('#show-student-civil-name').check();
+    await expect(page.locator('.student-civil-name')).toBeVisible();
+    await page.locator('select#StudentIdentification_color_race').selectOption('5', { force: true });
+    await expect(page.locator('.js-is-indigenous')).toBeVisible();
   });
 });
