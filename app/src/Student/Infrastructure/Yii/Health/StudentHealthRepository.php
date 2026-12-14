@@ -57,6 +57,8 @@ class StudentHealthRepository
         string $foodAllergyOther,
         string $today,
     ): StudentHealthPersistenceResult {
+        $this->ensureImcModelLoaded();
+
         $modelStudentIdentification = StudentIdentification::model()->findByPk($studentId);
         if (!$modelStudentIdentification instanceof StudentIdentification) {
             throw new NotFoundException('Estudante não encontrado.');
@@ -181,6 +183,8 @@ class StudentHealthRepository
         UserContext $user,
         bool $rollbackOnFailure = false,
     ): StudentHealthPersistenceResult {
+        $this->ensureImcModelLoaded();
+
         $model = StudentImc::model()->findByPk($imcId);
         if (!$model instanceof StudentImc) {
             throw new NotFoundException('The requested page does not exist.');
@@ -282,6 +286,8 @@ class StudentHealthRepository
 
     public function deleteImc(int $imcId, UserContext $user): int
     {
+        $this->ensureImcModelLoaded();
+
         $model = StudentImc::model()->findByPk($imcId);
         if (!$model instanceof StudentImc) {
             throw new NotFoundException('The requested page does not exist.');
@@ -297,6 +303,7 @@ class StudentHealthRepository
 
     public function getImcSummary(int $studentId, UserContext $user): StudentImcSummary
     {
+        $this->ensureImcModelLoaded();
         $this->loadScopedStudent($studentId, $user);
 
         $highestModel = StudentImc::model()->find([
@@ -372,6 +379,15 @@ class StudentHealthRepository
             $allergy->setAttribute('description', $type === StudentFoodAllergy::TYPE_OTHER ? $otherDescription : null);
             $allergy->save(false);
         }
+    }
+
+    /**
+     * Garante o carregamento explicito de `StudentIMC.php` em sistemas case-sensitive (Linux),
+     * onde o arquivo tem sufixo `IMC` mas a classe declarada e `StudentImc`.
+     */
+    private function ensureImcModelLoaded(): void
+    {
+        Yii::import('application.modules.student.models.StudentIMC', true);
     }
 
     private function loadScopedStudent(int $studentId, UserContext $user): StudentIdentification

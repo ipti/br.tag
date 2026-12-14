@@ -94,6 +94,7 @@ class StudentIMCController extends Controller
         $modelStudentIdentification = $this->loadScopedStudent($studentId);
         $studentId = $modelStudentIdentification->id;
 
+        Yii::import('application.modules.student.models.StudentIMC', true);
         $model = new StudentImc();
         $modelStudentDisorder = StudentDisorder::model()->findByAttributes(['student_fk' => $studentId]);
 
@@ -309,7 +310,8 @@ class StudentIMCController extends Controller
         $student = $this->loadScopedStudent($studentId);
         $studentId = $student->id;
 
-        $dataProvider = new CActiveDataProvider('StudentImc', [
+        Yii::import('application.modules.student.models.StudentIMC', true);
+        $dataProvider = new CActiveDataProvider('StudentIMC', [
             'criteria' => [
                 'condition' => 'student_fk = :student_fk',
                 'params' => [':student_fk' => $studentId],
