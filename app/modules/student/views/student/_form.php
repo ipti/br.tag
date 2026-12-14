@@ -66,8 +66,8 @@ $form = $this->beginWidget(
         <div class="alert student-alert js-remove-enrollment-alert hide"></div>
         <?php
         echo $form->errorSummary($modelStudentIdentification);
-        echo $form->errorSummary($modelStudentDocumentsAndAddress);
-        ?>
+echo $form->errorSummary($modelStudentDocumentsAndAddress);
+?>
         <?php if (Yii::app()->user->hasFlash('success') && (!$modelClassroom->isNewRecord)) { ?>
             <div class="alert student-alert alert-success">
                 <?php echo Yii::app()->user->getFlash('success') ?>
@@ -148,15 +148,15 @@ $form = $this->beginWidget(
                             <div class="t-field-text" id="nameStudents">
                                 <?php echo $form->label($modelStudentIdentification, 'name', ['class' => 't-field-text__label--required']); ?>
                                 <?php echo $form->textField(
-                                    $modelStudentIdentification,
-                                    'name',
-                                    [
-                                        'size' => 60,
-                                        'maxlength' => 100,
-                                        'class' => 't-field-text__input js-trim-name',
-                                        'placeholder' => 'Digite o Nome de Apresentação'
-                                    ]
-                                ); ?>
+    $modelStudentIdentification,
+    'name',
+    [
+        'size' => 60,
+        'maxlength' => 100,
+        'class' => 't-field-text__input js-trim-name',
+        'placeholder' => 'Digite o Nome de Apresentação'
+    ]
+); ?>
                                 <span id="similarMessage" data-toggle="tooltip" data-placement="top"
                                     data-original-title="">
                                     <img id="warningNameIcon" style="display: none;"
@@ -180,15 +180,15 @@ $form = $this->beginWidget(
                             <div class="t-field-text student-civil-name" id="civilName" style="display: none;">
                                 <?php echo $form->label($modelStudentIdentification, 'civil_name', ['class' => 't-field-text__label--required']); ?>
                                 <?php echo $form->textField(
-                                    $modelStudentIdentification,
-                                    'civil_name',
-                                    [
-                                        'size' => 60,
-                                        'maxlength' => 100,
-                                        'class' => 't-field-text__input js-trim-name',
-                                        'placeholder' => 'Digite o Nome Civil'
-                                    ]
-                                ); ?>
+                                        $modelStudentIdentification,
+                                        'civil_name',
+                                        [
+                                            'size' => 60,
+                                            'maxlength' => 100,
+                                            'class' => 't-field-text__input js-trim-name',
+                                            'placeholder' => 'Digite o Nome Civil'
+                                        ]
+                                    ); ?>
                                 <?php echo $form->error($modelStudentIdentification, 'civil_name'); ?>
                             </div>
                         </div>
@@ -201,11 +201,11 @@ $form = $this->beginWidget(
                                 <?php echo $form->label($modelStudentIdentification, 'birthday', ['class' => 't-field-text__label--required']); ?>
                                 <?php
                                 $this->widget('zii.widgets.jui.CJuiDatePicker', DatePickerWidget::renderDatePicker($modelStudentIdentification, 'birthday'));
-                                echo CHtml::link('	Limpar', '#', [
-                                    'data-clear-date' => '#' . CHtml::activeId($modelStudentIdentification, 'birthday'),
-                                ]);
-                                echo $form->error($modelStudentIdentification, 'birthday');
-                                ?>
+echo CHtml::link('	Limpar', '#', [
+    'data-clear-date' => '#' . CHtml::activeId($modelStudentIdentification, 'birthday'),
+]);
+echo $form->error($modelStudentIdentification, 'birthday');
+?>
                             </div>
                         </div>
                         <!-- CPF -->
@@ -277,7 +277,7 @@ $form = $this->beginWidget(
                                     '4' => 'Amarela',
                                     '5' => 'Indígena'
                                 ], ['class' => 'select-search-off t-field-select__input select2-container']);
-                                ?>
+?>
                                 <?php echo $form->error($modelStudentIdentification, 'color_race'); ?>
                             </div>
                         </div>
@@ -289,13 +289,13 @@ $form = $this->beginWidget(
                             <div class="t-field-select" id="nationality-select">
                                 <?= $form->label($modelStudentIdentification, 'nationality', ['class' => 't-field-select__label--required']); ?>
                                 <?=
-                                    $form->dropDownList(
-                                        $modelStudentIdentification,
-                                        'nationality',
-                                        [null => 'Selecione a nacionalidade', '1' => 'Brasileira', '2' => 'Brasileira: Nascido no exterior ou Naturalizado', '3' => 'Estrangeira'],
-                                        ['class' => 'select-search-off t-field-select__input select2-container']
-                                    );
-                                ?>
+    $form->dropDownList(
+        $modelStudentIdentification,
+        'nationality',
+        [null => 'Selecione a nacionalidade', '1' => 'Brasileira', '2' => 'Brasileira: Nascido no exterior ou Naturalizado', '3' => 'Estrangeira'],
+        ['class' => 'select-search-off t-field-select__input select2-container']
+    );
+?>
                                 <?php echo $form->error($modelStudentIdentification, 'nationality'); ?>
                             </div>
                         </div>
@@ -304,13 +304,13 @@ $form = $this->beginWidget(
                             <div class="t-field-select">
                                 <?php echo $form->label($modelStudentIdentification, 'edcenso_nation_fk', ['class' => 't-field-select__label--required']); ?>
                                 <?php
-                                echo $form->dropDownList(
-                                    $modelStudentIdentification,
-                                    'edcenso_nation_fk',
-                                    CHtml::listData(EdcensoNation::model()->findAll(['order' => 'name']), 'id', 'name'),
-                                    ['prompt' => 'Selecione uma nação', 'class' => 'select-search-on nationality-sensitive no-br t-field-select__input select2-container', 'disabled' => 'disabled']
-                                );
-                                ?>
+echo $form->dropDownList(
+    $modelStudentIdentification,
+    'edcenso_nation_fk',
+    CHtml::listData(EdcensoNation::model()->findAll(['order' => 'name']), 'id', 'name'),
+    ['prompt' => 'Selecione uma nação', 'class' => 'select-search-on nationality-sensitive no-br t-field-select__input select2-container', 'disabled' => 'disabled']
+);
+?>
                                 <?php echo $form->error($modelStudentIdentification, 'edcenso_nation_fk'); ?>
                             </div>
                         </div>
@@ -322,17 +322,17 @@ $form = $this->beginWidget(
                             <div class="t-field-select js-hide-not-required js-change-required">
                                 <?php echo $form->label($modelStudentIdentification, 'edcenso_uf_fk', ['class' => 't-field-select__label--required']); ?>
                                 <?php
-                                echo $form->dropDownList(
-                                    $modelStudentIdentification,
-                                    'edcenso_uf_fk',
-                                    CHtml::listData(EdcensoUf::model()->findAll(['order' => 'name']), 'id', 'name'),
-                                    [
-                                        'prompt' => 'Selecione um estado',
-                                        'class' => 'select-search-on nationality-sensitive br t-field-select__input select2-container',
-                                        'disabled' => 'disabled',
-                                    ]
-                                );
-                                ?>
+echo $form->dropDownList(
+    $modelStudentIdentification,
+    'edcenso_uf_fk',
+    CHtml::listData(EdcensoUf::model()->findAll(['order' => 'name']), 'id', 'name'),
+    [
+        'prompt' => 'Selecione um estado',
+        'class' => 'select-search-on nationality-sensitive br t-field-select__input select2-container',
+        'disabled' => 'disabled',
+    ]
+);
+?>
                                 <?php echo $form->error($modelStudentIdentification, 'edcenso_uf_fk'); ?>
                             </div>
                         </div>
@@ -341,20 +341,20 @@ $form = $this->beginWidget(
                             <div class="t-field-select js-hide-not-required js-change-required" id="city-select">
                                 <?php echo $form->label($modelStudentIdentification, 'edcenso_city_fk', ['class' => 't-field-select__label--required']); ?>
                                 <?php
-                                echo $form->dropDownList(
-                                    $modelStudentIdentification,
-                                    'edcenso_city_fk',
-                                    CHtml::listData(EdcensoCity::model()->findAllByAttributes(
-                                        ['edcenso_uf_fk' => $modelStudentIdentification->edcenso_uf_fk],
-                                        ['order' => 'name']
-                                    ), 'id', 'name'),
-                                    [
-                                        'prompt' => 'Selecione uma cidade',
-                                        'disabled' => 'disabled',
-                                        'class' => 'select-search-on nationality-sensitive br t-field-select__input select2-container'
-                                    ]
-                                );
-                                ?>
+echo $form->dropDownList(
+    $modelStudentIdentification,
+    'edcenso_city_fk',
+    CHtml::listData(EdcensoCity::model()->findAllByAttributes(
+        ['edcenso_uf_fk' => $modelStudentIdentification->edcenso_uf_fk],
+        ['order' => 'name']
+    ), 'id', 'name'),
+    [
+        'prompt' => 'Selecione uma cidade',
+        'disabled' => 'disabled',
+        'class' => 'select-search-on nationality-sensitive br t-field-select__input select2-container'
+    ]
+);
+?>
                                 <?php echo $form->error($modelStudentIdentification, 'edcenso_city_fk'); ?>
                             </div>
                         </div>
@@ -366,10 +366,10 @@ $form = $this->beginWidget(
                             <div class=" t-field-text js-hide-not-required" id="email">
                                 <?php echo $form->label($modelStudentIdentification, 'id_email', ['class' => 't-field-text__label']); ?>
                                 <?php echo $form->textField(
-                                    $modelStudentIdentification,
-                                    'id_email',
-                                    ['size' => 60, 'maxlength' => 255, 'class' => 't-field-text__input', 'placeholder' => 'Digite o Email']
-                                ); ?>
+    $modelStudentIdentification,
+    'id_email',
+    ['size' => 60, 'maxlength' => 255, 'class' => 't-field-text__input', 'placeholder' => 'Digite o Email']
+); ?>
                                 <?php echo $form->error($modelStudentIdentification, 'id_email'); ?>
                             </div>
                         </div>
@@ -392,7 +392,7 @@ $form = $this->beginWidget(
                                         'class' => 'select-search-off t-field-select__input select2-container'
                                     ]
                                 );
-                                ?>
+?>
                                 <?php echo $form->error($modelStudentIdentification, 'scholarity'); ?>
                             </div>
                         </div>
@@ -401,11 +401,11 @@ $form = $this->beginWidget(
                         <div class="column clearleft is-two-fifths js-is-indigenous hide">
                             <?php echo $form->label($modelStudentIdentification, 'id_indigenous_people', ['class' => 't-field-text__label t-field-select__label--required']); ?>
                             <?php echo $form->dropDownList(
-                                $modelStudentIdentification,
-                                'id_indigenous_people',
-                                CHtml::listData(EdcensoIndigenousPeople::model()->findAll(['order' => 'id_indigenous_people']), 'id_indigenous_people', 'name'),
-                                ['class' => 'select-search-on t-field-select__input select2-container', 'prompt' => 'Selecione um povo indígena']
-                            ) ?>
+    $modelStudentIdentification,
+    'id_indigenous_people',
+    CHtml::listData(EdcensoIndigenousPeople::model()->findAll(['order' => 'id_indigenous_people']), 'id_indigenous_people', 'name'),
+    ['class' => 'select-search-on t-field-select__input select2-container', 'prompt' => 'Selecione um povo indígena']
+) ?>
                             <?php echo $form->error($modelStudentIdentification, 'id_indigenous_people'); ?>
                         </div>
                         <div class="column clearleft is-two-fifths"></div>
@@ -647,12 +647,12 @@ $form = $this->beginWidget(
                             <div class="t-field-select" id="filiation-select">
                                 <?php echo $form->label($modelStudentIdentification, 'filiation', ['class' => 't-field-select__label--required']); ?>
                                 <?php echo $form->DropDownList(
-                                    $modelStudentIdentification,
-                                    'filiation',
-                                    [null => 'Selecione a filiação', '0' => 'Não declarado/Ignorado', '1' => 'Pai e/ou Mãe'],
-                                    ['class' => 'select-search-off t-field-select__input select2-container']
-                                );
-                                ?>
+                                $modelStudentIdentification,
+                                'filiation',
+                                [null => 'Selecione a filiação', '0' => 'Não declarado/Ignorado', '1' => 'Pai e/ou Mãe'],
+                                ['class' => 'select-search-off t-field-select__input select2-container']
+                            );
+?>
                                 <?php echo $form->error($modelStudentIdentification, 'filiation'); ?>
                             </div>
                         </div>
@@ -661,13 +661,13 @@ $form = $this->beginWidget(
                             <div class="t-field-select" id="responsable-select">
                                 <?php echo $form->label($modelStudentIdentification, 'responsable', ['class' => 't-field-select__label']); ?>
                                 <?php
-                                echo $form->dropDownList(
-                                    $modelStudentIdentification,
-                                    'responsable',
-                                    [null => 'Selecione o responsável', 0 => 'Pai', 1 => 'Mãe', 2 => 'Outro',],
-                                    ['class' => 'select-search-off t-field-select__input select2-container']
-                                );
-                                ?>
+echo $form->dropDownList(
+    $modelStudentIdentification,
+    'responsable',
+    [null => 'Selecione o responsável', 0 => 'Pai', 1 => 'Mãe', 2 => 'Outro', ],
+    ['class' => 'select-search-off t-field-select__input select2-container']
+);
+?>
                                 <?php echo $form->error($modelStudentIdentification, 'responsable'); ?>
                             </div>
                         </div>
@@ -687,10 +687,10 @@ $form = $this->beginWidget(
                             <div class="t-field-text js-hide-not-required" id="nameResponsable">
                                 <?php echo $form->label($modelStudentIdentification, 'responsable_name', ['class' => 't-field-text__label']); ?>
                                 <?php echo $form->textField(
-                                    $modelStudentIdentification,
-                                    'responsable_name',
-                                    ['size' => 60, 'maxlength' => 100, 'class' => 't-field-text__input', 'placeholder' => 'Digite o Nome do Responsável']
-                                ); ?>
+    $modelStudentIdentification,
+    'responsable_name',
+    ['size' => 60, 'maxlength' => 100, 'class' => 't-field-text__input', 'placeholder' => 'Digite o Nome do Responsável']
+); ?>
                                 <?php echo $form->error($modelStudentIdentification, 'responsable_name'); ?>
                             </div>
                         </div>
@@ -873,7 +873,7 @@ $form = $this->beginWidget(
                                     6 => 'Ens. Sup. Incompleto',
                                     7 => 'Ens. Sup. Completo'
                                 ], ['class' => 'select-search-off js-disabled-finputs js-finput-clear t-field-select__input select2-container']);
-                                ?>
+?>
                                 <?php echo $form->error($modelStudentIdentification, 'filiation_1_scholarity'); ?>
                             </div>
                         </div>
@@ -883,15 +883,15 @@ $form = $this->beginWidget(
                                 id="professionFiliation1">
                                 <?php echo $form->label($modelStudentIdentification, 'filiation_1_job', ['class' => 't-field-text__label']); ?>
                                 <?php echo $form->textField(
-                                    $modelStudentIdentification,
-                                    'filiation_1_job',
-                                    [
-                                        'size' => 60,
-                                        'maxlength' => 100,
-                                        'class' => 'js-disabled-finputs js-finput-clear t-field-text__input select2-container',
-                                        'placeholder' => 'Digite a Profissão da Filiação 1'
-                                    ]
-                                ); ?>
+    $modelStudentIdentification,
+    'filiation_1_job',
+    [
+        'size' => 60,
+        'maxlength' => 100,
+        'class' => 'js-disabled-finputs js-finput-clear t-field-text__input select2-container',
+        'placeholder' => 'Digite a Profissão da Filiação 1'
+    ]
+); ?>
                                 <?php echo $form->error($modelStudentIdentification, 'filiation_1_job'); ?>
                             </div>
                         </div>
@@ -976,7 +976,7 @@ $form = $this->beginWidget(
                                     6 => 'Ens. Sup. Incompleto',
                                     7 => 'Ens. Sup. Completo'
                                 ], ['class' => 'select-search-off js-disabled-finputs js-finput-clear t-field-select__input select2-container']);
-                                ?>
+?>
                                 <?php echo $form->error($modelStudentIdentification, 'filiation_2_scholarity'); ?>
                             </div>
                         </div>
@@ -985,10 +985,10 @@ $form = $this->beginWidget(
                             <div class="t-field-text js-hide-not-required js-disabled-finputs" id="jobFiliation2">
                                 <?php echo $form->label($modelStudentIdentification, 'filiation_2_job', ['class' => 'ct-field-text__label']); ?>
                                 <?php echo $form->textField(
-                                    $modelStudentIdentification,
-                                    'filiation_2_job',
-                                    ['size' => 60, 'maxlength' => 100, 'class' => 'js-disabled-finputs js-finput-clear t-field-text__input', 'placeholder' => 'Digite a Profissão do Pai']
-                                ); ?>
+    $modelStudentIdentification,
+    'filiation_2_job',
+    ['size' => 60, 'maxlength' => 100, 'class' => 'js-disabled-finputs js-finput-clear t-field-text__input', 'placeholder' => 'Digite a Profissão do Pai']
+); ?>
                                 <?php echo $form->error($modelStudentIdentification, 'filiation_2_job'); ?>
                             </div>
                         </div>
@@ -1281,7 +1281,7 @@ $form = $this->beginWidget(
                                         'disabled' => 'disabled',
                                     ]
                                 );
-                                ?>
+?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'notary_office_uf_fk'); ?>
                             </div>
                         </div>
@@ -1289,25 +1289,25 @@ $form = $this->beginWidget(
                             <div class="t-field-select js-hidden-oldDocuments-fields" id="municipalityRegistry-select">
                                 <?php echo $form->label($modelStudentDocumentsAndAddress, 'notary_office_city_fk', ['class' => 't-field-select__label']); ?>
                                 <?php
-                                echo $form->dropDownList(
-                                    $modelStudentDocumentsAndAddress,
-                                    'notary_office_city_fk',
-                                    CHtml::listData(EdcensoCity::model()->findAllByAttributes(
-                                        ['edcenso_uf_fk' => $modelStudentDocumentsAndAddress->notary_office_uf_fk],
-                                        ['order' => 'name']
-                                    ), 'id', 'name'),
-                                    [
-                                        'ajax' => [
-                                            'type' => 'POST',
-                                            'url' => Yii::app()->createUrl('student/student/getnotaryoffice'),
-                                            'update' => '#StudentDocumentsAndAddress_edcenso_notary_office_fk'
-                                        ],
-                                        'prompt' => 'Selecione uma cidade',
-                                        'class' => 'select-search-on t-field-select__input select2-container nationality-sensitive br no-br',
-                                        'disabled' => 'disabled'
-                                    ]
-                                );
-                                ?>
+echo $form->dropDownList(
+    $modelStudentDocumentsAndAddress,
+    'notary_office_city_fk',
+    CHtml::listData(EdcensoCity::model()->findAllByAttributes(
+        ['edcenso_uf_fk' => $modelStudentDocumentsAndAddress->notary_office_uf_fk],
+        ['order' => 'name']
+    ), 'id', 'name'),
+    [
+        'ajax' => [
+            'type' => 'POST',
+            'url' => Yii::app()->createUrl('student/student/getnotaryoffice'),
+            'update' => '#StudentDocumentsAndAddress_edcenso_notary_office_fk'
+        ],
+        'prompt' => 'Selecione uma cidade',
+        'class' => 'select-search-on t-field-select__input select2-container nationality-sensitive br no-br',
+        'disabled' => 'disabled'
+    ]
+);
+?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'notary_office_city_fk'); ?>
                             </div>
                         </div>
@@ -1317,20 +1317,20 @@ $form = $this->beginWidget(
                             <div class="t-field-select js-hidden-oldDocuments-fields" id="notaryOffice-select">
                                 <?php echo $form->label($modelStudentDocumentsAndAddress, 'edcenso_notary_office_fk', ['class' => 't-field-select__label']); ?>
                                 <?php
-                                echo $form->dropDownList(
-                                    $modelStudentDocumentsAndAddress,
-                                    'edcenso_notary_office_fk',
-                                    CHtml::listData(EdcensoNotaryOffice::model()->findAllByAttributes(
-                                        ['city' => $modelStudentDocumentsAndAddress->notary_office_city_fk],
-                                        ['order' => 'name']
-                                    ), 'cod', 'name') + ['7177' => 'OUTROS'],
-                                    [
-                                        'prompt' => 'Selecione um cartório',
-                                        'class' => 'select-search-on t-field-select__input select2-container nationality-sensitive br no-br',
-                                        'disabled' => 'disabled',
-                                    ]
-                                );
-                                ?>
+echo $form->dropDownList(
+    $modelStudentDocumentsAndAddress,
+    'edcenso_notary_office_fk',
+    CHtml::listData(EdcensoNotaryOffice::model()->findAllByAttributes(
+        ['city' => $modelStudentDocumentsAndAddress->notary_office_city_fk],
+        ['order' => 'name']
+    ), 'cod', 'name') + ['7177' => 'OUTROS'],
+    [
+        'prompt' => 'Selecione um cartório',
+        'class' => 'select-search-on t-field-select__input select2-container nationality-sensitive br no-br',
+        'disabled' => 'disabled',
+    ]
+);
+?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'edcenso_notary_office_fk'); ?>
                             </div>
                         </div>
@@ -1338,10 +1338,10 @@ $form = $this->beginWidget(
                             <div class="t-field-text js-hidden-newDocument-field" id="numberRegistration">
                                 <?php echo $form->label($modelStudentDocumentsAndAddress, 'civil_register_enrollment_number', ['class' => 't-field-text__label']); ?>
                                 <?php echo $form->textField(
-                                    $modelStudentDocumentsAndAddress,
-                                    'civil_register_enrollment_number',
-                                    ['disabled' => 'disabled', 'class' => 'nationality-sensitive br no-br t-field-text__input select2-container']
-                                ); ?>
+    $modelStudentDocumentsAndAddress,
+    'civil_register_enrollment_number',
+    ['disabled' => 'disabled', 'class' => 'nationality-sensitive br no-br t-field-text__input select2-container']
+); ?>
                                 <span id="registerMessage" data-toggle="tooltip" data-placement="top"
                                     data-original-title="">
                                     <img id="registerIcon" style="display: none;"
@@ -1422,7 +1422,7 @@ $form = $this->beginWidget(
                                         'disabled' => 'disabled'
                                     ]
                                 );
-                                ?>
+?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'rg_number_edcenso_organ_id_emitter_fk'); ?>
                             </div>
                         </div>
@@ -1434,16 +1434,16 @@ $form = $this->beginWidget(
                             <div class="t-field-text" id="identityDate">
                                 <?php echo $form->label($modelStudentDocumentsAndAddress, 'rg_number_expediction_date', ['class' => 't-field-text__label']); ?>
                                 <?php echo $form->textField(
-                                    $modelStudentDocumentsAndAddress,
-                                    'rg_number_expediction_date',
-                                    [
-                                        'size' => 10,
-                                        'maxlength' => 10,
-                                        'disabled' => 'disabled',
-                                        'class' => 't-field-text__input nationality-sensitive br no-br',
-                                        'placeholder' => 'Digite a Data de Expedição da Identidade dd/mm/aaaa'
-                                    ]
-                                ); ?>
+    $modelStudentDocumentsAndAddress,
+    'rg_number_expediction_date',
+    [
+        'size' => 10,
+        'maxlength' => 10,
+        'disabled' => 'disabled',
+        'class' => 't-field-text__input nationality-sensitive br no-br',
+        'placeholder' => 'Digite a Data de Expedição da Identidade dd/mm/aaaa'
+    ]
+); ?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'rg_number_expediction_date'); ?>
                             </div>
                         </div>
@@ -1461,7 +1461,7 @@ $form = $this->beginWidget(
                                         'disabled' => 'disabled'
                                     ]
                                 );
-                                ?>
+?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'rg_number_edcenso_uf_fk'); ?>
                             </div>
                         </div>
@@ -1475,11 +1475,11 @@ $form = $this->beginWidget(
                             <div class="t-field-select" id="justice-select">
                                 <?php echo $form->label($modelStudentDocumentsAndAddress, 'justice_restriction', ['class' => 't-field-select__label']); ?>
                                 <?php echo $form->DropDownList(
-                                    $modelStudentDocumentsAndAddress,
-                                    'justice_restriction',
-                                    [null => 'Selecione', '0' => 'Não possui restrições', '1' => 'LA - Liberdade Assistida', '2' => 'PSC - Prestação de Serviços Comunitários'],
-                                    ['class' => 'select-search-off t-field-select__input select2-container']
-                                ); ?>
+    $modelStudentDocumentsAndAddress,
+    'justice_restriction',
+    [null => 'Selecione', '0' => 'Não possui restrições', '1' => 'LA - Liberdade Assistida', '2' => 'PSC - Prestação de Serviços Comunitários'],
+    ['class' => 'select-search-off t-field-select__input select2-container']
+); ?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'justice_restriction'); ?>
                             </div>
                         </div>
@@ -1620,7 +1620,7 @@ $form = $this->beginWidget(
                                         'class' => 'select-search-on t-field-select__input select2-container'
                                     ]
                                 );
-                                ?>
+?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'edcenso_uf_fk'); ?>
                             </div>
                         </div>
@@ -1629,16 +1629,16 @@ $form = $this->beginWidget(
                             <div class="t-field-text js-hide-not-required">
                                 <?php echo $form->label($modelStudentDocumentsAndAddress, 'cep', ['class' => 't-field-text__label']); ?>
                                 <?php
-                                echo $form->textField(
-                                    $modelStudentDocumentsAndAddress,
-                                    'cep',
-                                    [
-                                        'size' => 8,
-                                        'maxlength' => 9,
-                                        'class' => 't-field-text_input'
-                                    ]
-                                );
-                                ?>
+echo $form->textField(
+    $modelStudentDocumentsAndAddress,
+    'cep',
+    [
+        'size' => 8,
+        'maxlength' => 9,
+        'class' => 't-field-text_input'
+    ]
+);
+?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'cep'); ?>
                             </div>
                         </div>
@@ -1650,16 +1650,16 @@ $form = $this->beginWidget(
                             <div class="t-field-select js-hide-not-required">
                                 <?php echo $form->label($modelStudentDocumentsAndAddress, 'edcenso_city_fk', ['class' => 't-field-text__label']); ?>
                                 <?php
-                                echo $form->dropDownList(
-                                    $modelStudentDocumentsAndAddress,
-                                    'edcenso_city_fk',
-                                    CHtml::listData(EdcensoCity::model()->findAllByAttributes(
-                                        ['edcenso_uf_fk' => $modelStudentDocumentsAndAddress->edcenso_uf_fk],
-                                        ['order' => 'name']
-                                    ), 'id', 'name'),
-                                    ['prompt' => 'Selecione uma cidade', 'class' => 'select-search-on t-field-select__input select2-container']
-                                );
-                                ?>
+echo $form->dropDownList(
+    $modelStudentDocumentsAndAddress,
+    'edcenso_city_fk',
+    CHtml::listData(EdcensoCity::model()->findAllByAttributes(
+        ['edcenso_uf_fk' => $modelStudentDocumentsAndAddress->edcenso_uf_fk],
+        ['order' => 'name']
+    ), 'id', 'name'),
+    ['prompt' => 'Selecione uma cidade', 'class' => 'select-search-on t-field-select__input select2-container']
+);
+?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'edcenso_city_fk'); ?>
                             </div>
                         </div>
@@ -1668,10 +1668,10 @@ $form = $this->beginWidget(
                             <div class="t-field-text js-hide-not-required">
                                 <?php echo $form->label($modelStudentDocumentsAndAddress, 'address', ['class' => 't-field-text__labeld']); ?>
                                 <?php echo $form->textField(
-                                    $modelStudentDocumentsAndAddress,
-                                    'address',
-                                    ['size' => 60, 'maxlength' => 100, 'placeholder' => 'Digite o Endereço', 'class' => 't-field-text__input']
-                                ); ?>
+    $modelStudentDocumentsAndAddress,
+    'address',
+    ['size' => 60, 'maxlength' => 100, 'placeholder' => 'Digite o Endereço', 'class' => 't-field-text__input']
+); ?>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'address'); ?>
                             </div>
                         </div>
@@ -1772,7 +1772,7 @@ $form = $this->beginWidget(
                                     'student/student/transfer',
                                     ['id' => $modelStudentIdentification->id]
                                 ) . ' class="t-button-secondary" id="transfer-student">Transferir Matrícula</a>'
-                                    ?>
+?>
                             </div>
                         </div>
                     </div>
@@ -1785,53 +1785,53 @@ $form = $this->beginWidget(
                                 <?php echo $form->label($modelEnrollment, 'classroom_fk', ['class' => 't-fild-select--required']); ?>
                                 <?php
                                 $currentStage = $modelStudentIdentification->getCurrentStageVsModality();
-                                $nextStages = implode(',', EdcensoStageVsModality::getNextStages($currentStage));
+$nextStages = implode(',', EdcensoStageVsModality::getNextStages($currentStage));
 
-                                $classrooms = Classroom::model()->findAll(
-                                    'school_year = :year AND school_inep_fk = :school ORDER BY name',
-                                    [
-                                        ':year' => Yii::app()->user->year,
-                                        ':school' => Yii::app()->user->school,
-                                    ]
-                                );
+$classrooms = Classroom::model()->findAll(
+    'school_year = :year AND school_inep_fk = :school ORDER BY name',
+    [
+        ':year' => Yii::app()->user->year,
+        ':school' => Yii::app()->user->school,
+    ]
+);
 
-                                $classroomOptions = [];
-                                $classroomDataAttributes = [];
+$classroomOptions = [];
+$classroomDataAttributes = [];
 
-                                foreach ($classrooms as $classroom) {
-                                    $activeEnrollments = $classroom->activeEnrollmentsCount;
+foreach ($classrooms as $classroom) {
+    $activeEnrollments = $classroom->activeEnrollmentsCount;
 
-                                    if ($activeEnrollments < $classroom->capacity) {
-                                        $availableSeats = $classroom->capacity - $activeEnrollments;
-                                        $seatsLabel = $availableSeats == 1 ? 'Vaga' : 'Vagas';
+    if ($activeEnrollments < $classroom->capacity) {
+        $availableSeats = $classroom->capacity - $activeEnrollments;
+        $seatsLabel = $availableSeats == 1 ? 'Vaga' : 'Vagas';
 
-                                        // Key must be the classroom ID
-                                        $classroomOptions[$classroom->id] =
-                                            $classroom->name . ' (+' . $availableSeats . ' ' . $seatsLabel . ')';
+        // Key must be the classroom ID
+        $classroomOptions[$classroom->id] =
+            $classroom->name . ' (+' . $availableSeats . ' ' . $seatsLabel . ')';
 
-                                        $classroomDataAttributes[$classroom->id] = [
-                                            'data-isMulti' => (int) TagUtils::isMultiStage(
-                                                $classroom->edcenso_stage_vs_modality_fk
-                                            ),
-                                            'data-stage' => (int) $classroom->edcenso_stage_vs_modality_fk,
-                                            'data-associated-stage' => (int) ($classroom->edcensoStageVsModalityFk ? $classroom->edcensoStageVsModalityFk->edcenso_associated_stage_id : $classroom->edcenso_stage_vs_modality_fk),
-                                            'data-course' => (int) $classroom->course
-                                        ];
-                                    }
-                                }
+        $classroomDataAttributes[$classroom->id] = [
+            'data-isMulti' => (int) TagUtils::isMultiStage(
+                $classroom->edcenso_stage_vs_modality_fk
+            ),
+            'data-stage' => (int) $classroom->edcenso_stage_vs_modality_fk,
+            'data-associated-stage' => (int) ($classroom->edcensoStageVsModalityFk ? $classroom->edcensoStageVsModalityFk->edcenso_associated_stage_id : $classroom->edcenso_stage_vs_modality_fk),
+            'data-course' => (int) $classroom->course
+        ];
+    }
+}
 
-                                echo $form->dropDownList(
-                                    $modelEnrollment,
-                                    'classroom_fk',
-                                    $classroomOptions,
-                                    [
-                                        'prompt' => 'Selecione uma Turma',
-                                        'class' => 'select-search-off t-field-select__input select2-container js-classroom-is-multi',
-                                        'options' => $classroomDataAttributes,
-                                        'encode' => false
-                                    ]
-                                );
-                                ?>
+echo $form->dropDownList(
+    $modelEnrollment,
+    'classroom_fk',
+    $classroomOptions,
+    [
+        'prompt' => 'Selecione uma Turma',
+        'class' => 'select-search-off t-field-select__input select2-container js-classroom-is-multi',
+        'options' => $classroomDataAttributes,
+        'encode' => false
+    ]
+);
+?>
                                 <?php echo $form->error($modelEnrollment, 'classroom_fk'); ?>
                             </div>
                         </div>
@@ -1840,11 +1840,11 @@ $form = $this->beginWidget(
                             <div class="t-field-select js-hide-not-required" id="ticketType-select">
                                 <?php echo $form->label($modelEnrollment, 'admission_type', ['class' => 't-field-select__label']); ?>
                                 <?php echo $form->DropDownList(
-                                    $modelEnrollment,
-                                    'admission_type',
-                                    ['1' => 'Rematrícula', '2' => 'Transferência interna', '3' => 'Transferência externa'],
-                                    ['prompt' => 'Selecione', 'class' => 'select-search-off t-field-select__input select2-container']
-                                ); ?>
+    $modelEnrollment,
+    'admission_type',
+    ['1' => 'Rematrícula', '2' => 'Transferência interna', '3' => 'Transferência externa'],
+    ['prompt' => 'Selecione', 'class' => 'select-search-off t-field-select__input select2-container']
+); ?>
                                 <?php echo $form->error($modelEnrollment, 'admission_type'); ?>
                             </div>
                         </div>
@@ -1989,7 +1989,7 @@ $form = $this->beginWidget(
                                         'class' => 'select-search-off t-field-select__input select2-container',
                                     ]
                                 );
-                                ?>
+?>
                             </div>
                         </div>
                         <div class="column clearleft--on-mobile is-two-fifths">
@@ -1997,20 +1997,20 @@ $form = $this->beginWidget(
                             <div class="t-field-select js-hide-not-required" id="teachingStage-select">
                                 <?php echo $form->label($modelEnrollment, 'edcenso_stage_vs_modality_fk', ['class' => 't-field-select__label']); ?>
                                 <?php
-                                $studentEnrollmentStages = EdcensoStageVsModality::model()->findAll();
-                                $studentEnrollmentStageDataAttributes = [];
-                                foreach ($studentEnrollmentStages as $studentEnrollmentStage) {
-                                    $studentEnrollmentStageDataAttributes[$studentEnrollmentStage->id] = [
-                                        'data-associated-stage' => $studentEnrollmentStage->edcenso_associated_stage_id,
-                                    ];
-                                }
-                                ?>
+$studentEnrollmentStages = EdcensoStageVsModality::model()->findAll();
+$studentEnrollmentStageDataAttributes = [];
+foreach ($studentEnrollmentStages as $studentEnrollmentStage) {
+    $studentEnrollmentStageDataAttributes[$studentEnrollmentStage->id] = [
+        'data-associated-stage' => $studentEnrollmentStage->edcenso_associated_stage_id,
+    ];
+}
+?>
                                 <?php echo $form->dropDownList(
-                                    $modelEnrollment,
-                                    'edcenso_stage_vs_modality_fk',
-                                    CHtml::listData($studentEnrollmentStages, 'id', 'name'),
-                                    ['prompt' => 'Selecione a etapa', 'class' => 'select-search-on t-field-select__input select2-container', 'options' => $studentEnrollmentStageDataAttributes]
-                                ); ?>
+    $modelEnrollment,
+    'edcenso_stage_vs_modality_fk',
+    CHtml::listData($studentEnrollmentStages, 'id', 'name'),
+    ['prompt' => 'Selecione a etapa', 'class' => 'select-search-on t-field-select__input select2-container', 'options' => $studentEnrollmentStageDataAttributes]
+); ?>
                                 <?php echo $form->error($modelEnrollment, 'edcenso_stage_vs_modality_fk'); ?>
                             </div>
                         </div>
@@ -2192,13 +2192,13 @@ $form = $this->beginWidget(
                     </div>
                     <div class="row-fluid">
                         <?php $error = $modelEnrollment->getErrors('enrollmentId');
-                        if (!empty($error)):
-                            ?>
+if (!empty($error)):
+    ?>
                             <div class="alert alert-error">
                                 <?php echo $error[0]; ?>
                             </div>
                             <?php
-                        endif; ?>
+endif; ?>
                         <div id="enrollment" class="widget widget-scroll margin-bottom-none">
                             <div class="row">
                                 <h3>
@@ -2209,8 +2209,8 @@ $form = $this->beginWidget(
                                 <div class="column clearleft is-four-fifths">
                                     <div id="accordion" class="t-accordeon-quaternary">
                                         <?php
-                                        foreach ($modelStudentIdentification->studentEnrollments as $me) {
-                                            ?>
+                foreach ($modelStudentIdentification->studentEnrollments as $me) {
+                    ?>
                                             <div class="ui-accordion-header justify-content--space-between">
                                                 <div>
                                                     <div class="mobile-row align-items--center">
@@ -2220,57 +2220,57 @@ $form = $this->beginWidget(
                                                             <?php echo $me->classroomFk->school_year ?>
                                                         </h4>
                                                         <?php
-                                                        switch ($me->status) {
-                                                            case '1':
-                                                                $enrollmentDate = '';
-                                                                if (isset($me->enrollment_date)) {
-                                                                    $enrollmentDate = date_create_from_format('Y-m-d', $me->enrollment_date)->format('d/m/Y');
-                                                                }
-                                                                echo "<label for='checkbox' class='t-badge-success'>Matriculado " . $enrollmentDate . '</label>';
-                                                                break;
-                                                            case '2':
-                                                                $transferDate = '';
-                                                                if (isset($me->transfer_date)) {
-                                                                    $transferDate = date_create_from_format('Y-m-d', $me->transfer_date)->format('d/m/Y');
-                                                                }
-                                                                echo "<label for='checkbox' class='t-badge-success'>Transferido " . $transferDate . '</label>';
-                                                                break;
-                                                            case '3':
-                                                                echo "<label for='checkbox' class='t-badge-critical'>Cancelado</label>";
-                                                                break;
-                                                            case '4':
-                                                                echo "<label for='checkbox' class='t-badge-critical'>Deixou de Frequentar</label>";
-                                                                break;
-                                                            case '5':
-                                                                echo "<label for='checkbox' class='t-badge-warning'>Remanejado</label>";
-                                                                break;
-                                                            case '6':
-                                                                echo "<label for='checkbox' class='t-badge-success'>Aprovado</label>";
-                                                                break;
-                                                            case '7':
-                                                                echo "<label for='checkbox' class='t-badge-success'>Aprovado pelo Conselho</label>";
-                                                                break;
-                                                            case '8':
-                                                                echo "<label for='checkbox' class='t-badge-critical'>Reprovado</label>";
-                                                                break;
-                                                            case '9':
-                                                                echo "<label for='checkbox' class='t-badge-success'>Concluinte</label>";
-                                                                break;
-                                                            case '10':
-                                                                echo "<label for='checkbox' class='t-badge-warning'>Indeterminado</label>";
-                                                                break;
-                                                            case '11':
-                                                                echo "<label for='checkbox' class='t-badge-critical'>Falecido</label>";
-                                                                break;
-                                                            case '12':
-                                                                echo "<label for='checkbox' class='t-badge-success'>Avançado</label>";
-                                                                break;
-                                                            case '13':
-                                                                echo "<label for='checkbox' class='t-badge-success'>Reintegrado</label>";
-                                                                break;
-                                                            default:
-                                                                echo '';
-                                                        } ?>
+                                switch ($me->status) {
+                                    case '1':
+                                        $enrollmentDate = '';
+                                        if (isset($me->enrollment_date)) {
+                                            $enrollmentDate = date_create_from_format('Y-m-d', $me->enrollment_date)->format('d/m/Y');
+                                        }
+                                        echo "<label for='checkbox' class='t-badge-success'>Matriculado " . $enrollmentDate . '</label>';
+                                        break;
+                                    case '2':
+                                        $transferDate = '';
+                                        if (isset($me->transfer_date)) {
+                                            $transferDate = date_create_from_format('Y-m-d', $me->transfer_date)->format('d/m/Y');
+                                        }
+                                        echo "<label for='checkbox' class='t-badge-success'>Transferido " . $transferDate . '</label>';
+                                        break;
+                                    case '3':
+                                        echo "<label for='checkbox' class='t-badge-critical'>Cancelado</label>";
+                                        break;
+                                    case '4':
+                                        echo "<label for='checkbox' class='t-badge-critical'>Deixou de Frequentar</label>";
+                                        break;
+                                    case '5':
+                                        echo "<label for='checkbox' class='t-badge-warning'>Remanejado</label>";
+                                        break;
+                                    case '6':
+                                        echo "<label for='checkbox' class='t-badge-success'>Aprovado</label>";
+                                        break;
+                                    case '7':
+                                        echo "<label for='checkbox' class='t-badge-success'>Aprovado pelo Conselho</label>";
+                                        break;
+                                    case '8':
+                                        echo "<label for='checkbox' class='t-badge-critical'>Reprovado</label>";
+                                        break;
+                                    case '9':
+                                        echo "<label for='checkbox' class='t-badge-success'>Concluinte</label>";
+                                        break;
+                                    case '10':
+                                        echo "<label for='checkbox' class='t-badge-warning'>Indeterminado</label>";
+                                        break;
+                                    case '11':
+                                        echo "<label for='checkbox' class='t-badge-critical'>Falecido</label>";
+                                        break;
+                                    case '12':
+                                        echo "<label for='checkbox' class='t-badge-success'>Avançado</label>";
+                                        break;
+                                    case '13':
+                                        echo "<label for='checkbox' class='t-badge-success'>Reintegrado</label>";
+                                        break;
+                                    default:
+                                        echo '';
+                                } ?>
                                                         <?php if ($me->classroomFk->school_year >= Yii::app()->user->year) { ?>
                                                             <a href='<?php echo @Yii::app()->createUrl('/student/enrollment/update', ['id' => $me->id]); ?>'
                                                                 class="t-link-button--info">
@@ -2396,19 +2396,19 @@ $form = $this->beginWidget(
                                                 <div class="reports">
                                                     <?php
                                                     $forms = unserialize(FORMS);
-                                                    foreach ($forms as $item) {
-                                                        $link = Yii::app()->createUrl('schoolreport/forms/' . $item['action'], ['type' => $type, 'enrollmentId' => $me->id]); ?>
+                    foreach ($forms as $item) {
+                        $link = Yii::app()->createUrl('schoolreport/forms/' . $item['action'], ['type' => $type, 'enrollmentId' => $me->id]); ?>
                                                         <a class="<?= $item['name'] == 'Ficha de Matrícula' ? 't-button-primary' : 't-button-secondary' ?> mobile-margin"
                                                             rel="noopener" target="_blank" href="<?= $link ?>">
                                                             <span class="t-icon-printer"></span>
                                                             <?php echo $item['name'] ?>
                                                         </a>
                                                         <?php
-                                                    } ?>
+                    } ?>
                                                     <a class="t-button-secondary" rel="noopener" target="_blank" href="<?php echo @Yii::app()->createUrl(
-                                                        'schoolreport/forms/EnrollmentGradesReport',
-                                                        ['enrollmentId' => $me->id]
-                                                    ) ?>">
+                            'schoolreport/forms/EnrollmentGradesReport',
+                            ['enrollmentId' => $me->id]
+                        ) ?>">
                                                         <span class="t-icon-printer"></span>
                                                         Ficha de Notas
                                                     </a>
@@ -2459,8 +2459,8 @@ $form = $this->beginWidget(
                                                 } ?>
                                             </div>
                                             <?php
-                                        }
-                                        ?>
+                }
+?>
                                     </div>
                                 </div>
                             </div>
@@ -2516,8 +2516,8 @@ $form = $this->beginWidget(
                                 </div>
                                 <div class="t-field-checkbox">
                                     <?php echo $modelStudentDisorder->others != null ?
-                                        "<input type='checkbox' id='others-check' checked>" :
-                                        "<input type='checkbox' id='others-check'>" ?>
+"<input type='checkbox' id='others-check' checked>" :
+"<input type='checkbox' id='others-check'>" ?>
                                     <label for="checkbox" class="t-field-checkbox">
                                         Outros transtornos de conduta
                                     </label>
