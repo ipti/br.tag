@@ -142,8 +142,6 @@ function makeConfig() {
             { Instructor: 6, Role: 1, ContractType: 1, RegentTeacher: 1, Disciplines: [4] },
         ],
         disciplines: { 1: 1, 2: 1, 3: 2, 4: 1 },
-        disciplinesLabels: { 1: 'Mat' },
-        teachingDataNames: { 5: 'Ana' },
         multiStages: ['67'],
         alternanciaRestrictedStages: [1, 2, 3],
         btnCreate: 'Criar',

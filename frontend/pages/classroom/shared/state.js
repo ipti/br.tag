@@ -29,8 +29,6 @@
  * @typedef {object} ClassroomFormConfig
  * @property {TeachingEntry[]} [teachingData]
  * @property {DisciplineFlags} [disciplines]
- * @property {Record<string, string>} [disciplinesLabels] nome de cada componente (sem consumidor vivo hoje)
- * @property {Record<string, string>} [teachingDataNames] nome de cada professor (sem consumidor vivo hoje)
  * @property {string[]} [multiStages] etapas que permitem o campo "Educação Conectada"
  * @property {number[]} [alternanciaRestrictedStages] etapas que escondem o campo "Turma de alternância"
  * @property {string} [btnCreate] texto do botão que confirma o diálogo de professor

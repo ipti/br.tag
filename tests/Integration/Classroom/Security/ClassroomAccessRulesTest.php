@@ -468,13 +468,15 @@ final class ClassroomAccessRulesTest extends TestCase
             'Os dados do formulário saem por TFrontend::jsonScript(\'classroom-form-config\', ...).',
         );
 
-        foreach (['teachingData', 'disciplines', 'disciplinesLabels', 'teachingDataNames'] as $key) {
+        foreach (['teachingData', 'disciplines', 'multiStages', 'alternanciaRestrictedStages'] as $key) {
             self::assertSame(
                 1,
-                preg_match('/\'' . $key . '\'\s*=>\s*\$' . $key . '(Array)?,/', $form),
+                preg_match('/\'' . $key . '\'\s*=>\s*\$/', $form),
                 "O jsonScript do formulário leva a chave '$key'.",
             );
         }
+
+        self::assertStringNotContainsString('teachingDataNames', $form, 'A lista de todos os professores não vai mais para a página.');
     }
 
     private function formSource(): string

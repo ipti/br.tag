@@ -688,12 +688,7 @@ echo $form->dropDownList(
 $teachingDataArray = [];
 $teachingDataDisciplines = [];
 $disciplinesLabels = [];
-$teachingDataNames = [];
 
-$instructors = InstructorIdentification::model()->findAll();
-foreach ($instructors as $instructor) {
-    $teachingDataNames[$instructor->id] = $instructor->name;
-}
 $roleName = [null, 'Docente', 'Auxiliar/assistente educacional', 'Profissional/monitor de atividade complementar', 'Tradutor e Intérprete de Libras', 'EAD - Docente Titular', 'EAD - Docente Tutor', 'Guia-Intérprete', 'Profissional de apoio escolar para aluno(a)s com deficiência', 'Docente Substituto'];
 $contractTypeName = [null, 'Concursado/Efetivo', 'Temporário', 'Terceirizado', 'CLT'];
 $i = 0;
@@ -1065,8 +1060,6 @@ foreach ($edcensoStageVsModalities as $modality) {
 <?= TFrontend::jsonScript('classroom-form-config', [
     'teachingData' => $teachingDataArray,
     'disciplines' => $disciplinesArray,
-    'disciplinesLabels' => $disciplinesLabels,
-    'teachingDataNames' => $teachingDataNames,
     'multiStages' => $multiGradeIds,
     'alternanciaRestrictedStages' => $turmaAlternanciaRestrictedStages,
     'btnCreate' => Yii::t('default', 'Create'),
