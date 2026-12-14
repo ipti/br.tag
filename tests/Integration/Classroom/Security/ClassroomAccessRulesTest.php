@@ -7,7 +7,11 @@ namespace Tag\Tests\Integration\Classroom\Security;
 use PHPUnit\Framework\TestCase;
 use Tag\Classroom\Application\BatchUpdateEnrollmentsInput;
 use Tag\Classroom\Application\CreateClassroomInput;
+use Tag\Classroom\Application\ListClassroomGradeRulesInput;
+use Tag\Classroom\Application\ListComplementaryActivitiesInput;
+use Tag\Classroom\Application\ListStageAndCalendarOptionsInput;
 use Tag\Classroom\Application\ReorderEnrollmentsInput;
+use Tag\Classroom\Application\ResolveAssistanceTypeInput;
 use Tag\Classroom\Application\UpdateClassroomInput;
 use Tag\Classroom\Domain\ClassroomSchoolPolicy;
 use Tag\Classroom\Domain\EnrollmentBatchKind;
@@ -894,6 +898,165 @@ final class ClassroomAccessRulesTest extends TestCase
         self::assertStringContainsString("'e.classroom_fk = :classroom_fk', [':classroom_fk' => \$classroomId]", $reader, 'a turma entra por parâmetro nomeado.');
         self::assertSame(0, preg_match('/classroom_fk\s*=\s*[\'"]?\s*\.?\s*\$/', $reader), 'nada de classroom_fk = $variavel concatenado/interpolado.');
         self::assertStringNotContainsString('classroom_fk = $classroom', $this->source(), 'Nem no controller.');
+    }
+
+    // ---- R4-CLASSROOM-16 (SEC-1): as seis consultas AJAX do formulário da turma viraram services de leitura ----
+    //
+    // Desde o R4-CLASSROOM-16 `getGradesRulesClassroom`, `getAssistanceType`, `updateAssistanceTypeDependencies`,
+    // `updateComplementaryActivity`, `updateTime` e `updateDisciplinesAndCalendars` só montam o Input do POST, chamam o service
+    // e imprimem o texto do apresentador. As garantias do SEC-1 (leitura para os cinco papéis; id inteiro ou 400; turma da
+    // escola da sessão ou 404; SQL só com bind) passam a ser conferidas onde vivem agora:
+    //  a) action: `$this->lookup(...)` com o Input e o service, `echo` do apresentador, sem banco, sem SQL, sem sessão;
+    //  b) `lookup()`: 404, 403 e 400 com as mesmas mensagens do SEC-1;
+    //  c) Input: `classroom_id` e `id` só com dígitos (400); atividades só com dígitos;
+    //  d) service: a escola da turma é conferida ANTES de ler as regras (404);
+    //  e) consulta: `bindValue` com parâmetros nomeados, `NOT IN` com marcadores, nada concatenado.
+
+    /** @var array<string, array{string, string, string}> action => [service, Input::fromArray(...), método do apresentador] */
+    private const LOOKUP_ACTIONS = [
+        'actionGetGradesRulesClassroom' => ['ListClassroomGradeRulesService', 'ListClassroomGradeRulesInput::fromArray($_POST)', 'gradeRules'],
+        'actionGetAssistanceType' => ['ResolveAssistanceTypeService', 'ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::TYPE_OPTIONS, $_POST)', 'assistanceTypes'],
+        'actionUpdateComplementaryActivity' => ['ListComplementaryActivitiesService', 'ListComplementaryActivitiesInput::fromArray($_POST)', 'complementaryActivities'],
+        'actionUpdateAssistanceTypeDependencies' => ['ResolveAssistanceTypeService', 'ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::DEPENDENCIES, $_POST)', 'assistanceTypeDependencies'],
+        'actionUpdateTime' => ['GetShiftTimesService', 'GetShiftTimesInput::fromArray($_POST)', 'shiftTimes'],
+        'actionUpdateDisciplinesAndCalendars' => ['ListStageAndCalendarOptionsService', 'ListStageAndCalendarOptionsInput::fromArray($_POST)', 'stageOptions'],
+    ];
+
+    public function testTheSixFormLookupActionsOnlyBuildTheInputCallTheServiceAndEchoThePresenterText(): void
+    {
+        foreach (self::LOOKUP_ACTIONS as $method => [$service, $input, $presenter]) {
+            $body = $this->stripComments($this->methodBody($method));
+
+            self::assertStringContainsString('$this->lookup(fn () => $this->service(' . $service . '::class)->handle(', $body, "$method: o service entra pelo helper lookup().");
+            self::assertStringContainsString($input, $body, "$method: o Input recebe o POST inteiro.");
+            self::assertStringContainsString('$this->userContext()', $body, "$method: o service recebe o contexto da sessão.");
+            self::assertStringContainsString('echo ClassroomOptionsPresenter::' . $presenter . '($result);', $body, "$method: imprime o texto do apresentador, sem cabeçalho.");
+            self::assertStringNotContainsString('renderJson', $body, "$method: a resposta sai sem cabeçalho de tipo, como hoje.");
+
+            foreach (['Yii::app()', 'CDbCriteria', '::model()', 'createCommand', 'findAll', 'findByPk', 'bindParam', '$_POST[', '$_GET', '->attributes', 'new Classroom'] as $forbidden) {
+                self::assertStringNotContainsString($forbidden, $body, "$method: a action de consulta não usa $forbidden.");
+            }
+            self::assertNull($this->firstWritePosition($body), "$method só lê.");
+        }
+    }
+
+    public function testTheFormLookupsKeepTheSemgrepJustificationOnEveryEcho(): void
+    {
+        foreach (self::LOOKUP_ACTIONS as $method => [, , $presenter]) {
+            $body = $this->methodBody($method);
+
+            self::assertSame(
+                1,
+                preg_match('/nosemgrep: php\.lang\.security\.injection\.echoed-request\.echoed-request\s*\n\s*echo ClassroomOptionsPresenter::' . $presenter . '\(/', $body),
+                "$method: o comentário nosemgrep fica na linha imediatamente acima do echo.",
+            );
+        }
+    }
+
+    public function testTheLookupHelperTranslatesTheThreeRejectionsAndNeverSwallowsOtherErrors(): void
+    {
+        $helper = $this->stripComments($this->methodBody('lookup'));
+
+        self::assertSame(1, preg_match('/catch\s*\(\s*NotFoundException\b[^{]*\{\s*throw new CHttpException\(\s*404\s*,\s*\'The requested page does not exist\.\'/', $helper), 'turma inexistente ou de outra escola vira 404.');
+        self::assertSame(1, preg_match('/catch\s*\(\s*AccessDeniedException\b[^{]*\{\s*throw new CHttpException\(\s*403\s*,\s*\'Acesso negado\.\'/', $helper), 'acesso negado vira 403.');
+        self::assertSame(1, preg_match('/catch\s*\(\s*ValidationFailedException\b[^{]*\{\s*throw new CHttpException\(\s*400\s*,\s*self::INVALID_REQUEST/', $helper), 'id malformado vira 400.');
+        self::assertSame(3, preg_match_all('/\bcatch\s*\(/', $helper), 'só as três rejeições são capturadas: o resto (por exemplo, escola sem configuração) segue como erro.');
+        self::assertNull($this->firstWritePosition($helper));
+    }
+
+    public function testTheFormLookupInputsOnlyAcceptIntegerIds(): void
+    {
+        foreach (['12abc', '-1', '1.5', ' 1', ['1']] as $invalid) {
+            try {
+                ListClassroomGradeRulesInput::fromArray(['classroom_id' => $invalid]);
+                self::fail('classroom_id malformado precisa ser recusado (400).');
+            } catch (ValidationFailedException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+        self::assertNull(ListClassroomGradeRulesInput::fromArray([])->classroomId, 'ausente ou vazio não valida turma (turma nova).');
+        self::assertNull(ListClassroomGradeRulesInput::fromArray(['classroom_id' => ''])->classroomId);
+        self::assertSame(12, ListClassroomGradeRulesInput::fromArray(['classroom_id' => '12'])->classroomId);
+
+        foreach ([[], ['id' => ''], ['id' => 'abc'], ['id' => '-1'], ['id' => ['14']]] as $invalid) {
+            try {
+                ListStageAndCalendarOptionsInput::fromArray($invalid);
+                self::fail('id de etapa ausente ou malformado precisa ser recusado (400).');
+            } catch (ValidationFailedException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+        self::assertSame(14, ListStageAndCalendarOptionsInput::fromArray(['id' => '014'])->stageId);
+
+        self::assertSame(
+            [10102],
+            ListComplementaryActivitiesInput::fromArray(['Classroom' => [
+                'complementary_activity_type_1' => '1 OR 1=1',
+                'complementary_activity_type_2' => '10102',
+                'complementary_activity_type_3' => '-1',
+                'complementary_activity_type_4' => '',
+            ]])->selectedIds,
+            'só inteiros viram ids do NOT IN (R0-SQL-08).',
+        );
+
+        $assistance = ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::TYPE_OPTIONS, []);
+        self::assertNull($assistance->assistanceType, 'POST sem Classroom vale como nenhum campo postado.');
+    }
+
+    public function testTheGradeRulesServiceChecksTheSchoolOfTheClassroomBeforeReadingAnyRule(): void
+    {
+        $root = dirname(__DIR__, 4);
+        $service = $this->stripComments((string) file_get_contents($root . '/app/src/Classroom/Application/ListClassroomGradeRulesService.php'));
+
+        $school = strpos($service, '$this->query->schoolOfClassroom(');
+        $rules = strpos($service, '$this->query->gradeRulesOfClassroom(');
+        self::assertNotFalse($school, 'o service lê a escola da turma.');
+        self::assertNotFalse($rules, 'o service lê as regras da turma.');
+        self::assertLessThan($rules, $school, 'a escola é conferida ANTES de ler as regras da turma.');
+        self::assertStringContainsString('$school !== (string) $user->school', $service, 'turma de outra escola vira 404 (não revela que existe).');
+        self::assertStringContainsString('throw new NotFoundException', $service);
+
+        $input = $this->stripComments((string) file_get_contents($root . '/app/src/Classroom/Application/ListClassroomGradeRulesInput.php'));
+        self::assertStringContainsString('ctype_digit((string) $classroomId)', $input);
+        self::assertStringContainsString('throw ValidationFailedException::forField', $input);
+        self::assertStringNotContainsString('$_POST', $input);
+    }
+
+    public function testTheFormLookupQueriesBindEveryParameterAndNeverConcatenateInput(): void
+    {
+        $query = $this->stripComments((string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Infrastructure/Yii/ClassroomLookupQuery.php'));
+
+        self::assertStringNotContainsString('bindParam(', $query, 'bindValue no lugar de bindParam (R4-CLASSROOM-16).');
+        self::assertStringContainsString("bindValue(':classroomId', \$classroomId)", $query);
+        self::assertStringContainsString("bindValue(':year', \$year)", $query);
+        self::assertStringContainsString("bindValue(':id', \$stageId)", $query);
+        self::assertStringContainsString("bindValue(':school', \$school)", $query);
+        self::assertStringContainsString("':selected' . \$index", $query, 'o NOT IN usa marcadores nomeados, um por id.');
+        self::assertStringContainsString("' WHERE id NOT IN (' . implode(', ', \$placeholders) . ')'", $query);
+        self::assertSame(0, preg_match('/IN\s*\(\s*[\'"]\s*\.\s*implode\(\s*[\'"],\s*\$selectedIds/', $query), 'nada de implode dos ids dentro do SQL.');
+        self::assertStringNotContainsString('$_POST', $query);
+        self::assertStringNotContainsString('->user->', $query, 'a escola e o ano vêm do UserContext.');
+    }
+
+    public function testTheNewFormLookupCodeKeepsDomainAndApplicationFreeOfFrameworkAndOutput(): void
+    {
+        $root = dirname(__DIR__, 4) . '/app/src/Classroom/';
+        $files = [
+            'Domain/AssistanceTypeOptions.php', 'Domain/StageFilterByAssistance.php', 'Domain/ShiftTimes.php',
+        ];
+        foreach (['ListClassroomGradeRules', 'ResolveAssistanceType', 'ListStageAndCalendarOptions', 'ListComplementaryActivities', 'GetShiftTimes'] as $name) {
+            foreach (['Input', 'Result', 'Service'] as $kind) {
+                $files[] = "Application/{$name}{$kind}.php";
+            }
+        }
+
+        foreach ($files as $file) {
+            $code = $this->stripComments((string) file_get_contents($root . $file));
+            self::assertNotSame('', $code, "$file não encontrado.");
+            foreach (['Yii::app()', '::model()', '$_POST', '$_GET', '$_SESSION', 'CDbCriteria', 'CDbCommand', 'CActiveRecord', 'echo ', 'print ', 'exit', 'die(', 'empty('] as $forbidden) {
+                self::assertStringNotContainsString($forbidden, $code, "$file não usa $forbidden.");
+            }
+        }
     }
 
     /**

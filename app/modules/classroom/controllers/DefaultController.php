@@ -6,8 +6,18 @@ use Tag\Classroom\Application\CreateClassroomInput;
 use Tag\Classroom\Application\CreateClassroomService;
 use Tag\Classroom\Application\DeleteClassroomInput;
 use Tag\Classroom\Application\DeleteClassroomService;
+use Tag\Classroom\Application\GetShiftTimesInput;
+use Tag\Classroom\Application\GetShiftTimesService;
+use Tag\Classroom\Application\ListClassroomGradeRulesInput;
+use Tag\Classroom\Application\ListClassroomGradeRulesService;
+use Tag\Classroom\Application\ListComplementaryActivitiesInput;
+use Tag\Classroom\Application\ListComplementaryActivitiesService;
+use Tag\Classroom\Application\ListStageAndCalendarOptionsInput;
+use Tag\Classroom\Application\ListStageAndCalendarOptionsService;
 use Tag\Classroom\Application\ReorderEnrollmentsInput;
 use Tag\Classroom\Application\ReorderEnrollmentsService;
+use Tag\Classroom\Application\ResolveAssistanceTypeInput;
+use Tag\Classroom\Application\ResolveAssistanceTypeService;
 use Tag\Classroom\Application\TeachingAssignmentInput;
 use Tag\Classroom\Application\UpdateClassroomInput;
 use Tag\Classroom\Application\UpdateClassroomService;
@@ -75,167 +85,70 @@ class DefaultController extends Controller
         ];
     }
 
+    /**
+     * As consultas AJAX do formulário da turma (R4-CLASSROOM-16) só montam o Input do POST, chamam o service e respondem o
+     * texto que o apresentador monta (o contrato com o JS: `JSON.parse` do corpo, sem cabeçalho). Id malformado ou
+     * ausente = 400; turma inexistente ou de outra escola = 404 (SEC-1). Sem consulta ao banco nem SQL na action.
+     */
+    private function lookup(callable $query)
+    {
+        try {
+            return $query();
+        } catch (NotFoundException) {
+            throw new CHttpException(404, 'The requested page does not exist.');
+        } catch (AccessDeniedException) {
+            throw new CHttpException(403, 'Acesso negado.');
+        } catch (ValidationFailedException) {
+            throw new CHttpException(400, self::INVALID_REQUEST);
+        }
+    }
+
     public function actionGetGradesRulesClassroom()
     {
-        $classroomId = Yii::app()->request->getPost('classroom_id');
-        if ($classroomId !== null && $classroomId !== '') {
-            $this->loadClassroomOfSession($classroomId);
-        }
+        $result = $this->lookup(fn () => $this->service(ListClassroomGradeRulesService::class)->handle(
+            ListClassroomGradeRulesInput::fromArray($_POST),
+            $this->userContext(),
+        ));
 
-        $criteria = new CDbCriteria();
-        $criteria->alias = 'gr';
-        $criteria->join = '
-        join classroom_vs_grade_rules cvgr on cvgr.grade_rules_fk = gr.id
-        join classroom c on c.id = cvgr.classroom_fk';
-        $criteria->condition = 'c.id = :classroomId';
-        $criteria->params = [':classroomId' => $classroomId];
-        $selectedOptions = GradeRules::model()->findAll($criteria);
-
-        $allOptions = GradeRules::model()->findAllByAttributes(['school_year' => Yii::app()->user->year]);
-
-        $response = [
-            'selected' => [],
-            'available' => [],
-        ];
-
-        foreach ($selectedOptions as $option) {
-            $response['selected'][] = [
-                'id' => $option->id,
-                'name' => CHtml::encode($option->name),
-            ];
-        }
-
-        foreach ($allOptions as $option) {
-            if (!in_array($option->id, array_column($response['selected'], 'id'))) {
-                $response['available'][] = [
-                    'id' => $option->id,
-                    'name' => CHtml::encode($option->name),
-                ];
-            }
-        }
-
-        echo CJSON::encode($response);
+        // Falso positivo que já existia: resposta JSON das regras de avaliação lidas do banco, com os nomes escapados pelo apresentador.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
+        echo ClassroomOptionsPresenter::gradeRules($result);
     }
 
     public function actionGetAssistanceType()
     {
-        $classroom = new Classroom();
-        $classroom->attributes = $_POST['Classroom'];
-        $schoolStructure = SchoolStructure::model()->findByPk(Yii::app()->user->school);
-        $result = ['html' => '', 'val' => ''];
+        $result = $this->lookup(fn () => $this->service(ResolveAssistanceTypeService::class)->handle(
+            ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::TYPE_OPTIONS, $_POST),
+            $this->userContext(),
+        ));
 
-        $result['html'] = CHtml::tag('option', ['value' => ''], CHtml::encode('Selecione o Tipo de Atendimento'), true);
-        if ($schoolStructure != null) {
-            $encode = [
-                0 => CHtml::encode('Não se Aplica'),
-                1 => CHtml::encode('Classe Hospitalar'),
-                2 => CHtml::encode('Unidade de Internação Socioeducativa'),
-                3 => CHtml::encode('Unidade Prisional'),
-                4 => CHtml::encode('Atividade Complementar'),
-                5 => CHtml::encode('Atendimento Educacional Especializado (AEE)')
-            ];
-
-            $selected = [
-                0 => $classroom->assistance_type == 0 ? 'selected' : 'deselected',
-                1 => $classroom->assistance_type == 1 ? 'selected' : 'deselected',
-                2 => $classroom->assistance_type == 2 ? 'selected' : 'deselected',
-                3 => $classroom->assistance_type == 3 ? 'selected' : 'deselected',
-                4 => $classroom->assistance_type == 4 ? 'selected' : 'deselected',
-                5 => $classroom->assistance_type == 5 ? 'selected' : 'deselected'
-            ];
-
-            for ($i = 0; $i <= 3; $i++) {
-                $result['html'] .= CHtml::tag('option', ['value' => "$i", $selected[$i] => $selected[$i]], $encode[$i], true);
-            }
-            if ($schoolStructure->complementary_activities == 1 || $schoolStructure->complementary_activities == 2) {
-                $result['html'] .= CHtml::tag('option', ['value' => '4', $selected[4] => $selected[4]], $encode[4], true);
-            }
-            if ($schoolStructure->aee == 1 || $schoolStructure->aee == 2) {
-                $result['html'] .= CHtml::tag('option', ['value' => '5', $selected[5] => $selected[5]], $encode[5], true);
-            }
-        }
-        $result['val'] = $classroom->assistance_type;
         // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
         // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
-        echo json_encode($result);
+        echo ClassroomOptionsPresenter::assistanceTypes($result);
     }
 
     public function actionUpdateComplementaryActivity()
     {
-        $classroom = new Classroom();
-        $classroom->attributes = $_POST['Classroom'];
-        $id1 = $classroom->complementary_activity_type_1;
-        $id2 = $classroom->complementary_activity_type_2;
-        $id3 = $classroom->complementary_activity_type_3;
-        $id4 = $classroom->complementary_activity_type_4;
-        $id5 = $classroom->complementary_activity_type_5;
-        $id6 = $classroom->complementary_activity_type_6;
+        $result = $this->lookup(fn () => $this->service(ListComplementaryActivitiesService::class)->handle(
+            ListComplementaryActivitiesInput::fromArray($_POST),
+            $this->userContext(),
+        ));
 
-        $selectedIds = [];
-        foreach ([$id1, $id2, $id3, $id4, $id5, $id6] as $selectedId) {
-            if (is_scalar($selectedId) && ctype_digit((string) $selectedId)) {
-                $selectedIds[] = (int) $selectedId;
-            }
-        }
-        $criteria = new CDbCriteria();
-        $criteria->addNotInCondition('id', $selectedIds);
-
-        $data = EdcensoComplementaryActivityType::model()->findAll($criteria);
-        $data = CHtml::listData($data, 'id', 'name');
-
-        echo CHtml::tag('option', ['value' => ''], CHtml::encode('Selecione a atividade complementar'), true);
-        foreach ($data as $value => $name) {
-            echo CHtml::tag('option', ['value' => $value], CHtml::encode($name), true);
-        }
+        // Falso positivo que já existia: as `<option>` saem do catálogo lido do banco, com os nomes escapados pelo apresentador.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
+        echo ClassroomOptionsPresenter::complementaryActivities($result);
     }
 
     public function actionUpdateAssistanceTypeDependencies()
     {
-        $classroom = new Classroom();
-        $classroom->attributes = $_POST['Classroom'];
-
-        $result = ['Stage' => '', 'MaisEdu' => '', 'Modality' => '', 'AeeActivity' => ''];
-
-        $at = $classroom->assistance_type;
-
-        $result['MaisEdu'] = $at == 1 || $at == 5;
-        $result['AeeActivity'] = $at != 5;
-        $modality = $at != 4 || $at != 5;
-
-        $where = '';
-        $result['Modality'] = CHtml::tag('option', ['value' => ''], CHtml::encode('Selecione a Modalidade'), true);
-
-        if ($result['MaisEdu']) {
-            $where = '(id<4 || id>38) && id!=38 && id!=41 && id!=56';
-        }
-
-        if ($modality) {
-            $result['Modality'] .= CHtml::tag('option', ['value' => '1', $classroom->modality == 1 ? 'selected' : 'deselected' => $classroom->modality == 1 ? 'selected' : 'deselected'], CHtml::encode('Ensino Regular'), true);
-            $result['Modality'] .= CHtml::tag('option', ['value' => '2', $classroom->modality == 2 ? 'selected' : 'deselected' => $classroom->modality == 2 ? 'selected' : 'deselected'], CHtml::encode('Educação Especial - Modalidade Substitutiva'), true);
-            $result['Modality'] .= CHtml::tag('option', ['value' => '3', $classroom->modality == 3 ? 'selected' : 'deselected' => $classroom->modality == 3 ? 'selected' : 'deselected'], CHtml::encode('Educação de Jovens e Adultos (EJA)'), true);
-        }
-
-        $result['StageEmpty'] = false;
-        if ($at == 0 || $at == 1) {
-            $data = EdcensoStageVsModality::model()->findAll($where);
-        } elseif ($at == 2 || $at == 3) {
-            $data = EdcensoStageVsModality::model()->findAll('id!=1 && id!=2 && id!=3 && id!=56 ' . strval($where));
-        } else {
-            $data = [];
-            $result['StageEmpty'] = true;
-        }
-
-        $data = CHtml::listData($data, 'id', 'name');
-
-        $result['Stage'] = CHtml::tag('option', ['value' => ''], 'Selecione a Etapa de Ensino', true);
-
-        foreach ($data as $value => $name) {
-            $result['Stage'] .= CHtml::tag('option', ['value' => $value, $classroom->edcenso_stage_vs_modality_fk == $value ? 'selected' : 'deselected' => $classroom->edcenso_stage_vs_modality_fk == $value ? 'selected' : 'deselected'], CHtml::encode($name), true);
-        }
+        $result = $this->lookup(fn () => $this->service(ResolveAssistanceTypeService::class)->handle(
+            ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::DEPENDENCIES, $_POST),
+            $this->userContext(),
+        ));
 
         // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
         // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
-        echo json_encode($result);
+        echo ClassroomOptionsPresenter::assistanceTypeDependencies($result);
     }
 
     /**
@@ -588,50 +501,26 @@ class DefaultController extends Controller
 
     public function actionUpdateTime()
     {
-        $return = ['first' => ':', 'last' => ':'];
-        if (isset($_POST['Classroom']['turn'])) {
-            $turn = $_POST['Classroom']['turn'];
-            $config = SchoolConfiguration::model()->findByAttributes(['school_inep_id_fk' => Yii::app()->user->school]);
-            if ($turn == 'M') {
-                $return['first'] = $config->morning_initial;
-                $return['last'] = $config->morning_final;
-            } elseif ($turn == 'T') {
-                $return['first'] = $config->afternoom_initial;
-                $return['last'] = $config->afternoom_final;
-            } elseif ($turn == 'N') {
-                $return['first'] = $config->night_initial;
-                $return['last'] = $config->night_final;
-            } elseif ($turn == 'I') {
-                $return['first'] = $config->allday_initial;
-                $return['last'] = $config->allday_final;
-            }
-        }
-        echo json_encode($return);
+        $result = $this->lookup(fn () => $this->service(GetShiftTimesService::class)->handle(
+            GetShiftTimesInput::fromArray($_POST),
+            $this->userContext(),
+        ));
+
+        // Resposta JSON dos horários da escola lidos do banco; o json_encode escapa o conteúdo.
+        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
+        echo ClassroomOptionsPresenter::shiftTimes($result);
     }
 
     public function actionUpdateDisciplinesAndCalendars()
     {
-        $stageId = $_POST['id'] ?? null;
-        if (!is_scalar($stageId) || !ctype_digit((string) $stageId)) {
-            throw new CHttpException(400, self::INVALID_REQUEST);
-        }
-        $stageId = (int) $stageId;
-
-        $disciplines = Yii::app()->db->createCommand('
-                select ed.id, ed.name from curricular_matrix cm
-                join edcenso_discipline ed on ed.id = cm.discipline_fk
-                where cm.stage_fk = :id and cm.school_year = :year')
-            ->bindParam(':id', $stageId)->bindParam(':year', Yii::app()->user->year)->queryAll();
-
-        $calendars = Yii::app()->db->createCommand('
-                select c.id, c.title from calendar c
-                join calendar_stages cs on (c.id = cs.calendar_fk)
-                where cs.stage_fk = :id and c.school_year = :year')
-            ->bindParam(':id', $stageId)->bindParam(':year', Yii::app()->user->year)->queryAll();
+        $result = $this->lookup(fn () => $this->service(ListStageAndCalendarOptionsService::class)->handle(
+            ListStageAndCalendarOptionsInput::fromArray($_POST),
+            $this->userContext(),
+        ));
 
         // Falso positivo que já existia: resposta JSON de consultas com bind; o json_encode escapa o conteúdo.
         // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
-        echo json_encode(['disciplines' => $disciplines, 'calendars' => $calendars]);
+        echo ClassroomOptionsPresenter::stageOptions($result);
     }
 
     /**

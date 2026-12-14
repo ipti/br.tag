@@ -1,73 +1,13 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$assistance_type\.$#'
-			identifier: property.notFound
-			count: 4
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_1\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_2\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_3\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_4\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_5\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$complementary_activity_type_6\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property Classroom\:\:\$edcenso_stage_vs_modality_fk\.$#'
-			identifier: property.notFound
-			count: 2
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 2
 			path: ../../app/modules/classroom/controllers/DefaultController.php
 
 		-
-			message: '#^Access to an undefined property Classroom\:\:\$modality\.$#'
-			identifier: property.notFound
-			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
 			message: '#^Access to an undefined property Classroom\:\:\$school_inep_fk\.$#'
 			identifier: property.notFound
 			count: 1
-			path: ../../app/modules/classroom/controllers/DefaultController.php
-
-		-
-			message: '#^Access to an undefined property GradeRules\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 2
 			path: ../../app/modules/classroom/controllers/DefaultController.php

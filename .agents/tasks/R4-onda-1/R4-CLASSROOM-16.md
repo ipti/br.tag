@@ -6,7 +6,7 @@ module: classroom
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: em-revisao
 depends_on: [R4-CLASSROOM-15, R4-CLASSROOM-09]
 size: M
 risk: medio
@@ -120,4 +120,28 @@ git diff --stat origin/docs/plano-modernizacao -- tests/Integration/Classroom/Go
 Com um usuário de teste, chame cada consulta por POST antes e depois do PR (mesmos parâmetros) e compare o corpo: `diff` vazio. Navegador (trocar etapa, tipo de atendimento e turno no formulário): `.agents/rules/e2e-testing.md`.
 
 ## Handoff
-_Preenchido por quem executar._
+### Feito
+- 6 actions AJAX do formulario da turma viraram Input + service + apresentador + echo (DefaultController): getGradesRulesClassroom, getAssistanceType, updateComplementaryActivity, updateAssistanceTypeDependencies, updateTime, updateDisciplinesAndCalendars. As 3 sem chamador entraram como estao.
+- Novo em app/src/Classroom: Domain (AssistanceTypeOptions, StageFilterByAssistance, ShiftTimes), Application (5 services com Input/Result), Infrastructure/Yii/ClassroomLookupQuery (CDbConnection, bindValue). Apresentador legado ClassroomOptionsPresenter em app/modules/classroom/components.
+- Baseline classroom.neon: 10 entradas obsoletas removidas (ficam Classroom::$id e school_inep_fk).
+- actionsWithRawSql (inventory-actions --module=classroom): antes 2 (o card dizia 6; 4 ja tinham saido), depois 0.
+- Testes: Unit (Domain e Application), Integration FormLookupsParityTest e ClassroomLookupQueryTest, secao SEC-1 em ClassroomAccessRulesTest.
+
+### Decisoes
+- Tautologia de $modality e SchoolConfiguration ausente preservados (o service lanca RuntimeException; a action responde 500 como hoje).
+- Filtro de etapas como predicado PHP sobre o catalogo completo (ORDER BY id nos catalogos, que o legado nao tinha).
+- lookup() mapeia NotFound 404, AccessDenied 403, ValidationFailed 400.
+- nosemgrep tambem em actionUpdateTime (o legado nao tinha).
+- Nao foi criado form-lookups.accepted-divergences.json (depende de decisao do usuario).
+
+### Gates
+- php -l e php-cs-fixer (src, tests, modulo): limpos. PHPStan max em app/src/Classroom: sem erros (sem as extensoes strict-rules, que faltam no vendor do host). PHPStan nivel 2 do modulo: sem erros, sem entradas sobrando.
+- Unit rodado no host (PHPUnit 8.5): 181 testes ok. Emulacao contra o snapshot: 45/46 cenarios identicos em raw.
+- NAO rodados (precisam do docker/QA): Integration (GM, FormLookupsParity, ClassroomLookupQuery, Container), composer lint/analyse completos, check-task-scope, Semgrep.
+
+### Pendencias e cards sugeridos
+- Diferencas conhecidas na paridade: e10 (service lanca RuntimeException; o snapshot tem nulos mais warning) e b13/c16/d06 (o Input nao emite o warning Undefined array key; o texto e identico). Se quiser registrar como divergencia aceita, precisa de decisao do usuario.
+- Validacao do tag-qa e revisao do tag-plan-guardian.
+
+### Riscos
+- Integration nao executado neste ambiente; a paridade byte a byte so foi emulada.
