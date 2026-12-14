@@ -15,8 +15,8 @@ $cs = Yii::app()->getClientScript();
 
 ?>
 
-    <div class="row-fluid">
-        <div class="span12">
+    <div class="row">
+        <div class="column clearfix">
             <h1>
                 <?php echo Yii::t('default', 'Student Identifications')?>
             </h1>
@@ -59,36 +59,27 @@ $cs = Yii::app()->getClientScript();
             ?>
         <?php
         endif ?>
-        <div class="widget clearmargin">
-            <div class="widget-body">
-                <div class="grid-view">
-                    <table id="student-identification-table"
-                        class="display js-tag-table student-table
-                        tag-table-primary table table-condensed table-striped table-hover table-primary table-vertical-center checkboxs" style="width:100%"
-                        aria-label="students table">
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Nome</th>
-                                <th>Filiação Principal</th>
-                                <th>Data de Nascimento</th>
-                                <th>CPF</th>
-                                <th>ID INEP</th>
-                                <th style="width: 104px;text-align: center;">Ações</th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
+        <div class="student-table-panel">
+            <div class="grid-view">
+                <table id="student-identification-table"
+                    class="display js-tag-table student-table
+                    tag-table-primary table table-condensed table-striped table-hover table-primary table-vertical-center checkboxs"
+                    aria-label="students table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nome</th>
+                            <th>Filiação Principal</th>
+                            <th>Data de Nascimento</th>
+                            <th>CPF</th>
+                            <th>ID INEP</th>
+                            <th width="104px" class="student-actions-col">Ações</th>
+                        </tr>
+                    </thead>
+                </table>
             </div>
         </div>
     </div>
     <div class="columntwo">
     </div>
 </div>
-
-<style>
-    #student-identification-table tbody tr td:nth-child(5),
-    #student-identification-table tbody tr td:nth-child(6) {
-        text-align: center;
-    }
-</style>

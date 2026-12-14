@@ -19,8 +19,8 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Acompanhamento de Saúde'));
     <h1><?= $student->name ?></h1>
 
     <div class="tag-inner">
-        <div class="row-fluid">
-            <div class="span12">
+        <div class="row">
+            <div class="column clearfix">
                 <div class="t-buttons-container">
                     <a class="t-button-primary" href="<?= Yii::app()->createUrl('student/studentimc/create', ['studentId' => $student->id]) ?>">
                         Nova Coleta
@@ -43,8 +43,7 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Acompanhamento de Saúde'));
                 Taxa de variação: <?= $variationRate ?>
             </div>
         </div>
-        <div class="widget clearmargin">
-            <div class="widget-body">
+        <div class="student-table-panel">
                 <?php
                 $this->widget('zii.widgets.grid.CGridView', [
                     'dataProvider' => $dataProvider,
@@ -96,14 +95,13 @@ $this->setPageTitle('TAG - ' . Yii::t('default', 'Acompanhamento de Saúde'));
                                     'imageUrl' => Yii::app()->theme->baseUrl . '/img/deletar.svg',
                                 ]
                             ],
-                            'updateButtonOptions' => ['style' => 'margin-right: 20px;'],
-                            'deleteButtonOptions' => ['style' => 'cursor: pointer;'],
-                            'htmlOptions' => ['width' => '100px', 'style' => 'text-align: center'],
+                            'updateButtonOptions' => ['class' => 'update student-imc-action-edit'],
+                            'deleteButtonOptions' => ['class' => 'delete student-imc-action-delete'],
+                            'htmlOptions' => ['width' => '100px', 'class' => 'student-actions-col'],
                         ],
                     ],
                 ]);
 ?>
-            </div>
         </div>
     </div>
 </div>
