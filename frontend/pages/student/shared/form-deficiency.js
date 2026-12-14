@@ -4,7 +4,6 @@ import {
     applyResourceNoneRule,
     DEFICIENCY_KEYS,
     isResourcesRequired,
-    RESOURCE_NONE_KEY,
     RESOURCES_LABEL_OPTIONAL,
     RESOURCES_LABEL_REQUIRED,
     shouldShowResources,
@@ -53,7 +52,7 @@ function syncDeficienciesDom(root, changedKey = null) {
 
     const result = applyDeficiencyRule(
         {
-            hasDeficiency: hasDeficiency || hasDisorders ? hasDeficiency : false,
+            hasDeficiency,
             checked: readCheckedDeficiencies(root),
         },
         changedKey,
@@ -153,5 +152,3 @@ export function initFormDeficiency(root) {
     // Sincroniza estado inicial (substitui o bloco `$(document).ready` do `_initialization.js` e o `.trigger("change")` inicial).
     syncDeficienciesDom(root, null);
 }
-
-export { RESOURCE_NONE_KEY };

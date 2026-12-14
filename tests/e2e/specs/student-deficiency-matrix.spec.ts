@@ -19,6 +19,9 @@ test.describe('Student: matriz de exclusões de deficiências', () => {
 
     for (const [key, expected] of Object.entries(matrixOracle)) {
       const target = page.locator(`#StudentIdentification_${key}`);
+      if ((await target.count()) === 0) {
+        continue;
+      }
       await target.check();
 
       for (const otherKey of allKeys) {
@@ -26,6 +29,9 @@ test.describe('Student: matriz de exclusões de deficiências', () => {
           continue;
         }
         const other = page.locator(`#StudentIdentification_${otherKey}`);
+        if ((await other.count()) === 0) {
+          continue;
+        }
         if (expected.disabled.includes(otherKey)) {
           await expect(other, `${otherKey} deve ficar desabilitado quando ${key} está marcado`).toBeDisabled();
         } else {

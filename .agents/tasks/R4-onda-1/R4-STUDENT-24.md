@@ -79,7 +79,7 @@ A matriz de exclusão de deficiências e recursos vive em `shared/deficiency-rul
 - O servidor (`StudentIdentification::rules()`, arquivo com dono) e o golden master de regras (R4-STUDENT-08).
 
 ## Critérios de aceite
-- [x] A matriz de estados das caixas é idêntica antes e depois (JSON oráculo `student-deficiency-matrix.json` conferido pelo Vitest e validado no Playwright em `e2e.yml`).
+- [ ] A matriz de estados das caixas é idêntica antes e depois (validada em Vitest contra `student-deficiency-matrix.json`; execução no navegador via Playwright aguarda o workflow `e2e.yml` do PR).
 - [x] `deficiency-rules.js` é pura, sem DOM, com Vitest da matriz inteira.
 - [x] `validations.js` L324–760 e os trechos de deficiência do `_initialization.js` saíram; nenhum global novo.
 - [ ] O spec de fluxos passa antes e depois; o visual não mudou (Playwright não rodado localmente sem URL/credenciais/aprovação conforme `.agents/rules/e2e-testing.md`; validado no workflow `e2e.yml` do PR).
@@ -111,7 +111,10 @@ Playwright (na imagem oficial, `cd tests/e2e && npx playwright test student-form
   - **Recursos (`resource_none`):** marcar qualquer recurso diferente de `resource_none` desmarca `resource_none`; marcar `resource_none` desmarca todos os demais recursos.
   - **Obrigatoriedade de recursos:** qualquer deficiência marcada exceto `deficiency_type_gifted` adiciona classe `required` e ` *` ao `.control-label` de `.resources-container`.
   - **Transtornos (`.js-disorder-impact-learning`):** marcar qualquer transtorno marca `.js-disorders-impact-learning` e exibe `.resources-container`; desmarcar todos sem deficiência marcada oculta e limpa `.resources-container`.
-  - **Código morto legado removido:** o handler `#resource_type input` (L350–387 do legado, que referenciava `rZoom16`/`rZoom20` inexistentes) não tinha nenhum elemento `#resource_type` em `_form.php` e foi removido.
+  - **Código morto / peculiaridades do `_form.php` preservadas:**
+    - O handler `#resource_type input` (L350–387 do legado, que referenciava `rZoom16`/`rZoom20` inexistentes) não tinha nenhum elemento `#resource_type` em `_form.php` e foi removido.
+    - `deficiency_type_monocular_vision` existe nas regras JS legadas (e foi preservada em `deficiency-rules.js` + `student-deficiency-matrix.json`), mas não é renderizada em `student/_form.php` (que renderiza 9 tipos); o spec Playwright pula chaves ausentes no DOM.
+    - Em `student/_form.php`, o `<label>` de `.resources-container` usa `t-field-checkbox__label` e não `.control-label`, tornando `.find('.control-label')` um no-op silencioso no formulário real (comportamento mantido em `form-deficiency.js` e coberto em `form-deficiency.test.js`).
   - **Convergência clique × estado inicial:** as duas fontes (`validations.js` e `_initialization.js` L81–190) eram simétricas e agora compartilham a mesma função pura `applyDeficiencyRule`.
 - **Implementação nova:**
   - `frontend/pages/student/shared/deficiency-rules.js` (+ `deficiency-rules.test.js`): função pura sem DOM (`DEFICIENCY_KEYS`, `DEFICIENCY_EXCLUSIONS`, `applyDeficiencyRule`, `applyResourceNoneRule`, `isResourcesRequired`, `shouldShowResources`), testada contra `tests/e2e/specs/student-deficiency-matrix.json` e combinações compostas.

@@ -22,6 +22,24 @@ describe('student/shared/deficiency-rules.js', () => {
         }
     });
 
+    it('tipos sem exclusão (física, autismo, asperger, rett, desintegrativo) não desabilitam nenhum outro tipo', () => {
+        const unconstrained = [
+            'deficiency_type_phisical_disability',
+            'deficiency_type_autism',
+            'deficiency_type_aspenger_syndrome',
+            'deficiency_type_rett_syndrome',
+            'deficiency_type_childhood_disintegrative_disorder',
+        ];
+
+        for (const key of unconstrained) {
+            const res = applyDeficiencyRule({ hasDeficiency: true, checked: { [key]: true } }, key);
+            expect(
+                DEFICIENCY_KEYS.filter((k) => res.disabled[k]),
+                `sem exclusão para ${key}`,
+            ).toEqual([]);
+        }
+    });
+
     it('mantém exclusão composta quando dois tipos compatíveis estão marcados (ex.: baixa visão + deficiência auditiva)', () => {
         const both = applyDeficiencyRule(
             {
