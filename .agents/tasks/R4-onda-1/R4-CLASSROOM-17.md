@@ -6,7 +6,7 @@ module: classroom
 type: testes
 skill: tag-e2e-testing
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R4-CLASSROOM-04, R4-CLASSDIARY-05]
 size: M
 risk: medio
