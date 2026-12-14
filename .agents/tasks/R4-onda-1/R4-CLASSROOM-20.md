@@ -122,7 +122,7 @@ Testes de navegador: `.agents/rules/e2e-testing.md`.
 | frontend-metrics classroom | zeros acima |
 | git grep do card | sem resultados |
 | php-cs-fixer em `_form.php`, check-task-scope | OK |
-| Playwright (stack descartável) | classroom-flows e classroom (smoke/visual) 21 testes; visual 2x sem diff; o único fail (ordem diária) era a caixa da rota, corrigido no spec e confirmado em cópia do spec com `i` (5 testes do bloco OK); rerrodado após o ajuste: ver PR |
+| Playwright (stack descartável) | classroom-flows e classroom (smoke/visual) 21 testes; visual 2x sem diff; o único fail (ordem diária) era a caixa da rota, corrigido no spec e confirmado em cópia do spec com `i` (5 testes do bloco OK); rerrodado no código final: ver abaixo |
 
 **Pendências e issues sugeridas**
 - Nada novo além do que já existe (ordem por bytes e nomes iguais no card 08; trocar jQuery UI).
