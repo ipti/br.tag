@@ -47,6 +47,17 @@ test.describe('Student: formulário de matrícula', () => {
         return route.fulfill({ status: 200, contentType: 'text/plain', body: 'OK' });
       });
 
+      const deletePanel = page
+        .locator('#student-enrollment #accordion .ui-accordion-content', { has: deleteLink })
+        .first();
+      const deleteHeader = deletePanel.locator(
+        'xpath=preceding-sibling::*[contains(@class, "ui-accordion-header")][1]',
+      );
+      if (!(await deleteLink.isVisible())) {
+        await deleteHeader.click();
+        await expect(deleteLink).toBeVisible();
+      }
+
       await deleteLink.click();
       const dialog = page.locator('dialog.t-dialog');
       await expect(dialog).toBeVisible();
