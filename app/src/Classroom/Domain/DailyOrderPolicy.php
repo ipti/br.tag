@@ -14,7 +14,6 @@ use function array_values;
 use function count;
 use function preg_split;
 use function strcmp;
-use function strlen;
 use function strtolower;
 use function strtr;
 use function usort;

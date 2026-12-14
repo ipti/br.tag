@@ -7,7 +7,6 @@ namespace Tag\Classroom\Infrastructure\Yii;
 use StudentEnrollment;
 use Yii;
 
-use function array_values;
 use function implode;
 use function is_scalar;
 
