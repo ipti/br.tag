@@ -23,9 +23,14 @@ test.describe('Student: formulário de matrícula', () => {
     await page.locator('#tab-student-enrollment a').click();
     await expect(page.locator('#student-enrollment')).toHaveClass(/active/);
 
+    const enrollmentEditLink = page.locator('#student-enrollment a[href*="enrollment/update"]').first();
+    const enrollmentHref =
+      (await enrollmentEditLink.count()) > 0 ? await enrollmentEditLink.getAttribute('href') : null;
+
     const deleteLink = page.locator('#student-enrollment #delete-enrollment').first();
     if ((await deleteLink.count()) > 0) {
       let deleteMethod = '';
+      let deleteHasCsrf = false;
       await page.route('**/*checkEnrollmentDelete*', (route) =>
         route.fulfill({
           status: 200,
@@ -34,27 +39,31 @@ test.describe('Student: formulário de matrícula', () => {
         }),
       );
       await page.route('**/*enrollment/delete*', (route) => {
-        deleteMethod = route.request().method();
+        const req = route.request();
+        deleteMethod = req.method();
+        const headers = req.headers();
+        const body = req.postData() ?? '';
+        deleteHasCsrf = Boolean(headers['x-csrf-token']) || /YII_CSRF_TOKEN=/i.test(body);
         return route.fulfill({ status: 200, contentType: 'text/plain', body: 'OK' });
       });
 
       await deleteLink.click();
       const dialog = page.locator('dialog.t-dialog');
       await expect(dialog).toBeVisible();
-      await dialog.locator('button', { hasText: 'Excluir' }).click();
+      await Promise.all([
+        page.waitForLoadState('load'),
+        dialog.locator('button', { hasText: 'Excluir' }).click(),
+      ]);
       await expect.poll(() => deleteMethod).toBe('POST');
+      expect(deleteHasCsrf, 'token CSRF enviado na exclusão por POST').toBe(true);
 
       await page.unroute('**/*checkEnrollmentDelete*');
       await page.unroute('**/*enrollment/delete*');
     }
 
-    // 3. Abre a tela dedicada de edição de matrícula (se houver matrícula listada no aluno).
-    const enrollmentEditLink = page.locator('#student-enrollment a[href*="enrollment/update"]').first();
-    if ((await enrollmentEditLink.count()) > 0) {
-      const enrollmentHref = await enrollmentEditLink.getAttribute('href');
-      expect(enrollmentHref).toBeTruthy();
-
-      const enrollResp = await page.goto(enrollmentHref as string);
+    // 3. Abre a tela dedicada de edição de matrícula (capturada antes do reload simulado).
+    if (enrollmentHref) {
+      const enrollResp = await page.goto(enrollmentHref);
       expect(enrollResp?.status()).toBeLessThan(400);
       await page.waitForLoadState('networkidle');
 
