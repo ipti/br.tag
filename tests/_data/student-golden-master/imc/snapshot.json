@@ -590,16 +590,16 @@
             "disorder_histories": [
                 {
                     "food_allergies": 0,
-                    "tdah": 1
+                    "tdah": 0
                 }
             ],
             "food_allergies": [],
             "imcs": [
                 {
-                    "IMC": 21.4,
-                    "classification_fk": 5,
-                    "height": 145,
-                    "weight": 45
+                    "IMC": 17.86,
+                    "classification_fk": 4,
+                    "height": 140,
+                    "weight": 35
                 }
             ],
             "student": {

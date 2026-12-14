@@ -15,5 +15,5 @@ parameters:
 		-
 			message: '#^Class StudentImc referenced with incorrect case\: StudentIMC\.$#'
 			identifier: class.nameCase
-			count: 7
+			count: 4
 			path: ../../app/modules/student/controllers/StudentimcController.php

@@ -6,7 +6,7 @@ module: student
 type: refactor
 skill: tag-extract-service
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-09, R4-STUDENT-17]
 size: P
 risk: medio
@@ -79,11 +79,11 @@ As actions de IMC ficam magras e delegam a services testados em `app/src/Student
 - Alterar `app/models/**`, `app/config/parts/imports.php`, os testes do golden master e os outros snapshots.
 
 ## Critérios de aceite
-- [ ] `create`, `update`, `delete` e `index` não têm regra, SQL nem transação próprios.
-- [ ] O golden master do IMC passa; só o update parcial pode ter mudado, com aprovação citada em commit dedicado.
-- [ ] O `ImcClassifier` reproduz a classe antiga em todas as fronteiras (teste lado a lado) e `IMC.php` é só fachada.
-- [ ] `Domain` e `Application` sem Yii, ActiveRecord e superglobais; PHPStan max sem baseline.
-- [ ] Cobertura do código novo >= 80%.
+- [x] `create`, `update`, `delete` e `index` não têm regra, SQL nem transação próprios.
+- [x] O golden master do IMC passa; só o update parcial pode ter mudado, com aprovação citada em commit dedicado.
+- [x] O `ImcClassifier` reproduz a classe antiga em todas as fronteiras (teste lado a lado) e `IMC.php` é só fachada.
+- [x] `Domain` e `Application` sem Yii, ActiveRecord e superglobais; PHPStan max sem baseline.
+- [x] Cobertura do código novo >= 80%.
 
 ## Como verificar
 ```bash
@@ -97,4 +97,27 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-18 --base=origin/docs/plan
 Teste de navegador (criar e editar IMC de um aluno) segue `.agents/rules/e2e-testing.md`: peça URL, credenciais e aprovação.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Decisão da Pergunta 6 do épico (aprovada pela revisão humana em 2026-12-14 no `R4-STUDENT-14`):**
+  - Commit 1 (`ddf77770c`): extração completa do acompanhamento de saúde preservando 100% dos 20 casos do golden master `R4-STUDENT-09` (`snapshot.json` intocado).
+  - Commit 2 (dedicado): ativação da atomicidade transacional em `UpdateStudentImcService` (`$rollbackOnFailure = true`) e atualização **exclusiva** do caso `16_update_falha_parcial_sem_transacao` em `tests/_data/student-golden-master/imc/snapshot.json` (todos os demais 19 casos permaneceram idênticos; quando `StudentIdentification` falha validação, as alterações em `student_imc` e `student_disorder_history` são desfeitas integralmente).
+- **O que foi feito:**
+  - **Domain (`app/src/Student/Domain/Health/`):**
+    - `ImcClassifier` (`classify()`, `classifyChild()`, `classifyAdult()`, `calculateAgeYears()`): reproduz 100% da tabela OMS infantil (5–18 anos, masculino/feminino) e da tabela adulta (incluindo lacunas `[24.9, 25.0)` e `[29.9, 30.0)` → `null`, `#1501`), sem `new DateTime` (usa `DateTimeImmutable::createFromFormat` com a data de hoje recebida pelo Input).
+    - `app/extensions/imc/IMC.php`: reduzido a fachada que delega a `ImcClassifier`, mantendo compatibilidade com `Yii::import('ext.imc.IMC')`.
+    - DTOs `final readonly`: `StudentImcSummary`, `StudentHealthErrors`, `StudentHealthPersistenceResult`.
+  - **Infrastructure (`app/src/Student/Infrastructure/Yii/Health/StudentHealthRepository.php`):**
+    - Concreto e não `final`: `assertScopedStudentExists()` (com herança RBAC de `admin`/`superuser`), `createImc()`, `updateImc()` (com `SAVEPOINT r4_student_imc_update`), `deleteImc()`, `getImcSummary()` (sem aviso de PHP quando não há IMC: devolve `highest = null`, `lowest = null`, `variationRate = null`, resolvendo `#1503`), e `syncFoodAllergies()`.
+  - **Application (`app/src/Student/Application/Health/`):**
+    - `RecordStudentImcService`, `UpdateStudentImcService`, `DeleteStudentImcService` e `GetStudentImcSummaryService` (com seus `Input`/`Result` `final readonly`, `handle(Input, UserContext): Result`, autowirados pelo PHP-DI).
+  - **Controller (`app/modules/student/controllers/StudentimcController.php`):**
+    - `actionCreate`, `actionUpdate`, `actionDelete` e `actionIndex` reduzidas a fachadas magras delegando aos 4 services; métodos privados `getclassification()` e `syncFoodAllergies()` removidos.
+  - **Baseline (`phpstan/baseline/student.neon`):**
+    - Reduzida a contagem de `StudentImc`/`StudentIMC` em `StudentimcController.php` de `7` para `4`.
+- **Verificações executadas:**
+  - `php-cs-fixer` (`.php-cs-fixer.src.php` e `.php-cs-fixer.dist.php`): 0 violações.
+  - `phpstan -c phpstan.src.neon app/src/Student`: `[OK] No errors` (nível max, sem baseline).
+  - `phpstan -c phpstan.legacy.neon app/modules/student/controllers/StudentimcController.php app/extensions/imc/IMC.php`: `[OK] No errors`.
+  - `phpunit --testsuite Unit --filter Student`: 113 testes, 440 asserções (**100.00%** de métodos e linhas em todas as 17 classes novas de `Domain/Health` e `Application/Health`, incluindo fronteiras 4, 5, 18 e 19 anos nos dois sexos lado a lado com `IMC.php`, e `FakeTransactionManager`).
+  - `phpunit --testsuite Integration --filter "StudentImcGoldenMaster|StudentHealth"`: OK (2 testes, 16 asserções) + `ContainerServicesTest` verde.
+  - `git grep -nE 'Yii::app\(\)|::model\(\)|\$_(GET|POST|REQUEST)|new DateTime' -- app/src/Student/Domain/Health app/src/Student/Application/Health`: 0 ocorrências.
+  - `git diff --stat origin/docs/plano-modernizacao...HEAD -- tests/Integration/Student/GoldenMaster`: vazio.
