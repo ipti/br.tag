@@ -95,5 +95,21 @@ test.describe('Student: formulário do aluno (identificação, filiação e naci
     await none.check();
     await expect(lector).not.toBeChecked();
     await expect(none).toBeChecked();
+
+    // 6. Endereço (R4-STUDENT-25): endereço inválido exibe erro e UF do endereço dispara getcities?rt=2.
+    await page.locator('#tab-student-address a').click();
+    const addressInput = page.locator('#StudentDocumentsAndAddress_address');
+    await addressInput.fill('rua @@@');
+    await addressInput.blur();
+    await expect(page.locator('#StudentDocumentsAndAddress_address_error')).toBeVisible();
+
+    const addressUf = page.locator('select#StudentDocumentsAndAddress_edcenso_uf_fk');
+    const firstAddrUf = await addressUf.locator('option[value]:not([value=""])').first().getAttribute('value');
+    if (firstAddrUf) {
+      await Promise.all([
+        page.waitForResponse((res) => /getcities.*rt=2/i.test(res.url()) && res.ok()),
+        addressUf.selectOption(firstAddrUf, { force: true }),
+      ]);
+    }
   });
 });

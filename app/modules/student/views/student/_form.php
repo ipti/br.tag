@@ -1271,11 +1271,6 @@ echo $form->dropDownList(
                                     'notary_office_uf_fk',
                                     CHtml::listData(EdcensoUf::model()->findAll(['order' => 'name']), 'id', 'name'),
                                     [
-                                        'ajax' => [
-                                            'type' => 'POST',
-                                            'url' => Yii::app()->createUrl('student/student/getcities', ['rt' => 1]),
-                                            'update' => '#StudentDocumentsAndAddress_notary_office_city_fk'
-                                        ],
                                         'prompt' => 'Selecione um estado',
                                         'class' => 'select-search-on t-field-select__input select2-container nationality-sensitive br no-br',
                                         'disabled' => 'disabled',
@@ -1297,11 +1292,6 @@ echo $form->dropDownList(
         ['order' => 'name']
     ), 'id', 'name'),
     [
-        'ajax' => [
-            'type' => 'POST',
-            'url' => Yii::app()->createUrl('student/student/getnotaryoffice'),
-            'update' => '#StudentDocumentsAndAddress_edcenso_notary_office_fk'
-        ],
         'prompt' => 'Selecione uma cidade',
         'class' => 'select-search-on t-field-select__input select2-container nationality-sensitive br no-br',
         'disabled' => 'disabled'
@@ -1611,11 +1601,6 @@ echo $form->dropDownList(
                                     'edcenso_uf_fk',
                                     CHtml::listData(EdcensoUf::model()->findAll(['order' => 'name']), 'id', 'name'),
                                     [
-                                        'ajax' => [
-                                            'type' => 'POST',
-                                            'url' => Yii::app()->createUrl('student/student/getcities', ['rt' => 2]),
-                                            'update' => '#StudentDocumentsAndAddress_edcenso_city_fk'
-                                        ],
                                         'prompt' => 'Selecione um estado',
                                         'class' => 'select-search-on t-field-select__input select2-container'
                                     ]
