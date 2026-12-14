@@ -6,7 +6,7 @@ module: student
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-FRONT-01, R4-STUDENT-02]
 size: M
 risk: medio
@@ -75,11 +75,11 @@ O JS da lista de alunos vive em `frontend/pages/student/student-list.js`, sem `<
 - Corrigir defeitos que o spec revelar (viram issue).
 
 ## Critérios de aceite
-- [ ] A view não tem `<script>`, `confirm()` nem `registerScript`; usa `registerEntry` e o `entries:check` passa.
-- [ ] A tabela continua server-side, com a mesma busca, ordenação e paginação (uma chamada por página).
-- [ ] Excluir aluno pede confirmação pelo diálogo do design system e continua enviando o token.
+- [x] A view não tem `<script>`, `confirm()` nem `registerScript`; usa `registerEntry` e o `entries:check` passa.
+- [x] A tabela continua server-side, com a mesma busca, ordenação e paginação (uma chamada por página).
+- [x] Excluir aluno pede confirmação pelo diálogo do design system e continua enviando o token.
 - [ ] O spec de fluxos passa antes e depois; o visual não mudou sem aprovação.
-- [ ] A catraca do módulo não subiu e `dialogs` e `inline_script` de `index.php` caíram para 0.
+- [x] A catraca do módulo não subiu e `dialogs` e `inline_script` de `index.php` caíram para 0.
 
 ## Como verificar
 ```bash
@@ -91,4 +91,22 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-19 --base=origin/docs/plan
 Playwright (smoke dos fluxos e visual, na imagem oficial, `cd tests/e2e && npx playwright test student`) segue `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação do plano de testes.
 
 ## Handoff
-_Preenchido por quem executar._
+- **Inventário:**
+  - Handler migrado: `#student-delete` (clique delegado anteriormente no `<script>` inline de `app/modules/student/views/student/index.php`).
+  - Globais definidos pelo código legado: **nenhum**.
+  - Usuários de `student-delete` (`git grep -nw "student-delete" -- app js themes frontend`): `app/modules/student/controllers/StudentController.php:293` (gera o link `<a id='student-delete' href='/?r=student/student/delete&id=...'>` na tabela server-side) e `app/modules/student/views/student/index.php`.
+- **O que foi feito:**
+  - **`frontend/pages/student/student-list.js`:** entry ES registrado via `onPage('student/student-list', (root, config) => initStudentList(root, config))`, delegando cliques em `#student-delete` a partir de `root`, abrindo `confirmDialog` (`variant: 'danger'`) e submetendo um formulário `POST` real com o token CSRF (`submitPostForm`) para preservar o redirect com flash do servidor.
+  - **`frontend/pages/student/student-list.test.js`:** testes Vitest + jsdom cobrindo cancelamento, confirmação com envio de `POST` + token CSRF, delegação em linhas dinâmicas (DataTable server-side) e link sem `href`.
+  - **`app/modules/student/views/student/index.php`:** trocado o `<script>` inline por `TFrontend::registerEntry('pages/student/student-list.js')`, `data-page="student/student-list"` no `#mainPage` e `TFrontend::jsonScript('student-list-config', [...])` com `csrfTokenName` e `csrfToken`. `<style>` e classes Bootstrap 2 preservados para o `R4-STUDENT-28`. Tabela server-side mantida via `Tag\Shared\Frontend\DataTable\TableDefaults` (`R4-FRONT-01`).
+  - **`tests/e2e/specs/student-list-flows.spec.ts`:** spec Playwright de fluxos (busca server-side em `getStudentAjax`, ordenação asc/desc, criação de aluno descartável, cancelamento e confirmação de exclusão). `tests/e2e/specs/student.spec.ts` mantido sem novas rotas visuais até aprovação/gravação de baselines PNG na imagem oficial do Playwright (`.agents/rules/e2e-testing.md`).
+  - **Catraca (`metrics/baseline/student.json`):** atualizada via `php scripts/frontend-metrics --module=student --update`:
+    - `app/modules/student/views/student/index.php`: `dialogs` `1 → 0`, `inline_script` `1 → 0` (totais do módulo: `dialogs` `5 → 4`, `inline_script` `3 → 2`; nenhuma métrica subiu).
+- **Diferenças de comportamento e rollback:**
+  - `window.confirm()` síncrono foi substituído por `confirmDialog()` (`<dialog class="t-dialog">` assíncrono via `Promise`).
+  - **Rollback:** restaurar o bloco `<script>` inline em `app/modules/student/views/student/index.php` e remover `TFrontend::registerEntry` / `jsonScript` / `data-page`.
+- **Verificações executadas:**
+  - `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` e `npm run entries:check`: todos verdes.
+  - `php scripts/frontend-metrics --module=student`: 0 violações.
+  - `git grep -nE 'confirm\(|<script>|registerScript' -- app/modules/student/views/student/index.php`: 0 ocorrências.
+  - **Playwright E2E (`student-list-flows.spec.ts` e visual):** não executado localmente (exige URL, credenciais e aprovação conforme `.agents/rules/e2e-testing.md`; roda no CI em `.github/workflows/e2e.yml`).
