@@ -1,5 +1,20 @@
 <?php
 
+use Tag\Shared\Auth\UserContext;
+use Tag\Shared\Exception\NotFoundException;
+use Tag\Shared\Exception\ValidationFailedException;
+use Tag\Shared\Infrastructure\Yii\ContainerComponent;
+use Tag\Shared\Infrastructure\Yii\YiiTransactionManager;
+use Tag\Student\Application\Health\DeleteStudentImcInput;
+use Tag\Student\Application\Health\DeleteStudentImcService;
+use Tag\Student\Application\Health\GetStudentImcSummaryInput;
+use Tag\Student\Application\Health\GetStudentImcSummaryService;
+use Tag\Student\Application\Health\RecordStudentImcInput;
+use Tag\Student\Application\Health\RecordStudentImcService;
+use Tag\Student\Application\Health\UpdateStudentImcInput;
+use Tag\Student\Application\Health\UpdateStudentImcService;
+use Tag\Student\Infrastructure\Yii\Health\StudentHealthRepository;
+
 class StudentIMCController extends Controller
 {
     /**
@@ -79,7 +94,7 @@ class StudentIMCController extends Controller
         $modelStudentIdentification = $this->loadScopedStudent($studentId);
         $studentId = $modelStudentIdentification->id;
 
-        $model = new StudentIMC();
+        $model = new StudentImc();
         $modelStudentDisorder = StudentDisorder::model()->findByAttributes(['student_fk' => $studentId]);
 
         if (!$modelStudentDisorder) {
@@ -87,49 +102,60 @@ class StudentIMCController extends Controller
             $modelStudentDisorder->student_fk = $studentId;
         }
 
-        if (isset($_POST['StudentImc'], $_POST['StudentDisorder'], $_POST['StudentIdentification'])) {
-            $model->attributes = $_POST['StudentImc'];
-            $model->student_fk = $studentId;
+        if (
+            isset($_POST['StudentImc'], $_POST['StudentDisorder'], $_POST['StudentIdentification'])
+            && is_array($_POST['StudentImc'])
+            && is_array($_POST['StudentDisorder'])
+            && is_array($_POST['StudentIdentification'])
+        ) {
+            $rawAllergyTypes = Yii::app()->request->getPost('food_allergy_types', []);
+            $allergyTypes = is_array($rawAllergyTypes) ? $rawAllergyTypes : [];
+            $allergyOther = (string) Yii::app()->request->getPost('food_allergy_other', '');
 
-            $classification = $this->getclassification($model, $modelStudentIdentification);
-
-            $model->student_imc_classification_fk = $classification;
-
-            $modelStudentDisorder->attributes = $_POST['StudentDisorder'];
-            $modelStudentIdentification->attributes = $_POST['StudentIdentification'];
-
-            if ($_POST['StudentIdentification']['deficiency_type_autism'] == 1) {
-                $modelStudentIdentification->deficiency = 1;
+            try {
+                $input = RecordStudentImcInput::fromRaw(
+                    rawStudentId: $studentId,
+                    imcAttributes: $_POST['StudentImc'],
+                    disorderAttributes: $_POST['StudentDisorder'],
+                    identificationAttributes: $_POST['StudentIdentification'],
+                    rawAllergyTypes: $allergyTypes,
+                    foodAllergyOther: $allergyOther,
+                    today: date('Y-m-d'),
+                );
+                $service = $this->resolveService(
+                    RecordStudentImcService::class,
+                    static fn (): RecordStudentImcService => new RecordStudentImcService(
+                        new StudentHealthRepository(),
+                        new YiiTransactionManager()
+                    )
+                );
+                $result = $service->handle($input, $this->resolveUserContext());
+            } catch (ValidationFailedException $e) {
+                throw new CHttpException(400, $e->getMessage());
+            } catch (NotFoundException $e) {
+                throw new CHttpException(404, $e->getMessage());
             }
-            $disorderHistory = new StudentDisorderHistory();
-            $disorderHistory->student_fk = $studentId;
-            $disorderHistory->student_disorder_fk = $modelStudentDisorder->id;
-            $disorderHistory->attributes = $_POST['StudentDisorder'];
 
-            $isValid = $model->validate();
-            $isValid = $modelStudentDisorder->validate() && $isValid;
-            $isValid = $modelStudentIdentification->validate() && $isValid;
-            $isValid = $disorderHistory->validate() && $isValid;
-
-            if ($isValid) {
-                $transaction = Yii::app()->db->beginTransaction();
-                try {
-                    $model->save(false);
-                    $modelStudentDisorder->save(false);
-                    $modelStudentIdentification->save(false);
-                    $disorderHistory->student_imc_fk = $model->id;
-                    $disorderHistory->save(false);
-                    $this->syncFoodAllergies($studentId, $modelStudentDisorder->food_allergies);
-
-                    $transaction->commit();
-                    Yii::app()->user->setFlash('success', Yii::t('default', 'Student IMC successfully created.'));
-                    $this->redirect(['index', 'studentId' => $studentId]);
-                } catch (Exception $e) {
-                    $transaction->rollback();
-                    Yii::log('Erro ao salvar IMC: ' . $e->getMessage(), CLogger::LEVEL_ERROR);
-                    Yii::app()->user->setFlash('error', Yii::t('default', 'An error occurred while saving the data.'));
+            if ($result->created) {
+                if ($result->flashType !== null && $result->flashMessage !== null) {
+                    Yii::app()->user->setFlash($result->flashType, Yii::t('default', $result->flashMessage));
                 }
+                $this->redirect(['index', 'studentId' => $result->studentId]);
             }
+
+            if ($result->logError !== null) {
+                Yii::log($result->logError, CLogger::LEVEL_ERROR);
+            }
+            if ($result->flashType !== null && $result->flashMessage !== null) {
+                Yii::app()->user->setFlash($result->flashType, Yii::t('default', $result->flashMessage));
+            }
+
+            $model->attributes = $input->imcAttributes;
+            $modelStudentDisorder->attributes = $input->disorderAttributes;
+            $modelStudentIdentification->attributes = $input->identificationAttributes;
+            $model->addErrors($result->errors->imc);
+            $modelStudentDisorder->addErrors($result->errors->disorder);
+            $modelStudentIdentification->addErrors($result->errors->identification);
         }
 
         $this->render('create', [
@@ -138,24 +164,6 @@ class StudentIMCController extends Controller
             'studentIdentification' => $modelStudentIdentification,
             'foodAllergies' => $this->getFoodAllergies($studentId),
         ]);
-    }
-
-    private function getclassification($model, $studentIdentification)
-    {
-        Yii::import('ext.imc.IMC');
-        $imc = new IMC();
-        $birthDate = DateTime::createFromFormat('d/m/Y', $studentIdentification->birthday)
-            ?: DateTime::createFromFormat('Y-m-d', $studentIdentification->birthday);
-        $today = new DateTime();
-        $age = $today->diff($birthDate)->y;
-        $gender = $studentIdentification->sex == 1 ? 'masculino' : 'feminino';
-        if ($age <= 18 && $age >= 5) {
-            $classification = $imc->classificarIMCInfantil($model->IMC, $age, $gender);
-        } else {
-            $classification = $imc->imcSituation($model->IMC);
-        }
-
-        return $classification;
     }
 
     /**
@@ -173,7 +181,6 @@ class StudentIMCController extends Controller
         $model->weight = number_format((float) $model->weight, 2, '.', '');
         $model->IMC = number_format((float) $model->IMC, 2, '.', '');
 
-        // Buscar ou criar os modelos relacionados
         $modelStudentDisorderHistory = StudentDisorderHistory::model()->findByAttributes(['student_fk' => $studentId, 'student_imc_fk' => $model->id]);
         if ($modelStudentDisorderHistory === null) {
             $modelStudentDisorderHistory = new StudentDisorderHistory();
@@ -181,29 +188,55 @@ class StudentIMCController extends Controller
             $modelStudentDisorderHistory->student_imc_fk = $model->id;
         }
 
-        if (isset($_POST['StudentImc'])) {
-            $createAt = $model->created_at;
-            $model->attributes = $_POST['StudentImc'];
-            $model->created_at = $createAt;
+        if (isset($_POST['StudentImc']) && is_array($_POST['StudentImc'])) {
+            $disorderHistoryPayload = isset($_POST['StudentDisorderHistory']) && is_array($_POST['StudentDisorderHistory'])
+                ? $_POST['StudentDisorderHistory']
+                : null;
+            $identificationPayload = isset($_POST['StudentIdentification']) && is_array($_POST['StudentIdentification'])
+                ? $_POST['StudentIdentification']
+                : null;
+            $rawAllergyTypes = Yii::app()->request->getPost('food_allergy_types', []);
+            $allergyTypes = is_array($rawAllergyTypes) ? $rawAllergyTypes : [];
+            $allergyOther = (string) Yii::app()->request->getPost('food_allergy_other', '');
 
-            $classification = $this->getclassification($model, $modelStudentIdentification);
-            $model->student_imc_classification_fk = $classification;
-
-            if (isset($_POST['StudentDisorderHistory'])) {
-                $modelStudentDisorderHistory->attributes = $_POST['StudentDisorderHistory'];
+            try {
+                $input = UpdateStudentImcInput::fromRaw(
+                    rawImcId: $id,
+                    imcAttributes: $_POST['StudentImc'],
+                    disorderHistoryAttributes: $disorderHistoryPayload,
+                    identificationAttributes: $identificationPayload,
+                    rawAllergyTypes: $allergyTypes,
+                    foodAllergyOther: $allergyOther,
+                    today: date('Y-m-d'),
+                );
+                $service = $this->resolveService(
+                    UpdateStudentImcService::class,
+                    static fn (): UpdateStudentImcService => new UpdateStudentImcService(
+                        new StudentHealthRepository(),
+                        new YiiTransactionManager()
+                    )
+                );
+                $result = $service->handle($input, $this->resolveUserContext());
+            } catch (ValidationFailedException $e) {
+                throw new CHttpException(400, $e->getMessage());
+            } catch (NotFoundException $e) {
+                throw new CHttpException(404, $e->getMessage());
             }
 
-            if (isset($_POST['StudentIdentification'])) {
-                $modelStudentIdentification->attributes = $_POST['StudentIdentification'];
-                if ($_POST['StudentIdentification']['deficiency_type_autism'] == 1) {
-                    $modelStudentIdentification->deficiency = 1;
-                }
+            if ($result->updated) {
+                $this->redirect(['index', 'studentId' => $result->studentId]);
             }
 
-            if ($model->save() && $modelStudentDisorderHistory->save() && $modelStudentIdentification->save()) {
-                $this->syncFoodAllergies($studentId, $modelStudentDisorderHistory->food_allergies);
-                $this->redirect(['index', 'studentId' => $studentId]);
+            $model->attributes = $input->imcAttributes;
+            if ($disorderHistoryPayload !== null) {
+                $modelStudentDisorderHistory->attributes = $disorderHistoryPayload;
             }
+            if ($identificationPayload !== null) {
+                $modelStudentIdentification->attributes = $identificationPayload;
+            }
+            $model->addErrors($result->errors->imc);
+            $modelStudentDisorderHistory->addErrors($result->errors->disorderHistory);
+            $modelStudentIdentification->addErrors($result->errors->identification);
         }
 
         if ($model->created_at) {
@@ -241,51 +274,30 @@ class StudentIMCController extends Controller
     }
 
     /**
-     * Replaces the student's food allergy detail rows with the ones just submitted.
-     *
-     * @param int $studentId
-     * @param bool $foodAllergiesEnabled whether the "Alergias Alimentares" checkbox was checked.
-     */
-    private function syncFoodAllergies($studentId, $foodAllergiesEnabled): void
-    {
-        StudentFoodAllergy::model()->deleteAll('student_fk = :student_fk', [':student_fk' => $studentId]);
-
-        if (!$foodAllergiesEnabled) {
-            return;
-        }
-
-        $postedTypes = Yii::app()->request->getPost('food_allergy_types', []);
-        $otherDescription = trim((string) Yii::app()->request->getPost('food_allergy_other', ''));
-        $validTypes = array_keys(StudentFoodAllergy::typeLabels());
-
-        foreach (array_intersect($postedTypes, $validTypes) as $type) {
-            if ($type === StudentFoodAllergy::TYPE_OTHER && $otherDescription === '') {
-                continue;
-            }
-
-            $allergy = new StudentFoodAllergy();
-            $allergy->student_fk = $studentId;
-            $allergy->allergy_type = $type;
-            $allergy->description = $type === StudentFoodAllergy::TYPE_OTHER ? $otherDescription : null;
-            $allergy->save(false);
-        }
-    }
-
-    /**
      * Deletes a particular model.
      * If deletion is successful, the browser will be redirected to the 'admin' page.
      * @param integer $id the ID of the model to be deleted
      */
     public function actionDelete($id)
     {
-        $model = $this->loadModel($id);
-        $student = $this->loadScopedStudent($model->student_fk);
-        $studentId = $student->id;
-        $model->delete();
+        try {
+            $input = DeleteStudentImcInput::fromRaw($id);
+            $service = $this->resolveService(
+                DeleteStudentImcService::class,
+                static fn (): DeleteStudentImcService => new DeleteStudentImcService(
+                    new StudentHealthRepository()
+                )
+            );
+            $result = $service->handle($input, $this->resolveUserContext());
+        } catch (ValidationFailedException $e) {
+            throw new CHttpException(400, $e->getMessage());
+        } catch (NotFoundException $e) {
+            throw new CHttpException(404, $e->getMessage());
+        }
 
         // if AJAX request (triggered by deletion via admin grid view), we should not redirect the browser
         if (!isset($_GET['ajax'])) {
-            $this->redirect(['index', 'studentId' => $studentId]);
+            $this->redirect(['index', 'studentId' => $result->studentId]);
         }
     }
 
@@ -297,36 +309,36 @@ class StudentIMCController extends Controller
         $student = $this->loadScopedStudent($studentId);
         $studentId = $student->id;
 
-        $dataProvider = new CActiveDataProvider('StudentIMC', [
+        $dataProvider = new CActiveDataProvider('StudentImc', [
             'criteria' => [
                 'condition' => 'student_fk = :student_fk',
                 'params' => [':student_fk' => $studentId],
             ],
         ]);
 
-        $highest = StudentIMC::model()->find([
-            'condition' => 'student_fk = :student_fk',
-            'params' => [':student_fk' => $studentId],
-            'order' => 'imc DESC',
-            'limit' => 1,
-        ]);
-        $lowest = StudentIMC::model()->find([
-            'condition' => 'student_fk = :student_fk',
-            'params' => [':student_fk' => $studentId],
-            'order' => 'imc ASC',
-            'limit' => 1,
-        ]);
-        $variationRate = null;
-        if ($lowest != null && $highest != null && $lowest->IMC != 0) {
-            $variationRate = number_format((($highest->IMC - $lowest->IMC) / $lowest->IMC) * 100, 2);
+        try {
+            $service = $this->resolveService(
+                GetStudentImcSummaryService::class,
+                static fn (): GetStudentImcSummaryService => new GetStudentImcSummaryService(
+                    new StudentHealthRepository()
+                )
+            );
+            $summaryResult = $service->handle(
+                GetStudentImcSummaryInput::fromRaw($studentId),
+                $this->resolveUserContext()
+            );
+        } catch (ValidationFailedException $e) {
+            throw new CHttpException(400, $e->getMessage());
+        } catch (NotFoundException $e) {
+            throw new CHttpException(404, $e->getMessage());
         }
 
         $this->render('index', [
             'dataProvider' => $dataProvider,
             'student' => $student,
-            'highest' => $highest->IMC,
-            'lowest' => $lowest->IMC,
-            'variationRate' => $variationRate,
+            'highest' => $summaryResult->summary->highest,
+            'lowest' => $summaryResult->summary->lowest,
+            'variationRate' => $summaryResult->summary->variationRate,
         ]);
     }
 
@@ -427,5 +439,48 @@ class StudentIMCController extends Controller
             echo CActiveForm::validate($model);
             Yii::app()->end();
         }
+    }
+
+    /**
+     * @template T of object
+     * @param class-string<T> $class
+     * @param callable(): T   $fallback
+     * @return T
+     */
+    private function resolveService(string $class, callable $fallback): object
+    {
+        if (Yii::app()->getComponent('container') instanceof ContainerComponent) {
+            return $this->service($class);
+        }
+
+        return $fallback();
+    }
+
+    private function resolveUserContext(): UserContext
+    {
+        if (Yii::app()->getComponent('container') instanceof ContainerComponent) {
+            return $this->userContext();
+        }
+
+        $roles = [];
+        if (TagUtils::isAdmin()) {
+            $roles[] = 'admin';
+        }
+        if (TagUtils::isSuperuser()) {
+            $roles[] = 'superuser';
+        }
+
+        $userId = isset(Yii::app()->user->loginInfos->id) ? (int) Yii::app()->user->loginInfos->id : 0;
+        $school = isset(Yii::app()->user->school) ? (string) Yii::app()->user->school : null;
+        $year = isset(Yii::app()->user->year) ? (int) Yii::app()->user->year : null;
+
+        return new UserContext(
+            userId: $userId,
+            isMachine: false,
+            school: $school,
+            year: $year,
+            roles: $roles,
+            scopes: []
+        );
     }
 }
