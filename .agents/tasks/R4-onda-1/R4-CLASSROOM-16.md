@@ -44,6 +44,7 @@ write_scope:
   - tests/_data/classroom-golden-master/form-lookups.accepted-divergences.json
   - tests/Integration/Classroom/Security/ClassroomAccessRulesTest.php
   - tests/Integration/Classroom/ServiceParity/ClassroomLookupQueryTest.php
+  - phpstan/bootstrap-legacy.php
 read_only:
   - app/models/Classroom.php
   - app/models/SchoolStructure.php
@@ -135,7 +136,7 @@ Com um usuário de teste, chame cada consulta por POST antes e depois do PR (mes
   - **Filtro de etapas em PHP** sobre o catálogo completo (poucas dezenas de linhas), no lugar das condições em texto que dependiam do `sql_mode` (`||` e `&&`); 2.342 combinações iguais ao legado sob `sql_mode=""`.
   - `nosemgrep` em todos os 6 `echo` (os 3 do legado e 3 novos: `gradeRules`, `complementaryActivities` e `shiftTimes`, que só refletem dados do banco). O de `getAssistanceType` agora avisa no comentário que o campo `val` reflete a requisição (issue do XSS abaixo).
   - O `catch (AccessDeniedException)` de `lookup()` é código morto (nenhum dos 5 services lança) e foi mantido por simetria com as actions dos cards 14 e 15; o 400 e o 404 são iguais ao legado.
-  - **Ampliações do `write_scope` aprovadas pelo usuário:** `ClassroomAccessRulesTest` e `ClassroomLookupQueryTest` (novo).
+  - **Ampliações do `write_scope` aprovadas pelo usuário:** `ClassroomAccessRulesTest`, `ClassroomLookupQueryTest` (novo) e `phpstan/bootstrap-legacy.php` (uma linha definindo `SESSION_MAX_LIFETIME`: o PHPStan legacy do CI passou a acusar 4 `Constant SESSION_MAX_LIFETIME not found` em arquivos fora do card, a mesma fragilidade de descoberta de constante do `INSTANCE`; a base passava).
   - O card dizia `actionsWithRawSql` 6 para 0; na base eram 2 (os outros já tinham saído nos cards 10, 11 e 14). Agora 0.
 - **Gates (QA, MySQL 8.0 descartável, HEAD 668875dc1):**
   | Comando | Resultado |
