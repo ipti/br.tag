@@ -193,7 +193,10 @@ export function readSubmitState(root) {
         errorTermVisible: $root.find('#errorTermIcon').css('display') === 'inline-block',
         registerErrorVisible: $root.find('#registerIcon').css('display') === 'inline-block',
         name: val(fieldSelector(FORM_IDENTIFICATION, 'name')),
-        birthday: val(fieldSelector(FORM_IDENTIFICATION, 'birthday')),
+        birthday:
+            val('[name="StudentIdentification[birthday]"]') ||
+            val('#initial_date_picker') ||
+            val(fieldSelector(FORM_IDENTIFICATION, 'birthday')),
         sex: val(fieldSelector(FORM_IDENTIFICATION, 'sex')),
         colorRace: val(fieldSelector(FORM_IDENTIFICATION, 'color_race')),
         filiation: val(fieldSelector(FORM_IDENTIFICATION, 'filiation')),

@@ -158,7 +158,7 @@ describe('student/shared/form-submit.js', () => {
             <form id="student">
                 <div class="student-alert" style="display:none;"></div>
                 <input id="StudentIdentification_name" type="text" value="" />
-                <input id="StudentIdentification_birthday" type="text" value="15/03/2015" />
+                <input id="initial_date_picker" name="StudentIdentification[birthday]" type="text" value="15/03/2015" />
                 <select id="StudentIdentification_sex"><option value="2" selected>F</option></select>
                 <select id="StudentIdentification_color_race"><option value="1" selected>Branca</option></select>
                 <select id="StudentIdentification_filiation"><option value="0" selected>Não</option></select>
