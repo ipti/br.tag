@@ -3,20 +3,11 @@
 @use '../abstracts' as *;
 
 .tag-m-classroom {
-
-    // Lista de turmas (index.php): reproduz .widget.clearmargin + .widget-body
+    // Lista de turmas (index.php): reproduz .widget.clearmargin; o .widget .widget-body efetivo tem padding 0 (template2.css)
     .classroom-list-panel {
         background: $colorsBaseWhiteNormal;
         margin: 0;
         position: relative;
-
-        &__body {
-            padding: 10px; // sem token em _tokens.scss (reproduz .widget .widget-body)
-
-            @media (max-width: 767px) {
-                padding: 5px; // sem token em _tokens.scss
-            }
-        }
     }
 
     .classroom-action-edit {
@@ -27,10 +18,11 @@
         text-align: center;
     }
 
-    // Telas de lote (batchupdate*.php): reproduz .innerLR, .widget(.widget-tabs), .widget-body e .row-fluid
+    // Telas de lote (batchupdate*.php): reproduz .innerLR, .widget(.widget-tabs) e .row-fluid
+    // (template2.css vence template.css: .innerLR com padding-top 48px e .widget .widget-body com padding 0)
     .classroom-batch {
         margin-bottom: 30px; // sem token em _tokens.scss
-        padding: 55px 10px 0; // sem token em _tokens.scss (reproduz .innerLR)
+        padding: 48px 10px 0; // sem token em _tokens.scss (reproduz .innerLR de template2.css)
         position: relative;
     }
 
@@ -38,14 +30,6 @@
         background: $colorsBaseWhiteNormal;
         margin: 0 auto 10px; // 10px sem token em _tokens.scss (reproduz .widget)
         position: relative;
-    }
-
-    .classroom-batch-body {
-        padding: 10px; // sem token em _tokens.scss (reproduz .widget .widget-body)
-
-        @media (max-width: 767px) {
-            padding: 5px; // sem token em _tokens.scss
-        }
     }
 
     .classroom-batch-row {

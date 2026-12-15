@@ -20,7 +20,7 @@ $form = $this->beginWidget('CActiveForm', [
         <?php echo $form->errorSummary($modelClassroom); ?>
 
 
-        <div class="classroom-batch-body">
+        <div class="form-horizontal">
 
             <div>
                 <div id="students">

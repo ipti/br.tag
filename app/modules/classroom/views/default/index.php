@@ -57,7 +57,7 @@
                 <div class="alert no-show"></div>
             <?php endif; ?>
             <div class="classroom-list-panel">
-                <div class="classroom-list-panel__body">
+                <div>
                     <?php
                     $columns = [];
     array_push(
