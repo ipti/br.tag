@@ -5,22 +5,32 @@
 .t-batch-form {
     display: block;
     width: 100%;
+
+    // Reproduz `.form-horizontal` do Bootstrap 2 sobre controles de formulário dentro da tabela de lote.
+    input,
+    textarea,
+    select {
+        display: inline-block;
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
 }
 
 .t-batch-table {
-    background-color: $colorsBaseWhiteNormal;
-    border: 1px solid #ddd; // preserva o contraste exato das tabelas de lote
+    background-color: transparent;
+    border: 1px solid #e5e5e5; // preserva o contraste exato de `.table-bordered` no tema
     border-collapse: separate;
     border-left: 0;
-    border-radius: 4px;
+    border-radius: 0;
     border-spacing: 0;
-    margin-bottom: 20px;
+    margin: 0 0 15px;
+    position: relative;
     width: 100%;
 
     th,
     td {
-        border-left: 1px solid #ddd;
-        border-top: 1px solid #ddd;
+        border-left: 1px solid #e5e5e5;
+        border-top: 1px solid #e5e5e5;
         line-height: 20px;
         padding: 8px;
         text-align: left;
@@ -42,6 +52,6 @@
 
     tbody > tr:nth-child(odd) > td,
     tbody > tr:nth-child(odd) > th {
-        background-color: #f9f9f9;
+        background-color: #f8f8f8;
     }
 }

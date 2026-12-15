@@ -2,9 +2,13 @@
 
 // Componente de menu dropdown do Design System TAG (#1562), substituto do `.btn-group` / `.btn.dropdown-toggle` do BS2.
 .t-dropdown {
-    display: inline-block;
     position: relative;
     vertical-align: middle;
+
+    // Preserva a visibilidade controlada por `.responsive-menu` no tema (oculto no desktop, bloco no mobile).
+    &:not(.responsive-menu) {
+        display: inline-block;
+    }
 
     &__toggle {
         align-items: center;
