@@ -36,14 +36,14 @@ final class EnrollmentDeletionPolicy
         );
     }
 
-    public function blockedByStudentFileCheck(int $faults, int $nonZeroGrades): bool
+    public function blockedByStudentFileCheck(int $faults, int $nonZeroGrades, int $gradeResults = 0): bool
     {
-        return $faults > 0 || $nonZeroGrades > 0;
+        return $faults > 0 || $nonZeroGrades > 0 || $gradeResults > 0;
     }
 
-    public function evaluateStudentFileCheck(int $faults, int $nonZeroGrades): EnrollmentDeletionVerdict
+    public function evaluateStudentFileCheck(int $faults, int $nonZeroGrades, int $gradeResults = 0): EnrollmentDeletionVerdict
     {
-        $blocked = $this->blockedByStudentFileCheck($faults, $nonZeroGrades);
+        $blocked = $this->blockedByStudentFileCheck($faults, $nonZeroGrades, $gradeResults);
 
         return new EnrollmentDeletionVerdict(
             blocked: $blocked,

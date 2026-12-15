@@ -10,6 +10,7 @@ final readonly class StudentFileEnrollmentCounts
         public int $enrollmentId,
         public int $faults,
         public int $nonZeroGrades,
+        public int $gradeResults = 0,
     ) {
     }
 }

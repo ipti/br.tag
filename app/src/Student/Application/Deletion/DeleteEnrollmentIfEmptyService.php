@@ -19,7 +19,11 @@ final class DeleteEnrollmentIfEmptyService
     public function handle(DeleteEnrollmentIfEmptyInput $input, UserContext $user): DeleteEnrollmentIfEmptyResult
     {
         $counts = $this->repository->countStudentFileEnrollmentDependencies($input->enrollmentId, $user);
-        $verdict = $this->policy->evaluateStudentFileCheck($counts->faults, $counts->nonZeroGrades);
+        $verdict = $this->policy->evaluateStudentFileCheck(
+            $counts->faults,
+            $counts->nonZeroGrades,
+            $counts->gradeResults,
+        );
 
         if (!$verdict->blocked) {
             $this->repository->deleteEnrollmentWithHistory($counts->enrollmentId);

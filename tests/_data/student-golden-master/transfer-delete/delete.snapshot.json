@@ -125,11 +125,11 @@
         "type": "json"
     },
     "08_get_grades_and_frequency_so_grade_results_apaga": {
-        "enrollment_still_exists": false,
-        "history_remaining": 0,
+        "enrollment_still_exists": true,
+        "history_remaining": 1,
         "response": {
-            "message": "matricula excluida com sucesso",
-            "success": true
+            "message": "A matrícula não pode ser excluída, pois já contém notas e/ou frequência cadastradas.",
+            "success": false
         },
         "type": "json"
     }

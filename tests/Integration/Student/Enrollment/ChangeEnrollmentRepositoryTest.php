@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tag\Tests\Integration\Student\Enrollment;
 
-use Error;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Student\Infrastructure\Yii\Enrollment\EnrollmentRepository;
@@ -13,7 +12,7 @@ use Tag\Tests\Support\Builders\StudentGoldenMasterDatasetBuilder;
 
 final class ChangeEnrollmentRepositoryTest extends StudentGoldenMasterTestCase
 {
-    public function testUpdateChangesClassroomStatusAndDateWithoutWritingLegacyHistory(): void
+    public function testUpdateChangesClassroomStatusAndDateAndRecordsHistory(): void
     {
         $builder = new StudentGoldenMasterDatasetBuilder($this->db());
         $base = $builder->seedBase();
@@ -53,12 +52,12 @@ final class ChangeEnrollmentRepositoryTest extends StudentGoldenMasterTestCase
         self::assertNotNull($outcome->enrollment);
         self::assertSame($turma2, $outcome->enrollment->classroomId);
         self::assertSame('10/02/2026', $outcome->displayEnrollmentDate);
-        self::assertFalse($outcome->historyRecorded);
+        self::assertTrue($outcome->historyRecorded);
 
         $historyCount = (int) $this->db()->createCommand(
             'SELECT COUNT(*) FROM student_enrollment_history WHERE student_enrollment_fk = :id',
         )->queryScalar([':id' => $enrollmentId]);
-        self::assertSame(0, $historyCount);
+        self::assertSame(1, $historyCount);
     }
 
     public function testUpdateRejectsOutOfScopeEnrollmentAndInvalidDate(): void
@@ -108,11 +107,12 @@ final class ChangeEnrollmentRepositoryTest extends StudentGoldenMasterTestCase
             self::addToAssertionCount(1);
         }
 
-        $this->expectException(Error::class);
-        $repo->update($enrollmentId, [
+        $invalidDateOutcome = $repo->update($enrollmentId, [
             'classroom_fk' => (string) $turma1,
             'status' => '1',
             'enrollment_date' => 'data-invalida',
         ], $manager);
+        self::assertFalse($invalidDateOutcome->saved);
+        self::assertArrayHasKey('enrollment_date', $invalidDateOutcome->errors);
     }
 }

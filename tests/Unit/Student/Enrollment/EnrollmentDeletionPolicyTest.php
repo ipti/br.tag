@@ -47,26 +47,27 @@ final class EnrollmentDeletionPolicyTest extends TestCase
     }
 
     /**
-     * @return array<string, array{int, int, bool}>
+     * @return array<string, array{int, int, int, bool}>
      */
     public static function studentFileCheckCombinations(): array
     {
         return [
-            'sem faltas nem notas' => [0, 0, false],
-            'com falta' => [1, 0, true],
-            'com nota nao zero' => [0, 1, true],
-            'com falta e nota' => [2, 3, true],
+            'sem faltas nem notas nem grade_results' => [0, 0, 0, false],
+            'com falta' => [1, 0, 0, true],
+            'com nota nao zero' => [0, 1, 0, true],
+            'com grade_results' => [0, 0, 1, true],
+            'com falta e nota' => [2, 3, 0, true],
         ];
     }
 
     #[DataProvider('studentFileCheckCombinations')]
-    public function testStudentFileCheckCombinations(int $faults, int $nonZeroGrades, bool $expectedBlocked): void
+    public function testStudentFileCheckCombinations(int $faults, int $nonZeroGrades, int $gradeResults, bool $expectedBlocked): void
     {
         $policy = new EnrollmentDeletionPolicy();
 
-        self::assertSame($expectedBlocked, $policy->blockedByStudentFileCheck($faults, $nonZeroGrades));
+        self::assertSame($expectedBlocked, $policy->blockedByStudentFileCheck($faults, $nonZeroGrades, $gradeResults));
 
-        $verdict = $policy->evaluateStudentFileCheck($faults, $nonZeroGrades);
+        $verdict = $policy->evaluateStudentFileCheck($faults, $nonZeroGrades, $gradeResults);
         self::assertSame($expectedBlocked, $verdict->blocked);
         self::assertSame(
             $expectedBlocked ? EnrollmentDeletionPolicy::STUDENT_FILE_BLOCKED_MESSAGE : EnrollmentDeletionPolicy::STUDENT_FILE_ALLOWED_MESSAGE,
