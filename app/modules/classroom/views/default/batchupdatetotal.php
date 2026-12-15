@@ -54,7 +54,7 @@ $form = $this->beginWidget('CActiveForm', [
                                     </tbody>
                                     <tfooter>
                                         <?php
-                                        echo '<tr><td colspan="3"><input value="Atualizar Todos" type="submit" class="t-button-primary"><i></i></input></td></tr>'; ?>
+                                        echo '<tr><td colspan="3"><input value="Atualizar Todos" type="submit" class="t-button-primary classroom-batch-submit"><i></i></input></td></tr>'; ?>
                                     </tfooter>
                                 </table>
                             <?php

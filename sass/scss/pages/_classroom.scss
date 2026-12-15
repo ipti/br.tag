@@ -43,6 +43,17 @@
         position: relative;
     }
 
+    // "Atualizar Todos": o .btn do Bootstrap 2 ocupava 30px (padding 4px + linha 20px + borda 1px, sem margem);
+    // o .t-button-primary dá 4px a mais na linha do rodapé. Fixa a altura antiga só nestas telas.
+    .classroom-batch-submit {
+        box-sizing: border-box;
+        height: 30px; // sem token em _tokens.scss (altura do .btn do Bootstrap 2)
+        margin-bottom: 0;
+        margin-top: 0;
+        padding-bottom: 0;
+        padding-top: 0;
+    }
+
     .classroom-students-table {
         display: table;
     }
