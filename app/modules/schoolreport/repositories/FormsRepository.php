@@ -1314,7 +1314,7 @@ class FormsRepository
                     si.filiation_2 filiation_2, si.filiation_1 filiation_1
                     FROM student_identification si
                 JOIN student_enrollment se ON se.student_fk = si.id
-                JOIN student_documents_and_address sda ON sda.student_fk = si.inep_id
+                JOIN student_documents_and_address sda ON sda.id = si.id
                 JOIN edcenso_city ec ON si.edcenso_city_fk = ec.id
                 JOIN edcenso_uf euf ON si.edcenso_uf_fk = euf.id
                 JOIN edcenso_nation en ON si.edcenso_nation_fk = en.id
