@@ -15,7 +15,7 @@ export const ENROLLMENT_DATE_ERROR_MESSAGE =
     'Informe uma data válida no formato Dia/Mês/Ano. Não pode ser superior a data atual.';
 
 const DATE_FIELD_SELECTORS =
-    '#StudentEnrollment_enrollment_date, #StudentEnrollment_school_readmission_date, #StudentEnrollment_class_transfer_date';
+    '[name="StudentEnrollment[enrollment_date]"], #StudentEnrollment_enrollment_date, #StudentEnrollment_school_readmission_date, #StudentEnrollment_class_transfer_date';
 
 /**
  * @typedef {object} EnrollmentFormOptions
@@ -89,7 +89,11 @@ export function collectEnrollmentSubmitErrors(root) {
     /** @type {string[]} */
     const errors = [];
 
-    if (String($root.find('#StudentEnrollment_enrollment_date').val() ?? '') === '') {
+    const enrollmentDateVal = String(
+        $root.find('[name="StudentEnrollment[enrollment_date]"], #StudentEnrollment_enrollment_date').first().val() ??
+            '',
+    );
+    if (enrollmentDateVal === '') {
         errors.push('Preencha o campo "Data de Ingresso na Escola" ');
     }
 

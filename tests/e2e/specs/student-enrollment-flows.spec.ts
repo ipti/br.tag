@@ -93,7 +93,7 @@ test.describe('Student: formulário de matrícula', () => {
       await expect(page.locator('#readmissionDiv')).not.toHaveClass(/hide/);
 
       // Data inválida exibe erro no focusout.
-      const dateInput = page.locator('#StudentEnrollment_enrollment_date');
+      const dateInput = page.locator('[name="StudentEnrollment[enrollment_date]"]');
       await dateInput.fill('31/02/2026');
       await dateInput.blur();
       await expect(page.locator('#student-enrollment-form')).toContainText(
