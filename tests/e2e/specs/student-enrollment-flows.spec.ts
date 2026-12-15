@@ -64,7 +64,7 @@ test.describe('Student: formulário de matrícula', () => {
       const dialog = page.locator('dialog.t-dialog');
       await expect(dialog).toBeVisible();
       await Promise.all([
-        page.waitForLoadState('load'),
+        page.waitForEvent('load'),
         dialog.locator('button', { hasText: 'Excluir' }).click(),
       ]);
       await expect.poll(() => deleteMethod).toBe('POST');
