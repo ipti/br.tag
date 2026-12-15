@@ -8,6 +8,7 @@ use CurricularMatrix;
 use InstructorTeachingData;
 use Tag\Classroom\Application\TeachingAssignmentInput;
 use TeachingMatrixes;
+use Yii;
 
 use function is_array;
 use function is_string;
@@ -158,11 +159,29 @@ class TeachingDataWriteRepository
                 }
                 $valid = $model->validate($attributes);
                 $errors = self::errorsOf($model);
+
+                if ($valid && $school !== null && $assignment->instructor !== null && (string) $assignment->instructor !== '') {
+                    if (!$this->instructorBelongsToSchool((string) $assignment->instructor, $school)) {
+                        $valid = false;
+                        $errors['instructor_fk'][] = 'Professor não pertence à escola da turma.';
+                    }
+                }
             }
             $result[] = $errors;
         }
 
         return $result;
+    }
+
+    private function instructorBelongsToSchool(string $instructorId, string $school): bool
+    {
+        $found = Yii::app()->db->createCommand()
+            ->select('id')
+            ->from('instructor_identification')
+            ->where('id = :id AND school_inep_id_fk = :school', [':id' => $instructorId, ':school' => $school])
+            ->queryScalar();
+
+        return $found !== false && $found !== null;
     }
 
     private function build(?int $classroomId, ?string $school, TeachingAssignmentInput $assignment, bool $withInep): InstructorTeachingData

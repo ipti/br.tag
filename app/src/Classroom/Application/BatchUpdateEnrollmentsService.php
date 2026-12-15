@@ -53,7 +53,7 @@ final class BatchUpdateEnrollmentsService
             return new BatchUpdateEnrollmentsResult([]);
         }
 
-        $classroomByEnrollment = $this->enrollments->classroomsOf(array_keys($input->fieldsByEnrollment));
+        $classroomByEnrollment = $this->enrollments->classroomsOf(array_keys($input->fieldsByEnrollment), $school);
         EnrollmentBatchPolicy::verify($input->kind, $input->classroomId, $input->fieldsByEnrollment, $classroomByEnrollment);
 
         $updated = $this->transactions->transactional(function () use ($input): array {

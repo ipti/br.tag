@@ -275,6 +275,23 @@
           "m6-joao-silva-b"
         ]
       }
+    },
+    "k13-turma-da-sessao-e-de-outra-escola": {
+      "issues": [
+        "#1560"
+      ],
+      "reason": "O legado retornava 403 quando uma matricula de outra escola vinha junto com uma da turma da sessao, permitindo enumerar IDs cross-tenant (404 vs 403). Agora enrollmentsOf() filtra pela escola da sessao e devolve 404 sem revelar existencia.",
+      "oldBehavior": "status: 403, error: 'Acesso negado.'",
+      "newBehavior": "status: 404, error: 'The requested page does not exist.'",
+      "decision": "decisão do usuário no Lote 5 de correção das issues de classroom (#1518, #1519, #1558, #1560)",
+      "newResult": {
+        "result": {
+          "error": "The requested page does not exist.",
+          "response": null,
+          "status": 404,
+          "warnings": []
+        }
+      }
     }
   }
 }

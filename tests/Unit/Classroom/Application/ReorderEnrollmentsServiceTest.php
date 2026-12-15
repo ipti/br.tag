@@ -82,7 +82,7 @@ final class ReorderEnrollmentsServiceTest extends TestCase
                 return $this->test->school;
             }
 
-            public function enrollmentsOf(array $enrollmentIds): array
+            public function enrollmentsOf(array $enrollmentIds, ?string $school = null): array
             {
                 $this->test->events[] = 'enrollmentsOf';
                 $found = [];

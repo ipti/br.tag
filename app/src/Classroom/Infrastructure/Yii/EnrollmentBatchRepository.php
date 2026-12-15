@@ -20,6 +20,9 @@ use function is_scalar;
  */
 class EnrollmentBatchRepository
 {
+    /** @var array<int, StudentEnrollment> cache local para evitar N+1 entre classroomsOf() e update() (#1519) */
+    private array $loaded = [];
+
     /**
      * A escola (INEP, como texto) da turma, ou `null` se a turma não existir.
      */
@@ -36,21 +39,28 @@ class EnrollmentBatchRepository
     }
 
     /**
-     * A turma de cada matrícula que existe (as inexistentes não aparecem). Matrícula sem turma vale 0, como o `(int)` do
-     * legado.
+     * A turma de cada matrícula que existe (e, quando `$school` é informado, pertence à escola da sessão — evitando
+     * enumeração cross-tenant 404 vs 403, #1560). Também preenche o cache local para `update()` evitar N+1 (#1519).
      *
      * @param list<int> $enrollmentIds
      *
      * @return array<int, int> id da matrícula => id da turma
      */
-    public function classroomsOf(array $enrollmentIds): array
+    public function classroomsOf(array $enrollmentIds, ?string $school = null): array
     {
+        $this->loaded = [];
         $classrooms = [];
         foreach (StudentEnrollment::model()->findAllByPk($enrollmentIds) as $enrollment) {
             $id = $enrollment->getAttribute('id');
+            $enrollmentSchool = $enrollment->getAttribute('school_inep_id_fk');
+            if ($school !== null && (!is_scalar($enrollmentSchool) || (string) $enrollmentSchool !== $school)) {
+                continue;
+            }
             $classroom = $enrollment->getAttribute('classroom_fk');
             if (is_scalar($id)) {
-                $classrooms[(int) $id] = is_scalar($classroom) ? (int) $classroom : 0;
+                $intId = (int) $id;
+                $classrooms[$intId] = is_scalar($classroom) ? (int) $classroom : 0;
+                $this->loaded[$intId] = $enrollment;
             }
         }
 
@@ -58,14 +68,15 @@ class EnrollmentBatchRepository
     }
 
     /**
-     * Grava só as colunas informadas da matrícula (`update([colunas])`). `false` se o model recusar ou a matrícula não
-     * existir; um erro de banco sobe como exceção.
+     * Grava só as colunas informadas da matrícula (`update([colunas])`). Reaproveita o registro pré-carregado por
+     * `classroomsOf()` quando disponível (#1519). `false` se o model recusar ou a matrícula não existir.
      *
      * @param array<string, string|null> $values coluna => valor
      */
     public function update(int $enrollmentId, array $values): bool
     {
-        $enrollment = StudentEnrollment::model()->findByPk($enrollmentId);
+        $enrollment = $this->loaded[$enrollmentId] ?? StudentEnrollment::model()->findByPk($enrollmentId);
+        unset($this->loaded[$enrollmentId]);
         if (!$enrollment instanceof StudentEnrollment) {
             return false;
         }

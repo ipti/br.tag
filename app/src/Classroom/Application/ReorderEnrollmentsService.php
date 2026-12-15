@@ -47,7 +47,10 @@ final class ReorderEnrollmentsService
             return new ReorderEnrollmentsResult([]);
         }
 
-        $found = $this->enrollments->enrollmentsOf(array_values(array_unique($input->ids)));
+        $found = $this->enrollments->enrollmentsOf(
+            array_values(array_unique($input->ids)),
+            $user->school,
+        );
 
         $classroomByEnrollment = [];
         $namesByEnrollment = [];

@@ -68,7 +68,7 @@ final class BatchUpdateEnrollmentsServiceTest extends TestCase
                 return $this->test->school;
             }
 
-            public function classroomsOf(array $enrollmentIds): array
+            public function classroomsOf(array $enrollmentIds, ?string $school = null): array
             {
                 $this->test->events[] = 'classroomsOf';
                 $found = [];
@@ -150,18 +150,28 @@ final class BatchUpdateEnrollmentsServiceTest extends TestCase
         self::assertSame([[1, ['reenrollment' => '1']], [2, ['reenrollment' => '0']]], $this->written);
     }
 
-    public function testNonIntegerKeysAndNonArrayValuesAreDiscarded(): void
+    public function testScalarControlKeysAreIgnoredAndMalformedEnrollmentKeysAreRejected(): void
     {
         $result = $this->service()->handle($this->input(EnrollmentBatchKind::Reenrollment, [
             'YII_CSRF_TOKEN' => 'token',
-            0 => ['reenrollment' => '1'],
-            -3 => ['reenrollment' => '1'],
-            'abc' => ['reenrollment' => '1'],
-            1 => 'texto',
             2 => ['reenrollment' => '1'],
         ]), $this->user());
 
         self::assertSame([2], $result->updatedEnrollmentIds);
+
+        foreach ([
+            [0 => ['reenrollment' => '1']],
+            [-3 => ['reenrollment' => '1']],
+            ['abc' => ['reenrollment' => '1']],
+            [1 => 'texto'],
+        ] as $invalidPost) {
+            try {
+                BatchUpdateEnrollmentsInput::fromArray(EnrollmentBatchKind::Reenrollment, self::CLASSROOM, $invalidPost);
+                self::fail('Chave malformada no POST de lote deve lançar ValidationFailedException (#1560).');
+            } catch (ValidationFailedException) {
+                $this->addToAssertionCount(1);
+            }
+        }
     }
 
     public function testEmptyBatchWritesNothingAndOpensNoTransaction(): void

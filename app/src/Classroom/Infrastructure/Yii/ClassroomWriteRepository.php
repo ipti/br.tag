@@ -7,9 +7,11 @@ namespace Tag\Classroom\Infrastructure\Yii;
 use Classroom;
 use Yii;
 
+use function in_array;
 use function is_array;
 use function is_int;
 use function is_string;
+use function str_starts_with;
 
 /**
  * Valida e grava a turma (`Classroom`, ActiveRecord legado). Nenhum ActiveRecord sai desta classe.
@@ -26,6 +28,23 @@ class ClassroomWriteRepository
         'week_days_thursday',
         'week_days_friday',
         'week_days_saturday',
+    ];
+
+    /**
+     * Atributos que nunca devem vir por mass assignment do formulário (`$_POST['Classroom']`), pois são controlados
+     * pelo sistema ou calculados separadamente (#1558).
+     */
+    private const array PROTECTED_FORM_ATTRIBUTES = [
+        'id',
+        'register_type',
+        'school_inep_fk',
+        'inep_id',
+        'assistance_type',
+        'calendar_fk',
+        'hash',
+        'create_date',
+        'updated_at',
+        'fkid',
     ];
 
     /**
@@ -81,7 +100,7 @@ class ClassroomWriteRepository
         }
 
         $storedCalendar = self::scalarOrNull($classroom->getAttribute('calendar_fk'));
-        $classroom->setAttributes($formAttributes);
+        $classroom->setAttributes(self::filterFormAttributes($formAttributes));
 
         $hasWeekDay = false;
         foreach (self::WEEK_DAY_COLUMNS as $column) {
@@ -167,7 +186,7 @@ class ClassroomWriteRepository
     private function build(array $formAttributes, array $computedAttributes): Classroom
     {
         $classroom = new Classroom();
-        $classroom->setAttributes($formAttributes);
+        $classroom->setAttributes(self::filterFormAttributes($formAttributes));
         foreach ($computedAttributes as $name => $value) {
             $classroom->setAttribute($name, $value);
         }
@@ -185,12 +204,32 @@ class ClassroomWriteRepository
         if (!$classroom instanceof Classroom) {
             return null;
         }
-        $classroom->setAttributes($formAttributes);
+        $classroom->setAttributes(self::filterFormAttributes($formAttributes));
         foreach ($computedAttributes as $name => $value) {
             $classroom->setAttribute($name, $value);
         }
 
         return $classroom;
+    }
+
+    /**
+     * Remove atributos protegidos e colunas `discipline_*` do payload de mass assignment (#1558).
+     *
+     * @param array<string, mixed> $formAttributes
+     *
+     * @return array<string, mixed>
+     */
+    private static function filterFormAttributes(array $formAttributes): array
+    {
+        $filtered = [];
+        foreach ($formAttributes as $name => $value) {
+            if (in_array($name, self::PROTECTED_FORM_ATTRIBUTES, true) || str_starts_with($name, 'discipline_')) {
+                continue;
+            }
+            $filtered[$name] = $value;
+        }
+
+        return $filtered;
     }
 
     private static function scalarOrNull(mixed $value): int|string|null
