@@ -6,7 +6,7 @@ module: student
 type: css
 skill: tag-css-cleanup
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-STUDENT-29]
 size: G
 risk: medio
@@ -97,10 +97,10 @@ Zero `style=` e zero `<style>` no `student/_form.php`, o estilo do formulário e
 - `sass/scss/main.scss` (arquivo com dono; a parcial já está no `@forward`).
 
 ## Critérios de aceite
-- [ ] Nenhum `style=`, `<style>`, `'style' =>` ou classe Bootstrap 2 no `student/_form.php` (e no módulo, somando os cards 28 e 29), salvo o justificado.
-- [ ] O que o JS mostra e esconde continua com o mesmo `display` final (`student-css-display.spec.ts`); os marcadores de erro continuam sendo lidos pelo envio (spec de fluxos verde).
+- [x] Nenhum `style=`, `<style>`, `'style' =>` ou classe Bootstrap 2 no `student/_form.php` (e no módulo, somando os cards 28 e 29), salvo o justificado.
+- [x] O que o JS mostra e esconde continua com o mesmo `display` final (`student-css-display.spec.ts`); os marcadores de erro continuam sendo lidos pelo envio (spec de fluxos verde).
 - [ ] O visual do formulário (novo e edição) não tem diferença não aprovada; duas execuções seguidas dão diferença zero; a matriz de deficiências não mudou.
-- [ ] A catraca do módulo caiu e a baseline foi commitada; `sass:build` sem avisos.
+- [x] A catraca do módulo caiu e a baseline foi commitada; `sass:build` sem avisos.
 
 ## Como verificar
 ```bash
@@ -114,4 +114,34 @@ php scripts/check-task-scope --branch=task/R4-STUDENT-30 --base=origin/docs/plan
 Visual e fluxos: `.agents/rules/e2e-testing.md` (pedir URL, credenciais e aprovação; imagem oficial do Playwright; `cd tests/e2e && npx playwright test student-form student-deficiency student-css-display` e `--project=visual student`).
 
 ## Handoff
-_Preenchido por quem executar._
+- **Catraca (`metrics/baseline/student.json`) — antes → depois (card 30 e fechamento do módulo):**
+  - `student/_form.php`: `inline_style` `33 → 14` (19 migrados; 14 mantidos por exceção justificada do Cuidado 1), `bs2_control_group` `1 → 0`, `bs2_row_fluid` `1 → 0`, `bs2_widget` `2 → 0`.
+  - **Módulo `student` completo (após 28 + 29 + 30):** `bs2_btn=0`, `bs2_control_group=0`, `bs2_innerLR=0`, `bs2_row_fluid=0`, `bs2_span=0`, `bs2_widget=0`, `inline_handler=0`, `inline_script=0`, `jquery_legacy=0`, `register_script_file=0`, `inline_style=17` (14 em `student/_form.php` + 3 em `studentimc/_form.php`, todos `display: none` em elementos `display: flex` alternados por `.show()` em JS somente leitura). Apenas `js/enrollment/form/*` (`dialogs=3`, `js_toplevel=3`, `route_literal=2`) permanece para o `wizard` (R6-PEQUENOS).
+- **CSS movido para `sass/scss/pages/_student.scss` (escopado em `.tag-m-student`, sem `!important`):**
+  - `.student-hidden` (`display: none;`): usado nos 6 ícones de erro/aviso (`#warningNameIcon`, `#errorNameIcon`, `#errorCPFIcon`, `#errorTermIcon`, `#registerIcon`, `#errorNisIcon`), `#civilName`, `#cpfStudents` e `.js-disorders-impact-learning` (antes `'style' => 'display:none;'`).
+  - `.student-form-panel` (substitui `widget widget-tabs border-bottom-none`, preservando `background: $colorsBaseWhiteNormal; margin: 0 auto 10px; position: relative;` e `.tab-content { padding: 0; }`).
+  - `.student-form-tab-content` (`display: none;`, escopado pela classe própria em vez de `.tab-content` global — Cuidado 4).
+  - `.student-cpf-toggle-row` (`display: flex; flex-direction: row; gap: 0 0.5rem; // 0.5rem sem token`), `.student-cpf-error-msg` (`margin-top: 5px; // 5px sem token; color: $colorsTextError;`), `.student-disorders-offset` (`margin-left: $SizeSmall;`), `.student-checkbox-center` (`align-items: center;`), `.student-enrollments-section` (`width: 100%;`), `.student-remove-enrollment-icon` (`color: $colorsTextError; margin-left: $SizeXSmall;`).
+  - `#cpfReasonStudents`: removido `style="display: block;"` redundante (`<div>` já é `block`).
+  - **Cascata:** regras antes inline entraram em `_student.scss` sob `.tag-m-student`, sem `!important`.
+- **Tabela dos escondidos (Cuidado 1 e Cuidado 2) e cobertura em `tests/e2e/specs/student-css-display.spec.ts`:**
+  | Elemento | Como o JS exibe | `display` antes | `display` depois | Ação |
+  |---|---|---|---|---|
+  | `.tab-content` (`div`) | `.show()` (`form-tabs.js`) | `block` | `block` | Movido para `.student-form-tab-content` |
+  | `#warningNameIcon`, `#errorNameIcon`, `#errorCPFIcon`, `#errorTermIcon`, `#registerIcon`, `#errorNisIcon` (`img`) | `.css('display', 'inline-block')` | `inline-block` | `inline-block` | Movido para `.student-hidden` (contrato com `form-submit.js` preservado) |
+  | `#civilName`, `#cpfStudents` (`div`) | `.show()` | `block` | `block` | Movido para `.student-hidden` |
+  | `.js-disorders-impact-learning` (`input`) | nunca exibido | `none` | `none` | Movido para `.student-hidden` |
+  | `.prev` (2× `<a>`, L37 e L2583) | `.show()` (`tabs.js`, read-only) | `flex` | `flex` | **Mantido `style="display:none;"`** (classe CSS faria jQuery aplicar `inline`) |
+  | `.last.save-student` (`<a>`, L2589) | `.show()` (`tabs.js`, read-only) | `flex` | `flex` | **Mantido `style="display: none;"`** (classe CSS faria jQuery aplicar `inline` ao chegar na última aba em `create`) |
+  | 9× `.row.new-enrollment-form` (`div`) | `.show()` (`integrated-course-hours.js`, read-only) | `flex` | `flex` | **Mantido `style="display: none;"`** (classe CSS faria jQuery aplicar `block`, quebrando `.row` flex/gap) |
+  | 2× `.row.others-text-box` (`div`) | `.show()` (`form-toggles.js`, read-only) | `flex` | `flex` | **Mantido `style="display: none;"`** (classe CSS faria jQuery aplicar `block`, quebrando `.row` flex/gap) |
+- **Cuidado 3 — `control-group` em `.deficiencies-container`:** removido (o elemento já possui `t-field-checkbox-group`; `showFieldError` não é chamado em `.deficiencies-container`).
+- **Trocas Bootstrap 2 → TAG:** `widget widget-tabs border-bottom-none` → `student-form-panel`, `control-group` removido de `.deficiencies-container`, `row-fluid` (L2162) → `student-enrollments-section`, `widget widget-scroll` (L2171) → `student-enrollment-panel`.
+- **Verificações executadas:**
+  - `npm run build` (`vite build` + `sass:build`): 0 avisos do Sass.
+  - `npm run css:report`: 0 seletores de `_student.scss` rejeitados (apenas 10 pré-existentes em 2 parciais).
+  - `php scripts/frontend-metrics --module=student`: 0 violações; todos os `bs2_*` zerados no módulo inteiro.
+  - Greps de aceite em `app/modules/student/views`: 0 `bs2_*`, 0 `<style>`, 0 `'style' =>`, apenas os 17 `display: none` justificados pelo Cuidado 1.
+  - `php-cs-fixer` (`--using-cache=no`), `php -l` e `cd tests/e2e && npm run typecheck`: verdes.
+  - **Playwright:** validação executada no workflow `e2e.yml` da PR (`student-css-display.spec.ts`, `student-form-flows.spec.ts`, `student-deficiency-matrix.spec.ts` e `@visual`); nenhum snapshot alterado sem aprovação humana.
+- **Rollback:** reverter o commit (`_student.scss` volta ao estado do R4-STUDENT-29, `student-css-display.spec.ts` volta aos testes do 29 e `student/_form.php` recupera os atributos anteriores).

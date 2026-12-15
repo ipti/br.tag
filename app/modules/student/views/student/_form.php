@@ -46,7 +46,7 @@ $form = $this->beginWidget(
 </div>
 
 <div class="tag-inner">
-    <div class="widget widget-tabs border-bottom-none">
+    <div class="student-form-panel">
         <div class="alert student-alert js-remove-enrollment-alert hide"></div>
         <?php
         echo $form->errorSummary($modelStudentIdentification);
@@ -114,7 +114,7 @@ echo $form->errorSummary($modelStudentDocumentsAndAddress);
             </ul>
         </div>
         <div>
-            <div class="tab-content" style="display:none">
+            <div class="tab-content student-form-tab-content">
                 <!-- Tab content Botão de próximo -->
                 <!-- Tab Dados do aluno -->
                 <div class="tab-pane active" id="student-identify">
@@ -143,9 +143,9 @@ echo $form->errorSummary($modelStudentDocumentsAndAddress);
 ); ?>
                                 <span id="similarMessage" data-toggle="tooltip" data-placement="top"
                                     data-original-title="">
-                                    <img id="warningNameIcon" style="display: none;"
+                                    <img id="warningNameIcon" class="student-hidden"
                                         src="<?php echo $themeUrl . '/img/warning-icon.svg' ?>" alt="icone aviso">
-                                    <img id="errorNameIcon" style="display: none;"
+                                    <img id="errorNameIcon" class="student-hidden"
                                         src="<?php echo $themeUrl . '/img/error-icon.svg' ?>" alt="icone erro">
                                 </span>
                                 <?php echo $form->error($modelStudentIdentification, 'name'); ?>
@@ -161,7 +161,7 @@ echo $form->errorSummary($modelStudentDocumentsAndAddress);
                                 <label for="show-student-civil-name" class="t-field-checkbox__label">Esse é um nome
                                     social?</label>
                             </div>
-                            <div class="t-field-text student-civil-name" id="civilName" style="display: none;">
+                            <div class="t-field-text student-civil-name student-hidden" id="civilName">
                                 <?php echo $form->label($modelStudentIdentification, 'civil_name', ['class' => 't-field-text__label--required']); ?>
                                 <?php echo $form->textField(
                                         $modelStudentIdentification,
@@ -194,28 +194,27 @@ echo $form->error($modelStudentIdentification, 'birthday');
                         </div>
                         <!-- CPF -->
                         <div class="column clearleft--on-mobile is-two-fifths">
-                            <div class="t-field-text js-hide-not-required" id="show-student-cpf-box"
-                                style="display:flex; flex-direction:row; gap:0 0.5rem;">
+                            <div class="t-field-text js-hide-not-required student-cpf-toggle-row" id="show-student-cpf-box">
                                 <input type="checkbox" class="t-field-checkbox__input" id="show-cpf-reason" <?php if ($modelStudentDocumentsAndAddress->cpf != null) {
                                     echo 'checked';
                                 } ?>>
                                 <label for="show-cpf-reason" class="t-field-checkbox__label">Aluno possui CPF?</label>
                             </div>
-                            <div class="t-field-text" id="cpfStudents" style="display: none;">
+                            <div class="t-field-text student-hidden" id="cpfStudents">
                                 <?php echo $form->label($modelStudentDocumentsAndAddress, 'cpf', ['class' => 't-field-text__label']); ?>
                                 <?php echo $form->textField($modelStudentDocumentsAndAddress, 'cpf', ['size' => 11, 'maxlength' => 14, 'class' => 't-field-text__input']); ?>
                                 <span id="cpfMessage" data-toggle="tooltip" data-placement="top" data-original-title="">
-                                    <img id="errorCPFIcon" style="display: none;"
+                                    <img id="errorCPFIcon" class="student-hidden"
                                         src="<?php echo $themeUrl . '/img/error-icon.svg' ?>" alt="icone erro">
                                 </span>
                                 <?php if ($modelStudentDocumentsAndAddress->hasErrors('cpf')): ?>
-                                    <div style='margin-top: 5px;color: red;'>
+                                    <div class="student-cpf-error-msg">
                                         <?= CHtml::encode($modelStudentDocumentsAndAddress->getError('cpf')); ?>
                                     </div>
                                     <?php
                                 endif; ?>
                             </div>
-                            <div class="t-field-text" id="cpfReasonStudents" style="display: block;">
+                            <div class="t-field-text" id="cpfReasonStudents">
                                 <?= $form->label($modelStudentDocumentsAndAddress, 'cpf_reason', ['class' => 't-field-text__label']); ?>
                                 <?php echo $form->DropDownList(
                                     $modelStudentDocumentsAndAddress,
@@ -224,7 +223,7 @@ echo $form->error($modelStudentIdentification, 'birthday');
                                     ['class' => 'select-search-off t-field-select__input select2-container']
                                 ); ?>
                                 <?php if ($modelStudentDocumentsAndAddress->hasErrors('cpf_reason')): ?>
-                                    <div style='margin-top: 5px;color: red;'>
+                                    <div class="student-cpf-error-msg">
                                         <?= CHtml::encode($modelStudentDocumentsAndAddress->getError('cpf_reason')); ?>
                                     </div>
                                     <?php
@@ -411,7 +410,7 @@ echo $form->dropDownList(
                             </div>
                             <!-- Tipos de deficiência -->
                             <div id="StudentIdentification_deficiencies"
-                                class="t-field-checkbox-group control-group deficiencies-container js-change-required js-visibility-deficiencies">
+                                class="t-field-checkbox-group deficiencies-container js-change-required js-visibility-deficiencies">
                                 <label for="deficiency_type_blindness" class="t-field-checkbox__label--required">
                                     Deficiência, transtorno do espectro autista e altas habilidades ou superdotação
                                 </label>
@@ -511,12 +510,12 @@ echo $form->dropDownList(
                                             Transtorno do Processamento Auditivo Central (TPAC)
                                         </label>
                                     </div>
-                                    <?php echo $form->checkBox($modelStudentDisorder, 'disorders_impact_learning', ['class' => 'js-disorders-impact-learning', 'style' => 'display:none;', 'checked' => false]); ?>
+                                    <?php echo $form->checkBox($modelStudentDisorder, 'disorders_impact_learning', ['class' => 'js-disorders-impact-learning student-hidden', 'checked' => false]); ?>
                                 </div>
                             </div>
                         </div>
                         <div class="column clearleft is-two-fifths">
-                            <div class=" t-field-text js-hide-not-required" style="margin-left: 12px;">
+                            <div class="t-field-text js-hide-not-required student-disorders-offset">
                                 <!-- Recursos requeridos em avaliações do INEP (Prova Brasil, SAEB, outros) -->
                                 <div class="t-field-checkbox-group js-visibility-dresource hide-responsive resources-container"
                                     id="resources-checkbox">
@@ -1088,7 +1087,7 @@ echo $form->dropDownList(
                             </div>
                         </div>
                         <div class="column clearleft--on-mobile is-two-fifths">
-                            <label for="checkbox" class="t-field-checkbox" style="align-items: center">
+                            <label for="checkbox" class="t-field-checkbox student-checkbox-center">
                                 <?php echo $form->checkBox(
                                     $modelStudentDocumentsAndAddress,
                                     'consent_form',
@@ -1101,7 +1100,7 @@ echo $form->dropDownList(
                                 ); ?>
                                 <?php echo StudentDocumentsAndAddress::model()->attributeLabels()['consent_form']; ?>
                             </label>
-                            <label for="checkbox" class="t-field-checkbox" style="align-items: center">
+                            <label for="checkbox" class="t-field-checkbox student-checkbox-center">
                                 <?php echo $form->checkBox(
                                     $modelStudentDocumentsAndAddress,
                                     'received_sus_card',
@@ -1116,7 +1115,7 @@ echo $form->dropDownList(
                             </label>
                         </div>
                         <div class="column clearleft--on-mobile is-two-fifths">
-                            <label for="checkbox" class="t-field-checkbox" style="align-items: center">
+                            <label for="checkbox" class="t-field-checkbox student-checkbox-center">
                                 <?php echo $form->checkBox(
                                     $modelStudentDocumentsAndAddress,
                                     'received_student_rg',
@@ -1129,7 +1128,7 @@ echo $form->dropDownList(
                                 ); ?>
                                 <?php echo StudentDocumentsAndAddress::model()->attributeLabels()['received_student_rg']; ?>
                             </label>
-                            <label for="checkbox" class="t-field-checkbox" style="align-items: center">
+                            <label for="checkbox" class="t-field-checkbox student-checkbox-center">
                                 <?php echo $form->checkBox(
                                     $modelStudentDocumentsAndAddress,
                                     'received_student_cpf',
@@ -1197,7 +1196,7 @@ echo $form->dropDownList(
                                 ); ?>
                                 <span id="termMessage" data-toggle="tooltip" data-placement="top"
                                     data-original-title="">
-                                    <img id="errorTermIcon" style="display: none;"
+                                    <img id="errorTermIcon" class="student-hidden"
                                         src="<?php echo $themeUrl . '/img/error-icon.svg' ?>" alt="icone erro">
                                 </span>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'civil_certification_term_number'); ?>
@@ -1318,7 +1317,7 @@ echo $form->dropDownList(
 ); ?>
                                 <span id="registerMessage" data-toggle="tooltip" data-placement="top"
                                     data-original-title="">
-                                    <img id="registerIcon" style="display: none;"
+                                    <img id="registerIcon" class="student-hidden"
                                         src="<?php echo $themeUrl . '/img/error-icon.svg' ?>" alt="icone erro">
                                 </span>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'civil_register_enrollment_number'); ?>
@@ -1522,7 +1521,7 @@ echo $form->dropDownList(
                                 <?php echo $form->label($modelStudentDocumentsAndAddress, 'nis', ['class' => 't-field-text__label']); ?>
                                 <?php echo $form->textField($modelStudentDocumentsAndAddress, 'nis', ['size' => 11, 'maxlength' => 11, 'placeholder' => 'Digite o NIS']); ?>
                                 <span id="nisMessage" data-toggle="tooltip" data-placement="top" data-original-title="">
-                                    <img id="errorNisIcon" style="display: none;"
+                                    <img id="errorNisIcon" class="student-hidden"
                                         src="<?php echo $themeUrl . '/img/error-icon.svg' ?>" alt="icone erro">
                                 </span>
                                 <?php echo $form->error($modelStudentDocumentsAndAddress, 'nis'); ?>
@@ -2159,7 +2158,7 @@ foreach ($studentEnrollmentStages as $studentEnrollmentStage) {
                             </div>
                         </div>
                     </div>
-                    <div class="row-fluid">
+                    <div class="student-enrollments-section">
                         <?php $error = $modelEnrollment->getErrors('enrollmentId');
 if (!empty($error)):
     ?>
@@ -2168,7 +2167,7 @@ if (!empty($error)):
                             </div>
                             <?php
 endif; ?>
-                        <div id="enrollment" class="widget widget-scroll margin-bottom-none">
+                        <div id="enrollment" class="student-enrollment-panel margin-bottom-none">
                             <div class="row">
                                 <h3>
                                     <?php echo yii::t('default', 'Enrollments'); ?>
@@ -2247,8 +2246,7 @@ endif; ?>
                                                             </a>
                                                             <?php
                                                         } ?>
-                                                        <div class="t-icon-trash t-icon js-remove-enrollment"
-                                                            style="color:red; margin-left:8px;"
+                                                        <div class="t-icon-trash t-icon js-remove-enrollment student-remove-enrollment-icon"
                                                             enrollment-id="<?= $me->id ?>"></div>
                                                     </div>
                                                     <div id="accordion-school-label" class="mobile-row">
