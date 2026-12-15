@@ -95,7 +95,7 @@ Visual e fluxos: `.agents/rules/e2e-testing.md` (pedir URL, credenciais e aprova
 ## Handoff
 
 **Feito**
-- `_form.php` sem `style=`, `<style>` e `'style' =>` em arrays PHP; o estilo foi para `sass/scss/pages/_classroom.scss` (escopado em `.tag-m-classroom`, tokens `$colorsBaseWhiteNormal`/`$colorsBaseProductNormal`/`$SizeXSmall`; valores sem token comentados). O `<style media="print">` seguiu o padrão do card 21 (`@media print { a[href]::after { content: none } }`, escopado em `tag-p-classroom-default-create`/`update`, sem `!important`).
+- `_form.php` sem `style=`, `<style>` e `'style' =>` em arrays PHP; o estilo foi para `sass/scss/pages/_classroom.scss` (escopado em `.tag-m-classroom`, tokens `$colorsBaseWhiteNormal`/`$colorsBaseProductNormal` (e `$SizeXSmall` do card 21); valores sem token comentados). O `<style media="print">` seguiu o padrão do card 21 (`@media print { a[href]::after { content: none } }`, escopado em `tag-p-classroom-default-create`/`update`, sem `!important`).
 
 **Catraca do módulo (antes → depois)**
 | Métrica | Antes | Depois |
@@ -114,7 +114,7 @@ Por arquivo: `_form.php` zerou tudo exceto `bs2_btn` 5→2 (botões dos modais);
 - `row-fluid` → `classroom-form-row` (com `padding-bottom: 40px` em `.tab-pane`, que o tema aplicava ao `.row-fluid`); `span12` → `classroom-form-col`.
 - `widget` + `margin-top` (`#widget-StudentsList`) e `display: table` → `classroom-students-panel`/`classroom-students-table` (do card 21).
 - Ícones de ajuda → `classroom-help-icon` (25x25, `margin: 0`); `fa-eye` → `classroom-student-file-icon` (token); label do regente → `classroom-inline-label`.
-- `'style' => 'width: ...'` em 9 selects com `t-field-select__input` removido (o componente já impõe 100%); nos 2 selects de regra de avaliação, `classroom-grade-rules-select`.
+- `'style' => 'width: ...'` em 9 selects com `t-field-select__input` removido (`sass/scss/components/_field-select2.scss` impõe `width: 100% !important` no `.t-field-select`); nos 2 selects de regra de avaliação, `classroom-grade-rules-select`.
 
 **Escondidos e como foram verificados**
 - Pelo JS: `.loading-disciplines`, `.regent-teacher-container` viraram classe `display: none`; o JS (`.show()`, `.hide()`, `.css('display', ...)`) segue funcionando (inline vence a classe). `.reports_cards` não tem JS que o mostre: `no-show`.
