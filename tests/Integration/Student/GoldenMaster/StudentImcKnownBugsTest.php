@@ -21,24 +21,10 @@ final class StudentImcKnownBugsTest extends TestCase
         );
     }
 
-    public function testUpdateShouldRunInsideTransactionWithoutPartialSaves(): void
-    {
-        self::markTestIncomplete(
-            'Bug: R4-STUDENT-09/issue-2 — StudentIMCController::actionUpdate salva $model, $modelStudentDisorderHistory e $modelStudentIdentification em curto-circuito fora de transacao; se a identificacao falhar na validacao, o IMC e o historico permanecem alterados no banco.'
-        );
-    }
-
     public function testUpdateShouldAlsoSyncStudentDisorder(): void
     {
         self::markTestIncomplete(
             'Bug: R4-STUDENT-09/issue-3 — StudentIMCController::actionUpdate atualiza apenas StudentDisorderHistory e nao atualiza StudentDisorder (diferente de actionCreate, que grava ambos).'
-        );
-    }
-
-    public function testCreateAndUpdateShouldGuardMissingDeficiencyTypeAutismIndex(): void
-    {
-        self::markTestIncomplete(
-            'Bug: R4-STUDENT-09/issue-4 — StudentIMCController::actionCreate e actionUpdate leem $_POST["StudentIdentification"]["deficiency_type_autism"] sem isset()/??, gerando aviso de indice indefinido quando o campo nao e enviado.'
         );
     }
 }

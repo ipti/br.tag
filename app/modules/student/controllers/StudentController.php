@@ -279,17 +279,17 @@ class StudentController extends Controller
             $nestedData[] = $student->id;
             // Falso positivo que já existia: é um link em HTML para a tabela, não SQL; o id vem do banco.
             // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
-            $nestedData[] = "<a href='/?r=student/student/update&id=" . $student->id . "' cursor: pointer;>" . $student->name . '</a>';
+            $nestedData[] = "<a href='/?r=student/student/update&id=" . $student->id . "'>" . $student->name . '</a>';
             $nestedData[] = $student->filiation_1;
             $nestedData[] = $student->birthday;
             $nestedData[] = $student->documentsFk !== null ? $student->documentsFk->cpf : '';
             $nestedData[] = $student->inep_id;
             // Falso positivo que já existia: é um link em HTML para a tabela, não SQL; o id vem do banco.
             // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
-            $nestedData[] = "<a style='cursor: pointer;' title='Editar' id='student-edit'  href='/?r=student/student/update&id=" . $student->id . "'>
+            $nestedData[] = "<a title='Editar' id='student-edit' href='/?r=student/student/update&id=" . $student->id . "'>
                             <img src='" . Yii::app()->theme->baseUrl . '/img/editar.svg' . "' alt='Editar'></img>
                             </a>&nbsp;"
-                . "<a style='cursor: pointer;' title='Excluir'
+                . "<a title='Excluir'
                             id='student-delete' href='/?r=student/student/delete&id=" . $student->id . "'>
                             <img src='" . Yii::app()->theme->baseUrl . '/img/deletar.svg' . "' alt='Excluir'></img>
                             </a>";

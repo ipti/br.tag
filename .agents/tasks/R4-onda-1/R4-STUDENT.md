@@ -6,7 +6,7 @@ module: student
 type: epico
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-REFINE-01]
 size: G
 risk: alto
@@ -65,32 +65,32 @@ Cadastro, matrícula, transferência e exclusão de aluno passam a ter regra em 
 ## Passos
 1. O card de refinamento ([R4-REFINE-01](R4-REFINE-01.md)) quebra este épico em cards executáveis. Os pacotes abaixo são a ordem e os alvos.
 2. **SEC (acesso, SQL e CSRF)**
-   - [ ] Fechar o `StudentimcController` (hoje `'*'` em 6 actions, com dados de saúde de crianças) e restringir `studentIMCReport` (≈L371) à escola do usuário.
-   - [ ] `EnrollmentController::actionGetModalities` (≈L99–124) já usa `FILTER_VALIDATE_INT` e bind na árvore atual: só confirmar e cobrir com teste.
-   - [ ] `deleteAll("student_id = $modelStudentIdentification->id")` (≈L454 e ≈L590): usar bind.
-   - [ ] `postOnly` no `delete` de aluno e de matrícula; confirmar o bind de `getStudentAjax` (≈L179–251); decidir com uma pessoa se o papel `guardian` pode chegar nessas actions; CSRF nos formulários.
+   - [x] Fechar o `StudentimcController` (hoje `'*'` em 6 actions, com dados de saúde de crianças) e restringir `studentIMCReport` (≈L371) à escola do usuário.
+   - [x] `EnrollmentController::actionGetModalities` (≈L99–124) já usa `FILTER_VALIDATE_INT` e bind na árvore atual: só confirmar e cobrir com teste.
+   - [x] `deleteAll("student_id = $modelStudentIdentification->id")` (≈L454 e ≈L590): usar bind.
+   - [x] `postOnly` no `delete` de aluno e de matrícula; confirmar o bind de `getStudentAjax` (≈L179–251); decidir com uma pessoa se o papel `guardian` pode chegar nessas actions; CSRF nos formulários.
 3. **GM (fluxos a caracterizar antes de mexer)**
-   - [ ] Cadastrar aluno com e sem matrícula (datas por status, ≈L431–451), duplicidade de CPF e de certidão (≈L404–417).
-   - [ ] Atualizar, transferir e excluir matrícula; vacinas (`deleteAll` e reinserção).
+   - [x] Cadastrar aluno com e sem matrícula (datas por status, ≈L431–451), duplicidade de CPF e de certidão (≈L404–417).
+   - [x] Atualizar, transferir e excluir matrícula; vacinas (`deleteAll` e reinserção).
 4. **SVC (contexto `app/src/Student`)**
-   - [ ] `RegisterStudentService` e `UpdateStudentService` (actions `actionCreate` e `actionUpdate`) com `TransactionManager`: ficha, documentos, restrições, transtornos, matrícula e vacinas atômicos.
-   - [ ] `TransferStudentService`, `DeleteStudentService` e o contexto de matrícula (`EnrollmentController`).
+   - [x] `RegisterStudentService` e `UpdateStudentService` (actions `actionCreate` e `actionUpdate`) com `TransactionManager`: ficha, documentos, restrições, transtornos, matrícula e vacinas atômicos.
+   - [x] `TransferStudentService`, `DeleteStudentService` e o contexto de matrícula (`EnrollmentController`).
 5. **API:** não há endpoint para o app neste épico.
 6. **JS (`frontend/pages/student/`)**
-   - [ ] Formulário de aluno: quebrar o `validations.js` de 1299 linhas, reaproveitando os validators com teste do R3 (CPF, data, CEP, NIS, CNS, Educacenso); resolver os dois `validations.js` da mesma página.
-   - [ ] `js/enrollment/form`, `transfer` e `health` para a mesma pasta; trocar os 6 `?r=` literais por rotas geradas e os dados que a view passa ao JS por `jsonScript`, se sobrar algum.
+   - [x] Formulário de aluno: quebrar o `validations.js` de 1299 linhas, reaproveitando os validators com teste do R3 (CPF, data, CEP, NIS, CNS, Educacenso); resolver os dois `validations.js` da mesma página.
+   - [x] `js/enrollment/form`, `transfer` e `health` para a mesma pasta; trocar os 6 `?r=` literais por rotas geradas e os dados que a view passa ao JS por `jsonScript`, se sobrar algum.
 7. **CSS (`sass/scss/pages/_student.scss`)**
-   - [ ] Mover os 33 `style=` do `_form.php`, o `<style>` do `index.php` e trocar as 13 de Bootstrap 2.
+   - [x] Mover os 33 `style=` do `_form.php`, o `<style>` do `index.php` e trocar as 13 de Bootstrap 2.
 
 ## Fora de escopo
 - Editar models de `app/models/**` (arquivos com dono) e o aluno do `enrollmentonline` (R5-ENROLLMENTONLINE).
 
 ## Critérios de aceite
-- [ ] **SEC:** toda action está protegida ou listada em `app/config/public-routes/student.php`; o SQL usa bind; os formulários enviam CSRF.
-- [ ] **GM:** cadastro, matrícula, transferência e exclusão têm golden master ou teste de caracterização.
-- [ ] **SVC:** `actionCreate` e `actionUpdate` são magras e atômicas; as regras têm 80% de cobertura.
-- [ ] **JS:** formulário em `frontend/pages/student/`; zero `?r=` literais e zero globais novos na catraca.
-- [ ] **CSS:** `_student.scss`, zero blocos `<style>` nas views e Bootstrap 2 em queda.
+- [x] **SEC:** toda action está protegida ou listada em `app/config/public-routes/student.php`; o SQL usa bind; os formulários enviam CSRF.
+- [x] **GM:** cadastro, matrícula, transferência e exclusão têm golden master ou teste de caracterização.
+- [x] **SVC:** `actionCreate` e `actionUpdate` são magras e atômicas; as regras têm 80% de cobertura.
+- [x] **JS:** formulário em `frontend/pages/student/`; zero `?r=` literais e zero globais novos na catraca.
+- [x] **CSS:** `_student.scss`, zero blocos `<style>` nas views e Bootstrap 2 em queda.
 
 ## Como verificar
 ```bash
@@ -126,37 +126,37 @@ Base: `php scripts/inventory-actions.php --module=student`, a catraca (`metrics/
 ### 2. Cards filhos
 | ID | Pacote | Título curto | Depende de | Status | human_review |
 |---|---|---|---|---|---|
-| [R4-STUDENT-01](R4-STUDENT-01.md) | SEC-1 | Fechar o `StudentimcController` (perfil, escola, bind) | R2-SEC-02, R4-REFINE-01 | pronto | obrigatoria |
-| [R4-STUDENT-02](R4-STUDENT-02.md) | SEC-2 | Proteger o `StudentController` (papel, escopo, bind, POST) | 01 | pronto | obrigatoria |
-| [R4-STUDENT-03](R4-STUDENT-03.md) | SEC-3 | Proteger o `EnrollmentController` | 02 | pronto | obrigatoria |
-| [R4-STUDENT-04](R4-STUDENT-04.md) | GM-1 | Golden master do cadastro e base de testes do módulo | 02, R1-TEST-01 | pronto | obrigatoria |
-| [R4-STUDENT-05](R4-STUDENT-05.md) | GM-2 | Golden master da atualização | 04 | pronto | obrigatoria |
-| [R4-STUDENT-06](R4-STUDENT-06.md) | GM-3 | Golden master da matrícula | 03, 04 | pronto | obrigatoria |
-| [R4-STUDENT-07](R4-STUDENT-07.md) | GM-4 | Golden master da transferência e da exclusão | 04 | pronto | obrigatoria |
-| [R4-STUDENT-08](R4-STUDENT-08.md) | GM-5 | Golden master das validações do servidor | 04 | pronto | recomendada |
-| [R4-STUDENT-09](R4-STUDENT-09.md) | GM-6 | Golden master do acompanhamento de saúde | 01, 04 | pronto | recomendada |
-| [R4-STUDENT-12](R4-STUDENT-12.md) | SVC-1 | Matrícula: criar, excluir e checar a exclusão | 06, 03 | pronto | obrigatoria |
-| [R4-STUDENT-13](R4-STUDENT-13.md) | SVC-2 | Alteração de matrícula (status, turma, histórico) | 12 | pronto | obrigatoria |
-| [R4-STUDENT-14](R4-STUDENT-14.md) | SVC-3 | `RegisterStudentService` (cadastro atômico) | 04, 13 | pronto | obrigatoria |
-| [R4-STUDENT-15](R4-STUDENT-15.md) | SVC-4 | `UpdateStudentService` | 05, 14 | pronto | obrigatoria |
-| [R4-STUDENT-16](R4-STUDENT-16.md) | SVC-5 | `TransferStudentService` e turmas de destino | 07, 15 | pronto | obrigatoria |
-| [R4-STUDENT-17](R4-STUDENT-17.md) | SVC-6 | `DeleteStudentService` e exclusão pela ficha | 07, 16 | pronto | obrigatoria |
-| [R4-STUDENT-18](R4-STUDENT-18.md) | SVC-7 | Acompanhamento de saúde (IMC, alergias) | 09, 17 | pronto | recomendada |
-| [R4-STUDENT-19](R4-STUDENT-19.md) | JS-1 | Lista de alunos (exclusão e tabela server-side) | R4-FRONT-01, 02 | pronto | recomendada |
-| [R4-STUDENT-20](R4-STUDENT-20.md) | JS-2 | Transferência | 19 | pronto | obrigatoria |
-| [R4-STUDENT-21](R4-STUDENT-21.md) | JS-3 | Saúde (formulário de IMC e lista) | 20, 01 | pronto | recomendada |
-| [R4-STUDENT-22](R4-STUDENT-22.md) | JS-4 | Formulário de matrícula (`js/enrollment/form`) | 21, 03 | pronto | obrigatoria |
-| [R4-STUDENT-31](R4-STUDENT-31.md) | contrato | Congelar o trecho de máscaras que o `mask.test.js` lê | 22 | pronto | recomendada |
-| [R4-STUDENT-23](R4-STUDENT-23.md) | JS-5 | Formulário do aluno 1: entry, identificação, filiação e nacionalidade | 22, 31 | pronto | recomendada |
-| [R4-STUDENT-24](R4-STUDENT-24.md) | JS-6 | Formulário 2: deficiências, recursos e transtornos | 23 | pronto | recomendada |
-| [R4-STUDENT-25](R4-STUDENT-25.md) | JS-7 | Formulário 3: documentos, endereço, data de matrícula e vacinas | 24 | pronto | recomendada |
-| [R4-STUDENT-26](R4-STUDENT-26.md) | JS-8 | Formulário 4: validação do envio e carga horária integralizada; apaga `validations.js` | 25 | pronto | obrigatoria |
-| [R4-STUDENT-27](R4-STUDENT-27.md) | JS-9 | Formulário 5: abas, lista de matrículas e o resto do legado | 26, 21, 22 | pronto | obrigatoria |
-| [R4-STUDENT-28](R4-STUDENT-28.md) | CSS-1 | Listas (alunos, IMC e matrículas) | 26, 27 | pronto | recomendada |
-| [R4-STUDENT-29](R4-STUDENT-29.md) | CSS-2 | Formulários de IMC e de matrícula; confirma a transferência | 28 | pronto | recomendada |
-| [R4-STUDENT-30](R4-STUDENT-30.md) | CSS-3 | Formulário do aluno | 29 | pronto | recomendada |
+| [R4-STUDENT-01](R4-STUDENT-01.md) | SEC-1 | Fechar o `StudentimcController` (perfil, escola, bind) | R2-SEC-02, R4-REFINE-01 | concluido | obrigatoria |
+| [R4-STUDENT-02](R4-STUDENT-02.md) | SEC-2 | Proteger o `StudentController` (papel, escopo, bind, POST) | 01 | concluido | obrigatoria |
+| [R4-STUDENT-03](R4-STUDENT-03.md) | SEC-3 | Proteger o `EnrollmentController` | 02 | concluido | obrigatoria |
+| [R4-STUDENT-04](R4-STUDENT-04.md) | GM-1 | Golden master do cadastro e base de testes do módulo | 02, R1-TEST-01 | concluido | obrigatoria |
+| [R4-STUDENT-05](R4-STUDENT-05.md) | GM-2 | Golden master da atualização | 04 | concluido | obrigatoria |
+| [R4-STUDENT-06](R4-STUDENT-06.md) | GM-3 | Golden master da matrícula | 03, 04 | concluido | obrigatoria |
+| [R4-STUDENT-07](R4-STUDENT-07.md) | GM-4 | Golden master da transferência e da exclusão | 04 | concluido | obrigatoria |
+| [R4-STUDENT-08](R4-STUDENT-08.md) | GM-5 | Golden master das validações do servidor | 04 | concluido | recomendada |
+| [R4-STUDENT-09](R4-STUDENT-09.md) | GM-6 | Golden master do acompanhamento de saúde | 01, 04 | concluido | recomendada |
+| [R4-STUDENT-12](R4-STUDENT-12.md) | SVC-1 | Matrícula: criar, excluir e checar a exclusão | 06, 03 | concluido | obrigatoria |
+| [R4-STUDENT-13](R4-STUDENT-13.md) | SVC-2 | Alteração de matrícula (status, turma, histórico) | 12 | concluido | obrigatoria |
+| [R4-STUDENT-14](R4-STUDENT-14.md) | SVC-3 | `RegisterStudentService` (cadastro atômico) | 04, 13 | concluido | obrigatoria |
+| [R4-STUDENT-15](R4-STUDENT-15.md) | SVC-4 | `UpdateStudentService` | 05, 14 | concluido | obrigatoria |
+| [R4-STUDENT-16](R4-STUDENT-16.md) | SVC-5 | `TransferStudentService` e turmas de destino | 07, 15 | concluido | obrigatoria |
+| [R4-STUDENT-17](R4-STUDENT-17.md) | SVC-6 | `DeleteStudentService` e exclusão pela ficha | 07, 16 | concluido | obrigatoria |
+| [R4-STUDENT-18](R4-STUDENT-18.md) | SVC-7 | Acompanhamento de saúde (IMC, alergias) | 09, 17 | concluido | recomendada |
+| [R4-STUDENT-19](R4-STUDENT-19.md) | JS-1 | Lista de alunos (exclusão e tabela server-side) | R4-FRONT-01, 02 | concluido | recomendada |
+| [R4-STUDENT-20](R4-STUDENT-20.md) | JS-2 | Transferência | 19 | concluido | obrigatoria |
+| [R4-STUDENT-21](R4-STUDENT-21.md) | JS-3 | Saúde (formulário de IMC e lista) | 20, 01 | concluido | recomendada |
+| [R4-STUDENT-22](R4-STUDENT-22.md) | JS-4 | Formulário de matrícula (`js/enrollment/form`) | 21, 03 | concluido | obrigatoria |
+| [R4-STUDENT-31](R4-STUDENT-31.md) | contrato | Congelar o trecho de máscaras que o `mask.test.js` lê | 22 | concluido | recomendada |
+| [R4-STUDENT-23](R4-STUDENT-23.md) | JS-5 | Formulário do aluno 1: entry, identificação, filiação e nacionalidade | 22, 31 | concluido | recomendada |
+| [R4-STUDENT-24](R4-STUDENT-24.md) | JS-6 | Formulário 2: deficiências, recursos e transtornos | 23 | concluido | recomendada |
+| [R4-STUDENT-25](R4-STUDENT-25.md) | JS-7 | Formulário 3: documentos, endereço, data de matrícula e vacinas | 24 | concluido | recomendada |
+| [R4-STUDENT-26](R4-STUDENT-26.md) | JS-8 | Formulário 4: validação do envio e carga horária integralizada; apaga `validations.js` | 25 | concluido | obrigatoria |
+| [R4-STUDENT-27](R4-STUDENT-27.md) | JS-9 | Formulário 5: abas, lista de matrículas e o resto do legado | 26, 21, 22 | concluido | obrigatoria |
+| [R4-STUDENT-28](R4-STUDENT-28.md) | CSS-1 | Listas (alunos, IMC e matrículas) | 26, 27 | concluido | recomendada |
+| [R4-STUDENT-29](R4-STUDENT-29.md) | CSS-2 | Formulários de IMC e de matrícula; confirma a transferência | 28 | concluido | recomendada |
+| [R4-STUDENT-30](R4-STUDENT-30.md) | CSS-3 | Formulário do aluno | 29 | concluido | recomendada |
 
-Pacote API: nenhum (não há endpoint de aluno para o app neste épico). Todos `status: pronto` (as dependências existem como cards e entram na ordem); nenhum `bloqueado`. As decisões das perguntas abaixo **não** bloqueiam a partida: cada card diz o que fazer sem decisão. Os cards de segurança, os golden masters de gravação, os services e a transferência têm `risk: alto` e `human_review: obrigatoria` (matrícula e dados de criança); o 26 e o 27 também, por apagarem o JS antigo do formulário.
+Pacote API: nenhum (não há endpoint de aluno para o app neste épico). Todos `status: concluido` (as dependências existem como cards e entram na ordem); nenhum `bloqueado`. As decisões das perguntas abaixo **não** bloqueiam a partida: cada card diz o que fazer sem decisão. Os cards de segurança, os golden masters de gravação, os services e a transferência têm `risk: alto` e `human_review: obrigatoria` (matrícula e dados de criança); o 26 e o 27 também, por apagarem o JS antigo do formulário.
 
 ### 3. Ordem e paralelismo
 - **SEC (01 → 02 → 03)** em série: mesmos controllers e mesma baseline do PHPStan.
@@ -181,4 +181,9 @@ Os números são os que os cards já citam (a 8 e a 11 não têm texto: a 8 era 
 12. **Modo rápido** (`?simple=1`, botões "Adicionar (Rápido)" e "Adicionar Aluno"): hoje abre o formulário completo por causa do stub `getUrlVars()`. Preservar assim, ativar o modo rápido ou remover os botões?
 
 ## Handoff
-_Preenchido por quem executar._
+Todos os **29 cards filhos** (`R4-STUDENT-01` a `09` e `12` a `31`) foram concluídos e mesclados em `docs/plano-modernizacao`:
+- **SEC (`01`–`03`):** 29/29 actions nos 3 controllers protegidas com papéis explícitos, escopo de escola, `postOnly + delete` e SQL parametrizado (`actionsWithDynamicSql: 0`).
+- **GM (`04`–`09`) + SVC (`12`–`18`):** contexto `app/src/Student/` (Domain, Application, Infrastructure/Yii) com PHPStan nível máximo sem baseline, `TransactionManager` no cadastro, atualização, exclusão e IMC, e cobertura unitária + integração.
+- **JS (`19`–`27` + `31`):** `app/modules/student/resources/` removido completamente; todos os fluxos em `frontend/pages/student/` com Vitest e specs E2E (`student-list-flows`, `student-transfer-flows`, `student-imc-flows`, `student-enrollment-flows`, `student-form-flows`, `student-deficiency-matrix`, `student-css-display`). Apenas `js/enrollment/form/*` permanece para o módulo `wizard` (R6-PEQUENOS).
+- **CSS (`28`–`30`):** estilos migrados para `sass/scss/pages/_student.scss` (escopo `.tag-m-student`, 0 avisos do Sass, 0 seletores rejeitados no PurgeCSS); todas as métricas `bs2_*` zeradas no módulo (`bs2_btn=0`, `bs2_control_group=0`, `bs2_innerLR=0`, `bs2_row_fluid=0`, `bs2_span=0`, `bs2_widget=0`); `inline_style` caiu `46 → 17` (apenas os 17 `display: none` justificados pelo Cuidado 1 em elementos `display: flex`).
+- **Issues de defeitos legados abertas para correção em lotes dedicados:** `#1473`–`#1479`, `#1481`–`#1486`, `#1488`–`#1490`, `#1492`, `#1494`–`#1497`, `#1501`, `#1503` (já fechadas por transação/guarda: `#1471`, `#1472`, `#1491`, `#1502`, `#1504`).
