@@ -1,3 +1,6 @@
+## [Versão 3.15.16]
+- Relatório de Aulas Ministradas (TCDA-1283): os conteúdos ministrados voltam a aparecer em todos os dias do mês. Quando o componente tem mais de uma aula no dia, o conteúdo fica gravado na primeira aula do dia, mas o relatório pegava uma aula qualquer do dia (na prática a criada primeiro no Quadro de Horário) e, se fosse outra, o dia saía sem conteúdo, mesmo com as aulas lançadas na tela de Aulas Ministradas. Agora o relatório usa, em cada dia, a aula que tem o conteúdo
+
 ## [Versão 3.15.15]
 - Aulas Ministradas (TCDA-1276): o botão Imprimir passa a abrir o relatório "Aulas Ministradas" (com os espaços de assinatura do professor e do coordenador) como um link comum em nova aba. Antes a aba era aberta por script e o bloqueador de pop-ups do navegador podia impedir a abertura: o usuário clicava e nada acontecia
 

@@ -570,8 +570,8 @@ class ReportsController extends Controller
 
     private function getSchedulesFromMajorStage($classroomId, $month, $year, $disciplineId)
     {
-        return Schedule::model()->findAll(
-            'classroom_fk = :classroom_fk and month = :month and year = :year and discipline_fk = :discipline_fk and unavailable = 0 group by day order by day, schedule',
+        $schedules = Schedule::model()->findAll(
+            'classroom_fk = :classroom_fk and month = :month and year = :year and discipline_fk = :discipline_fk and unavailable = 0 order by day, schedule',
             [
                 'classroom_fk' => $classroomId,
                 'month' => $month,
@@ -579,18 +579,48 @@ class ReportsController extends Controller
                 'discipline_fk' => $disciplineId
             ]
         );
+
+        return $this->pickOneSchedulePerDay($schedules);
     }
 
     private function getSchedulesFromMinorStage($classroomId, $month, $year)
     {
-        return Schedule::model()->findAll(
-            'classroom_fk = :classroom_fk and month = :month and year = :year and unavailable = 0 group by day order by day, schedule',
+        $schedules = Schedule::model()->findAll(
+            'classroom_fk = :classroom_fk and month = :month and year = :year and unavailable = 0 order by day, schedule',
             [
                 'classroom_fk' => $classroomId,
                 'month' => $month,
                 'year' => $year
             ]
         );
+
+        return $this->pickOneSchedulePerDay($schedules);
+    }
+
+    /**
+     * O conteúdo ministrado é gravado em uma única aula do dia. O antigo
+     * "group by day" deixava o MySQL escolher qualquer aula do dia (na prática,
+     * a de menor id), que nem sempre era a que tinha o conteúdo, e o dia saía
+     * vazio no relatório. Aqui fica, por dia, a primeira aula (pela ordem do
+     * horário) que tem conteúdo; se nenhuma tiver, a primeira do dia.
+     *
+     * @param Schedule[] $schedules ordenadas por dia e horário
+     * @return Schedule[]
+     */
+    private function pickOneSchedulePerDay($schedules)
+    {
+        $byDay = [];
+        foreach ($schedules as $schedule) {
+            $day = (int)$schedule->day;
+            $hasContents = !empty($schedule->classContents);
+            if (!isset($byDay[$day])) {
+                $byDay[$day] = ['schedule' => $schedule, 'hasContents' => $hasContents];
+            } elseif (!$byDay[$day]['hasContents'] && $hasContents) {
+                $byDay[$day] = ['schedule' => $schedule, 'hasContents' => true];
+            }
+        }
+
+        return array_values(array_map(fn ($item) => $item['schedule'], $byDay));
     }
 
     private function getFrequencyPercentage($schedules, $students)
