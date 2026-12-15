@@ -23,12 +23,9 @@ class ClassroomRoutes
     public const DEFAULT_CHANGEENROLLMENTS = 'classroom/default/changeEnrollments';
     public const DEFAULT_CREATE = 'classroom/default/create';
     public const DEFAULT_DELETE = 'classroom/default/delete';
-    public const DEFAULT_GETASSISTANCETYPE = 'classroom/default/getAssistanceType';
     public const DEFAULT_GETGRADESRULESCLASSROOM = 'classroom/default/getGradesRulesClassroom';
     public const DEFAULT_INDEX = 'classroom/default/index';
     public const DEFAULT_UPDATE = 'classroom/default/update';
-    public const DEFAULT_UPDATEASSISTANCETYPEDEPENDENCIES = 'classroom/default/updateAssistanceTypeDependencies';
-    public const DEFAULT_UPDATECOMPLEMENTARYACTIVITY = 'classroom/default/updateComplementaryActivity';
     public const DEFAULT_UPDATEDAILYORDER = 'classroom/default/updateDailyOrder';
     public const DEFAULT_UPDATEDISCIPLINESANDCALENDARS = 'classroom/default/updateDisciplinesAndCalendars';
     public const DEFAULT_UPDATETIME = 'classroom/default/updateTime';

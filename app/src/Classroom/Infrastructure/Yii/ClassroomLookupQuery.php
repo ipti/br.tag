@@ -5,14 +5,10 @@ declare(strict_types=1);
 namespace Tag\Classroom\Infrastructure\Yii;
 
 use CDbConnection;
-use stdClass;
 use Tag\Shared\Auth\SqlRowMapper;
-
 use Yii;
 
 use function array_key_exists;
-use function array_keys;
-use function count;
 use function implode;
 use function is_array;
 use function is_float;
@@ -99,74 +95,12 @@ class ClassroomLookupQuery
     }
 
     /**
-     * Os campos da estrutura da escola que decidem os tipos de atendimento oferecidos, ou `null` se a escola não tem
-     * `school_structure`.
+     * A configuração de horários da escola (`school_configuration`): mapa `coluna => HH:MM:SS|null` para `SHIFT_COLUMNS`,
+     * ou `null` se a escola não tem a configuração (#1466).
      *
-     * @return array{complementaryActivities: int|string|null, aee: int|string|null}|null
+     * @return array<string, string|null>|null
      */
-    public function schoolStructureOf(string $school): ?array
-    {
-        $command = $this->db()->createCommand(
-            'SELECT complementary_activities, aee FROM school_structure WHERE school_inep_id_fk = :school LIMIT 1',
-        );
-        $command->bindValue(':school', $school);
-        $row = $command->queryRow();
-
-        if (!is_array($row)) {
-            return null;
-        }
-
-        return [
-            'complementaryActivities' => self::scalarOrNull($row['complementary_activities'] ?? null),
-            'aee' => self::scalarOrNull($row['aee'] ?? null),
-        ];
-    }
-
-    /**
-     * O catálogo de etapas de ensino (`edcenso_stage_vs_modality`), por `id`. Quem filtra por tipo de atendimento é o
-     * `StageFilterByAssistance`.
-     *
-     * @return list<array{id: int, name: string}>
-     */
-    public function stages(): array
-    {
-        $command = $this->db()->createCommand('SELECT id, name FROM edcenso_stage_vs_modality ORDER BY id');
-
-        return self::namedOptions($command->queryAll());
-    }
-
-    /**
-     * O catálogo de atividades complementares, por `id`, menos as já escolhidas (`NOT IN` parametrizado; sem escolhidas, o
-     * catálogo inteiro).
-     *
-     * @param list<int> $selectedIds
-     *
-     * @return list<array{id: int, name: string}>
-     */
-    public function complementaryActivitiesExcept(array $selectedIds): array
-    {
-        $sql = 'SELECT id, name FROM edcenso_complementary_activity_type';
-        $placeholders = [];
-        foreach (array_keys($selectedIds) as $index) {
-            $placeholders[] = ':selected' . $index;
-        }
-        if (count($placeholders) > 0) {
-            $sql .= ' WHERE id NOT IN (' . implode(', ', $placeholders) . ')';
-        }
-        $command = $this->db()->createCommand($sql . ' ORDER BY id');
-        foreach ($selectedIds as $index => $selectedId) {
-            $command->bindValue(':selected' . $index, $selectedId);
-        }
-
-        return self::namedOptions($command->queryAll());
-    }
-
-    /**
-     * A configuração de horários da escola (`school_configuration`): um objeto com uma propriedade por coluna de
-     * `SHIFT_COLUMNS` (`HH:MM:SS` ou `null`), ou `null` se a escola não tem a configuração. É objeto (e não lista) para o
-     * service ler a propriedade como o legado lia (`$config->morning_initial`).
-     */
-    public function shiftTimesOf(string $school): ?stdClass
+    public function shiftTimesOf(string $school): ?array
     {
         $command = $this->db()->createCommand(
             'SELECT ' . implode(', ', self::SHIFT_COLUMNS) . ' FROM school_configuration WHERE school_inep_id_fk = :school LIMIT 1',
@@ -178,10 +112,10 @@ class ClassroomLookupQuery
             return null;
         }
 
-        $times = new stdClass();
+        $times = [];
         foreach (self::SHIFT_COLUMNS as $column) {
             $value = array_key_exists($column, $row) ? $row[$column] : null;
-            $times->{$column} = is_string($value) ? $value : null;
+            $times[$column] = is_string($value) ? $value : null;
         }
 
         return $times;

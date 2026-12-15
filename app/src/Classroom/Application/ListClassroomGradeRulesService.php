@@ -16,6 +16,8 @@ use function in_array;
  *
  * Com `classroom_id`, a turma precisa ser da escola da sessão (SEC-1): inexistente ou de outra escola é 404, sem revelar
  * que a turma existe. Sem `classroom_id`, `selected` fica vazio e `available` traz todas as regras do ano da sessão.
+ * Quando `year` na sessão é nulo, `available` devolve vazio (alinhado a `ListStageAndCalendarOptionsService`, evitando
+ * expor regras órfãs `school_year IS NULL`, #1527).
  */
 final class ListClassroomGradeRulesService
 {

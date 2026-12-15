@@ -10,14 +10,10 @@ use Tag\Classroom\Application\GetShiftTimesInput;
 use Tag\Classroom\Application\GetShiftTimesService;
 use Tag\Classroom\Application\ListClassroomGradeRulesInput;
 use Tag\Classroom\Application\ListClassroomGradeRulesService;
-use Tag\Classroom\Application\ListComplementaryActivitiesInput;
-use Tag\Classroom\Application\ListComplementaryActivitiesService;
 use Tag\Classroom\Application\ListStageAndCalendarOptionsInput;
 use Tag\Classroom\Application\ListStageAndCalendarOptionsService;
 use Tag\Classroom\Application\ReorderEnrollmentsInput;
 use Tag\Classroom\Application\ReorderEnrollmentsService;
-use Tag\Classroom\Application\ResolveAssistanceTypeInput;
-use Tag\Classroom\Application\ResolveAssistanceTypeService;
 use Tag\Classroom\Application\TeachingAssignmentInput;
 use Tag\Classroom\Application\UpdateClassroomInput;
 use Tag\Classroom\Application\UpdateClassroomService;
@@ -53,9 +49,6 @@ class DefaultController extends Controller
                 'actions' => [
                     'index',
                     'getGradesRulesClassroom',
-                    'getAssistanceType',
-                    'updateAssistanceTypeDependencies',
-                    'updateComplementaryActivity',
                     'updateTime',
                     'updateDisciplinesAndCalendars',
                 ],
@@ -113,43 +106,6 @@ class DefaultController extends Controller
         // Falso positivo que já existia: resposta JSON das regras de avaliação lidas do banco, com os nomes escapados pelo apresentador.
         // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
         echo ClassroomOptionsPresenter::gradeRules($result);
-    }
-
-    public function actionGetAssistanceType()
-    {
-        $result = $this->lookup(fn () => $this->service(ResolveAssistanceTypeService::class)->handle(
-            ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::TYPE_OPTIONS, $_POST),
-            $this->userContext(),
-        ));
-
-        // Anotação que já existia. Atenção: o campo `val` devolve o `assistance_type` postado, sem escape de HTML e sem
-        // Content-Type (comportamento do legado, preservado na extração; issue aberta), então aqui o echo reflete a requisição.
-        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
-        echo ClassroomOptionsPresenter::assistanceTypes($result);
-    }
-
-    public function actionUpdateComplementaryActivity()
-    {
-        $result = $this->lookup(fn () => $this->service(ListComplementaryActivitiesService::class)->handle(
-            ListComplementaryActivitiesInput::fromArray($_POST),
-            $this->userContext(),
-        ));
-
-        // Falso positivo que já existia: as `<option>` saem do catálogo lido do banco, com os nomes escapados pelo apresentador.
-        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
-        echo ClassroomOptionsPresenter::complementaryActivities($result);
-    }
-
-    public function actionUpdateAssistanceTypeDependencies()
-    {
-        $result = $this->lookup(fn () => $this->service(ResolveAssistanceTypeService::class)->handle(
-            ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::DEPENDENCIES, $_POST),
-            $this->userContext(),
-        ));
-
-        // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
-        // nosemgrep: php.lang.security.injection.echoed-request.echoed-request
-        echo ClassroomOptionsPresenter::assistanceTypeDependencies($result);
     }
 
     /**

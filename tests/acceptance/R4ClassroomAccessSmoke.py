@@ -76,13 +76,10 @@ if not BASE or not PASSWORD:
     sys.exit("Defina TAG_BASE_URL e TAG_TEST_PASSWORD.")
 
 READ, WRITE = "read", "write"
-# nome na URL -> grupo (as 7 actions de leitura; POST so para as que leem do corpo)
+# nome na URL -> grupo (as 4 actions de leitura; POST so para as que leem do corpo)
 READ_ACTIONS = {
     "index": None,
     "getGradesRulesClassroom": {"classroom_id": ""},  # turma nova: vazio e valido
-    "getAssistanceType": {},
-    "updateAssistanceTypeDependencies": {},
-    "updateComplementaryActivity": {},
     "updateTime": {},
     "updateDisciplinesAndCalendars": {"id": "0"},  # id inexistente: nao grava
 }
