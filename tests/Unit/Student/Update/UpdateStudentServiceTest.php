@@ -110,7 +110,27 @@ final class UpdateStudentServiceTest extends TestCase
         self::assertSame([], $audit->recorded);
     }
 
-    public function testDuplicateEnrollmentAndEnrollmentFailureReturnOverwrittenErrorFlash(): void
+    public function testChangedDuplicateCertificateAbortsBeforeTransaction(): void
+    {
+        $repo = $this->createRepositoryDouble(
+            currentCpf: null,
+            currentTerm: '111111',
+            termExists: true,
+        );
+        $audit = $this->createAuditDouble();
+        $transactions = new FakeTransactionManager();
+
+        $service = new UpdateStudentService($repo, $audit, $transactions);
+        $result = $service->handle($this->sampleInput('', '222222'), $this->managerUser());
+
+        self::assertSame(UpdateStudentOutcome::DuplicateCertificate, $result->outcome);
+        self::assertSame('error', $result->flashType);
+        self::assertSame(UpdateStudentService::FLASH_DUPLICATE_CERTIFICATE, $result->flashMessage);
+        self::assertSame(0, $transactions->calls);
+        self::assertSame([], $audit->recorded);
+    }
+
+    public function testDuplicateEnrollmentAndEnrollmentFailureReturnDistinctErrorFlashes(): void
     {
         $audit = $this->createAuditDouble();
         $transactions = new FakeTransactionManager();
@@ -129,7 +149,7 @@ final class UpdateStudentServiceTest extends TestCase
 
         self::assertSame(UpdateStudentOutcome::DuplicateEnrollment, $resultDup->outcome);
         self::assertSame('error', $resultDup->flashType);
-        self::assertSame('Não foi possível realizar as modificações do aluno: Maria', $resultDup->flashMessage);
+        self::assertSame(UpdateStudentService::FLASH_DUPLICATE_ENROLLMENT, $resultDup->flashMessage);
         self::assertSame([], $audit->recorded);
 
         $repoFail = $this->createRepositoryDouble(
@@ -219,12 +239,12 @@ final class UpdateStudentServiceTest extends TestCase
         }
     }
 
-    private function sampleInput(string $cpf): UpdateStudentInput
+    private function sampleInput(string $cpf, string $term = ''): UpdateStudentInput
     {
         return UpdateStudentInput::fromArray(
             rawStudentId: 42,
             identification: ['name' => 'Maria Editada'],
-            documentsAndAddress: ['cpf' => $cpf],
+            documentsAndAddress: ['cpf' => $cpf, 'civil_certification_term_number' => $term],
             restrictions: [],
             disorder: [],
             enrollment: null,
@@ -241,8 +261,10 @@ final class UpdateStudentServiceTest extends TestCase
         ?string $currentCpf,
         bool $cpfExists = false,
         ?callable $onUpdate = null,
+        ?string $currentTerm = null,
+        bool $termExists = false,
     ): StudentRegistrationRepository {
-        return new class ($currentCpf, $cpfExists, $onUpdate) extends StudentRegistrationRepository {
+        return new class ($currentCpf, $cpfExists, $onUpdate, $currentTerm, $termExists) extends StudentRegistrationRepository {
             /** @var (callable(): StudentUpdatePersistenceResult)|null */
             private $onUpdate;
 
@@ -253,6 +275,8 @@ final class UpdateStudentServiceTest extends TestCase
                 private readonly ?string $currentCpfValue,
                 private readonly bool $cpfExistsValue,
                 ?callable $onUpdate,
+                private readonly ?string $currentTermValue,
+                private readonly bool $termExistsValue,
             ) {
                 $this->onUpdate = $onUpdate;
             }
@@ -265,6 +289,16 @@ final class UpdateStudentServiceTest extends TestCase
             public function cpfExists(string $cpf): bool
             {
                 return $this->cpfExistsValue;
+            }
+
+            public function findStudentCurrentCertificateTerm(int $studentId, UserContext $user): ?string
+            {
+                return $this->currentTermValue;
+            }
+
+            public function certificateTermExists(string $termNumber): bool
+            {
+                return $this->termExistsValue;
             }
 
             public function updateStudent(

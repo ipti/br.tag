@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tag\Student\Infrastructure\Yii\Registration;
 
 use DateTime;
-use Error;
 use IAuthManager;
 use StudentDisorder;
 use StudentDocumentsAndAddress;
@@ -60,6 +59,18 @@ class StudentRegistrationRepository
         }
 
         return $this->nullableStringAttr($documents->getAttribute('cpf'));
+    }
+
+    public function findStudentCurrentCertificateTerm(int $studentId, UserContext $user): ?string
+    {
+        $student = $this->loadScopedStudent($studentId, $user);
+        $resolvedId = $this->intAttr($student->getAttribute('id'));
+        $documents = StudentDocumentsAndAddress::model()->findByAttributes(['id' => $resolvedId]);
+        if (!$documents instanceof StudentDocumentsAndAddress) {
+            return null;
+        }
+
+        return $this->nullableStringAttr($documents->getAttribute('civil_certification_term_number'));
     }
 
     /**
@@ -234,9 +245,7 @@ class StudentRegistrationRepository
         $trimmedName = trim($this->stringAttr($modelIdentification->getAttribute('name')));
         $modelIdentification->setAttribute('name', $trimmedName);
 
-        // Preserva comportamento legado (R4-STUDENT-04): student_fk recebe inep_id no create.
         $modelDocuments->setAttribute('school_inep_id_fk', $modelIdentification->getAttribute('school_inep_id_fk'));
-        $modelDocuments->setAttribute('student_fk', $modelIdentification->getAttribute('inep_id'));
         $modelIdentification->setAttribute('last_change', $lastChange);
 
         $saved = false;
@@ -245,6 +254,7 @@ class StudentRegistrationRepository
         if ($modelIdentification->validate() && $modelDocuments->validate() && $modelIdentification->save()) {
             $studentId = $this->intAttr($modelIdentification->getAttribute('id'));
             $modelDocuments->setAttribute('id', $studentId);
+            $modelDocuments->setAttribute('student_fk', $studentId);
             $modelRestrictions->setAttribute('student_fk', $studentId);
             $modelDisorder->setAttribute('student_fk', $studentId);
 
@@ -407,11 +417,18 @@ class StudentRegistrationRepository
                     $modelEnrollment->attributes = $enrollment;
 
                     $rawEnrollmentDate = $modelEnrollment->getAttribute('enrollment_date');
-                    if ($rawEnrollmentDate !== '') {
-                        $parsedDate = DateTime::createFromFormat('d/m/Y', $this->stringAttr($rawEnrollmentDate));
-                        if ($parsedDate === false) {
-                            // Preserva comportamento legado (R4-STUDENT-05): data invalida ou nula dispara Error.
-                            throw new Error('Call to a member function format() on false');
+                    $enrollmentDateStr = trim($this->stringAttr($rawEnrollmentDate));
+                    if ($enrollmentDateStr !== '') {
+                        $parsedDate = DateTime::createFromFormat('!d/m/Y', $enrollmentDateStr);
+                        if ($parsedDate === false || $parsedDate->format('d/m/Y') !== $enrollmentDateStr) {
+                            return new StudentUpdatePersistenceResult(
+                                outcome: UpdateStudentOutcome::EnrollmentFailed,
+                                studentId: $resolvedId,
+                                studentName: $studentName,
+                                errors: new StudentRegistrationErrors(
+                                    enrollment: ['enrollment_date' => ['Data de matrícula inválida. Use o formato dd/mm/aaaa.']],
+                                ),
+                            );
                         }
                         $modelEnrollment->setAttribute('enrollment_date', $parsedDate->format('Y-m-d'));
                     } else {
@@ -434,7 +451,7 @@ class StudentRegistrationRepository
                     }
                 }
 
-                if (count($vaccineIds) > 0) {
+                if ($saved) {
                     if ($hadExistingVaccines) {
                         StudentVaccine::model()->deleteAll('student_id = :id', [':id' => $resolvedId]);
                     }
@@ -445,9 +462,7 @@ class StudentRegistrationRepository
                         $studentVaccine->setAttribute('vaccine_id', $vaccineId);
                         $studentVaccine->save();
                     }
-                }
 
-                if ($saved) {
                     return new StudentUpdatePersistenceResult(
                         outcome: UpdateStudentOutcome::Updated,
                         studentId: $resolvedId,

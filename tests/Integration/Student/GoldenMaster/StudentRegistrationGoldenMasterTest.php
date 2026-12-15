@@ -258,10 +258,14 @@ final class StudentRegistrationGoldenMasterTest extends StudentGoldenMasterTestC
         $normalizedDocs = [];
         foreach ($docRows as $row) {
             $realId = (int) $row['id'];
+            $rawStudentFk = $row['student_fk'] !== null ? (string) $row['student_fk'] : null;
+            $normalizedStudentFk = $rawStudentFk !== null && isset($studentIdMap[(int) $rawStudentFk])
+                ? $studentIdMap[(int) $rawStudentFk]
+                : $rawStudentFk;
             $normalizedDocs[] = [
                 'id' => $studentIdMap[$realId] ?? sprintf('<unknown_student_%d>', $realId),
                 'school_inep_id_fk' => (string) $row['school_inep_id_fk'],
-                'student_fk' => $row['student_fk'] !== null ? (string) $row['student_fk'] : null,
+                'student_fk' => $normalizedStudentFk,
                 'residence_zone' => (int) $row['residence_zone'],
                 'cpf' => $row['cpf'] !== null ? (string) $row['cpf'] : null,
                 'civil_certification_term_number' => $row['civil_certification_term_number'] !== null

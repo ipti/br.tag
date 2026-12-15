@@ -15,6 +15,8 @@ use Tag\Student\Infrastructure\Yii\StudentAuditLog;
 final class UpdateStudentService
 {
     public const FLASH_DUPLICATE_CPF = 'Já existe um registro associado a este CPF de um aluno cadastrado!';
+    public const FLASH_DUPLICATE_CERTIFICATE = RegisterStudentService::FLASH_DUPLICATE_CERTIFICATE;
+    public const FLASH_DUPLICATE_ENROLLMENT = 'Aluno já está matriculado nessa turma.';
 
     /**
      * Passo 6 do R4-STUDENT-15: atomicidade transacional ativada conforme aprovacao da pergunta 6 do epico.
@@ -35,7 +37,6 @@ final class UpdateStudentService
         $oldCpf = $this->repository->findStudentCurrentCpf($input->studentId, $user);
         $newCpf = $input->newCpf();
 
-        // Preserva comportamento legado (R4-STUDENT-05): compara com CPF anterior e nao checa certidao duplicada.
         if ($oldCpf !== $newCpf && $newCpf !== '' && $this->repository->cpfExists($newCpf)) {
             return new UpdateStudentResult(
                 outcome: UpdateStudentOutcome::DuplicateCpf,
@@ -44,6 +45,20 @@ final class UpdateStudentService
                 errors: StudentRegistrationErrors::empty(),
                 flashType: 'error',
                 flashMessage: self::FLASH_DUPLICATE_CPF,
+            );
+        }
+
+        $oldTerm = $this->repository->findStudentCurrentCertificateTerm($input->studentId, $user);
+        $newTerm = $input->newCertificateTermNumber();
+
+        if ($oldTerm !== $newTerm && $newTerm !== '' && $this->repository->certificateTermExists($newTerm)) {
+            return new UpdateStudentResult(
+                outcome: UpdateStudentOutcome::DuplicateCertificate,
+                studentId: $input->studentId,
+                studentName: '',
+                errors: StudentRegistrationErrors::empty(),
+                flashType: 'error',
+                flashMessage: self::FLASH_DUPLICATE_CERTIFICATE,
             );
         }
 
@@ -93,14 +108,20 @@ final class UpdateStudentService
             );
         }
 
-        if (
-            $persistence->outcome === UpdateStudentOutcome::DuplicateEnrollment
-            || $persistence->outcome === UpdateStudentOutcome::EnrollmentFailed
-        ) {
-            // Preserva comportamento legado (R4-STUDENT-05): a mensagem generica de erro sobrescreve
-            // o aviso de matricula duplicada no flash final.
+        if ($persistence->outcome === UpdateStudentOutcome::DuplicateEnrollment) {
             return new UpdateStudentResult(
-                outcome: $persistence->outcome,
+                outcome: UpdateStudentOutcome::DuplicateEnrollment,
+                studentId: $persistence->studentId,
+                studentName: $persistence->studentName,
+                errors: $persistence->errors,
+                flashType: 'error',
+                flashMessage: self::FLASH_DUPLICATE_ENROLLMENT,
+            );
+        }
+
+        if ($persistence->outcome === UpdateStudentOutcome::EnrollmentFailed) {
+            return new UpdateStudentResult(
+                outcome: UpdateStudentOutcome::EnrollmentFailed,
                 studentId: $persistence->studentId,
                 studentName: $persistence->studentName,
                 errors: $persistence->errors,

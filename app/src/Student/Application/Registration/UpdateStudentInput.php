@@ -89,4 +89,16 @@ final readonly class UpdateStudentInput
 
         return (string) $this->documentsAndAddress['cpf'];
     }
+
+    public function newCertificateTermNumber(): string
+    {
+        if (
+            !array_key_exists('civil_certification_term_number', $this->documentsAndAddress)
+            || !is_scalar($this->documentsAndAddress['civil_certification_term_number'])
+        ) {
+            return '';
+        }
+
+        return (string) $this->documentsAndAddress['civil_certification_term_number'];
+    }
 }
