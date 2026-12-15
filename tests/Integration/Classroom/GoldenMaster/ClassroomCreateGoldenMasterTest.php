@@ -54,33 +54,4 @@ final class ClassroomCreateGoldenMasterTest extends ClassroomGoldenMasterTestCas
             'Divergencia no golden master de criar turma! Nao regrave o snapshot sem aprovacao humana no card.'
         );
     }
-
-    // ------------------------------------------------------------------
-    // Comportamento ESPERADO dos defeitos achados (o snapshot acima mantem o comportamento atual).
-    // Nao corrigimos: so registramos, com a issue sugerida, para o card que corrigir.
-    // ------------------------------------------------------------------
-
-    public function testCreateShouldRejectTeacherComponentWithoutCurricularMatrix(): void
-    {
-        // Cenario (g): `$curricularMatrix->id` sobre `null` (warning "Attempt to read property id on null") e o
-        // TeachingMatrixes recusado em silencio (`save()` sem checar), mas o flash de sucesso e o log saem do mesmo jeito.
-        // Esperado: erro de validacao claro para o componente sem matriz e nada gravado.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: criar turma com componente sem matriz curricular le ->id de null e responde sucesso".');
-    }
-
-    public function testCreateShouldNullDisciplinesForNurseryStagesAndSpecialAssistanceTypes(): void
-    {
-        // Cenarios (b), (c) e (d): em actionCreate, setDisciplines roda ANTES de atribuir `attributes` e o
-        // assistance_type; `$putNull` (atendimento 4 ou 5, ou etapa 1, 2, 3 e 65) sempre e falso e as discipline_*
-        // gravam 0/1/2. Em actionUpdate a ordem e a certa e as colunas ficam nulas. Esperado: o mesmo da edicao.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: criar turma grava discipline_* nao nulas em creche, pre-escola, unificada, EJA 65, AEE e atividade complementar (setDisciplines roda antes dos atributos)".');
-    }
-
-    public function testCreateShouldRequireAssistanceTypeInsteadOfStoringNull(): void
-    {
-        // Cenario (e): defineAssistanceType devolve null quando nenhum tipo e marcado; a coluna assistance_type e
-        // NOT NULL sem padrao: com sql_mode='' vira 0 em silencio e, em modo estrito, estoura erro de banco.
-        // Esperado: erro de validacao "tipo de atendimento obrigatorio".
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: criar turma sem tipo de atendimento grava assistance_type nulo (0 ou erro de banco conforme o sql_mode)".');
-    }
 }

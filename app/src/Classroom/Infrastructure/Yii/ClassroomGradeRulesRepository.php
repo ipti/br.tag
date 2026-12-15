@@ -48,9 +48,43 @@ class ClassroomGradeRulesRepository
     }
 
     /**
+     * Todas as regras de avaliação vinculadas à turma (`grade_rules_fk`), para comparação completa no log de auditoria (#1446).
+     *
+     * @return list<int|string|null>
+     */
+    public function allRulesOf(int $classroomId): array
+    {
+        $rules = [];
+        foreach (ClassroomVsGradeRules::model()->findAllByAttributes(['classroom_fk' => $classroomId]) as $existing) {
+            $rule = $existing->getAttribute('grade_rules_fk');
+            $rules[] = is_int($rule) || is_string($rule) ? $rule : null;
+        }
+
+        return $rules;
+    }
+
+    /**
+     * Conjunto de regras que `replace()` aplicará (regra principal + regras por etapa quando multietapa).
+     *
+     * @param array<int, string> $stageRules
+     *
+     * @return list<int|string|null>
+     */
+    public function plannedRulesFor(int $classroomId, string|int|null $stageFk, ?string $mainRule, array $stageRules): array
+    {
+        $planned = [$mainRule];
+        if (TagUtils::isMultiStage($stageFk) === true) {
+            foreach ($this->enrollmentStageIds($classroomId) as $stageId) {
+                $planned[] = $stageRules[$stageId] ?? null;
+            }
+        }
+
+        return $planned;
+    }
+
+    /**
      * A regra de avaliação que o legado comparava para decidir o log da atualização: o primeiro vínculo gravado da turma
-     * (sem ordem definida, como `findByAttributes`), ou `null` sem vínculo. Defeito preservado (issue #1446): as regras
-     * por etapa da turma multietapa não entram.
+     * (sem ordem definida, como `findByAttributes`), ou `null` sem vínculo.
      */
     public function firstRuleOf(int $classroomId): int|string|null
     {

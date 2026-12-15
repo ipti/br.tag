@@ -34,7 +34,7 @@ $form = $this->beginWidget(
 <div class="tag-inner">
     <div class="classroom-form-panel">
 
-        <?= $form->errorSummary($modelClassroom); ?>
+        <?= $form->errorSummary(array_merge([$modelClassroom], is_array($modelTeachingData) ? $modelTeachingData : [])); ?>
         <?php if (Yii::app()->user->hasFlash('success') && (!$modelClassroom->isNewRecord)) { ?>
             <div class="alert classroom-alert alert-success">
                 <?= Yii::app()->user->getFlash('success') ?>

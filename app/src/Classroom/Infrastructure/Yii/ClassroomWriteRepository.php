@@ -149,6 +149,18 @@ class ClassroomWriteRepository
     }
 
     /**
+     * Erro de "tipo de atendimento obrigatório" (`assistance_type`) quando nenhum tipo está marcado (#1441).
+     *
+     * @return array<string, list<string>>
+     */
+    public function assistanceTypeRequiredErrors(): array
+    {
+        return [
+            'assistance_type' => [Yii::t('default', 'Assistance Type') . ' ' . Yii::t('default', 'cannot be blank')],
+        ];
+    }
+
+    /**
      * @param array<string, mixed> $formAttributes
      * @param array<string, mixed> $computedAttributes
      */

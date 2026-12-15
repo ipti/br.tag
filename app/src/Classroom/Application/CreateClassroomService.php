@@ -17,6 +17,7 @@ use Tag\Shared\Exception\BusinessRuleException;
 
 use function is_array;
 use function is_int;
+use function is_numeric;
 use function is_string;
 
 /**
@@ -54,9 +55,10 @@ final class CreateClassroomService
         );
 
         $form = $this->formAttributes($input);
-        // Defeito preservado (issue #1438): na criação o legado resolvia as disciplinas antes de a etapa e o tipo de
-        // atendimento serem atribuídos ao model, então a regra de nulificar nunca valia. Daí `null` e `null`.
-        $computed = DisciplineColumns::resolve($input->disciplines, null, null) + [
+        $stage = $form['edcenso_stage_vs_modality_fk'] ?? null;
+        $stageFk = is_string($stage) || is_int($stage) ? $stage : null;
+
+        $computed = DisciplineColumns::resolve($input->disciplines, $type, self::stageId($stageFk)) + [
             'school_inep_fk' => $school,
             'calendar_fk' => $input->calendarFk,
             'assistance_type' => $type?->value,
@@ -64,6 +66,10 @@ final class CreateClassroomService
 
         if (!$this->hasWeekDay($form)) {
             return CreateClassroomResult::rejected($this->classrooms->weekDaysRequiredErrors(), [], $form, $computed);
+        }
+
+        if ($type === null) {
+            return CreateClassroomResult::rejected($this->classrooms->assistanceTypeRequiredErrors(), [], $form, $computed);
         }
 
         $errors = $this->classrooms->validate($form, $computed);
@@ -78,8 +84,13 @@ final class CreateClassroomService
             }
         }
 
-        $stage = $form['edcenso_stage_vs_modality_fk'] ?? null;
-        $stageFk = is_string($stage) || is_int($stage) ? $stage : null;
+        $matrixErrors = $this->teaching->validateCurricularMatrices($stageFk, $user->year, $input->teachingData);
+        foreach ($matrixErrors as $assignmentErrors) {
+            if ($assignmentErrors !== []) {
+                return CreateClassroomResult::rejected([], $matrixErrors, $form, $computed);
+            }
+        }
+
         $name = $form['name'] ?? null;
 
         try {
@@ -140,5 +151,17 @@ final class CreateClassroomService
         }
 
         return false;
+    }
+
+    private static function stageId(int|string|null $stage): ?int
+    {
+        if (is_int($stage)) {
+            return $stage;
+        }
+        if (is_string($stage) && is_numeric($stage) && (float) $stage === (float) (int) $stage) {
+            return (int) $stage;
+        }
+
+        return null;
     }
 }

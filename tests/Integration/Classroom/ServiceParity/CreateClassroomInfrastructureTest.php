@@ -13,18 +13,12 @@ use Tag\Tests\Support\Builders\ClassroomGoldenMasterDatasetBuilder as Builder;
 use Tag\Tests\Support\Builders\FakerFactory;
 
 use function array_column;
-use function array_filter;
 use function array_keys;
 use function array_map;
 use function is_array;
 use function restore_error_handler;
 use function set_error_handler;
 use function sort;
-
-use const E_ALL;
-use const E_DEPRECATED;
-use const E_NOTICE;
-use const E_WARNING;
 
 /**
  * Repositorios de `Infrastructure/Yii` criados pelo R4-CLASSROOM-10, contra o MySQL de teste (transacao desfeita no
@@ -207,35 +201,15 @@ final class CreateClassroomInfrastructureTest extends ClassroomGoldenMasterTestC
         );
     }
 
-    public function testComponentWithoutCurricularMatrixEmitsTheNativeWarningOfTheLegacy(): void
-    {
-        $captured = $this->saveComponentWithoutMatrix();
-
-        self::assertSame([['severity' => E_WARNING, 'message' => 'Attempt to read property "id" on null']], $captured);
-    }
-
-    /**
-     * O aviso nativo (E_WARNING) sai do `error_reporting` do modo YII_DEBUG do `config.php`
-     * (`E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED`): como no legado, nao chega ao handler do Yii e nao derruba a criacao.
-     */
-    public function testComponentWithoutCurricularMatrixWarningIsSilencedByTheDevErrorReportingMask(): void
-    {
-        $devMask = E_ALL & ~E_WARNING & ~E_NOTICE & ~E_DEPRECATED;
-        $reported = array_filter(
-            $this->saveComponentWithoutMatrix(),
-            static fn (array $error): bool => ($error['severity'] & $devMask) !== 0,
-        );
-
-        self::assertSame([], $reported);
-    }
-
-    /**
-     * @return list<array{severity: int, message: string}>
-     */
-    private function saveComponentWithoutMatrix(): array
+    public function testComponentWithoutCurricularMatrixFailsCleanlyWithoutWarning(): void
     {
         $classroomId = $this->builder->createClassroom('Turma Infra Sem Matriz', Builder::STAGE_EF_1_ANO);
         $assignment = new TeachingAssignmentInput($this->base['instructorIds']['professor-C'], 1, 1, 0, [Builder::DISCIPLINE_SEM_MATRIZ]);
+        $repository = new TeachingDataWriteRepository();
+
+        $matrixErrors = $repository->validateCurricularMatrices(Builder::STAGE_EF_1_ANO, $this->base['schoolYear'], [$assignment]);
+        self::assertNotSame([[]], $matrixErrors);
+        self::assertArrayHasKey('disciplines', $matrixErrors[0]);
 
         $captured = [];
         set_error_handler(static function (int $severity, string $message) use (&$captured): bool {
@@ -244,13 +218,13 @@ final class CreateClassroomInfrastructureTest extends ClassroomGoldenMasterTestC
             return true;
         });
         try {
-            $saved = (new TeachingDataWriteRepository())->saveAll($classroomId, $this->base['schoolInepId'], Builder::STAGE_EF_1_ANO, $this->base['schoolYear'], [$assignment]);
+            $saved = $repository->saveAll($classroomId, $this->base['schoolInepId'], Builder::STAGE_EF_1_ANO, $this->base['schoolYear'], [$assignment]);
         } finally {
             restore_error_handler();
         }
-        self::assertTrue($saved, 'O vinculo e gravado; so a linha de matriz e recusada.');
 
-        return $captured;
+        self::assertFalse($saved, 'Sem matriz curricular a gravacao deve falhar sem aviso do PHP (#1440).');
+        self::assertSame([], $captured);
     }
 
     /**

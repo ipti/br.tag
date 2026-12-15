@@ -73,6 +73,10 @@ final class UpdateClassroomService
             return UpdateClassroomResult::rejected($this->classrooms->weekDaysRequiredErrors(), [], $form, $computed);
         }
 
+        if ($type === null) {
+            return UpdateClassroomResult::rejected($this->classrooms->assistanceTypeRequiredErrors(), [], $form, $computed);
+        }
+
         $errors = $this->classrooms->validateUpdate($input->classroomId, $form, $computed);
         if ($errors !== []) {
             return UpdateClassroomResult::rejected($errors, [], $form, $computed);
@@ -85,9 +89,17 @@ final class UpdateClassroomService
             }
         }
 
-        $oldGradeRule = $this->gradeRules->firstRuleOf($input->classroomId);
+        $matrixErrors = $this->teaching->validateCurricularMatrices($state['stageFk'], $user->year, $input->teachingData);
+        foreach ($matrixErrors as $assignmentErrors) {
+            if ($assignmentErrors !== []) {
+                return UpdateClassroomResult::rejected([], $matrixErrors, $form, $computed);
+            }
+        }
+
+        $oldGradeRules = $this->gradeRules->allRulesOf($input->classroomId);
+        $newGradeRules = $this->gradeRules->plannedRulesFor($input->classroomId, $state['stageFk'], $input->gradeRule, $input->stageGradeRules);
         $calendarChanged = ClassroomChangeAudit::calendarChanged($state['calendarFk'], $input->calendarFk);
-        $gradeRuleChanged = ClassroomChangeAudit::gradeRuleChanged($oldGradeRule, $input->gradeRule);
+        $gradeRuleChanged = ClassroomChangeAudit::gradeRulesChanged($oldGradeRules, $newGradeRules);
 
         try {
             $this->transactions->transactional(
