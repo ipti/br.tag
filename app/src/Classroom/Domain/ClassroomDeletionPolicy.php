@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tag\Classroom\Domain;
 
+use function implode;
+
 /**
- * Quando a exclusão de uma turma é recusada (regra de `DefaultController::actionDelete`, R4-CLASSROOM-12).
+ * Quando a exclusão de uma turma é recusada (regra de `DefaultController::actionDelete`).
  *
- * Só a primeira recusa vale, nesta ordem: matrículas (de qualquer status) e depois professores vinculados. Com as duas
- * coisas na turma, só a mensagem das matrículas sai (issue #1454: o usuário só descobre os professores depois de remover
- * os alunos); preservado de propósito.
+ * Informa todos os impedimentos presentes (matrículas e/ou professores vinculados) na mesma resposta (#1454).
  */
 final class ClassroomDeletionPolicy
 {
@@ -22,14 +22,15 @@ final class ClassroomDeletionPolicy
      */
     public static function refusal(int $enrollmentCount, int $teachingAssignmentCount): ?string
     {
+        $messages = [];
         if ($enrollmentCount > 0) {
-            return self::ENROLLMENTS_MESSAGE;
+            $messages[] = self::ENROLLMENTS_MESSAGE;
         }
 
         if ($teachingAssignmentCount > 0) {
-            return self::TEACHERS_MESSAGE;
+            $messages[] = self::TEACHERS_MESSAGE;
         }
 
-        return null;
+        return $messages === [] ? null : implode(' ', $messages);
     }
 }

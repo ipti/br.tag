@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tag\Classroom\Infrastructure\Yii;
 
 use Classroom;
+use ClassroomVsGradeRules;
 use InstructorTeachingData;
 use StudentAeeRecord;
 use StudentEnrollment;
@@ -65,11 +66,19 @@ class ClassroomDeletionRepository
     }
 
     /**
-     * Apaga os registros de AEE da turma (só os dela).
+     * Apaga os registros de AEE da turma (só os dela) e devolve quantos foram removidos.
      */
-    public function deleteAeeRecords(int $classroomId): void
+    public function deleteAeeRecords(int $classroomId): int
     {
-        StudentAeeRecord::model()->deleteAllByAttributes(['classroom_fk' => $classroomId]);
+        return StudentAeeRecord::model()->deleteAllByAttributes(['classroom_fk' => $classroomId]);
+    }
+
+    /**
+     * Apaga os vínculos de regra de avaliação da turma (`classroom_vs_grade_rules`), que não possuem ON DELETE CASCADE.
+     */
+    public function deleteGradeRules(int $classroomId): void
+    {
+        ClassroomVsGradeRules::model()->deleteAllByAttributes(['classroom_fk' => $classroomId]);
     }
 
     /**

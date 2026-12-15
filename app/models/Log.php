@@ -22,7 +22,7 @@ class Log extends TagModel
     // Módulos do filtro da Auditoria e as referências que cada um grava no log
     public const AUDIT_MODULES = [
         'Escolas' => ['school'],
-        'Turmas' => ['classroom', 'classroom_calendar', 'classroom_grade_rules', 'wizard_classroom'],
+        'Turmas' => ['classroom', 'classroom_calendar', 'classroom_grade_rules', 'student_aee_record', 'wizard_classroom'],
         'Alunos e matrículas' => ['student', 'enrollment', 'wizard_student'],
         'Professores' => ['instructor'],
         'Profissionais' => ['professional'],
@@ -312,6 +312,10 @@ class Log extends TagModel
                 break;
             case 'classroom_grade_rules':
                 $text = 'Estrutura de avaliação da turma "' . $log->additional_info . '" foi alterada.';
+                $icon = 'turmas';
+                break;
+            case 'student_aee_record':
+                $text = 'Registros de AEE da turma "' . $log->additional_info . '" foram excluídos.';
                 $icon = 'turmas';
                 break;
             case 'wizard_classroom':

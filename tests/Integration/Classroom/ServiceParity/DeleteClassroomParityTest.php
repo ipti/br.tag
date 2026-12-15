@@ -29,11 +29,13 @@ use Yii;
 
 use function array_key_exists;
 use function array_keys;
+use function array_replace;
 use function array_slice;
 use function count;
 use function ctype_digit;
 use function dirname;
 use function file_get_contents;
+use function is_array;
 use function is_scalar;
 use function is_string;
 use function json_decode;
@@ -73,6 +75,8 @@ final class DeleteClassroomParityTest extends ClassroomGoldenMasterTestCase
 {
     private const string SNAPSHOT = 'tests/_data/classroom-golden-master/delete.snapshot.json';
 
+    private const string ACCEPTED_DIVERGENCES = 'tests/_data/classroom-golden-master/delete.accepted-divergences.json';
+
     private const int SEED = 20260404;
 
     private const string OTHER_SCHOOL_INEP_ID = '99000003';
@@ -108,7 +112,7 @@ final class DeleteClassroomParityTest extends ClassroomGoldenMasterTestCase
         Yii::app()->setComponent('authManager', $this->authManager);
     }
 
-    public function testServiceMatchesTheGoldenMasterSnapshotWithNoAcceptedDivergence(): void
+    public function testServiceMatchesTheGoldenMasterSnapshotWithOnlyAcceptedDivergences(): void
     {
         $scenarios = $this->buildScenarios();
 
@@ -124,19 +128,40 @@ final class DeleteClassroomParityTest extends ClassroomGoldenMasterTestCase
         ksort($actual);
 
         $expected = $this->readSnapshot();
+        $accepted = $this->readAcceptedDivergences();
 
         self::assertSame(array_keys($expected), array_keys($actual), 'Os cenarios do service precisam ser os do snapshot.');
         foreach ($expected as $key => $expectedScenario) {
-            self::assertSame($expectedScenario, $this->normalize($actual[$key]), "Divergencia no cenario {$key}: a paridade nao tem divergencia aceita.");
+            if (isset($accepted[$key])) {
+                /** @var array<string, mixed> $div */
+                $div = $accepted[$key];
+                if (isset($div['newResult']) && is_array($div['newResult'])) {
+                    /** @var array<string, mixed> $resultBlock */
+                    $resultBlock = $expectedScenario['result'];
+                    $expectedScenario['result'] = array_replace($resultBlock, $div['newResult']);
+                }
+                if (isset($div['newAfter']) && is_array($div['newAfter'])) {
+                    /** @var array<string, mixed> $afterBlock */
+                    $afterBlock = $expectedScenario['after'];
+                    $expectedScenario['after'] = array_replace($afterBlock, $div['newAfter']);
+                }
+            }
+            self::assertSame($expectedScenario, $this->normalize($actual[$key]), "Divergencia nao aceita no cenario {$key}.");
         }
     }
 
-    public function testThereIsNoAcceptedDivergenceFile(): void
+    public function testEveryAcceptedDivergenceExistsInTheSnapshotAndRecordsReasonAndDecision(): void
     {
-        self::assertFileDoesNotExist(
-            dirname(__DIR__, 4) . '/tests/_data/classroom-golden-master/delete.accepted-divergences.json',
-            'A exclusao nao muda comportamento: nenhuma divergencia aceita.'
-        );
+        $snapshot = $this->readSnapshot();
+        $accepted = $this->readAcceptedDivergences();
+
+        foreach ($accepted as $key => $divergence) {
+            self::assertArrayHasKey($key, $snapshot, "A divergencia {$key} nao existe no snapshot.");
+            self::assertIsArray($divergence);
+            self::assertNotEmpty($divergence['reason'] ?? null, "A divergencia {$key} precisa de motivo.");
+            self::assertStringContainsString('decisão do usuário', (string) ($divergence['decision'] ?? ''), "A divergencia {$key} precisa registrar a decisao.");
+            self::assertIsArray($divergence['newResult'] ?? null, "A divergencia {$key} precisa do resultado novo.");
+        }
     }
 
     public function testTheContainerResolvesTheService(): void
@@ -250,7 +275,8 @@ final class DeleteClassroomParityTest extends ClassroomGoldenMasterTestCase
         }
 
         if (!$result->valid) {
-            Yii::log("Exception: {$result->message}", CLogger::LEVEL_ERROR, self::ERROR_LOG_CATEGORY);
+            $logMessage = $result->errorDetail ?? $result->message;
+            Yii::log("Exception: {$logMessage}", CLogger::LEVEL_ERROR, self::ERROR_LOG_CATEGORY);
         }
 
         return json_encode(['valid' => $result->valid, 'message' => $result->message], JSON_THROW_ON_ERROR);
@@ -336,6 +362,23 @@ final class DeleteClassroomParityTest extends ClassroomGoldenMasterTestCase
 
         /** @var array<string, array<string, mixed>> $decoded */
         return $decoded;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function readAcceptedDivergences(): array
+    {
+        $contents = file_get_contents(dirname(__DIR__, 4) . '/' . self::ACCEPTED_DIVERGENCES);
+        self::assertIsString($contents, 'Divergencias ausentes: ' . self::ACCEPTED_DIVERGENCES);
+        $decoded = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($decoded);
+        self::assertIsArray($decoded['divergences'] ?? null);
+
+        /** @var array<string, mixed> $divergences */
+        $divergences = $decoded['divergences'];
+
+        return $divergences;
     }
 
     /**

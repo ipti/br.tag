@@ -1,0 +1,112 @@
+{
+  "_comment": "Divergencias aceitas entre o servico DeleteClassroomService (Lote 2, #1451-#1454) e o golden master de excluir turma (delete.snapshot.json, somente leitura). Cada chave de 'divergences' e o cenario do snapshot; 'newResult' e 'newAfter' substituem, chave a chave, os respectivos blocos do snapshot.",
+  "divergences": {
+    "a2-com-regra-de-nota": {
+      "issue": "#1451",
+      "reason": "O legado nao apagava os vinculos em classroom_vs_grade_rules antes de excluir a turma, causando violacao de FK 1451 e vazando a mensagem crua do banco (#1452). Agora o servico remove classroom_vs_grade_rules na mesma transacao e conclui a exclusao com log D.",
+      "decision": "decisão do usuário no Lote 2 de correção das issues de classroom (#1451-#1454)",
+      "newResult": {
+        "logged_errors": [],
+        "response": {
+          "message": "Turma excluída com sucesso!",
+          "valid": true
+        },
+        "transaction": "committed"
+      },
+      "newAfter": {
+        "classroom": [],
+        "log": [
+          {
+            "reference": "classroom",
+            "reference_ids": "turma-2",
+            "crud": "D",
+            "additional_info": "Turma GM Exclusao A2",
+            "school_fk": "99000002",
+            "user_fk": "usuario-A"
+          }
+        ],
+        "related_counts": {
+          "classroom_vs_grade_rules": 0,
+          "instructor_teaching_data": 0,
+          "student_enrollment": 0
+        }
+      }
+    },
+    "d-com-matriculas-e-professores": {
+      "issue": "#1454",
+      "reason": "O legado informava apenas o primeiro impedimento (matriculas) e escondia os professores vinculados. Agora informa todos os impedimentos juntos na mesma resposta.",
+      "decision": "decisão do usuário no Lote 2 de correção das issues de classroom (#1451-#1454)",
+      "newResult": {
+        "logged_errors": [
+          "Exception: Não foi possível excluir a turma porque existem alunos matriculados. Não se pode remover turma com professores vinculados."
+        ],
+        "response": {
+          "message": "Não foi possível excluir a turma porque existem alunos matriculados. Não se pode remover turma com professores vinculados.",
+          "valid": false
+        }
+      }
+    },
+    "e1-com-registros-de-aee": {
+      "issue": "#1453",
+      "reason": "O legado apagava os registros de AEE da turma sem avisar na resposta e sem registrar log de auditoria. Agora registra log D em student_aee_record e informa na mensagem de sucesso quantos registros de AEE foram removidos.",
+      "decision": "decisão do usuário no Lote 2 de correção das issues de classroom (#1451-#1454)",
+      "newResult": {
+        "response": {
+          "message": "Turma excluída com sucesso! (2 registros de AEE vinculados também foram removidos.)",
+          "valid": true
+        }
+      },
+      "newAfter": {
+        "log": [
+          {
+            "reference": "student_aee_record",
+            "reference_ids": "turma-7",
+            "crud": "D",
+            "additional_info": "Turma GM Exclusao E1 (2 registros de AEE)",
+            "school_fk": "99000002",
+            "user_fk": "usuario-A"
+          },
+          {
+            "reference": "classroom",
+            "reference_ids": "turma-7",
+            "crud": "D",
+            "additional_info": "Turma GM Exclusao E1",
+            "school_fk": "99000002",
+            "user_fk": "usuario-A"
+          }
+        ]
+      }
+    },
+    "e2-aee-de-outra-turma-preservado": {
+      "issue": "#1453",
+      "reason": "O legado apagava o registro de AEE da turma alvo sem avisar na resposta e sem registrar log de auditoria. Agora registra log D em student_aee_record e informa na mensagem de sucesso a remocao do registro de AEE, preservando o da turma irma.",
+      "decision": "decisão do usuário no Lote 2 de correção das issues de classroom (#1451-#1454)",
+      "newResult": {
+        "response": {
+          "message": "Turma excluída com sucesso! (1 registro de AEE vinculado também foi removido.)",
+          "valid": true
+        }
+      },
+      "newAfter": {
+        "log": [
+          {
+            "reference": "student_aee_record",
+            "reference_ids": "turma-8",
+            "crud": "D",
+            "additional_info": "Turma GM Exclusao E2 (1 registro de AEE)",
+            "school_fk": "99000002",
+            "user_fk": "usuario-A"
+          },
+          {
+            "reference": "classroom",
+            "reference_ids": "turma-8",
+            "crud": "D",
+            "additional_info": "Turma GM Exclusao E2",
+            "school_fk": "99000002",
+            "user_fk": "usuario-A"
+          }
+        ]
+      }
+    }
+  }
+}
