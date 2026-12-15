@@ -2483,8 +2483,8 @@ endif; ?>
                                 </div>
                                 <div class="t-field-checkbox">
                                     <?php echo $modelStudentDisorder->others != null ?
-"<input type='checkbox' id='others-check' checked>" :
-"<input type='checkbox' id='others-check'>" ?>
+"<input type='checkbox' id='others-check' class='js-others-check' checked>" :
+"<input type='checkbox' id='others-check' class='js-others-check'>" ?>
                                     <label for="checkbox" class="t-field-checkbox">
                                         Outros transtornos de conduta
                                     </label>
@@ -2564,8 +2564,8 @@ endif; ?>
                                 </div>
                                 <div class="t-field-checkbox">
                                     <?php echo $modelStudentRestrictions->others != null ?
-                                        "<input type='checkbox' id='others-check' checked>" :
-                                        "<input type='checkbox' id='others-check'>" ?>
+                                        "<input type='checkbox' id='others-restrictions-check' class='js-others-check' checked>" :
+                                        "<input type='checkbox' id='others-restrictions-check' class='js-others-check'>" ?>
                                     <label for="checkbox" class="t-field-checkbox">
                                         <?php echo StudentRestrictions::model()->attributeLabels()['others']; ?>
                                     </label>

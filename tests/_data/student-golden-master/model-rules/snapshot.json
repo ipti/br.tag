@@ -64,7 +64,8 @@
         "05_overflow_cep_9_masked": {
             "errors": {
                 "cep": [
-                    "CEP é muito longo (máximo é 8 caracteres)."
+                    "CEP é muito longo (máximo é 8 caracteres).",
+                    "O CEP deve conter exatamente 8 dígitos."
                 ]
             },
             "valid": false
@@ -76,7 +77,8 @@
         "07_overflow_nis_12": {
             "errors": {
                 "nis": [
-                    "Nº de Identificação Social (NIS) é muito longo (máximo é 11 caracteres)."
+                    "Nº de Identificação Social (NIS) é muito longo (máximo é 11 caracteres).",
+                    "O NIS deve conter exatamente 11 dígitos."
                 ]
             },
             "valid": false
@@ -138,20 +140,12 @@
             "valid": false
         },
         "17_cpf_masked_valid": {
-            "errors": {
-                "cpf": [
-                    "Nº do CPF é muito longo (máximo é 11 caracteres)."
-                ]
-            },
-            "valid": false
+            "errors": [],
+            "valid": true
         },
         "18_cpf_null": {
-            "errors": {
-                "cpf": [
-                    "O CPF deve conter exatamente 11 números."
-                ]
-            },
-            "valid": false
+            "errors": [],
+            "valid": true
         },
         "19_cpf_invalid_censoimport": {
             "errors": [],
@@ -163,7 +157,7 @@
         },
         "21_civil_register_invalid_length": {
             "errors": {
-                "123456": [
+                "civil_register_enrollment_number": [
                     "Certidão de nascimento: Com número de caracteres inválido."
                 ]
             },
@@ -171,7 +165,7 @@
         },
         "22_civil_register_invalid_dv": {
             "errors": {
-                "12345601552020100001001000000100": [
+                "civil_register_enrollment_number": [
                     "Certidão de nascimento: O número da matrícula da certidão inserida é inválido."
                 ]
             },
@@ -179,7 +173,7 @@
         },
         "23_civil_register_future_year": {
             "errors": {
-                "12345601552099100001001000000191": [
+                "civil_register_enrollment_number": [
                     "Certidão de nascimento: Com o ano de registro (dígitos de 11 a 14) posterior ao ano corrente."
                 ]
             },
@@ -450,7 +444,8 @@
         "12_overflow_birthday_11": {
             "errors": {
                 "birthday": [
-                    "Data de Nascimento é muito longo (máximo é 10 caracteres)."
+                    "Data de Nascimento é muito longo (máximo é 10 caracteres).",
+                    "Data de nascimento inválida. Use o formato dd/mm/aaaa."
                 ]
             },
             "valid": false
@@ -460,24 +455,16 @@
             "valid": true
         },
         "14_masked_responsable_cpf_14": {
-            "errors": {
-                "responsable_cpf": [
-                    "CPF do Responsável é muito longo (máximo é 11 caracteres)."
-                ]
-            },
-            "valid": false
+            "errors": [],
+            "valid": true
         },
         "15_boundary_responsable_telephone_11": {
             "errors": [],
             "valid": true
         },
         "16_masked_responsable_telephone_15": {
-            "errors": {
-                "responsable_telephone": [
-                    "Telefone do Responsável é muito longo (máximo é 11 caracteres)."
-                ]
-            },
-            "valid": false
+            "errors": [],
+            "valid": true
         },
         "17_invalid_integer_sex": {
             "errors": {
