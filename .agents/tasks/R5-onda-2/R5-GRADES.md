@@ -198,7 +198,7 @@ Legenda: os números em "Depende de" são `R5-GRADES-nn`; os IDs com prefixo sã
 4. **Botão "Fechar Turma" do formulário da turma** (`classroom`, escondido): vira POST, some, ou aceita que dê 400? Sem decisão: o card 01 **não** o toca e registra no Handoff.
 5. **`classClosureList` devolve todos os atributos da turma.** Reduzir a `id` e `name` muda o contrato do JSON. Sem decisão: mantém e registra (cards 01 e 25).
 6. **Apagar a action `getModalities` do `default` e o nome `CheckEnrollmentDelete` da regra** (sem chamador)? Sem decisão: só `CheckEnrollmentDelete` e a regra `admin`, que citam action inexistente (cards 01 e 20).
-7. **Destino da rota `entry`** (A remover, B manter só a tela plana, C manter como está e tirar só o morto). **A pergunta que mais pesa:** define os cards 20, 21 e 26. Sem decisão: **C**.
+7. **Destino da rota `entry` — DECIDIDO em 2026-12-15: A, remover.** O card 20 apaga `EntryController`, as views, o JS `js/enrollment/grades/` e regera as rotas; os cards 21 e 26 não tratam mais a tela plana. Antes de apagar, o card 20 confirma que nada chama `grades/entry`.
 8. **O servidor deve barrar a edição de estrutura que já tem notas lançadas?** Hoje só a tela avisa. É regra de negócio (seção 8.5). Sem decisão: não muda, registra (cards 03, 18 e 19).
 9. **`GradeConceptService`:** vale um service para três campos? Proposta: não (o CRUD fica no controller, com o teste do SEC-4).
 10. **`saveGradesReportCard` com erro de validação responde 200 com `print_r` e `die`.** Trocar por 400 muda o contrato da tela. Sem decisão: mantém (card 16).

@@ -59,7 +59,7 @@ Os cards de JS ([R5-GRADES-25](R5-GRADES-25.md) e [R5-GRADES-26](R5-GRADES-26.md
 
 Telas e pontos que dependem de JS e CSS:
 - **Notas por unidade** (`default/grades`, JS `legacy/grades/functions.js` 451 linhas e `_initialization.js` 237): turma, disciplina (`getDisciplines`), etapa (`getClassroomStages`, turma multietapa), unidade (`getUnities`), carregar (`getGrades`), digitar nota ou conceito, recuperação parcial, salvar (`saveGrades`), "Calc. média anual" (`calculateFinalMedia`), imprimir (`js-print-grades`), mensagens (`js-grades-alert`, `js-grades-alert-multi`). 17 `?r=` e 16 globais da catraca vêm daqui, de `js/enrollment/grades/` e dos outros JS do módulo.
-- **Notas plana** (`entry/grades`, `js/enrollment/grades/_initialization.js` 257 linhas): só se o card 20 mantiver a rota.
+- **Notas plana** (`entry/grades`): **fora**, a rota `entry` sai no card 20 (decisão A de 2026-12-15).
 - **Fechamento em lote** (`default/batchclose.php`): lista das turmas abertas (`classClosureList`), fechar uma turma (`classClosure`, POST), remoção do item, mensagem de erro.
 O fechamento real altera dados: **simule a resposta do POST** com `page.route` e confira o corpo e o token (`X-CSRF-Token`), como o `grades-flows.spec.ts` faz com o salvamento.
 
@@ -74,7 +74,7 @@ Spec de navegador com os fluxos da tela Notas e do fechamento em lote, e baselin
 ## Passos
 1. **Plano de teste** (apresente e peça aprovação, como em `.agents/rules/e2e-testing.md`): testes diretos (o que muda nos cards 25 a 28), correlatos (gradesRelease e reportCard do R4) e pré-requisitos (URL, credenciais, seed).
 2. **Seed:** acrescente a estrutura de notas da turma `9001` em `generate-fixtures.mjs` e regere `fixtures.sql` (sem dado real); mantenha os ids existentes.
-3. **`grades-screen-flows.spec.ts`:** carregar turma, disciplina, etapa e unidade; digitar notas com vírgula e ponto; conceito; recuperação parcial; salvar (POST simulado, corpo conferido); calcular média anual; 403 ao salvar (mensagem de `showSaveError` do R4); turma sem estrutura (mensagem). Rota `entry` só se o card 20 a manteve.
+3. **`grades-screen-flows.spec.ts`:** carregar turma, disciplina, etapa e unidade; digitar notas com vírgula e ponto; conceito; recuperação parcial; salvar (POST simulado, corpo conferido); calcular média anual; 403 ao salvar (mensagem de `showSaveError` do R4); turma sem estrutura (mensagem). A rota `entry` não entra: foi removida no card 20.
 4. **`grades-batch-close-flows.spec.ts`:** lista, fechar (POST simulado e item removido), falha do POST (**comportamento atual**: o item não sai, o texto "Loading..." fica; registre).
 5. **`grades.spec.ts` e `jqmigrate.spec.ts`:** inclua `grades-batch-close` e as telas novas com os mesmos ids. Snapshots-base gerados com o código atual, **duas execuções seguidas** sem diferença.
 6. **Handoff:** por teste, passou ou falhou, o que ficou bloqueado, as capturas e o que o seed ganhou.

@@ -107,11 +107,11 @@ Confira à mão que os IDs de `depends_on` existem como arquivos em `.agents/tas
 ### Para a aprovação humana (critério de aceite do card)
 - **Aprovação da quebra: concedida em 2026-12-15 pela pessoa responsável, na sessão de refinamento ("Aprovo, abrir PR").** Decisões registradas junto:
   - **Senha padrão do instructor (pergunta 3): opção A**, manter a senha atual (data de nascimento sem barras) e obrigar a troca no primeiro acesso. Exige coluna em `users`, migration e mudança no login (arquivos com dono): abri o contrato `R5-PLATAFORMA-02` e o `R5-INSTRUCTOR-07` passou a `pronto`, com `depends_on` nele.
-  - **`entry` no grades (pergunta 7): decidir depois.** Os cards afetados seguem com a pergunta aberta (cada um diz o que fazer sem decisão).
+  - **`entry` no grades (pergunta 7): opção A, remover a rota**, decidida depois da abertura do PR, ainda em 2026-12-15. Os cards 20, 21 e 26 foram ajustados; o card 20 só apaga depois de provar por `git grep` que nada chama a rota.
   - **Contratos aceitos:** risco visual do `schoolreport` no `R5-PLATAFORMA-01` e remoção da cópia de `Schedule` no `R5-TIMESHEET-01`.
   - **`human_review` subiu para `obrigatoria`** nos E2E de matrícula online (`R5-ENROLLMENTONLINE-13`) e do timesheet (`R5-TIMESHEET-15`).
 - **Credencial do Firestore (`FireBaseService`):** repositório público; trocar a senha do usuário no console do Firebase é decisão e ação da pessoa responsável, não espera o card `R5-FOODS-01`.
-- Perguntas abertas por épico (cada card diz o que fazer sem decisão): SCHOOL 1 a 10, INSTRUCTOR 1 a 11, TIMESHEET 1 a 12, COURSEPLAN 1 a 12, ENROLLMENTONLINE 1 a 9, FOODS 1 a 13, GRADES 1 a 14. Pedem resposta antes de executar: `R5-ENROLLMENTONLINE-03` e `-06` e a unificação de `entry` do GRADES (pergunta 7, afeta o caminho crítico de 21 cards).
+- Perguntas abertas por épico (cada card diz o que fazer sem decisão): SCHOOL 1 a 10, INSTRUCTOR 1 a 11, TIMESHEET 1 a 12, COURSEPLAN 1 a 12, ENROLLMENTONLINE 1 a 9, FOODS 1 a 13, GRADES 1 a 14. Pedem resposta antes de executar: `R5-ENROLLMENTONLINE-03` e `-06` .
 - **Contrato do `Schedule`** (`R5-TIMESHEET-01`) e do layout `reports` (`R5-PLATAFORMA-01`): aprovação do coordenador, por serem arquivos com dono.
 - Ligações com cards de outras ondas, só registradas (fora do `write_scope` deste card): `enforce` do R3-SEC-01 e do R3-SEC-02 devem esperar os cards de SEC do enrollmentonline (01 a 04); R6-FARMER compartilha `FireBaseService` e `farmer/default/getFoodNotice` com o foods; R3-FOODS-04 e R3-SEC-03 seguem como estão e o `R5-FOODS-02` depende do R3-SEC-03.
 

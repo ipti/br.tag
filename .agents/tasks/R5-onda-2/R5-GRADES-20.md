@@ -70,10 +70,10 @@ acceptance:
 ## Contexto
 Último card SVC do [R5-GRADES](R5-GRADES.md). Fecha o que o épico chamava de "`EntryController` duplica o `DefaultController`". **O código mostra que não é cópia** (ver o Contexto do [R5-GRADES-02](R5-GRADES-02.md) e os cards 07 e 08): `entry` tem uma tela plana de notas própria (`grades`, `getGrades`, `saveGrades`), um `getDisciplines` divergente (#1351), e duas actions provavelmente quebradas (`saveGradesReportCard`, `calculateFinalMedia`); as telas de boletim e de lançamento por unidade são as mesmas do `default` desde o R4-GRADES-01. Nenhum menu aponta para `entry`.
 
-**Decisão do produto (pergunta 7 do épico), com o que o Handoff dos cards 02, 07 e 08 provar:**
+**Decisão do produto (pergunta 7 do épico): A, remover a rota `entry`, aprovada pela pessoa responsável em 2026-12-15** (na aprovação do R5-REFINE-01). A opção A é a que este card executa; as outras duas ficam só como registro. Antes de apagar, confirme com o Handoff dos cards 02, 07 e 08 e com `git grep` que nada chama `grades/entry` (menus, JS, views, `themes/**`); se achar chamador, **pare** e registre. Opções:
 - **(A) Remover a rota `entry`:** apague `EntryController`, `views/entry/**`, `js/enrollment/grades/**` e as constantes `ENTRY_*` (regerando `GradesRoutes.php` e `frontend/routes/grades.js` com `composer routes:generate -- grades`; **arquivos gerados**), e atualize os specs de navegador que usam a rota `entry` e os snapshots (`grades-entry.png`, `grades-release-entry*`, `grades-report-card-entry`, `grades-report-entry-table`).
 - **(B) Manter só a tela plana:** apague as actions `reportCard`, `gradesRelease`, `saveGradesReportCard` e `calculateFinalMedia` de `entry` (e as views `entry/gradesRelease.php` e `entry/reportCard.php`, apontando o `getDisciplines` das telas para o `default`) e unifique o `getDisciplines` (resolvendo o #1351 **na direção que o produto escolher**).
-- **(C) Sem decisão** (padrão deste card): **não remova rota nem muda comportamento**. Só tire o que o próprio código prova morto: a action `getModalities` do `default` (ninguém chama; a tela de aluno usa a rota do `student`), o nome `CheckEnrollmentDelete` da regra, e os usecases e as classes de resultado sem nenhum chamador (`git grep`). Registre no Handoff o que ficou e por quê.
+- **(C) Sem decisão** (não vale mais; a decisão é A): **não remova rota nem muda comportamento**. Só tire o que o próprio código prova morto: a action `getModalities` do `default` (ninguém chama; a tela de aluno usa a rota do `student`), o nome `CheckEnrollmentDelete` da regra, e os usecases e as classes de resultado sem nenhum chamador (`git grep`). Registre no Handoff o que ficou e por quê.
 
 Os usecases que sobraram em `app/modules/grades/usecases/` (`ApplyFormulaOnGradesUsecase`, `CalculateFinalMediaUsecase`, `ChageStudentStatusByGradeUsecase`, `ChangeEnrollmentStatusUsecase`, `CalculateNumericGradeUsecase`, `CalculateConceptGradeUsecase`, `CalculateGradeResultsUsecase`...) são fachadas dos cards anteriores e do R2; **a fachada só sai quando `git grep` não achar chamador** (o runner do golden master do R2 e `ClassroomClosureRepository` ainda a usam: por isso o card não apaga o que o R2 deixou sem alterar o runner, que é teste e está fora do `write_scope`).
 
@@ -81,7 +81,7 @@ Os usecases que sobraram em `app/modules/grades/usecases/` (`ApplyFormulaOnGrade
 Não existe action duplicada ou morta entre `entry` e `default` conforme a decisão do produto (ou, sem decisão, só o que o código prova morto sai), e as rotas e os JS acompanham.
 
 ## Passos
-1. **Confirme a decisão** (pergunta 7) e o Handoff dos cards 02, 07 e 08. Sem decisão, execute a opção C e registre no Handoff que o card fica parcialmente atendido.
+1. **Confirme a decisão** (pergunta 7) e o Handoff dos cards 02, 07 e 08. A decisão é a opção A: execute-a e liste no Handoff cada arquivo apagado. Além da remoção da rota, aplique o que a opção C pedia (tirar `getModalities` do `default`, o nome `CheckEnrollmentDelete` da regra e os usecases e classes de resultado sem chamador).
 2. **Remoções** conforme a opção, sempre com `git grep` antes (PHP, JS, views, `themes/**`, `frontend/**`, specs) e `git grep -F 'grades/entry'` e `'?r=grades/entry'` nos menus e no estado ativo. **A aprovação humana para apagar arquivo é um passo explícito:** liste no Handoff cada arquivo apagado e quem aprovou.
 3. **Rotas geradas:** `composer routes:generate -- grades`; commit só se houver diferença; `GradesRoutes.php` e `frontend/routes/grades.js` não se editam à mão.
 4. **E2E e snapshots:** ajuste `grades.spec.ts`, `grades-flows.spec.ts` e os snapshots das rotas removidas **no mesmo PR**; o visual do que ficou não pode mudar (`--update-snapshots` só nos removidos).
@@ -96,7 +96,7 @@ Não existe action duplicada ou morta entre `entry` e `default` conforme a decis
 - Mover os cards de JS e de CSS (cards 23 a 28).
 
 ## Critérios de aceite
-- [ ] A decisão (A, B ou C) está registrada no Handoff com quem a tomou e quando.
+- [ ] A decisão A (remover `entry`) está registrada no Handoff, com quem a tomou e quando (2026-12-15).
 - [ ] `git grep` não acha chamador de nenhuma action, view, JS ou usecase removido.
 - [ ] `composer routes:generate -- grades` não produz diferença.
 - [ ] Todos os golden masters (R2 e cards 05 a 11) verdes sem regravar; E2E das telas que ficaram sem diferença de pixel.
