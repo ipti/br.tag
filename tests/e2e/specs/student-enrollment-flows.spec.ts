@@ -48,7 +48,9 @@ test.describe('Student: formulário de matrícula', () => {
       });
 
       const deletePanel = page
-        .locator('#student-enrollment #accordion .ui-accordion-content', { has: deleteLink })
+        .locator('#student-enrollment #accordion .ui-accordion-content', {
+          has: page.locator('#delete-enrollment'),
+        })
         .first();
       const deleteHeader = deletePanel.locator(
         'xpath=preceding-sibling::*[contains(@class, "ui-accordion-header")][1]',
