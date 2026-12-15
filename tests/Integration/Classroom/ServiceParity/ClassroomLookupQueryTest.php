@@ -4,21 +4,14 @@ declare(strict_types=1);
 
 namespace Tag\Tests\Integration\Classroom\ServiceParity;
 
-use stdClass;
 use Tag\Classroom\Infrastructure\Yii\ClassroomLookupQuery;
 use Tag\Tests\Integration\Classroom\GoldenMaster\ClassroomGoldenMasterTestCase;
 use Tag\Tests\Support\Builders\ClassroomGoldenMasterDatasetBuilder as Builder;
 
 use function array_column;
-use function array_filter;
 use function array_keys;
-use function array_slice;
-use function array_values;
 use function dirname;
 use function file_get_contents;
-use function get_object_vars;
-use function in_array;
-use function is_string;
 use function sort;
 
 /**
@@ -96,68 +89,6 @@ final class ClassroomLookupQueryTest extends ClassroomGoldenMasterTestCase
         self::assertSame([], $query->gradeRulesOfYear(2024));
     }
 
-    public function testSchoolStructureOfReadsTheTwoFlagsAndIsNullWithoutRegistry(): void
-    {
-        $this->structure($this->base['schoolInepId'], 1, 2);
-        $query = new ClassroomLookupQuery();
-
-        $structure = $query->schoolStructureOf($this->base['schoolInepId']);
-
-        self::assertNotNull($structure);
-        self::assertSame(['complementaryActivities', 'aee'], array_keys($structure));
-        self::assertEquals(1, $structure['complementaryActivities']);
-        self::assertEquals(2, $structure['aee']);
-        self::assertNull($query->schoolStructureOf(self::OTHER_SCHOOL));
-    }
-
-    public function testStagesAreTheWholeCatalogOrderedById(): void
-    {
-        $stages = (new ClassroomLookupQuery())->stages();
-
-        $total = (int) $this->db()->createCommand('SELECT COUNT(*) FROM edcenso_stage_vs_modality')->queryScalar();
-        self::assertCount($total, $stages);
-        $ids = array_column($stages, 'id');
-        $sorted = $ids;
-        sort($sorted);
-        self::assertSame($sorted, $ids, 'ordem por id, a mesma em que o MySQL devolvia pela chave primaria.');
-        self::assertContains(Builder::STAGE_EF_1_ANO, $ids);
-        foreach ($stages as $stage) {
-            self::assertSame(['id', 'name'], array_keys($stage));
-            self::assertTrue(is_string($stage['name']));
-        }
-    }
-
-    public function testComplementaryActivitiesWithoutChoicesAreTheWholeCatalog(): void
-    {
-        $query = new ClassroomLookupQuery();
-
-        $activities = $query->complementaryActivitiesExcept([]);
-
-        $total = (int) $this->db()->createCommand('SELECT COUNT(*) FROM edcenso_complementary_activity_type')->queryScalar();
-        self::assertCount($total, $activities);
-        $ids = array_column($activities, 'id');
-        $sorted = $ids;
-        sort($sorted);
-        self::assertSame($sorted, $ids);
-        foreach (Builder::COMPLEMENTARY_ACTIVITIES as $known) {
-            self::assertContains($known, $ids);
-        }
-    }
-
-    public function testComplementaryActivitiesLeaveOutTheChosenOnes(): void
-    {
-        $query = new ClassroomLookupQuery();
-        $all = array_column($query->complementaryActivitiesExcept([]), 'id');
-        $chosen = array_slice(Builder::COMPLEMENTARY_ACTIVITIES, 0, 3);
-
-        $remaining = array_column($query->complementaryActivitiesExcept([...$chosen, 999999999]), 'id');
-
-        self::assertSame(array_values(array_filter($all, static fn (int $id): bool => !in_array($id, $chosen, true))), $remaining);
-        foreach ($chosen as $id) {
-            self::assertNotContains($id, $remaining);
-        }
-    }
-
     public function testShiftTimesOfReadsTheEightColumnsAndNullWhenTheColumnIsEmpty(): void
     {
         $this->db()->createCommand()->insert('school_configuration', [
@@ -175,7 +106,6 @@ final class ClassroomLookupQueryTest extends ClassroomGoldenMasterTestCase
 
         $times = $query->shiftTimesOf($this->base['schoolInepId']);
 
-        self::assertInstanceOf(stdClass::class, $times);
         self::assertSame(
             [
                 'morning_initial' => '07:30:00',
@@ -187,7 +117,7 @@ final class ClassroomLookupQueryTest extends ClassroomGoldenMasterTestCase
                 'allday_initial' => '07:00:00',
                 'allday_final' => '17:00:00',
             ],
-            get_object_vars($times),
+            $times,
         );
         self::assertNull($query->shiftTimesOf(self::OTHER_SCHOOL));
     }

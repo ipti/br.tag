@@ -6,30 +6,24 @@ namespace Tag\Tests\Unit\Classroom\Application;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use stdClass;
 use Tag\Classroom\Application\GetShiftTimesInput;
 use Tag\Classroom\Application\GetShiftTimesService;
 use Tag\Classroom\Application\ListClassroomGradeRulesInput;
 use Tag\Classroom\Application\ListClassroomGradeRulesService;
-use Tag\Classroom\Application\ListComplementaryActivitiesInput;
-use Tag\Classroom\Application\ListComplementaryActivitiesService;
 use Tag\Classroom\Application\ListStageAndCalendarOptionsInput;
 use Tag\Classroom\Application\ListStageAndCalendarOptionsService;
-use Tag\Classroom\Application\ResolveAssistanceTypeInput;
-use Tag\Classroom\Application\ResolveAssistanceTypeService;
 use Tag\Classroom\Infrastructure\Yii\ClassroomLookupQuery;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
 
 use function array_column;
-use function in_array;
 use function restore_error_handler;
 use function set_error_handler;
 
 /**
- * Os cinco services de consulta do formulário da turma (R4-CLASSROOM-16) com a `ClassroomLookupQuery` trocada por um
- * dublê em memória: nenhum banco e nenhum Yii.
+ * Os três services ativos de consulta do formulário da turma (R4-CLASSROOM-16 / #1523) com a `ClassroomLookupQuery`
+ * trocada por um dublê em memória: nenhum banco e nenhum Yii.
  */
 final class ClassroomLookupServicesTest extends TestCase
 {
@@ -49,20 +43,8 @@ final class ClassroomLookupServicesTest extends TestCase
     /** @var array<int, list<array{id: int, name: string}>> ano => regras */
     public array $rulesByYear = [];
 
-    /** @var array<string, array{complementaryActivities: int|string|null, aee: int|string|null}> */
-    public array $structures = [];
-
-    /** @var list<array{id: int, name: string}> */
-    public array $stages = [];
-
-    /** @var list<array{id: int, name: string}> */
-    public array $activities = [];
-
     /** @var array<string, array<string, string|null>> */
     public array $times = [];
-
-    /** @var list<int> */
-    public array $lastExcluded = [];
 
     private ClassroomLookupQuery $query;
 
@@ -76,21 +58,6 @@ final class ClassroomLookupServicesTest extends TestCase
         $this->rulesByYear = [
             self::YEAR => [['id' => 1, 'name' => 'Regra 1'], ['id' => 2, 'name' => 'Regra 2'], ['id' => 5, 'name' => 'Regra <b>5</b>']],
             2025 => [['id' => 3, 'name' => 'Regra 3']],
-        ];
-        $this->structures = [self::SCHOOL => ['complementaryActivities' => 0, 'aee' => 2]];
-        $this->stages = [
-            ['id' => 1, 'name' => 'Creche'],
-            ['id' => 2, 'name' => 'Pré-escola'],
-            ['id' => 14, 'name' => '1º Ano'],
-            ['id' => 38, 'name' => 'Etapa 38'],
-            ['id' => 41, 'name' => 'Etapa 41'],
-            ['id' => 56, 'name' => 'Etapa 56'],
-            ['id' => 65, 'name' => 'EJA'],
-        ];
-        $this->activities = [
-            ['id' => 10101, 'name' => 'Acompanhamento'],
-            ['id' => 10102, 'name' => 'Robótica'],
-            ['id' => 10103, 'name' => 'Iniciação'],
         ];
         $this->times = [self::SCHOOL => [
             'morning_initial' => '07:30:00',
@@ -129,40 +96,11 @@ final class ClassroomLookupServicesTest extends TestCase
                 return $this->test->rulesByYear[$year] ?? [];
             }
 
-            public function schoolStructureOf(string $school): ?array
-            {
-                $this->test->calls[] = 'schoolStructureOf';
-
-                return $this->test->structures[$school] ?? null;
-            }
-
-            public function stages(): array
-            {
-                $this->test->calls[] = 'stages';
-
-                return $this->test->stages;
-            }
-
-            public function complementaryActivitiesExcept(array $selectedIds): array
-            {
-                $this->test->calls[] = 'complementaryActivitiesExcept';
-                $this->test->lastExcluded = $selectedIds;
-
-                $kept = [];
-                foreach ($this->test->activities as $activity) {
-                    if (!in_array($activity['id'], $selectedIds, true)) {
-                        $kept[] = $activity;
-                    }
-                }
-
-                return $kept;
-            }
-
-            public function shiftTimesOf(string $school): ?stdClass
+            public function shiftTimesOf(string $school): ?array
             {
                 $this->test->calls[] = 'shiftTimesOf';
 
-                return isset($this->test->times[$school]) ? (object) $this->test->times[$school] : null;
+                return $this->test->times[$school] ?? null;
             }
 
             public function disciplinesOfStage(int $stageId, int $year): array
@@ -289,151 +227,14 @@ final class ClassroomLookupServicesTest extends TestCase
         (new ListClassroomGradeRulesService($this->query))->handle(new ListClassroomGradeRulesInput(10), $this->user(null));
     }
 
-    // ---- ResolveAssistanceType ----
-
-    /**
-     * @return iterable<string, array{array<array-key, mixed>, mixed, mixed, mixed}>
-     */
-    public static function assistancePostProvider(): iterable
+    public function testAYearlessSessionReturnsEmptyAvailableGradeRules(): void
     {
-        yield 'sem Classroom' => [[], null, null, null];
-        yield 'Classroom que não é lista' => [['Classroom' => 'texto'], null, null, null];
-        yield 'Classroom vazio' => [['Classroom' => []], null, null, null];
-        yield 'tudo postado' => [
-            ['Classroom' => ['assistance_type' => '1', 'modality' => '2', 'edcenso_stage_vs_modality_fk' => '14', 'name' => 'ignorado']],
-            '1',
-            '2',
-            '14',
-        ];
-        yield 'tipo em lista' => [['Classroom' => ['assistance_type' => ['1']]], ['1'], null, null];
-    }
+        // Issue #1527: sessão sem year devolve available vazio (alinhado a ListStageAndCalendarOptionsService).
+        $result = (new ListClassroomGradeRulesService($this->query))->handle(new ListClassroomGradeRulesInput(10), $this->user(self::SCHOOL, null));
 
-    /**
-     * @param array<array-key, mixed> $post
-     */
-    #[DataProvider('assistancePostProvider')]
-    public function testTheAssistanceInputKeepsTheRawPostedValues(array $post, mixed $type, mixed $modality, mixed $stage): void
-    {
-        $input = ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::DEPENDENCIES, $post);
-
-        self::assertSame($type, $input->assistanceType);
-        self::assertSame($modality, $input->modality);
-        self::assertSame($stage, $input->stage);
-    }
-
-    public function testTheAssistanceInputRefusesAnUnknownKind(): void
-    {
-        $this->expectException(ValidationFailedException::class);
-
-        ResolveAssistanceTypeInput::fromArray('outro', []);
-    }
-
-    public function testTheTypeOptionsFollowTheSchoolStructureAndMarkThePostedType(): void
-    {
-        $input = ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::TYPE_OPTIONS, ['Classroom' => ['assistance_type' => '5']]);
-
-        $result = (new ResolveAssistanceTypeService($this->query))->handle($input, $this->user());
-
-        self::assertSame([0, 1, 2, 3, 5], array_column($result->typeOptions, 'value'), 'a escola A só oferece o AEE.');
-        self::assertSame('5', $result->postedType);
-        $selected = [];
-        foreach ($result->typeOptions as $option) {
-            if ($option['selected']) {
-                $selected[] = $option['value'];
-            }
-        }
-        self::assertSame([5], $selected);
-        self::assertSame(['schoolStructureOf'], $this->calls, 'só a estrutura da escola é lida.');
-    }
-
-    public function testASchoolWithoutStructureOffersNoTypeButKeepsThePostedValue(): void
-    {
-        $input = ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::TYPE_OPTIONS, ['Classroom' => ['assistance_type' => '3']]);
-
-        $result = (new ResolveAssistanceTypeService($this->query))->handle($input, $this->user('99000004'));
-
-        self::assertSame([], $result->typeOptions);
-        self::assertSame('3', $result->postedType);
-    }
-
-    public function testASessionWithoutSchoolOffersNoType(): void
-    {
-        $input = ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::TYPE_OPTIONS, []);
-
-        $result = (new ResolveAssistanceTypeService($this->query))->handle($input, $this->user(null));
-
-        self::assertSame([], $result->typeOptions);
-        self::assertNull($result->postedType);
-        self::assertSame([], $this->calls);
-    }
-
-    /**
-     * @return iterable<string, array{int, bool, bool, list<int>, bool}>
-     */
-    public static function dependenciesProvider(): iterable
-    {
-        // tipo, MaisEdu, AeeActivity, ids de etapa devolvidos (do catálogo 1, 2, 14, 38, 41, 56, 65), StageEmpty
-        yield 'tipo 0' => [0, false, true, [1, 2, 14, 38, 41, 56, 65], false];
-        yield 'tipo 1' => [1, true, true, [1, 2, 65], false];
-        yield 'tipo 2' => [2, false, true, [14, 38, 41, 65], false];
-        yield 'tipo 3' => [3, false, true, [14, 38, 41, 65], false];
-        yield 'tipo 4' => [4, false, true, [], true];
-        yield 'tipo 5' => [5, true, false, [], true];
-    }
-
-    /**
-     * @param list<int> $stageIds
-     */
-    #[DataProvider('dependenciesProvider')]
-    public function testTheDependenciesFollowTheAssistanceType(int $type, bool $maisEdu, bool $aeeActivity, array $stageIds, bool $stageEmpty): void
-    {
-        $input = ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::DEPENDENCIES, ['Classroom' => ['assistance_type' => (string) $type]]);
-
-        $result = (new ResolveAssistanceTypeService($this->query))->handle($input, $this->user());
-
-        self::assertSame($maisEdu, $result->maisEdu);
-        self::assertSame($aeeActivity, $result->aeeActivity);
-        self::assertSame($stageIds, array_column($result->stages, 'id'));
-        self::assertSame($stageEmpty, $result->stageEmpty);
-        self::assertSame([1, 2, 3], array_column($result->modalities, 'value'), 'as três modalidades saem para qualquer tipo (defeito preservado).');
-        self::assertSame($stageEmpty ? [] : ['stages'], $this->calls, 'tipo sem etapa nem consulta o catálogo.');
-    }
-
-    public function testThePostedStageAndModalityAreMarkedAsSelected(): void
-    {
-        $input = ResolveAssistanceTypeInput::fromArray(
-            ResolveAssistanceTypeInput::DEPENDENCIES,
-            ['Classroom' => ['assistance_type' => '0', 'edcenso_stage_vs_modality_fk' => '014', 'modality' => '3']],
-        );
-
-        $result = (new ResolveAssistanceTypeService($this->query))->handle($input, $this->user());
-
-        $stages = [];
-        foreach ($result->stages as $stage) {
-            if ($stage['selected']) {
-                $stages[] = $stage['id'];
-            }
-        }
-        $modalities = [];
-        foreach ($result->modalities as $modality) {
-            if ($modality['selected']) {
-                $modalities[] = $modality['value'];
-            }
-        }
-        self::assertSame([14], $stages, '"014" == 14 no legado.');
-        self::assertSame([3], $modalities);
-    }
-
-    public function testAnAbsentTypeListsEveryStageLikeTypeZero(): void
-    {
-        $input = ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::DEPENDENCIES, []);
-
-        $result = (new ResolveAssistanceTypeService($this->query))->handle($input, $this->user());
-
-        self::assertSame([1, 2, 14, 38, 41, 56, 65], array_column($result->stages, 'id'));
-        self::assertFalse($result->maisEdu);
-        self::assertTrue($result->aeeActivity);
-        self::assertFalse($result->stageEmpty);
+        self::assertSame([1, 5], array_column($result->selected, 'id'));
+        self::assertSame([], $result->available);
+        self::assertNotContains('gradeRulesOfYear', $this->calls);
     }
 
     // ---- ListStageAndCalendarOptions ----
@@ -502,71 +303,6 @@ final class ClassroomLookupServicesTest extends TestCase
         self::assertSame([], $this->calls);
     }
 
-    // ---- ListComplementaryActivities ----
-
-    /**
-     * @return iterable<string, array{array<array-key, mixed>, list<int>}>
-     */
-    public static function complementaryPostProvider(): iterable
-    {
-        yield 'sem Classroom' => [[], []];
-        yield 'Classroom que não é lista' => [['Classroom' => 'x'], []];
-        yield 'nenhuma' => [['Classroom' => []], []];
-        yield 'uma' => [['Classroom' => ['complementary_activity_type_1' => '10101']], [10101]];
-        yield 'seis' => [
-            ['Classroom' => [
-                'complementary_activity_type_1' => '10101',
-                'complementary_activity_type_2' => '10102',
-                'complementary_activity_type_3' => '10103',
-                'complementary_activity_type_4' => '10999',
-                'complementary_activity_type_5' => '11001',
-                'complementary_activity_type_6' => '11002',
-            ]],
-            [10101, 10102, 10103, 10999, 11001, 11002],
-        ];
-        yield 'só texto não numérico' => [['Classroom' => ['complementary_activity_type_1' => 'abc']], []];
-        yield 'misturadas' => [
-            ['Classroom' => [
-                'complementary_activity_type_1' => '1 OR 1=1',
-                'complementary_activity_type_2' => '10102',
-                'complementary_activity_type_3' => '-1',
-                'complementary_activity_type_4' => '',
-                'complementary_activity_type_5' => ['10103'],
-                'complementary_activity_type_6' => 10103,
-            ]],
-            [10102, 10103],
-        ];
-        yield 'coluna sete é ignorada' => [['Classroom' => ['complementary_activity_type_7' => '10101']], []];
-    }
-
-    /**
-     * @param array<array-key, mixed> $post
-     * @param list<int>               $expected
-     */
-    #[DataProvider('complementaryPostProvider')]
-    public function testTheComplementaryInputKeepsOnlyIntegerChoices(array $post, array $expected): void
-    {
-        self::assertSame($expected, ListComplementaryActivitiesInput::fromArray($post)->selectedIds);
-    }
-
-    public function testTheComplementaryActivitiesLeaveOutTheChosenOnes(): void
-    {
-        $input = ListComplementaryActivitiesInput::fromArray(['Classroom' => ['complementary_activity_type_1' => '10102']]);
-
-        $result = (new ListComplementaryActivitiesService($this->query))->handle($input, $this->user());
-
-        self::assertSame([10101, 10103], array_column($result->options, 'id'));
-        self::assertSame([10102], $this->lastExcluded);
-    }
-
-    public function testWithoutChoicesTheWholeCatalogComesBack(): void
-    {
-        $result = (new ListComplementaryActivitiesService($this->query))->handle(ListComplementaryActivitiesInput::fromArray([]), $this->user());
-
-        self::assertSame([10101, 10102, 10103], array_column($result->options, 'id'));
-        self::assertSame([], $this->lastExcluded);
-    }
-
     // ---- GetShiftTimes ----
 
     /**
@@ -621,19 +357,19 @@ final class ClassroomLookupServicesTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, string|null, string, string}>
+     * @return iterable<string, array{string, string|null}>
      */
     public static function missingConfigurationProvider(): iterable
     {
-        yield 'manhã' => ['M', '99000003', 'morning_initial', 'morning_final'];
-        yield 'tarde' => ['T', '99000003', 'afternoom_initial', 'afternoom_final'];
-        yield 'noite' => ['N', '99000003', 'night_initial', 'night_final'];
-        yield 'integral' => ['I', '99000003', 'allday_initial', 'allday_final'];
-        yield 'sem escola na sessão' => ['M', null, 'morning_initial', 'morning_final'];
+        yield 'manhã' => ['M', '99000003'];
+        yield 'tarde' => ['T', '99000003'];
+        yield 'noite' => ['N', '99000003'];
+        yield 'integral' => ['I', '99000003'];
+        yield 'sem escola na sessão' => ['M', null];
     }
 
     #[DataProvider('missingConfigurationProvider')]
-    public function testAKnownShiftWithoutConfigurationKeepsTheLegacyWarningsAndAnswersNull(string $turn, ?string $school, string $initial, string $final): void
+    public function testAKnownShiftWithoutConfigurationReturnsNullWithoutWarnings(string $turn, ?string $school): void
     {
         $input = GetShiftTimesInput::fromArray(['Classroom' => ['turn' => $turn]]);
 
@@ -652,13 +388,6 @@ final class ClassroomLookupServicesTest extends TestCase
 
         self::assertNull($result->first);
         self::assertNull($result->last);
-        self::assertSame(
-            [
-                [E_WARNING, 'Attempt to read property "' . $initial . '" on null'],
-                [E_WARNING, 'Attempt to read property "' . $final . '" on null'],
-            ],
-            $warnings,
-            'o aviso é o E_WARNING nativo do PHP 8, um por campo, como o legado.',
-        );
+        self::assertSame([], $warnings, 'sem SchoolConfiguration devolve null sem emitir E_WARNING (#1466).');
     }
 }

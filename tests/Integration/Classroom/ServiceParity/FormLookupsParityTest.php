@@ -12,12 +12,8 @@ use Tag\Classroom\Application\GetShiftTimesInput;
 use Tag\Classroom\Application\GetShiftTimesService;
 use Tag\Classroom\Application\ListClassroomGradeRulesInput;
 use Tag\Classroom\Application\ListClassroomGradeRulesService;
-use Tag\Classroom\Application\ListComplementaryActivitiesInput;
-use Tag\Classroom\Application\ListComplementaryActivitiesService;
 use Tag\Classroom\Application\ListStageAndCalendarOptionsInput;
 use Tag\Classroom\Application\ListStageAndCalendarOptionsService;
-use Tag\Classroom\Application\ResolveAssistanceTypeInput;
-use Tag\Classroom\Application\ResolveAssistanceTypeService;
 use Tag\Classroom\Infrastructure\Yii\ClassroomLookupQuery;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\AccessDeniedException;
@@ -31,11 +27,14 @@ use Tag\Tests\Support\Builders\FakerFactory;
 use Throwable;
 use Yii;
 
+use function array_filter;
 use function array_keys;
 use function array_search;
+use function array_values;
 use function count;
 use function dirname;
 use function file_get_contents;
+use function in_array;
 use function is_array;
 use function json_decode;
 use function json_encode;
@@ -100,14 +99,14 @@ final class FormLookupsParityTest extends ClassroomGoldenMasterTestCase
 
     private const string INVALID_REQUEST = 'Requisição inválida.';
 
-    /** Cenarios em que o legado so emitia o aviso de POST sem `Classroom` (o texto devolvido e o mesmo). */
-    private const array LEGACY_WARNING_ONLY = [
-        'b13-sem-classroom-no-post',
-        'c16-sem-classroom-no-post',
-        'd06-sem-classroom-no-post',
+    /** Actions ativas mantidas apos remocao das tres sem chamador (#1523). */
+    private const array ACTIVE_ACTIONS = [
+        'actionGetGradesRulesClassroom',
+        'actionUpdateTime',
+        'actionUpdateDisciplinesAndCalendars',
     ];
 
-    /** Cenario do defeito preservado (propriedade de `null`): comparado com o snapshot, avisos nativos incluidos. */
+    /** Cenario corrigido (#1466): escola sem SchoolConfiguration agora devolve null sem E_WARNING. */
     private const string LEGACY_NULL_CONFIG = 'e10-escola-sem-configuracao-turno-m';
 
     /** @var array<string, array<int, string>> */
@@ -123,54 +122,44 @@ final class FormLookupsParityTest extends ClassroomGoldenMasterTestCase
 
         $expected = $this->expectedScenarios();
 
+        $activeScenarios = array_values(array_filter(
+            $this->scenarios(),
+            static fn (array $scenario): bool => in_array($scenario['action'], self::ACTIVE_ACTIONS, true),
+        ));
+
         $actual = [];
-        foreach ($this->scenarios() as $scenario) {
+        foreach ($activeScenarios as $scenario) {
             /** @var string $key */
             $key = $scenario['key'];
             $actual[$key] = $this->runScenario($runner, $scenario);
         }
         ksort($actual);
 
-        self::assertSame(array_keys($expected), array_keys($actual), 'Os cenarios do caminho novo precisam ser os do snapshot.');
-        self::assertCount(count($this->scenarios()), $actual);
+        self::assertSame(array_keys($expected), array_keys($actual), 'Os cenarios do caminho novo precisam ser os das actions ativas no snapshot.');
+        self::assertCount(count($activeScenarios), $actual);
         foreach ($expected as $key => $expectedScenario) {
             self::assertSame($expectedScenario, $this->normalize($actual[$key]), "Divergencia no cenario {$key}.");
         }
     }
 
-    public function testTheKnownDifferencesAreExactlyTheLegacyWarningsTheSnapshotRecords(): void
+    public function testTheOnlyKnownWarningDifferenceInActiveActionsIsNullSchoolConfiguration(): void
     {
         $snapshot = $this->readSnapshot();
-
-        foreach (self::LEGACY_WARNING_ONLY as $key) {
-            self::assertArrayHasKey($key, $snapshot);
-            self::assertSame(['Undefined array key "Classroom"'], $snapshot[$key]['result']['warnings'], "{$key}: o legado so emitia o aviso de POST sem Classroom.");
-        }
 
         self::assertArrayHasKey(self::LEGACY_NULL_CONFIG, $snapshot);
         self::assertSame(
             ['Attempt to read property "morning_initial" on null', 'Attempt to read property "morning_final" on null'],
             $snapshot[self::LEGACY_NULL_CONFIG]['result']['warnings'],
         );
-
-        $withWarnings = [];
-        foreach ($snapshot as $key => $scenario) {
-            if ($scenario['result']['warnings'] !== []) {
-                $withWarnings[] = $key;
-            }
-        }
-        self::assertSame([...self::LEGACY_WARNING_ONLY, self::LEGACY_NULL_CONFIG], $withWarnings, 'Nenhum outro cenario do snapshot tem aviso do PHP.');
     }
 
-    public function testTheContainerResolvesTheFiveServices(): void
+    public function testTheContainerResolvesTheThreeActiveServices(): void
     {
         $container = ContainerFactory::create();
 
         foreach ([
             ListClassroomGradeRulesService::class,
-            ResolveAssistanceTypeService::class,
             ListStageAndCalendarOptionsService::class,
-            ListComplementaryActivitiesService::class,
             GetShiftTimesService::class,
         ] as $service) {
             self::assertInstanceOf($service, $container->get($service));
@@ -251,15 +240,6 @@ final class FormLookupsParityTest extends ClassroomGoldenMasterTestCase
                 'actionGetGradesRulesClassroom' => ClassroomOptionsPresenter::gradeRules(
                     (new ListClassroomGradeRulesService($query))->handle(ListClassroomGradeRulesInput::fromArray($post), $user),
                 ),
-                'actionGetAssistanceType' => ClassroomOptionsPresenter::assistanceTypes(
-                    (new ResolveAssistanceTypeService($query))->handle(ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::TYPE_OPTIONS, $post), $user),
-                ),
-                'actionUpdateAssistanceTypeDependencies' => ClassroomOptionsPresenter::assistanceTypeDependencies(
-                    (new ResolveAssistanceTypeService($query))->handle(ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::DEPENDENCIES, $post), $user),
-                ),
-                'actionUpdateComplementaryActivity' => ClassroomOptionsPresenter::complementaryActivities(
-                    (new ListComplementaryActivitiesService($query))->handle(ListComplementaryActivitiesInput::fromArray($post), $user),
-                ),
                 'actionUpdateTime' => ClassroomOptionsPresenter::shiftTimes(
                     (new GetShiftTimesService($query))->handle(GetShiftTimesInput::fromArray($post), $user),
                 ),
@@ -295,9 +275,15 @@ final class FormLookupsParityTest extends ClassroomGoldenMasterTestCase
      */
     private function expectedScenarios(): array
     {
-        $expected = $this->readSnapshot();
-        foreach (self::LEGACY_WARNING_ONLY as $key) {
-            $expected[$key]['result']['warnings'] = [];
+        $expected = [];
+        foreach ($this->readSnapshot() as $key => $scenario) {
+            if (!in_array($scenario['action'] ?? null, self::ACTIVE_ACTIONS, true)) {
+                continue;
+            }
+            if ($key === self::LEGACY_NULL_CONFIG) {
+                $scenario['result']['warnings'] = [];
+            }
+            $expected[$key] = $scenario;
         }
         ksort($expected);
 

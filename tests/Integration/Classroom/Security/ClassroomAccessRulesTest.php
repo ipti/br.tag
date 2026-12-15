@@ -8,10 +8,8 @@ use PHPUnit\Framework\TestCase;
 use Tag\Classroom\Application\BatchUpdateEnrollmentsInput;
 use Tag\Classroom\Application\CreateClassroomInput;
 use Tag\Classroom\Application\ListClassroomGradeRulesInput;
-use Tag\Classroom\Application\ListComplementaryActivitiesInput;
 use Tag\Classroom\Application\ListStageAndCalendarOptionsInput;
 use Tag\Classroom\Application\ReorderEnrollmentsInput;
-use Tag\Classroom\Application\ResolveAssistanceTypeInput;
 use Tag\Classroom\Application\UpdateClassroomInput;
 use Tag\Classroom\Domain\ClassroomSchoolPolicy;
 use Tag\Classroom\Domain\EnrollmentBatchKind;
@@ -70,22 +68,25 @@ final class ClassroomAccessRulesTest extends TestCase
 
     /** @var list<string> nomes em minúsculas, como o Yii compara */
     private const READ_ACTIONS = [
-        'getassistancetype',
         'getgradesrulesclassroom',
         'index',
-        'updateassistancetypedependencies',
-        'updatecomplementaryactivity',
         'updatedisciplinesandcalendars',
         'updatetime',
     ];
 
     /** @var list<string> */
-    private const REMOVED_ACTIONS = ['view', 'admin'];
+    private const REMOVED_ACTIONS = [
+        'view',
+        'admin',
+        'getAssistanceType',
+        'updateAssistanceTypeDependencies',
+        'updateComplementaryActivity',
+    ];
 
     /** @var list<string> */
     private const DEAD_NAMES = ['getcomplementaryactivitytype', 'move', 'updatedisciplines', 'getcalendars'];
 
-    private const EXPECTED_ACTION_COUNT = 16;
+    private const EXPECTED_ACTION_COUNT = 13;
 
     public function testTheRulesEndWithAnExplicitDenyForEveryone(): void
     {
@@ -925,9 +926,6 @@ final class ClassroomAccessRulesTest extends TestCase
     /** @var array<string, array{string, string, string}> action => [service, Input::fromArray(...), método do apresentador] */
     private const LOOKUP_ACTIONS = [
         'actionGetGradesRulesClassroom' => ['ListClassroomGradeRulesService', 'ListClassroomGradeRulesInput::fromArray($_POST)', 'gradeRules'],
-        'actionGetAssistanceType' => ['ResolveAssistanceTypeService', 'ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::TYPE_OPTIONS, $_POST)', 'assistanceTypes'],
-        'actionUpdateComplementaryActivity' => ['ListComplementaryActivitiesService', 'ListComplementaryActivitiesInput::fromArray($_POST)', 'complementaryActivities'],
-        'actionUpdateAssistanceTypeDependencies' => ['ResolveAssistanceTypeService', 'ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::DEPENDENCIES, $_POST)', 'assistanceTypeDependencies'],
         'actionUpdateTime' => ['GetShiftTimesService', 'GetShiftTimesInput::fromArray($_POST)', 'shiftTimes'],
         'actionUpdateDisciplinesAndCalendars' => ['ListStageAndCalendarOptionsService', 'ListStageAndCalendarOptionsInput::fromArray($_POST)', 'stageOptions'],
     ];
@@ -997,20 +995,6 @@ final class ClassroomAccessRulesTest extends TestCase
             }
         }
         self::assertSame(14, ListStageAndCalendarOptionsInput::fromArray(['id' => '014'])->stageId);
-
-        self::assertSame(
-            [10102],
-            ListComplementaryActivitiesInput::fromArray(['Classroom' => [
-                'complementary_activity_type_1' => '1 OR 1=1',
-                'complementary_activity_type_2' => '10102',
-                'complementary_activity_type_3' => '-1',
-                'complementary_activity_type_4' => '',
-            ]])->selectedIds,
-            'só inteiros viram ids do NOT IN (R0-SQL-08).',
-        );
-
-        $assistance = ResolveAssistanceTypeInput::fromArray(ResolveAssistanceTypeInput::TYPE_OPTIONS, []);
-        self::assertNull($assistance->assistanceType, 'POST sem Classroom vale como nenhum campo postado.');
     }
 
     public function testTheGradeRulesServiceChecksTheSchoolOfTheClassroomBeforeReadingAnyRule(): void
@@ -1041,9 +1025,6 @@ final class ClassroomAccessRulesTest extends TestCase
         self::assertStringContainsString("bindValue(':year', \$year)", $query);
         self::assertStringContainsString("bindValue(':id', \$stageId)", $query);
         self::assertStringContainsString("bindValue(':school', \$school)", $query);
-        self::assertStringContainsString("':selected' . \$index", $query, 'o NOT IN usa marcadores nomeados, um por id.');
-        self::assertStringContainsString("' WHERE id NOT IN (' . implode(', ', \$placeholders) . ')'", $query);
-        self::assertSame(0, preg_match('/IN\s*\(\s*[\'"]\s*\.\s*implode\(\s*[\'"],\s*\$selectedIds/', $query), 'nada de implode dos ids dentro do SQL.');
         self::assertStringNotContainsString('$_POST', $query);
         self::assertStringNotContainsString('->user->', $query, 'a escola e o ano vêm do UserContext.');
     }
@@ -1052,9 +1033,9 @@ final class ClassroomAccessRulesTest extends TestCase
     {
         $root = dirname(__DIR__, 4) . '/app/src/Classroom/';
         $files = [
-            'Domain/AssistanceTypeOptions.php', 'Domain/StageFilterByAssistance.php', 'Domain/ShiftTimes.php',
+            'Domain/ShiftTimes.php',
         ];
-        foreach (['ListClassroomGradeRules', 'ResolveAssistanceType', 'ListStageAndCalendarOptions', 'ListComplementaryActivities', 'GetShiftTimes'] as $name) {
+        foreach (['ListClassroomGradeRules', 'ListStageAndCalendarOptions', 'GetShiftTimes'] as $name) {
             foreach (['Input', 'Result', 'Service'] as $kind) {
                 $files[] = "Application/{$name}{$kind}.php";
             }

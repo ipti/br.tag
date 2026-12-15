@@ -94,36 +94,6 @@ final class ClassroomFormLookupsGoldenMasterTest extends ClassroomGoldenMasterTe
     }
 
     // ------------------------------------------------------------------
-    // Comportamento ESPERADO dos defeitos achados (o snapshot acima mantem o comportamento atual).
-    // Nao corrigimos: so registramos, com a issue sugerida, para o card que corrigir.
-    // ------------------------------------------------------------------
-
-    public function testAssistanceTypeDependenciesShouldHideModalitiesForComplementaryAndAee(): void
-    {
-        // Cenarios c04 e c06 do snapshot: `$modality = $at != 4 || $at != 5` e sempre verdadeiro (nenhum numero e,
-        // ao mesmo tempo, 4 e 5), entao as tres modalidades saem para qualquer tipo de atendimento. A intencao do
-        // codigo e esconder a modalidade nos tipos 4 e 5 (`$at != 4 && $at != 5`).
-        // Esperado: para o tipo 4 (e o 5), `Modality` so traz a opcao "Selecione a Modalidade".
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: updateAssistanceTypeDependencies sempre devolve as tres modalidades ($modality = $at != 4 || $at != 5 e sempre verdadeiro)".');
-    }
-
-    public function testUpdateTimeShouldAnswerWhenSchoolHasNoConfiguration(): void
-    {
-        // Cenario e10 do snapshot: escola sem `SchoolConfiguration` com turno informado le propriedade de null
-        // (aviso "Attempt to read property ... on null"; com o error handler do Yii na aplicacao real o aviso vira 500)
-        // e devolve first/last nulos. Esperado: devolver ':' (como sem turno) ou uma mensagem clara.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: updateTime quebra (aviso/500) quando a escola nao tem SchoolConfiguration".');
-    }
-
-    public function testGetAssistanceTypeShouldNotMarkNotApplicableWhenNoTypeIsPosted(): void
-    {
-        // Cenario b07 do snapshot: sem `assistance_type` postado o atributo e null e `null == 0` marca "Nao se Aplica"
-        // como selecionado, e as opcoes nao selecionadas saem com o atributo invalido `deselected="deselected"`.
-        // Esperado: nenhuma opcao selecionada sem valor postado e sem atributos invalidos no HTML.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: getAssistanceType marca Nao se Aplica sem tipo postado (null == 0) e emite o atributo deselected invalido".');
-    }
-
-    // ------------------------------------------------------------------
     // Dataset
     // ------------------------------------------------------------------
 
