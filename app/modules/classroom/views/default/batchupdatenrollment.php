@@ -20,14 +20,14 @@ $form = $this->beginWidget('CActiveForm', [
         <?php echo $form->errorSummary($modelClassroom); ?>
 
 
-        <div class="form-horizontal">
+        <div class="t-batch-form">
 
             <div>
                 <div id="students">
                     <div class="classroom-batch-row">
                         <div id="widget-StudentsList" class="classroom-students-panel">
 
-                            <table id="StudentsList" class="table table-bordered table-striped classroom-students-table">
+                            <table id="StudentsList" class="t-batch-table classroom-students-table">
                                 <sumary>Turma <?= CHtml::encode($modelClassroom->name) ?></sumary>
                                 <thead>
                                     <tr><th>Nome</th><th>Rematricula</th></tr>

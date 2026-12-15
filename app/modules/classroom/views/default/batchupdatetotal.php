@@ -20,7 +20,7 @@ $form = $this->beginWidget('CActiveForm', [
         <?php echo $form->errorSummary($modelClassroom); ?>
 
 
-        <div class="form-horizontal">
+        <div class="t-batch-form">
 
             <div>
                 <div id="students">
@@ -28,7 +28,7 @@ $form = $this->beginWidget('CActiveForm', [
                         <div id="widget-StudentsList" class="classroom-students-panel">
                             <?php
                             if (!$modelClassroom->isNewRecord) { ?>
-                                <table id="StudentsList" class="table table-bordered table-striped classroom-students-table">
+                                <table id="StudentsList" class="t-batch-table classroom-students-table">
                                     <sumary>Turma <?= CHtml::encode($modelClassroom->name) ?></sumary>
                                     <thead>
                                         <tr>

@@ -30,12 +30,12 @@
     </div>
 
     <div class="tag-inner">
-        <div class="btn-group pull-right responsive-menu">
-            <a class="btn dropdown-toggle" data-toggle="dropdown" href="#">
+        <div class="t-dropdown pull-right responsive-menu">
+            <a class="t-dropdown__toggle dropdown-toggle" data-toggle="dropdown" href="#">
                 Menu
-                <span class="caret"></span>
+                <span class="t-dropdown__caret"></span>
             </a>
-            <ul class="dropdown-menu">
+            <ul class="t-dropdown__menu dropdown-menu">
                 <li><a href="<?php echo Yii::app()->createUrl('classroom/default/create') ?>" class=""><i></i> Adicionar
                         turma</a></li>
                 <li><a href="<?php echo Yii::app()->createUrl('schoolreport/reports/numberstudentsperclassroomreport') ?>"
