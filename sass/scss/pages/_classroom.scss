@@ -1,2 +1,78 @@
 // Escopo obrigatório: .tag-m-classroom; o card do módulo é o dono deste arquivo (módulo classroom).
 // Toda regra daqui fica dentro do seletor .tag-m-classroom. Para usar os tokens e os mixins, carregue abstracts no topo do arquivo (@use, caminho ../abstracts, as *).
+@use '../abstracts' as *;
+
+.tag-m-classroom {
+
+    // Lista de turmas (index.php): reproduz .widget.clearmargin + .widget-body
+    .classroom-list-panel {
+        background: $colorsBaseWhiteNormal;
+        margin: 0;
+        position: relative;
+
+        &__body {
+            padding: 10px; // sem token em _tokens.scss (reproduz .widget .widget-body)
+
+            @media (max-width: 767px) {
+                padding: 5px; // sem token em _tokens.scss
+            }
+        }
+    }
+
+    .classroom-action-edit {
+        margin-right: 20px; // sem token em _tokens.scss
+    }
+
+    .classroom-actions-col {
+        text-align: center;
+    }
+
+    // Telas de lote (batchupdate*.php): reproduz .innerLR, .widget(.widget-tabs), .widget-body e .row-fluid
+    .classroom-batch {
+        margin-bottom: 30px; // sem token em _tokens.scss
+        padding: 55px 10px 0; // sem token em _tokens.scss (reproduz .innerLR)
+        position: relative;
+    }
+
+    .classroom-batch-panel {
+        background: $colorsBaseWhiteNormal;
+        margin: 0 auto 10px; // 10px sem token em _tokens.scss (reproduz .widget)
+        position: relative;
+    }
+
+    .classroom-batch-body {
+        padding: 10px; // sem token em _tokens.scss (reproduz .widget .widget-body)
+
+        @media (max-width: 767px) {
+            padding: 5px; // sem token em _tokens.scss
+        }
+    }
+
+    .classroom-batch-row {
+        display: flow-root;
+        width: 100%;
+    }
+
+    .classroom-students-panel {
+        background: $colorsBaseWhiteNormal;
+        margin: $SizeXSmall auto 10px; // 10px sem token em _tokens.scss (reproduz .widget + margin-top: 8px)
+        position: relative;
+    }
+
+    .classroom-students-table {
+        display: table;
+    }
+
+    // Impressão: sem a URL depois dos links (antes, <style media="print"> em cada batchupdate*.php).
+    // O vendor (bootstrap.min.css) não usa !important; o escopo (0,2,1) vence a regra dele (0,1,1).
+    &.tag-p-classroom-default-batchupdate,
+    &.tag-p-classroom-default-batchupdatenrollment,
+    &.tag-p-classroom-default-batchupdatetotal,
+    &.tag-p-classroom-default-batchupdatetransport {
+        @media print {
+            a[href]::after {
+                content: none;
+            }
+        }
+    }
+}

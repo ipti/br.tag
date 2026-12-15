@@ -6,7 +6,7 @@ module: classroom
 type: css
 skill: tag-css-cleanup
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: em-andamento
 depends_on: [R4-CLASSROOM-14, R4-CLASSROOM-20]
 size: P
 risk: baixo

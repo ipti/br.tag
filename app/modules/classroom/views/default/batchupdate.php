@@ -9,31 +9,26 @@ $form = $this->beginWidget('CActiveForm', [
 ?>
 
 
-<div class="innerLR">
+<div class="classroom-batch">
     <?php if (Yii::app()->user->hasFlash('success') && (!$modelClassroom->isNewRecord)): ?>
         <div class="alert alert-success">
             <?php echo Yii::app()->user->getFlash('success') ?>
         </div>
     <?php endif ?>
-    <div class="widget widget-tabs border-bottom-none">
+    <div class="classroom-batch-panel">
 
         <?php echo $form->errorSummary($modelClassroom); ?>
 
 
-        <div class="widget-body form-horizontal">
+        <div class="classroom-batch-body">
 
             <div>
                 <div id="students">
-                    <div class="row-fluid">
-                        <div id="widget-StudentsList" class="widget" style="margin-top: 8px;">
+                    <div class="classroom-batch-row">
+                        <div id="widget-StudentsList" class="classroom-students-panel">
                             <?php
                             if (!$modelClassroom->isNewRecord) { ?>
-                            <style type="text/css" media="print">
-                                a[href]:after {
-                                    content:"" !important;
-                                }
-                            </style>
-                            <table id="StudentsList" class="table table-bordered table-striped" style="display: table;">
+                            <table id="StudentsList" class="table table-bordered table-striped classroom-students-table">
                                 <sumary>Turma <?= CHtml::encode($modelClassroom->name) ?></sumary>
                                 <thead>
                                     <tr><th>Nome</th><th>Tipo de Matrícula</th><th>Situação na Série</th></tr>
@@ -56,7 +51,7 @@ $form = $this->beginWidget('CActiveForm', [
                                 </tbody>
                                 <tfooter>
                                     <?php
-                                    echo '<tr><td><input value="Atualizar Todos" type="submit" class="btn btn-icon btn-primary"><i></i></input></td></tr>'; ?>
+                                    echo '<tr><td><input value="Atualizar Todos" type="submit" class="t-button-primary"><i></i></input></td></tr>'; ?>
                                 </tfooter>
                             </table>
                             <?php
