@@ -101,45 +101,6 @@ final class ClassroomDeleteGoldenMasterTest extends ClassroomGoldenMasterTestCas
     }
 
     // ------------------------------------------------------------------
-    // Comportamento ESPERADO dos defeitos achados (o snapshot acima mantem o comportamento atual).
-    // Nao corrigimos: so registramos, com a issue sugerida, para o card que corrigir.
-    // ------------------------------------------------------------------
-
-    public function testDeleteShouldRemoveClassroomThatHasGradeRules(): void
-    {
-        // Cenario (a2): toda turma criada pelo formulario tem linha em classroom_vs_grade_rules (actionCreate grava), a
-        // action nao a apaga e a FK `classroom_vs_grade_rules_fk_classroom` nao tem ON DELETE CASCADE. O `delete()` estoura
-        // CDbException, a transacao desfaz e o usuario ve a mensagem crua do MySQL. Na pratica so se exclui turma sem
-        // regra de nota. O mesmo vale para outras tabelas filhas sem cascata (aulas, frequencia, diario).
-        // Esperado: apagar os vinculos de regra de nota (e tratar os demais filhos) na mesma transacao.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: excluir turma com regra de nota falha por FK (classroom_vs_grade_rules sem cascata) e a action nao apaga o vinculo".');
-    }
-
-    public function testDeleteShouldNotExposeDatabaseErrorToUser(): void
-    {
-        // Cenario (a2): o catch devolve `$e->getMessage()` de qualquer Exception; quando vem do banco, o JSON traz
-        // "CDbCommand failed to execute the SQL statement: SQLSTATE[23000]..." com nomes de tabela, constraint e SQL.
-        // Esperado: mensagem amigavel ao usuario e o detalhe so no log.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: excluir turma devolve a mensagem crua da excecao de banco no JSON (vaza tabela, constraint e SQL)".');
-    }
-
-    public function testDeleteShouldWarnAndLogWhenAeeRecordsAreRemoved(): void
-    {
-        // Cenarios (e1) e (e2): `StudentAeeRecord::deleteAllByAttributes` apaga os registros de AEE (historico
-        // pedagogico) sem avisar o usuario e sem gravar log; so a turma ganha o log `D`.
-        // Esperado: confirmar com o usuario (ou bloquear) e registrar o log da remocao de cada registro de AEE.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: excluir turma apaga registros de AEE sem aviso e sem log".');
-    }
-
-    public function testDeleteShouldReportAllBlockersAtOnce(): void
-    {
-        // Cenario (d): com matriculas E professores so a mensagem das matriculas sai (a segunda checagem nunca roda), e
-        // o usuario so descobre os professores depois de remover os alunos.
-        // Esperado: listar todos os impedimentos na mesma resposta.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: excluir turma com alunos e professores informa so o primeiro impedimento".');
-    }
-
-    // ------------------------------------------------------------------
     // Dataset
     // ------------------------------------------------------------------
 

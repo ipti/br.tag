@@ -411,7 +411,8 @@ class DefaultController extends Controller
         }
 
         if (!$result->valid) {
-            Yii::log("Exception: {$result->message}", CLogger::LEVEL_ERROR, 'system.controllers.ClassroomController');
+            $logMessage = $result->errorDetail ?? $result->message;
+            Yii::log("Exception: {$logMessage}", CLogger::LEVEL_ERROR, 'system.controllers.ClassroomController');
         }
         echo json_encode(['valid' => $result->valid, 'message' => $result->message]);
     }

@@ -33,6 +33,8 @@ final class DeleteClassroomServiceTest extends TestCase
 
     private int $teachers = 0;
 
+    private int $deletedAeeCount = 0;
+
     private bool $deleted = true;
 
     private ?RuntimeException $deleteFailure = null;
@@ -47,6 +49,7 @@ final class DeleteClassroomServiceTest extends TestCase
         $this->found = ['school' => '99000002', 'name' => 'Turma A'];
         $this->enrollments = 0;
         $this->teachers = 0;
+        $this->deletedAeeCount = 0;
         $this->deleted = true;
         $this->deleteFailure = null;
 
@@ -76,9 +79,16 @@ final class DeleteClassroomServiceTest extends TestCase
                 return $this->test->teachersForFake();
             }
 
-            public function deleteAeeRecords(int $classroomId): void
+            public function deleteAeeRecords(int $classroomId): int
             {
                 $this->test->record("deleteAee:{$classroomId}");
+
+                return $this->test->deletedAeeCountForFake();
+            }
+
+            public function deleteGradeRules(int $classroomId): void
+            {
+                $this->test->record("deleteGradeRules:{$classroomId}");
             }
 
             public function delete(int $classroomId): bool
@@ -118,6 +128,11 @@ final class DeleteClassroomServiceTest extends TestCase
                 $this->test->record('audit.gradeRuleChanged');
             }
 
+            public function aeeRecordsDeleted(int $classroomId, ?string $name, int $deletedCount): void
+            {
+                $this->test->record("audit.aeeDeleted:{$classroomId}:{$name}:{$deletedCount}");
+            }
+
             public function deleted(int $classroomId, ?string $name): void
             {
                 $this->test->record("audit.deleted:{$classroomId}:{$name}");
@@ -148,6 +163,11 @@ final class DeleteClassroomServiceTest extends TestCase
         return $this->teachers;
     }
 
+    public function deletedAeeCountForFake(): int
+    {
+        return $this->deletedAeeCount;
+    }
+
     public function deletedForFake(): bool
     {
         return $this->deleted;
@@ -165,7 +185,7 @@ final class DeleteClassroomServiceTest extends TestCase
         self::assertTrue($result->valid);
         self::assertSame('Turma excluída com sucesso!', $result->message);
         self::assertSame(
-            ['find:40', 'countEnrollments', 'countTeachers', 'deleteAee:40', 'delete:40', 'audit.deleted:40:Turma A'],
+            ['find:40', 'countEnrollments', 'countTeachers', 'deleteAee:40', 'deleteGradeRules:40', 'delete:40', 'audit.deleted:40:Turma A'],
             $this->events,
         );
         self::assertSame(1, $this->transactions->calls);
@@ -197,14 +217,43 @@ final class DeleteClassroomServiceTest extends TestCase
         self::assertSame(1, $this->transactions->failed);
     }
 
-    public function testEnrollmentsAndTeachersReportOnlyTheEnrollments(): void
+    public function testDeletesClassroomWithAeeRecordsLogsAuditAndWarnsUser(): void
+    {
+        $this->deletedAeeCount = 2;
+
+        $result = $this->handle();
+
+        self::assertTrue($result->valid);
+        self::assertSame(
+            'Turma excluída com sucesso! (2 registros de AEE vinculados também foram removidos.)',
+            $result->message,
+        );
+        self::assertSame(
+            [
+                'find:40',
+                'countEnrollments',
+                'countTeachers',
+                'deleteAee:40',
+                'deleteGradeRules:40',
+                'delete:40',
+                'audit.aeeDeleted:40:Turma A:2',
+                'audit.deleted:40:Turma A',
+            ],
+            $this->events,
+        );
+    }
+
+    public function testEnrollmentsAndTeachersReportBothImpediments(): void
     {
         $this->enrollments = 1;
         $this->teachers = 3;
 
         $result = $this->handle();
 
-        self::assertSame('Não foi possível excluir a turma porque existem alunos matriculados.', $result->message);
+        self::assertSame(
+            'Não foi possível excluir a turma porque existem alunos matriculados. Não se pode remover turma com professores vinculados.',
+            $result->message,
+        );
     }
 
     public function testADeleteThatTheModelRefusesRollsBackWithTheFailureMessageAndWritesNoLog(): void
@@ -215,21 +264,22 @@ final class DeleteClassroomServiceTest extends TestCase
 
         self::assertFalse($result->valid);
         self::assertSame('Falha ao excluir a turma.', $result->message);
-        self::assertSame(['find:40', 'countEnrollments', 'countTeachers', 'deleteAee:40', 'delete:40'], $this->events, 'Sem log quando o delete falha; os registros de AEE voltam pelo rollback.');
+        self::assertSame(['find:40', 'countEnrollments', 'countTeachers', 'deleteAee:40', 'deleteGradeRules:40', 'delete:40'], $this->events, 'Sem log quando o delete falha; os registros de AEE e regras de nota voltam pelo rollback.');
         self::assertSame(1, $this->transactions->failed);
         self::assertSame(0, $this->transactions->completed);
     }
 
-    public function testADatabaseErrorBecomesTheRawMessageAndRollsBack(): void
+    public function testADatabaseErrorHidesRawMessageFromUserPreservesDetailAndRollsBack(): void
     {
-        // Issues #1451 e #1452: a FK de regra de nota barra o delete e a mensagem crua do banco vai no resultado.
+        // Issue #1452: a mensagem crua do banco fica em errorDetail (para log), nunca no JSON do usuário.
         $raw = 'CDbCommand failed to execute the SQL statement: SQLSTATE[23000]: Integrity constraint violation: 1451';
         $this->deleteFailure = new RuntimeException($raw);
 
         $result = $this->handle();
 
         self::assertFalse($result->valid, 'Nunca responde sucesso quando o banco recusa.');
-        self::assertSame($raw, $result->message);
+        self::assertSame('Falha ao excluir a turma.', $result->message);
+        self::assertSame($raw, $result->errorDetail);
         self::assertNotContains('audit.deleted:40:Turma A', $this->events);
         self::assertSame(1, $this->transactions->failed);
         self::assertSame(0, $this->transactions->completed);

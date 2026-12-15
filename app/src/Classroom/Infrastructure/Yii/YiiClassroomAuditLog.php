@@ -34,6 +34,13 @@ class YiiClassroomAuditLog implements ClassroomAuditLog
         Log::saveAction('classroom_grade_rules', $classroomId, 'U', $name);
     }
 
+    public function aeeRecordsDeleted(int $classroomId, ?string $name, int $deletedCount): void
+    {
+        $suffix = $deletedCount === 1 ? '1 registro de AEE' : "{$deletedCount} registros de AEE";
+        $info = $name !== null && $name !== '' ? "{$name} ({$suffix})" : $suffix;
+        Log::saveAction('student_aee_record', $classroomId, 'D', $info);
+    }
+
     public function deleted(int $classroomId, ?string $name): void
     {
         Log::saveAction('classroom', $classroomId, 'D', $name);

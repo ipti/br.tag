@@ -30,6 +30,11 @@ interface ClassroomAuditLog
     public function gradeRuleChanged(int $classroomId, ?string $name): void;
 
     /**
+     * Registra a exclusão dos registros de AEE vinculados à turma (`student_aee_record`, `crud` = 'D').
+     */
+    public function aeeRecordsDeleted(int $classroomId, ?string $name, int $deletedCount): void;
+
+    /**
      * Registra a exclusão da turma (`classroom`, `crud` = 'D').
      */
     public function deleted(int $classroomId, ?string $name): void;

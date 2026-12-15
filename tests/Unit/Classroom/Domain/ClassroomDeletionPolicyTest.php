@@ -20,7 +20,11 @@ final class ClassroomDeletionPolicyTest extends TestCase
         yield 'no enrollments and no teachers: can be deleted' => [0, 0, null];
         yield 'only enrollments' => [1, 0, 'Não foi possível excluir a turma porque existem alunos matriculados.'];
         yield 'only teachers' => [0, 1, 'Não se pode remover turma com professores vinculados.'];
-        yield 'enrollments and teachers: only the first refusal (enrollments)' => [1, 1, 'Não foi possível excluir a turma porque existem alunos matriculados.'];
+        yield 'enrollments and teachers: both refusals combined' => [
+            1,
+            1,
+            'Não foi possível excluir a turma porque existem alunos matriculados. Não se pode remover turma com professores vinculados.',
+        ];
         yield 'many enrollments' => [30, 0, 'Não foi possível excluir a turma porque existem alunos matriculados.'];
         yield 'many teachers' => [0, 5, 'Não se pode remover turma com professores vinculados.'];
     }
