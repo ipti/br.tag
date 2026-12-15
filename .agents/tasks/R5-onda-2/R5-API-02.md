@@ -7,7 +7,7 @@ type: api
 skill: tag-add-api-endpoint
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
 status: pronto
-depends_on: [R2-GRADES-07, R4-API-02]
+depends_on: [R2-GRADES-07, R4-API-02, R5-GRADES-14, R5-GRADES-15, R5-GRADES-17]
 size: M
 risk: alto
 human_review: obrigatoria
