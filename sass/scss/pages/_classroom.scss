@@ -39,6 +39,11 @@
         width: 100%;
     }
 
+    // .tab-pane .row-fluid do tema tem padding-bottom de 40px; as linhas das abas do formulário perderam o .row-fluid
+    .tab-pane .classroom-form-row {
+        padding-bottom: 40px; // sem token em _tokens.scss
+    }
+
     .classroom-students-panel {
         background: $colorsBaseWhiteNormal;
         margin: $SizeXSmall auto 10px; // 10px sem token em _tokens.scss (reproduz .widget + margin-top: 8px)
@@ -80,6 +85,11 @@
     .classroom-form-group {
         display: flow-root;
         margin-bottom: 20px; // sem token em _tokens.scss (reproduz .form-horizontal .control-group)
+
+        // o tema zera a margem do último .control-group (.form-horizontal .control-group:last-child)
+        &:last-child {
+            margin-bottom: 0;
+        }
     }
 
     // .control-group do diálogo de professor (fora do .form-horizontal, o jQuery UI move o diálogo para o body): só a margem de 10px
