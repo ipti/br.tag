@@ -14,20 +14,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class StudentRegistrationKnownBugsTest extends TestCase
 {
-    public function testInvalidEnrollmentShouldNotLeaveOrphanStudentRecord(): void
-    {
-        self::markTestIncomplete(
-            'Bug: R4-STUDENT-04/issue-1 — actionCreate grava StudentIdentification, documentos, restricoes e transtornos fora de transacao; quando StudentEnrollment falha na validacao, deixa o aluno orfao no banco e volta ao formulario sem flash de erro.'
-        );
-    }
-
-    public function testVaccinesShouldNotBeSavedWhenEnrollmentFails(): void
-    {
-        self::markTestIncomplete(
-            'Bug: R4-STUDENT-04/issue-2 — actionCreate executa deleteAll e grava StudentVaccine mesmo quando $saved e false (falha na matricula inline).'
-        );
-    }
-
     public function testDocumentsStudentFkShouldStoreStudentIdConsistentWithUpdate(): void
     {
         self::markTestIncomplete(

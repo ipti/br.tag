@@ -35,13 +35,6 @@ final class StudentTransferDeleteKnownBugsTest extends TestCase
         );
     }
 
-    public function testDeleteStudentShouldRollbackPartialDeletionsOnFailure(): void
-    {
-        self::markTestIncomplete(
-            'Bug: R4-STUDENT-07/issue-4 — StudentController::actionDelete apaga matriculas, documentos, restricoes e ficha fora de transacao; quando uma matricula falha por FK, as matriculas ja apagadas no loop permanecem removidas.'
-        );
-    }
-
     public function testGetGradesAndFrequencyShouldAlsoCheckGradeResults(): void
     {
         self::markTestIncomplete(
