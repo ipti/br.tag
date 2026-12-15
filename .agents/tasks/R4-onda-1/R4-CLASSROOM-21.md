@@ -6,7 +6,7 @@ module: classroom
 type: css
 skill: tag-css-cleanup
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-14, R4-CLASSROOM-20]
 size: P
 risk: baixo
@@ -95,4 +95,47 @@ php scripts/check-task-scope --branch=task/R4-CLASSROOM-21 --base=origin/docs/pl
 Visual: `.agents/rules/e2e-testing.md` (pedir URL, credenciais e aprovação; imagem oficial do Playwright).
 
 ## Handoff
-_Preenchido por quem executar._
+
+**Feito**
+- As 5 views (`index.php`, `batchupdate*.php`) sem `style=`, `<style>` e sem `row-fluid`/`span*`/`innerLR`/`widget`; o estilo do módulo foi para `sass/scss/pages/_classroom.scss`, escopado em `.tag-m-classroom`, com tokens onde existem. Os 4 `<style media="print">` viraram um `@media print { a[href]::after { content: none } }` escopado nas 4 classes de página de lote (sem `!important`: o escopo (0,2,1) vence a regra do vendor (0,1,1)). As 2 opções `'style'` do `CGridView` viraram classes (`classroom-action-edit`, `classroom-actions-col`).
+
+**Catraca do módulo (antes → depois)**
+| Métrica | Antes | Depois |
+|---|---|---|
+| inline_style | 24 | 12 |
+| bs2_btn | 19 | 7 |
+| bs2_innerLR | 4 | 0 |
+| bs2_row_fluid | 8 | 3 |
+| bs2_span | 3 | 2 |
+| bs2_widget | 11 | 2 |
+Por arquivo: os 4 `batchupdate*.php` saíram da baseline (tudo 0); `index.php` ficou só com `bs2_btn` 2 (o dropdown "Menu"). O que sobra (12 `inline_style`, 3 `row_fluid`, 2 `span`, 2 `widget`, 5 `btn`) é do `_form.php` (card 22).
+
+**Trocas de classe e o uso que as justifica**
+- `row-fluid` + `span12` (index) → `row` + `column clearfix`: mesmo mapeamento do R4-STUDENT-28 (`student/index.php`).
+- `widget clearmargin`/`widget-body` (index) → `classroom-list-panel`; `innerLR` (lote) → `classroom-batch`; `widget` (lote) → `classroom-batch-panel`/`classroom-students-panel`; `row-fluid` (lote) → `classroom-batch-row`; `display: table` → `classroom-students-table`: não há classe equivalente no TAG, o padrão é o do `.student-table-panel`/`.classdiary-contents-widget`.
+- `btn btn-icon btn-primary` (submit) → `t-button-primary classroom-batch-submit`: precedente `schoolreport/views/default/login.php`; altura fixada em 30px nas telas de lote (a do botão antigo) para o rodapé da tabela não crescer 4px.
+- Valores efetivos conferidos nos CSS que o layout carrega (`template2.css` zera o padding do `.widget-body`; `.innerLR` efetivo é `48px 10px 0`; `form-horizontal` mantida no container porque zera a margem dos `select`).
+
+**Justificado e mantido**
+- Dropdown "Menu" do `index.php` (`btn-group` e `btn dropdown-toggle`, `bs2_btn` 2): não há equivalente no TAG e o CSS responsivo do vendor depende dessas classes (mesmo uso em instructor, professional, stages, curricularcomponents). Precisa de card de contrato.
+- `table table-bordered table-striped` e `form-horizontal` nos lotes: não entram na catraca nem no `git grep` do aceite; trocar por `tag-table-*` mudaria o aspecto e não há mapeamento verificado.
+
+**Visual (Playwright, stack descartável, sem atualizar snapshot)**
+- 1ª rodada com o CSS inicial: lista e 3 lotes divergiam (padding extra de 10px e 48 vs 55px do `innerLR`, `form-horizontal` removida, botão 4px mais alto). Corrigido no CSS por decisão da pessoa (diferença = ajustar o CSS, sem regravar snapshot).
+- Versão final: visual de classroom 6/6 duas vezes seguidas com diferença zero; smoke de classroom 18/18; classroom-flows 9/9. Nenhum snapshot foi alterado.
+
+**Gates**
+| Comando | Resultado |
+|---|---|
+| `composer run sass:build` | falhou no container (erro de montagem do Docker); `npm run build` equivalente sem avisos do Sass |
+| `php scripts/frontend-metrics --module=classroom` | sem violação, baseline baixada |
+| `git grep` do aceite nas 5 views | sem resultados |
+| `npm run css:report` | 10 seletores em 2 parciais, 0 em `_classroom.scss`; nada removido |
+| `php -l`, php-cs-fixer nas views | OK |
+| Playwright visual/smoke/flows | ver acima |
+
+**Pendências e issues sugeridas**
+- Card de contrato para o dropdown (`btn-group`/`dropdown-toggle`) do `index.php`.
+
+**Riscos e rollback**
+- A altura de 30px do botão e os paddings foram ajustados medindo diffs, sem token. Rollback: reverter o commit (a parcial volta a ter só o cabeçalho).
