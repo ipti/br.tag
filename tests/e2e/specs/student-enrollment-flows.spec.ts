@@ -92,16 +92,21 @@ test.describe('Student: formulário de matrícula', () => {
       await expect(page.locator('#transferDiv')).not.toHaveClass(/hide/);
       await expect(page.locator('#readmissionDiv')).not.toHaveClass(/hide/);
 
-      // Data inválida exibe erro no focusout.
-      const dateInput = page.locator('[name="StudentEnrollment[enrollment_date]"]');
-      await dateInput.fill('31/02/2026');
-      await dateInput.blur();
+      // Data inválida exibe erro no focusout (usa class_transfer_date, pois enrollment_date vem com readonly do DatePickerWidget).
+      const transferDateInput = page.locator('#StudentEnrollment_class_transfer_date');
+      await transferDateInput.fill('31/02/2026');
+      await transferDateInput.blur();
       await expect(page.locator('#student-enrollment-form')).toContainText(
         'Informe uma data válida no formato Dia/Mês/Ano.',
       );
 
       // Data vazia + transporte sem responsável bloqueia envio sem submeter.
-      await dateInput.fill('');
+      const dateInput = page.locator('[name="StudentEnrollment[enrollment_date]"]');
+      await dateInput.evaluate((el) => {
+        if (el instanceof HTMLInputElement) {
+          el.value = '';
+        }
+      });
       const publicTransport = page.locator('#StudentEnrollment_public_transport');
       if (!(await publicTransport.isChecked())) {
         await publicTransport.check();
