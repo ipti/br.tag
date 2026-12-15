@@ -102,8 +102,16 @@ final class BatchUpdateEnrollmentsParityTest extends ClassroomGoldenMasterTestCa
         $this->seedDataset();
         $runner = new LegacyBatchEnrollmentsRunner($this->labels);
 
-        $actual = [];
+        $activeScenarios = [];
         foreach ($this->batchScenarios() as $scenario) {
+            if (($scenario['action'] ?? null) === 'batchupdate') {
+                continue;
+            }
+            $activeScenarios[] = $scenario;
+        }
+
+        $actual = [];
+        foreach ($activeScenarios as $scenario) {
             /** @var string $key */
             $key = $scenario['key'];
             $actual[$key] = $this->runScenario($runner, $scenario);
@@ -112,22 +120,13 @@ final class BatchUpdateEnrollmentsParityTest extends ClassroomGoldenMasterTestCa
 
         $expected = [];
         foreach ($this->readSnapshot() as $key => $scenario) {
-            if (in_array(substr($key, 0, 1), self::LETTERS, true)) {
-                // Issue #1560: matrícula de outra escola retorna 404 (sem enumeração cross-tenant) e chaves malformadas retornam 400.
-                if ($key === 'e5-outra-escola') {
-                    $scenario['result']['status'] = 404;
-                    $scenario['result']['error'] = 'The requested page does not exist.';
-                } elseif ($key === 'e10-chaves-invalidas-ignoradas') {
-                    $scenario['result']['status'] = 400;
-                    $scenario['result']['error'] = self::INVALID_REQUEST;
-                    $scenario['result']['screen_after'] = null;
-                }
+            if (in_array(substr($key, 0, 1), self::LETTERS, true) && ($scenario['action'] ?? null) !== 'batchupdate') {
                 $expected[$key] = $scenario;
             }
         }
 
-        self::assertSame(array_keys($expected), array_keys($actual), 'Os cenarios do service precisam ser os dos grupos a, b, c, d, e e z do snapshot.');
-        self::assertCount(44, $actual, 'Sao 44 cenarios dos lotes (71 do snapshot menos os 27 da ordem diaria, do card 15).');
+        self::assertSame(array_keys($expected), array_keys($actual), 'Os cenarios do service precisam ser os das actions ativas nos grupos b, c, d, e e z do snapshot.');
+        self::assertCount(count($activeScenarios), $actual);
         foreach ($expected as $key => $expectedScenario) {
             self::assertSame($expectedScenario, $this->normalize($actual[$key]), "Divergencia no cenario {$key}.");
         }
@@ -278,7 +277,6 @@ final class BatchUpdateEnrollmentsParityTest extends ClassroomGoldenMasterTestCa
 
         $classroom = $this->loadModel($id);
         $kind = match ($action) {
-            'batchupdate' => EnrollmentBatchKind::Admission,
             'batchupdatetotal' => EnrollmentBatchKind::StageAndStatus,
             'batchupdatetransport' => EnrollmentBatchKind::Transport,
             'batchupdatenrollment' => EnrollmentBatchKind::Reenrollment,

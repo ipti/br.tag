@@ -16,7 +16,6 @@
 class ClassroomRoutes
 {
     // DefaultController
-    public const DEFAULT_BATCHUPDATE = 'classroom/default/batchupdate';
     public const DEFAULT_BATCHUPDATENROLLMENT = 'classroom/default/batchupdatEnrollment';
     public const DEFAULT_BATCHUPDATETOTAL = 'classroom/default/batchUpdateTotal';
     public const DEFAULT_BATCHUPDATETRANSPORT = 'classroom/default/batchUpdateTransport';

@@ -88,7 +88,6 @@ WRITE_ACTIONS = [
     "create",
     "update&id=1",
     "delete&id=1",
-    "batchupdate&id=1",
     "batchUpdateTotal&id=1",
     "batchUpdateTransport&id=1",
     "batchupdatEnrollment&id=1",

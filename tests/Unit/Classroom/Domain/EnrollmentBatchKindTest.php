@@ -15,10 +15,6 @@ final class EnrollmentBatchKindTest extends TestCase
      */
     public static function acceptedValuesProvider(): iterable
     {
-        yield 'admission: tipo de matrícula (0, 1, 3, 4) e situação na série (0, 1, 2)' => [
-            EnrollmentBatchKind::Admission,
-            ['admission_type' => ['0', '1', '3', '4'], 'current_stage_situation' => ['0', '1', '2']],
-        ];
         yield 'stage and status: etapas da tela e situações 1 a 13' => [
             EnrollmentBatchKind::StageAndStatus,
             [
@@ -44,7 +40,6 @@ final class EnrollmentBatchKindTest extends TestCase
      */
     public static function columnsProvider(): iterable
     {
-        yield 'admission' => [EnrollmentBatchKind::Admission, ['admission_type', 'current_stage_situation']];
         yield 'stage and status' => [EnrollmentBatchKind::StageAndStatus, ['edcenso_stage_vs_modality_fk', 'status']];
         yield 'transport' => [EnrollmentBatchKind::Transport, ['public_transport', 'transport_responsable_government', 'vehicle_type_bus']];
         yield 'reenrollment' => [EnrollmentBatchKind::Reenrollment, ['reenrollment']];
@@ -64,20 +59,15 @@ final class EnrollmentBatchKindTest extends TestCase
      */
     public static function valuesProvider(): iterable
     {
-        yield 'admission grava os dois campos como texto' => [
-            EnrollmentBatchKind::Admission,
-            ['admission_type' => '4', 'current_stage_situation' => '2'],
-            ['admission_type' => '4', 'current_stage_situation' => '2'],
-        ];
         yield 'stage and status grava etapa e situação' => [
             EnrollmentBatchKind::StageAndStatus,
             ['edcenso_stage_vs_modality_fk' => '70', 'status' => '6'],
             ['edcenso_stage_vs_modality_fk' => '70', 'status' => '6'],
         ];
         yield 'campo extra do formulário é ignorado' => [
-            EnrollmentBatchKind::Admission,
-            ['admission_type' => '1', 'current_stage_situation' => '0', 'outro' => 'x'],
-            ['admission_type' => '1', 'current_stage_situation' => '0'],
+            EnrollmentBatchKind::StageAndStatus,
+            ['edcenso_stage_vs_modality_fk' => '14', 'status' => '1', 'outro' => 'x'],
+            ['edcenso_stage_vs_modality_fk' => '14', 'status' => '1'],
         ];
         foreach (['1', 'on', 'false', 1, true, 'qualquer texto', ['x']] as $index => $checked) {
             yield "transport marcado ({$index})" => [

@@ -22,6 +22,7 @@ use Tag\Classroom\Infrastructure\Yii\ClassroomBatchEnrollmentReader;
 use Tag\Classroom\Infrastructure\Yii\ClassroomEnrollmentReader;
 use Tag\Classroom\Infrastructure\Yii\ClassroomGradeRulesRepository;
 use Tag\Shared\Exception\AccessDeniedException;
+use Tag\Shared\Exception\BusinessRuleException;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Shared\Exception\ValidationFailedException;
 
@@ -61,7 +62,6 @@ class DefaultController extends Controller
                     'create',
                     'update',
                     'delete',
-                    'batchupdate',
                     'batchupdatetotal',
                     'batchupdatenrollment',
                     'batchupdatetransport',
@@ -130,18 +130,9 @@ class DefaultController extends Controller
             throw new CHttpException(403, 'Acesso negado.');
         } catch (ValidationFailedException) {
             throw new CHttpException(400, self::INVALID_REQUEST);
+        } catch (BusinessRuleException $e) {
+            throw new CHttpException(422, $e->getMessage());
         }
-    }
-
-    public function actionBatchupdate($id)
-    {
-        $modelClassroom = $this->loadModel($id, $this->modelClassroom);
-        $this->applyEnrollmentBatch(EnrollmentBatchKind::Admission, $modelClassroom);
-
-        $this->render('batchupdate', [
-            'modelClassroom' => $modelClassroom,
-            'enrollments' => $this->service(ClassroomBatchEnrollmentReader::class)->enrollmentsOf((int) $modelClassroom->id),
-        ]);
     }
 
     public function actionBatchUpdateTotal($id)
@@ -441,7 +432,12 @@ class DefaultController extends Controller
         }
 
         $classroom = Classroom::model()->findByPk((int) $id);
-        if ($classroom === null || (string) $classroom->school_inep_fk !== (string) Yii::app()->user->school) {
+        $sessionYear = Yii::app()->user->year;
+        if (
+            $classroom === null
+            || (string) $classroom->school_inep_fk !== (string) Yii::app()->user->school
+            || ($sessionYear !== null && (int) $classroom->getAttribute('school_year') !== (int) $sessionYear)
+        ) {
             throw new CHttpException(404, 'The requested page does not exist.');
         }
 
@@ -498,6 +494,8 @@ class DefaultController extends Controller
             throw new CHttpException(403, 'Acesso negado.');
         } catch (ValidationFailedException) {
             throw new CHttpException(400, self::INVALID_REQUEST);
+        } catch (BusinessRuleException $e) {
+            throw new CHttpException(422, $e->getMessage());
         }
 
         // Falso positivo que já existia: resposta JSON dos dados da turma lidos do banco; o json_encode escapa o conteúdo.
