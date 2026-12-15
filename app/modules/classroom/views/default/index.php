@@ -11,8 +11,8 @@
 
     ?>
 
-    <div class="row-fluid">
-        <div class="span12">
+    <div class="row">
+        <div class="column clearfix">
             <h1><?php echo Yii::t('default', 'Classrooms') ?></h1>
             <div class="t-buttons-container">
                 <a class="t-button-primary" rel="noopener" href="<?php echo Yii::app()->createUrl('classroom/default/create') ?>"> Adicionar
@@ -56,8 +56,8 @@
             <?php else: ?>
                 <div class="alert no-show"></div>
             <?php endif; ?>
-            <div class="widget clearmargin">
-                <div class="widget-body">
+            <div class="classroom-list-panel">
+                <div>
                     <?php
                     $columns = [];
     array_push(
@@ -126,14 +126,14 @@
                     'imageUrl' => Yii::app()->theme->baseUrl . '/img/deletar.svg',
                 ]
             ],
-            'updateButtonOptions' => ['style' => 'margin-right: 20px;'],
+            'updateButtonOptions' => ['class' => 'update classroom-action-edit'],
             'afterDelete' => 'function(link, success, data){
                                 data = JSON.parse(data);
                                 data.valid
                                     ? $(".alert").addClass("alert-success").removeClass("alert-error").removeClass("no-show").text(data.message)
                                     : $(".alert").removeClass("alert-success").addClass("alert-error").removeClass("no-show").text(data.message);
                             }',
-            'htmlOptions' => ['width' => '100px', 'style' => 'text-align: center;'],
+            'htmlOptions' => ['width' => '100px', 'class' => 'classroom-actions-col'],
         ]
     );
 

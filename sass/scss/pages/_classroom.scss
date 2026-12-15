@@ -1,2 +1,73 @@
 // Escopo obrigatório: .tag-m-classroom; o card do módulo é o dono deste arquivo (módulo classroom).
 // Toda regra daqui fica dentro do seletor .tag-m-classroom. Para usar os tokens e os mixins, carregue abstracts no topo do arquivo (@use, caminho ../abstracts, as *).
+@use '../abstracts' as *;
+
+.tag-m-classroom {
+    // Lista de turmas (index.php): reproduz .widget.clearmargin; o .widget .widget-body efetivo tem padding 0 (template2.css)
+    .classroom-list-panel {
+        background: $colorsBaseWhiteNormal;
+        margin: 0;
+        position: relative;
+    }
+
+    .classroom-action-edit {
+        margin-right: 20px; // sem token em _tokens.scss
+    }
+
+    .classroom-actions-col {
+        text-align: center;
+    }
+
+    // Telas de lote (batchupdate*.php): reproduz .innerLR, .widget(.widget-tabs) e .row-fluid
+    // (template2.css vence template.css: .innerLR com padding-top 48px e .widget .widget-body com padding 0)
+    .classroom-batch {
+        margin-bottom: 30px; // sem token em _tokens.scss
+        padding: 48px 10px 0; // sem token em _tokens.scss (reproduz .innerLR de template2.css)
+        position: relative;
+    }
+
+    .classroom-batch-panel {
+        background: $colorsBaseWhiteNormal;
+        margin: 0 auto 10px; // 10px sem token em _tokens.scss (reproduz .widget)
+        position: relative;
+    }
+
+    .classroom-batch-row {
+        display: flow-root;
+        width: 100%;
+    }
+
+    .classroom-students-panel {
+        background: $colorsBaseWhiteNormal;
+        margin: $SizeXSmall auto 10px; // 10px sem token em _tokens.scss (reproduz .widget + margin-top: 8px)
+        position: relative;
+    }
+
+    // "Atualizar Todos": o .btn do Bootstrap 2 ocupava 30px (padding 4px + linha 20px + borda 1px, sem margem);
+    // o .t-button-primary dá 4px a mais na linha do rodapé. Fixa a altura antiga só nestas telas.
+    .classroom-batch-submit {
+        box-sizing: border-box;
+        height: 30px; // sem token em _tokens.scss (altura do .btn do Bootstrap 2)
+        margin-bottom: 0;
+        margin-top: 0;
+        padding-bottom: 0;
+        padding-top: 0;
+    }
+
+    .classroom-students-table {
+        display: table;
+    }
+
+    // Impressão: sem a URL depois dos links (antes, <style media="print"> em cada batchupdate*.php).
+    // O vendor (bootstrap.min.css) não usa !important; o escopo (0,2,1) vence a regra dele (0,1,1).
+    &.tag-p-classroom-default-batchupdate,
+    &.tag-p-classroom-default-batchupdatenrollment,
+    &.tag-p-classroom-default-batchupdatetotal,
+    &.tag-p-classroom-default-batchupdatetransport {
+        @media print {
+            a[href]::after {
+                content: none;
+            }
+        }
+    }
+}
