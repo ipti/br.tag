@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tag\Tests\Integration\Student\Update;
 
-use Error;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Student\Domain\Registration\UpdateStudentOutcome;
@@ -81,7 +80,7 @@ final class UpdateStudentRepositoryTest extends StudentGoldenMasterTestCase
         self::assertSame(UpdateStudentOutcome::Updated, $first->outcome);
         self::assertSame('Aluno Atualizado Repo', $first->studentName);
 
-        // 2. Segunda atualizacao sem vacinas marcadas: preserva vacina existente (comportamento legado)
+        // 2. Segunda atualizacao sem vacinas marcadas: remove vacinas existentes (#1478)
         $second = $this->runWithoutLegacyNoise(static fn () => $repo->updateStudent(
             studentId: $studentId,
             identification: $post['StudentIdentification'],
@@ -99,10 +98,10 @@ final class UpdateStudentRepositoryTest extends StudentGoldenMasterTestCase
         $vaccineCount = (int) $this->db()->createCommand(
             'SELECT COUNT(*) FROM student_vaccine WHERE student_id = :id',
         )->queryScalar([':id' => $studentId]);
-        self::assertSame(1, $vaccineCount);
+        self::assertSame(0, $vaccineCount);
     }
 
-    public function testUpdateStudentWithAtomicRollbackUndoesChangesOnInvalidDateError(): void
+    public function testUpdateStudentWithAtomicRollbackUndoesChangesOnInvalidDate(): void
     {
         $builder = new StudentGoldenMasterDatasetBuilder($this->db());
         $base = $builder->seedBase();
@@ -129,24 +128,21 @@ final class UpdateStudentRepositoryTest extends StudentGoldenMasterTestCase
 
         $repo = new StudentRegistrationRepository();
 
-        try {
-            $this->runWithoutLegacyNoise(static fn () => $repo->updateStudent(
-                studentId: $studentId,
-                identification: $post['StudentIdentification'],
-                documentsAndAddress: $post['StudentDocumentsAndAddress'],
-                restrictions: $post['StudentRestrictions'],
-                disorder: $post['StudentDisorder'],
-                enrollment: $post['StudentEnrollment'],
-                vaccineIds: [],
-                today: '2026-04-15',
-                lastChange: '2026-04-15 10:00:00',
-                user: $manager,
-                rollbackOnFailure: true,
-            ));
-            self::fail('Esperava Error para data de matricula invalida.');
-        } catch (Error) {
-            self::addToAssertionCount(1);
-        }
+        $result = $this->runWithoutLegacyNoise(static fn () => $repo->updateStudent(
+            studentId: $studentId,
+            identification: $post['StudentIdentification'],
+            documentsAndAddress: $post['StudentDocumentsAndAddress'],
+            restrictions: $post['StudentRestrictions'],
+            disorder: $post['StudentDisorder'],
+            enrollment: $post['StudentEnrollment'],
+            vaccineIds: [],
+            today: '2026-04-15',
+            lastChange: '2026-04-15 10:00:00',
+            user: $manager,
+            rollbackOnFailure: true,
+        ));
+        self::assertSame(UpdateStudentOutcome::EnrollmentFailed, $result->outcome);
+        self::assertArrayHasKey('enrollment_date', $result->errors->enrollment);
 
         $storedName = (string) $this->db()->createCommand(
             'SELECT name FROM student_identification WHERE id = :id',

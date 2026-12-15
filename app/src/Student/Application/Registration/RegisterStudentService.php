@@ -14,7 +14,7 @@ use Tag\Student\Infrastructure\Yii\StudentAuditLog;
 
 final class RegisterStudentService
 {
-    public const FLASH_DUPLICATE_CPF = 'O CPF do responsável informado já está cadastrado';
+    public const FLASH_DUPLICATE_CPF = 'O CPF do aluno informado já está cadastrado';
     public const FLASH_DUPLICATE_CERTIFICATE = 'O Nº do Termo da Certidão informado já está cadastrado';
 
     /**

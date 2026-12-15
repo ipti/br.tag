@@ -605,7 +605,10 @@ class StudentController extends Controller
                 throw new CHttpException(404, $e->getMessage());
             }
 
-            if ($result->outcome === UpdateStudentOutcome::DuplicateCpf) {
+            if (
+                $result->outcome === UpdateStudentOutcome::DuplicateCpf
+                || $result->outcome === UpdateStudentOutcome::DuplicateCertificate
+            ) {
                 if ($result->flashType !== null && $result->flashMessage !== null) {
                     Yii::app()->user->setFlash($result->flashType, Yii::t('default', $result->flashMessage));
                 }

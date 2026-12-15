@@ -45,7 +45,7 @@
                     "id": "<student_1>",
                     "residence_zone": 1,
                     "school_inep_id_fk": "99000004",
-                    "student_fk": "990400000002"
+                    "student_fk": "<student_1>"
                 }
             ],
             "student_enrollment": [],
@@ -132,7 +132,7 @@
                     "id": "<student_1>",
                     "residence_zone": 1,
                     "school_inep_id_fk": "99000004",
-                    "student_fk": "990400000003"
+                    "student_fk": "<student_1>"
                 }
             ],
             "student_enrollment": [
@@ -230,7 +230,7 @@
                     "id": "<student_1>",
                     "residence_zone": 1,
                     "school_inep_id_fk": "99000004",
-                    "student_fk": "990400000004"
+                    "student_fk": "<student_1>"
                 }
             ],
             "student_enrollment": [
@@ -328,7 +328,7 @@
                     "id": "<student_1>",
                     "residence_zone": 1,
                     "school_inep_id_fk": "99000004",
-                    "student_fk": "990400000005"
+                    "student_fk": "<student_1>"
                 }
             ],
             "student_enrollment": [
@@ -426,7 +426,7 @@
                     "id": "<student_1>",
                     "residence_zone": 1,
                     "school_inep_id_fk": "99000004",
-                    "student_fk": "990400000006"
+                    "student_fk": "<student_1>"
                 }
             ],
             "student_enrollment": [
@@ -480,7 +480,7 @@
     },
     "e_cpf_duplicado": {
         "flashes": {
-            "error": "O CPF do responsável informado já está cadastrado"
+            "error": "O CPF do aluno informado já está cadastrado"
         },
         "outcome": {
             "statusCode": 302,
@@ -566,7 +566,7 @@
                     "id": "<student_1>",
                     "residence_zone": 1,
                     "school_inep_id_fk": "99000004",
-                    "student_fk": "990400000009"
+                    "student_fk": "<student_1>"
                 }
             ],
             "student_enrollment": [],
@@ -710,7 +710,7 @@
                     "id": "<student_1>",
                     "residence_zone": 1,
                     "school_inep_id_fk": "99000004",
-                    "student_fk": "990400000012"
+                    "student_fk": "<student_1>"
                 }
             ],
             "student_enrollment": [],

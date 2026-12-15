@@ -79,10 +79,7 @@
                 "others": "",
                 "sickle_cell_anemia": 0
             },
-            "student_vaccine": [
-                "<vacina-1>",
-                "<vacina-2>"
-            ]
+            "student_vaccine": []
         }
     },
     "b_cpf_novo": {
@@ -165,10 +162,7 @@
                 "others": "",
                 "sickle_cell_anemia": 0
             },
-            "student_vaccine": [
-                "<vacina-1>",
-                "<vacina-2>"
-            ]
+            "student_vaccine": []
         }
     },
     "c_cpf_de_outro_aluno": {
@@ -327,10 +321,7 @@
                 "others": "",
                 "sickle_cell_anemia": 0
             },
-            "student_vaccine": [
-                "<vacina-1>",
-                "<vacina-2>"
-            ]
+            "student_vaccine": []
         }
     },
     "d2_cpf_vazio": {
@@ -413,10 +404,7 @@
                 "others": "",
                 "sickle_cell_anemia": 0
             },
-            "student_vaccine": [
-                "<vacina-1>",
-                "<vacina-2>"
-            ]
+            "student_vaccine": []
         }
     },
     "e_nova_matricula_turma_livre_data_valida": {
@@ -507,10 +495,7 @@
                 "others": "",
                 "sickle_cell_anemia": 0
             },
-            "student_vaccine": [
-                "<vacina-1>",
-                "<vacina-2>"
-            ]
+            "student_vaccine": []
         }
     },
     "f_nova_matricula_data_vazia": {
@@ -601,18 +586,20 @@
                 "others": "",
                 "sickle_cell_anemia": 0
             },
-            "student_vaccine": [
-                "<vacina-1>",
-                "<vacina-2>"
-            ]
+            "student_vaccine": []
         }
     },
     "g1_nova_matricula_data_invalida_excecao": {
-        "flashes": [],
+        "flashes": {
+            "error": "Não foi possível realizar as modificações do aluno: Nome Gravado Antes Excecao G1"
+        },
         "outcome": {
-            "exception": "Error",
-            "message": "Call to a member function format() on false",
-            "type": "exception"
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
         },
         "state": {
             "new_logs": [],
@@ -679,14 +666,29 @@
         }
     },
     "g2_nova_matricula_data_ausente_excecao": {
-        "flashes": [],
+        "flashes": {
+            "success": "O Cadastro de Nome Gravado Antes Excecao G2 foi alterado com sucesso!"
+        },
         "outcome": {
-            "exception": "Error",
-            "message": "Call to a member function format() on false",
-            "type": "exception"
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "index",
+                "id": "<student>"
+            }
         },
         "state": {
-            "new_logs": [],
+            "new_logs": [
+                {
+                    "additional_info": "Nome Gravado Antes Excecao G2",
+                    "crud": "U",
+                    "date": "<timestamp>",
+                    "reference": "student",
+                    "reference_ids": "<student>",
+                    "school_fk": "99000004",
+                    "user_fk": "<user_id>"
+                }
+            ],
             "student_disorder": {
                 "depressao": 0,
                 "others": "",
@@ -703,7 +705,7 @@
                 "id": "<student>",
                 "residence_zone": 1,
                 "school_inep_id_fk": "99000004",
-                "student_fk": "990500000001"
+                "student_fk": "<student>"
             },
             "student_enrollment": [
                 {
@@ -711,6 +713,14 @@
                     "create_date": "2026-02-01 00:00:00",
                     "daily_order": 1,
                     "enrollment_date": "2026-02-01",
+                    "school_inep_id_fk": "99000004",
+                    "status": 1
+                },
+                {
+                    "classroom_fk": "<turma-2>",
+                    "create_date": "<create_date>",
+                    "daily_order": 1,
+                    "enrollment_date": "<hoje>",
                     "school_inep_id_fk": "99000004",
                     "status": 1
                 }
@@ -725,8 +735,8 @@
                 "id": "<student>",
                 "id_indigenous_people": null,
                 "inep_id": "990500000001",
-                "last_change": null,
-                "name": "Aluno GM Update Principal",
+                "last_change": "<last_change>",
+                "name": "Nome Gravado Antes Excecao G2",
                 "nationality": 1,
                 "school_inep_id_fk": "99000004",
                 "send_year": 2026,
@@ -743,15 +753,12 @@
                 "others": "",
                 "sickle_cell_anemia": 0
             },
-            "student_vaccine": [
-                "<vacina-1>",
-                "<vacina-2>"
-            ]
+            "student_vaccine": []
         }
     },
     "h_matricula_duplicada_mesma_turma": {
         "flashes": {
-            "error": "Não foi possível realizar as modificações do aluno: Aluno GM Update Principal"
+            "error": "Aluno já está matriculado nessa turma."
         },
         "outcome": {
             "statusCode": 302,
@@ -1066,10 +1073,7 @@
                 "others": "",
                 "sickle_cell_anemia": 0
             },
-            "student_vaccine": [
-                "<vacina-1>",
-                "<vacina-2>"
-            ]
+            "student_vaccine": []
         }
     },
     "j_ficha_invalida": {
@@ -1229,10 +1233,7 @@
                 "others": "Alergia sintetica",
                 "sickle_cell_anemia": 0
             },
-            "student_vaccine": [
-                "<vacina-1>",
-                "<vacina-2>"
-            ]
+            "student_vaccine": []
         }
     },
     "l_aluno_sem_linha_documentos": {
