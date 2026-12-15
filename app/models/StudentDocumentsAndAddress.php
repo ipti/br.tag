@@ -138,10 +138,10 @@ class StudentDocumentsAndAddress extends AltActiveRecord
 
         for ($t = 9; $t < 11; $t++) {
             for ($d = 0, $c = 0; $c < $t; $c++) {
-                $d += $cpf[$c] * (($t + 1) - $c);
+                $d += (int) $cpf[$c] * (($t + 1) - $c);
             }
             $d = ((10 * $d) % 11) % 10;
-            if ($cpf[$c] != $d) {
+            if ((int) $cpf[$c] !== $d) {
                 $this->addError($cpfStudent, 'O CPF é inválido.');
                 return;
             }
