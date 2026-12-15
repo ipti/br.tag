@@ -82,15 +82,6 @@ final class ClassroomUpdateGoldenMasterTest extends ClassroomGoldenMasterTestCas
     // Nao corrigimos: so registramos, com a issue sugerida, para o card que corrigir.
     // ------------------------------------------------------------------
 
-    public function testUpdateShouldKeepTeacherLinksWhenClassroomIsNotSaved(): void
-    {
-        // Cenarios (f) e (g): actionUpdate apaga os vinculos de professor (`$td->delete()`) antes de validar a turma e
-        // nao usa transacao. Se a turma nao valida (sem dia da semana) ou um vinculo novo e invalido, a pagina reaparece
-        // sem redirecionar e os vinculos antigos ja se foram.
-        // Esperado: tudo ou nada, numa transacao; so apagar depois de validar tudo.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: atualizar turma apaga os vinculos de professor antes de validar e os perde quando a turma ou um vinculo e invalido (sem transacao)".');
-    }
-
     public function testUpdateShouldCompareGradeRuleByValueNotLoosely(): void
     {
         // Cenarios (c) e (d): `$oldGradeRuleFk != $_POST['grade_rules']` compara o id lido do banco com o texto do POST
@@ -105,15 +96,6 @@ final class ClassroomUpdateGoldenMasterTest extends ClassroomGoldenMasterTestCas
         // TeachingMatrixes recusado em silencio (`save()` sem checar), mas o flash de sucesso e o log saem do mesmo jeito.
         // Esperado: erro de validacao claro para o componente sem matriz e nada gravado.
         $this->markTestIncomplete('Bug: issue sugerida "classroom: atualizar turma com componente sem matriz curricular le ->id de null e responde sucesso".');
-    }
-
-    public function testUpdateShouldNotResaveDeletedTeacherLinks(): void
-    {
-        // Cenarios (e1) e (e2): `$modelTeachingData` carrega os vinculos antigos, que a action apaga; os indices que o
-        // POST nao sobrescreve continuam no array e o laco de gravacao os "salva" de novo e le `$td->disciplines`
-        // (propriedade nula: warning "foreach() argument must be of type array|object, null given").
-        // Esperado: o laco de gravacao percorrer so os vinculos novos.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: atualizar turma com menos professores re-salva os modelos antigos ja apagados e emite warning de foreach sobre null".');
     }
 
     // ------------------------------------------------------------------

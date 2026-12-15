@@ -69,7 +69,7 @@ describe('classroom/shared/state.js', () => {
         expect(state.disciplines['9']).toBe(0);
     });
 
-    it('removeInstructor tira o professor; um componente sim, outro não, fica sem zerar no mapa (defeito preservado)', () => {
+    it('removeInstructor tira o professor e zera todos os componentes dele no mapa', () => {
         const state = createFormState(
             { teachingData: [entry([10, 11, 12], 1)], disciplines: { 10: 1, 11: 1, 12: 1 } },
             0,
@@ -78,7 +78,7 @@ describe('classroom/shared/state.js', () => {
         state.removeInstructor('1');
 
         expect(state.teachingData).toEqual([]);
-        expect(state.disciplines).toEqual({ 10: 0, 11: 1, 12: 0 });
+        expect(state.disciplines).toEqual({ 10: 0, 11: 0, 12: 0 });
     });
 
     it('removeInstructor de um professor que não existe não muda nada', () => {

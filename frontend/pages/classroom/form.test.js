@@ -713,19 +713,19 @@ describe('classroom/form.js: professores e componentes', () => {
         expect($('li[instructor="5"]')).toHaveLength(1);
     });
 
-    it('excluir o último componente do professor tira o professor também (sem mexer no contador de regentes)', () => {
+    it('excluir o último componente do professor tira o professor também e decrementa o contador de regentes (#1561)', () => {
         const { config } = mount();
 
         $('li[instructor="6"] li[discipline="4"] a.deleteTeachingData').trigger('click');
 
         expect($('li[instructor="6"]')).toHaveLength(0);
         expect(config.teachingData?.map((entry) => entry.Instructor)).toEqual([5]);
-        // o contador segue em 2 (como no legado): o campo "Regente" continua escondido
+        // o contador caiu para 1: o campo "Regente" volta a aparecer para cargo Docente
         $('#Role').val('1').trigger('change');
-        expect($('.regent-teacher-container').css('display')).toBe('none');
+        expect($('.regent-teacher-container').css('display')).not.toBe('none');
     });
 
-    it('excluir o professor tira o item e os componentes dele do estado', () => {
+    it('excluir o professor tira o item e zera todos os componentes dele do estado (#1545)', () => {
         const { config } = mount();
 
         $('li[instructor="5"] > a.deleteTeachingData').trigger('click');
@@ -733,6 +733,7 @@ describe('classroom/form.js: professores e componentes', () => {
         expect($('li[instructor="5"]')).toHaveLength(0);
         expect(config.teachingData?.map((entry) => entry.Instructor)).toEqual([6]);
         expect(config.disciplines?.['1']).toBe(0);
+        expect(config.disciplines?.['2']).toBe(0);
     });
 
     it('excluir um componente sem professor o tira da lista e do mapa', () => {
@@ -768,7 +769,7 @@ describe('classroom/form.js: validação dos campos', () => {
         expect($('#Classroom_name').val()).toBe('AB!');
     });
 
-    it('horário inicial válido grava hora e minuto arredondado a 5; de 05 a 09 sem zero (#1533)', () => {
+    it('horário inicial válido grava hora e minuto arredondado a 5 com zero à esquerda (#1533)', () => {
         mount();
 
         $('#Classroom_initial_time').val('07:48').trigger('focusout');
@@ -776,7 +777,7 @@ describe('classroom/form.js: validação dos campos', () => {
         expect($('#Classroom_initial_minute').attr('value')).toBe('45');
 
         $('#Classroom_initial_time').val('07:07').trigger('focusout');
-        expect($('#Classroom_initial_minute').attr('value')).toBe('5');
+        expect($('#Classroom_initial_minute').attr('value')).toBe('05');
 
         $('#Classroom_initial_time').val('07:03').trigger('focusout');
         expect($('#Classroom_initial_minute').attr('value')).toBe('00');

@@ -82,47 +82,6 @@ final class ClassroomBatchGoldenMasterTest extends ClassroomGoldenMasterTestCase
     }
 
     // ------------------------------------------------------------------
-    // Comportamento ESPERADO dos defeitos achados (o snapshot acima mantem o comportamento atual).
-    // Nao corrigimos: so registramos, com a issue sugerida, para o card que corrigir.
-    // ------------------------------------------------------------------
-
-    public function testDailyOrderShouldGiveDistinctPositionsToEqualNames(): void
-    {
-        // Cenarios (k1) e (k15): `array_search` devolve a PRIMEIRA posicao do nome, entao dois alunos de mesmo nome
-        // recebem o mesmo daily_order (ex.: dois "Joao Silva" ficam ambos com 2) e a posicao seguinte e pulada.
-        // Esperado: posicoes distintas e consecutivas (desempate decidido pelo produto, por exemplo por id).
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: ordem diaria (updateDailyOrder) da a mesma posicao a alunos com nome igual e pula a seguinte".');
-    }
-
-    public function testDailyOrderShouldSortNamesRespectingAccentsAndCase(): void
-    {
-        // Cenarios (k1) e (k14): `sort()` compara bytes: "Zeca" vem antes de "ana" (maiuscula antes de minuscula) e
-        // "Alvaro" com acento ("Á" = 0xC3 0x81) vai depois de todos os nomes sem acento. A tela de lote ordena pelo
-        // MySQL (collation case e accent insensitive), entao as duas ordens divergem.
-        // Esperado: ordenar como a collation do banco ou com `Collator` pt_BR.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: ordem diaria ordena nomes por bytes (acento e maiuscula fora do lugar) e diverge da ordem das telas".');
-    }
-
-    public function testBatchesShouldBeAllOrNothingAtWriteTime(): void
-    {
-        // O SEC-4 valida tudo antes de gravar, mas as quatro actions de lote e as de ordem diaria chamam `update()` /
-        // `save()` em laco, sem transacao: se uma gravacao falhar no meio (conexao, deadlock, trigger), o lote fica pela
-        // metade, e `save()` na ordem diaria nem tem o resultado verificado (o JSON devolve a posicao calculada mesmo
-        // se a gravacao falhar).
-        // Esperado: uma transacao em volta do laco e erro propagado.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: lotes de matricula e ordem diaria gravam em laco sem transacao e ignoram falha de save()".');
-    }
-
-    public function testTransportUncheckedShouldWriteExplicitNullInsteadOfEmptyText(): void
-    {
-        // Cenarios (c2) e (c3): transporte desmarcado ATRIBUI '' a transport_responsable_government e vehicle_type_bus
-        // (colunas numericas e anulaveis). O banco acaba com NULL porque o typecast do Yii (CDbColumnSchema) troca ''
-        // por null em coluna anulavel; o snapshot grava esse resultado. O defeito e so de intencao: a action depende de
-        // um efeito colateral do framework e o objeto em memoria fica com texto vazio ate o `update()`.
-        // Esperado: atribuir `null` explicitamente (o service do card 14 deve manter NULL no banco).
-        $this->markTestIncomplete('Bug (baixa gravidade): issue sugerida "classroom: lote de transporte desmarcado atribui texto vazio em vez de null e depende do typecast do Yii".');
-    }
-
     // ------------------------------------------------------------------
     // Cenarios
     // ------------------------------------------------------------------

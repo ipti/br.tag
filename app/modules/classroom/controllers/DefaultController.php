@@ -271,7 +271,6 @@ class DefaultController extends Controller
             'gradeRules' => $gradeRules,
             'gradeRulesStages' => $gradeRulesStages,
             'modelClassroom' => $modelClassroom,
-            'complementary_activities' => [],
             'modelTeachingData' => $modelTeachingData,
             'edcensoStageVsModalities' => $edcensoStageVsModalities,
             'calendars' => [],

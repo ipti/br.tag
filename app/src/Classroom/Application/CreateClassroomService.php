@@ -11,7 +11,6 @@ use Tag\Classroom\Domain\DisciplineColumns;
 use Tag\Classroom\Infrastructure\Yii\ClassroomGradeRulesRepository;
 use Tag\Classroom\Infrastructure\Yii\ClassroomWriteRepository;
 use Tag\Classroom\Infrastructure\Yii\TeachingDataWriteRepository;
-use Tag\Classroom\Infrastructure\Yii\YiiClassroomAuditLog;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Db\TransactionManager;
 use Tag\Shared\Exception\BusinessRuleException;
@@ -36,18 +35,13 @@ use function is_string;
  */
 final class CreateClassroomService
 {
-    private readonly ClassroomAuditLog $auditLog;
-
     public function __construct(
         private readonly ClassroomWriteRepository $classrooms,
         private readonly TeachingDataWriteRepository $teaching,
         private readonly ClassroomGradeRulesRepository $gradeRules,
         private readonly TransactionManager $transactions,
-        ?ClassroomAuditLog $auditLog = null,
+        private readonly ClassroomAuditLog $auditLog,
     ) {
-        // Parâmetro opcional de propósito: o autowiring do PHP-DI não resolve interface sem definição no
-        // `ContainerFactory` (arquivo do núcleo Shared), e usa o valor padrão do parâmetro opcional.
-        $this->auditLog = $auditLog ?? new YiiClassroomAuditLog();
     }
 
     public function handle(CreateClassroomInput $input, UserContext $user): CreateClassroomResult

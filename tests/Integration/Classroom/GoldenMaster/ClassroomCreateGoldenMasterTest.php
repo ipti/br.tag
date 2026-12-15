@@ -60,14 +60,6 @@ final class ClassroomCreateGoldenMasterTest extends ClassroomGoldenMasterTestCas
     // Nao corrigimos: so registramos, com a issue sugerida, para o card que corrigir.
     // ------------------------------------------------------------------
 
-    public function testCreateShouldNotLeaveClassroomSavedWhenTeacherLinkIsInvalid(): void
-    {
-        // Cenario (h): DefaultController::actionCreate grava a turma (save() e saveClassroomVsGradeRules) antes de
-        // validar os vinculos de professor e nao usa transacao. Se um vinculo e invalido, a pagina reaparece sem
-        // redirecionar e a turma (sem professores) ja ficou gravada. Esperado: tudo ou nada, numa transacao.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: criar turma grava a turma e deixa gravada sem professores quando o vinculo e invalido (sem transacao)".');
-    }
-
     public function testCreateShouldRejectTeacherComponentWithoutCurricularMatrix(): void
     {
         // Cenario (g): `$curricularMatrix->id` sobre `null` (warning "Attempt to read property id on null") e o

@@ -13,7 +13,6 @@
         'gradeRules' => $gradeRules,
         'gradeRulesStages' => $gradeRulesStages,
         'modelClassroom' => $modelClassroom,
-        'complementaryActivities' => $complementaryActivities,
         'modelTeachingData' => $modelTeachingData,
         'edcensoStageVsModalities' => $edcensoStageVsModalities,
         'modelEnrollments' => $modelEnrollments,

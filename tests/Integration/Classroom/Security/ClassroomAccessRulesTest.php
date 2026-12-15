@@ -297,7 +297,7 @@ final class ClassroomAccessRulesTest extends TestCase
         $policy = (string) file_get_contents($root . '/app/src/Classroom/Domain/ClassroomSchoolPolicy.php');
 
         self::assertStringContainsString('ClassroomSchoolPolicy::forCreation($user->school, $input->postedSchool)', $service, 'O service decide a escola pela política, com a escola da sessão.');
-        self::assertSame(1, preg_match('/\'school_inep_fk\'\s*=>\s*\$school\b/', $service), "O service grava school_inep_fk = a escola resolvida pela política.");
+        self::assertSame(1, preg_match('/\'school_inep_fk\'\s*=>\s*\$school\b/', $service), 'O service grava school_inep_fk = a escola resolvida pela política.');
         self::assertStringContainsString('SchoolScope::resolve(true,', $policy, 'A política prende a criação à escola da sessão (SchoolScope::resolve).');
 
         self::assertSame('11111111', ClassroomSchoolPolicy::forCreation('11111111', '22222222'));
@@ -420,14 +420,13 @@ final class ClassroomAccessRulesTest extends TestCase
         $form = $this->formSource();
 
         $needles = [
-            "\$model->instructorFk->name",
-            "\$teachingMatrix->curricularMatrixFk->disciplineFk->name",
-            "\$disciplinesLabels[\$disciplineId]",
-            "\$roleName[\$model->role]",
-            "\$stage->name",
+            '$model->instructorFk->name',
+            '$teachingMatrix->curricularMatrixFk->disciplineFk->name',
+            '$disciplinesLabels[$disciplineId]',
+            '$roleName[$model->role]',
+            '$stage->name',
             "\$enrollment['studentName']",
             "\$enrollment['status']",
-            "\$enrollment['daily_order']",
             "\$enrollment['dailyOrder']",
             "\$enrollment['enrollmentId']",
         ];

@@ -22,7 +22,7 @@
                 'edcensoStageVsModalities' => $edcensoStageVsModalities,
                 'modelEnrollments' => $modelEnrollments,
                 'title' => $title,
-                'complementaryActivities' => $complementaryActivities]);
+            ]);
     ?>
         </div>
         <div class="columntwo"></div>

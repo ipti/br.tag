@@ -81,8 +81,8 @@ enum EnrollmentBatchKind: string
      *
      * Transporte marcado grava 1, 2 (governo) e 1 (ônibus); desmarcado grava 0 e NULL nas outras duas colunas (o legado
      * atribuía texto vazio, que o typecast do Yii convertia em NULL: mesmo resultado no banco, agora explícito).
-     * Rematrícula grava 1 ou 0. "Marcado" é o `!empty()` do legado: `'0'`, `''` e campo ausente são desmarcados; `'on'` e
-     * `'false'` são marcados.
+     * Rematrícula grava 1 ou 0. "Marcado" segue a semântica booleana não-vazia do legado: `'0'`, `''` e campo ausente
+     * são desmarcados; `'on'` e `'false'` são marcados.
      *
      * @param array<array-key, mixed> $fields os campos postados da matrícula
      *
@@ -107,7 +107,7 @@ enum EnrollmentBatchKind: string
     }
 
     /**
-     * "Marcado" como o `!empty()` do legado: só null, false, 0, 0.0, '', '0' e array vazio são desmarcados.
+     * "Marcado" conforme a semântica booleana não-vazia do legado: só null, false, 0, 0.0, '', '0' e array vazio são desmarcados.
      */
     private static function isChecked(mixed $value): bool
     {

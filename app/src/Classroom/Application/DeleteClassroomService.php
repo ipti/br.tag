@@ -7,7 +7,6 @@ namespace Tag\Classroom\Application;
 use Exception;
 use Tag\Classroom\Domain\ClassroomDeletionPolicy;
 use Tag\Classroom\Infrastructure\Yii\ClassroomDeletionRepository;
-use Tag\Classroom\Infrastructure\Yii\YiiClassroomAuditLog;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Db\TransactionManager;
 use Tag\Shared\Exception\BusinessRuleException;
@@ -30,16 +29,11 @@ final class DeleteClassroomService
 {
     private const string FAILURE_MESSAGE = 'Falha ao excluir a turma.';
 
-    private readonly ClassroomAuditLog $auditLog;
-
     public function __construct(
         private readonly ClassroomDeletionRepository $classrooms,
         private readonly TransactionManager $transactions,
-        ?ClassroomAuditLog $auditLog = null,
+        private readonly ClassroomAuditLog $auditLog,
     ) {
-        // Parâmetro opcional de propósito (como nos services de criar e atualizar): o autowiring do PHP-DI não resolve
-        // interface sem definição no `ContainerFactory` (arquivo do núcleo Shared). Issue #1499 trata o contrato.
-        $this->auditLog = $auditLog ?? new YiiClassroomAuditLog();
     }
 
     /**

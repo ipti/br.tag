@@ -906,7 +906,7 @@ $columnCount = 4;
             foreach ($modelEnrollments as $enrollment): ?>
                                             <tr>
                                                 <td width="30">
-                                                    <?= CHtml::encode($enrollment['daily_order'] ?? $i) ?>
+                                                    <?= CHtml::encode($enrollment['dailyOrder'] ?? $i) ?>
                                                 </td>
                                                 <td enrollmentid="<?= CHtml::encode($enrollment['enrollmentId']) ?>">
                                                     <?= CHtml::encode($enrollment['enrollmentId']) ?>

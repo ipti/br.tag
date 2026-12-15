@@ -131,18 +131,16 @@ export function createFormState(config, regentCount) {
     }
 
     /**
-     * Tira o professor e, um a um, os componentes dele. Preserva o legado: a lista de componentes é percorrida de frente
-     * para trás enquanto `removeDiscipline` a encurta, então um componente sim, outro não, fica sem passar a `0` no
-     * mapa (defeito do original, registrado no Handoff do card; não corrigido aqui).
+     * Tira o professor e todos os componentes dele, zerando no mapa cada componente que nenhum outro professor leciona.
      *
      * @param {string | number} instructor
      * @returns {void}
      */
     function removeInstructor(instructor) {
-        for (let i = 0; i < teachingData.length; i++) {
+        for (let i = teachingData.length - 1; i >= 0; i--) {
             if (sameId(teachingData[i].Instructor, instructor)) {
-                for (let j = 0; j < teachingData[i].Disciplines.length; j++) {
-                    removeDiscipline(instructor, teachingData[i].Disciplines[j]);
+                for (const discipline of [...teachingData[i].Disciplines]) {
+                    removeDiscipline(instructor, discipline);
                 }
 
                 teachingData.splice(i, 1);
