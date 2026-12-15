@@ -14,6 +14,7 @@ final readonly class TransferPersistenceResult
         public ?int $destinationEnrollmentId,
         public bool $destinationSaved,
         public bool $destinationReused,
+        public ?string $errorMessage = null,
     ) {
     }
 }

@@ -151,11 +151,11 @@ final class TransferStudentServiceTest extends TestCase
             ),
         );
         $resUnsaved = (new TransferStudentService($repoUnsaved, $audit))->handle($this->sampleTransferInput(), $this->managerUser());
-        self::assertSame(TransferOutcome::Transferred, $resUnsaved->outcome);
+        self::assertSame(TransferOutcome::ValidationFailed, $resUnsaved->outcome);
         self::assertFalse($resUnsaved->destinationSaved);
         self::assertTrue($resUnsaved->destinationReused);
-        self::assertSame('success', $resUnsaved->flashType);
-        self::assertCount(2, $audit->recorded);
+        self::assertSame('error', $resUnsaved->flashType);
+        self::assertCount(1, $audit->recorded);
         self::assertSame('Ana|Turma A', $audit->recorded[0]['info']);
     }
 

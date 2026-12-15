@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tag\Tests\Integration\Student\Transfer;
 
-use Error;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Exception\NotFoundException;
 use Tag\Student\Domain\Transfer\TransferOutcome;
@@ -137,8 +136,10 @@ final class TransferStudentRepositoryTest extends StudentGoldenMasterTestCase
             self::addToAssertionCount(1);
         }
 
-        $this->expectException(Error::class);
-        $repo->transfer($studentId, $originId, $base['schoolInepId'], $turma2, 'data-invalida', '', '2026-04-15', $manager);
+        $invalidDateResult = $repo->transfer($studentId, $originId, $base['schoolInepId'], $turma2, 'data-invalida', '', '2026-04-15', $manager);
+        self::assertSame(TransferOutcome::ValidationFailed, $invalidDateResult->outcome);
+        self::assertFalse($invalidDateResult->originSaved);
+        self::assertFalse($invalidDateResult->destinationSaved);
     }
 
     /**

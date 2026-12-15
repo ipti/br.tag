@@ -539,8 +539,8 @@
         },
         "state": {
             "disorder": {
-                "food_allergies": 0,
-                "tdah": 0
+                "food_allergies": 1,
+                "tdah": 1
             },
             "disorder_histories": [
                 {

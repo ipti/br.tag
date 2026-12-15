@@ -194,20 +194,18 @@
                 "transfer_date": null
             }
         ],
-        "flashes": [],
-        "new_histories": [
-            {
-                "enrollment_date": "2026-02-01",
-                "status": 1,
-                "student_enrollment_fk": "<enrollment_1>",
-                "transfer_date": null
-            }
-        ],
+        "flashes": {
+            "error": "Data de transferência inválida. Use o formato dd/mm/aaaa."
+        },
+        "new_histories": [],
         "new_logs": [],
         "outcome": {
-            "exception": "Error",
-            "message": "Call to a member function format() on false",
-            "type": "exception"
+            "statusCode": 302,
+            "type": "redirect",
+            "url": {
+                "0": "transfer",
+                "id": "<student>"
+            }
         }
     },
     "06_transfer_destino_nao_valida_flash_sucesso": {
@@ -215,43 +213,26 @@
             {
                 "classroom_fk": "<turma-origem>",
                 "create_date": "2026-02-01 00:00:00",
-                "current_enrollment": 0,
+                "current_enrollment": 1,
                 "daily_order": 1,
                 "enrollment_date": "2026-02-01",
                 "id": "<enrollment_1>",
                 "observation": null,
                 "school_inep_id_fk": "99000004",
-                "status": 2,
-                "transfer_date": "2026-03-15"
-            }
-        ],
-        "flashes": {
-            "success": "Matrícula transferida com sucesso!"
-        },
-        "new_histories": [
-            {
-                "enrollment_date": "2026-02-01",
                 "status": 1,
-                "student_enrollment_fk": "<enrollment_1>",
                 "transfer_date": null
             }
         ],
-        "new_logs": [
-            {
-                "additional_info": "Aluno GM Transfer Ativo|Turma GM Student 1A",
-                "crud": "U",
-                "date": "<timestamp>",
-                "reference": "enrollment",
-                "reference_ids": "<enrollment_1>",
-                "school_fk": "99000004",
-                "user_fk": "<user_id>"
-            }
-        ],
+        "flashes": {
+            "error": "Não foi possível concluir a transferência do aluno."
+        },
+        "new_histories": [],
+        "new_logs": [],
         "outcome": {
             "statusCode": 302,
             "type": "redirect",
             "url": {
-                "0": "/student/student/update",
+                "0": "transfer",
                 "id": "<student>"
             }
         }
@@ -261,55 +242,26 @@
             {
                 "classroom_fk": "<turma-origem>",
                 "create_date": "2026-02-01 00:00:00",
-                "current_enrollment": 0,
+                "current_enrollment": 1,
                 "daily_order": 1,
                 "enrollment_date": "2026-02-01",
                 "id": "<enrollment_1>",
                 "observation": null,
                 "school_inep_id_fk": "99000004",
-                "status": 2,
-                "transfer_date": "2026-03-15"
-            },
-            {
-                "classroom_fk": "<turma-dest-lotada>",
-                "create_date": "<create_date>",
-                "current_enrollment": 1,
-                "daily_order": 2,
-                "enrollment_date": "2026-03-15",
-                "id": "<enrollment_2>",
-                "observation": "Turma lotada GM",
-                "school_inep_id_fk": "99000007",
                 "status": 1,
                 "transfer_date": null
             }
         ],
         "flashes": {
-            "success": "Matrícula transferida com sucesso!"
+            "error": "A turma de destino não possui vagas disponíveis."
         },
-        "new_histories": [
-            {
-                "enrollment_date": "2026-02-01",
-                "status": 1,
-                "student_enrollment_fk": "<enrollment_1>",
-                "transfer_date": null
-            }
-        ],
-        "new_logs": [
-            {
-                "additional_info": "Aluno GM Transfer Ativo|Turma GM Student 1A",
-                "crud": "U",
-                "date": "<timestamp>",
-                "reference": "enrollment",
-                "reference_ids": "<enrollment_1>",
-                "school_fk": "99000004",
-                "user_fk": "<user_id>"
-            }
-        ],
+        "new_histories": [],
+        "new_logs": [],
         "outcome": {
             "statusCode": 302,
             "type": "redirect",
             "url": {
-                "0": "/student/student/update",
+                "0": "transfer",
                 "id": "<student>"
             }
         }
@@ -319,55 +271,26 @@
             {
                 "classroom_fk": "<turma-origem>",
                 "create_date": "2026-02-01 00:00:00",
-                "current_enrollment": 0,
+                "current_enrollment": 1,
                 "daily_order": 1,
                 "enrollment_date": "2026-02-01",
                 "id": "<enrollment_1>",
                 "observation": null,
                 "school_inep_id_fk": "99000004",
-                "status": 2,
-                "transfer_date": "2026-03-15"
-            },
-            {
-                "classroom_fk": "<turma-dest-2025>",
-                "create_date": "<create_date>",
-                "current_enrollment": 1,
-                "daily_order": 1,
-                "enrollment_date": "2026-03-15",
-                "id": "<enrollment_2>",
-                "observation": "Turma outro ano GM",
-                "school_inep_id_fk": "99000007",
                 "status": 1,
                 "transfer_date": null
             }
         ],
         "flashes": {
-            "success": "Matrícula transferida com sucesso!"
+            "error": "A turma de destino pertence a outro ano letivo."
         },
-        "new_histories": [
-            {
-                "enrollment_date": "2026-02-01",
-                "status": 1,
-                "student_enrollment_fk": "<enrollment_1>",
-                "transfer_date": null
-            }
-        ],
-        "new_logs": [
-            {
-                "additional_info": "Aluno GM Transfer Ativo|Turma GM Student 1A",
-                "crud": "U",
-                "date": "<timestamp>",
-                "reference": "enrollment",
-                "reference_ids": "<enrollment_1>",
-                "school_fk": "99000004",
-                "user_fk": "<user_id>"
-            }
-        ],
+        "new_histories": [],
+        "new_logs": [],
         "outcome": {
             "statusCode": 302,
             "type": "redirect",
             "url": {
-                "0": "/student/student/update",
+                "0": "transfer",
                 "id": "<student>"
             }
         }

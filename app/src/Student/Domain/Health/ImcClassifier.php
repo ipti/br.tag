@@ -59,7 +59,7 @@ final class ImcClassifier
         ],
     ];
 
-    public static function classify(float $imc, int $ageYears, string $sex): ?int
+    public static function classify(float $imc, int $ageYears, string $sex): int
     {
         if ($ageYears >= 5 && $ageYears <= 18) {
             $gender = ($sex === '1' || $sex === 'masculino') ? 'masculino' : 'feminino';
@@ -70,23 +70,19 @@ final class ImcClassifier
         return self::classifyAdult($imc);
     }
 
-    public static function classifyAdult(float $imc): ?int
+    public static function classifyAdult(float $imc): int
     {
         if ($imc < 19.0) {
             return self::DESNUTRICAO;
         }
-        if ($imc < 24.9) {
+        if ($imc < 25.0) {
             return self::NORMAL;
         }
-        if ($imc >= 25.0 && $imc < 29.9) {
+        if ($imc < 30.0) {
             return self::SOBREPESO;
         }
-        if ($imc >= 30.0) {
-            return self::OBESIDADE;
-        }
 
-        // Preserva lacunas legadas [24.9, 25.0) e [29.9, 30.0) que retornam null (R4-STUDENT-09 / #1501).
-        return null;
+        return self::OBESIDADE;
     }
 
     public static function classifyChild(float $imc, int $ageYears, string $gender): int
@@ -94,7 +90,7 @@ final class ImcClassifier
         $tableKey = $gender === 'masculino' ? 'masculino' : 'feminino';
         $thresholds = self::CHILD_TABLES[$tableKey][$ageYears] ?? null;
         if ($thresholds === null) {
-            return self::classifyAdult($imc) ?? self::NORMAL;
+            return self::classifyAdult($imc);
         }
 
         if ($imc <= $thresholds[0]) {

@@ -8,4 +8,5 @@ enum TransferOutcome: string
 {
     case Transferred = 'transferred';
     case OriginNotSelected = 'origin_not_selected';
+    case ValidationFailed = 'validation_failed';
 }
