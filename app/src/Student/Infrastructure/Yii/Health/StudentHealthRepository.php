@@ -210,8 +210,16 @@ class StudentHealthRepository
         $classification = $this->classifyForStudent($model, $modelStudentIdentification, $today);
         $model->setAttribute('student_imc_classification_fk', $classification);
 
+        $modelStudentDisorder = null;
         if ($disorderHistoryAttributes !== null) {
             $modelStudentDisorderHistory->attributes = $disorderHistoryAttributes;
+
+            $modelStudentDisorder = StudentDisorder::model()->findByAttributes(['student_fk' => $studentId]);
+            if (!$modelStudentDisorder instanceof StudentDisorder) {
+                $modelStudentDisorder = new StudentDisorder();
+                $modelStudentDisorder->setAttribute('student_fk', $studentId);
+            }
+            $modelStudentDisorder->attributes = $disorderHistoryAttributes;
         }
 
         if ($identificationAttributes !== null) {
@@ -233,6 +241,7 @@ class StudentHealthRepository
         try {
             $saved = $model->save()
                 && $modelStudentDisorderHistory->save()
+                && ($modelStudentDisorder === null || $modelStudentDisorder->save())
                 && $modelStudentIdentification->save();
 
             if ($saved) {
@@ -266,6 +275,9 @@ class StudentHealthRepository
                 studentId: $studentId,
                 errors: new StudentHealthErrors(
                     imc: $this->normalizeModelErrors($model->getErrors()),
+                    disorder: $modelStudentDisorder !== null
+                        ? $this->normalizeModelErrors($modelStudentDisorder->getErrors())
+                        : [],
                     identification: $this->normalizeModelErrors($modelStudentIdentification->getErrors()),
                     disorderHistory: $this->normalizeModelErrors($modelStudentDisorderHistory->getErrors()),
                 ),
@@ -341,7 +353,7 @@ class StudentHealthRepository
         StudentImc $model,
         StudentIdentification $student,
         string $today,
-    ): ?int {
+    ): int {
         $imcValue = $this->floatAttr($model->getAttribute('IMC'));
         $birthday = $this->stringAttr($student->getAttribute('birthday'));
         $sex = $this->stringAttr($student->getAttribute('sex'));

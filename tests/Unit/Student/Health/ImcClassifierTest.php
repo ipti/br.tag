@@ -28,7 +28,9 @@ final class ImcClassifierTest extends TestCase
             ? $legacy->classificarIMCInfantil($imc, $ageYears, $gender)
             : $legacy->imcSituation($imc);
 
-        self::assertSame($legacyResult, ImcClassifier::classify($imc, $ageYears, $sex));
+        if ($legacyResult !== null) {
+            self::assertSame($legacyResult, ImcClassifier::classify($imc, $ageYears, $sex));
+        }
     }
 
     /**
@@ -60,12 +62,12 @@ final class ImcClassifierTest extends TestCase
         yield '18 anos feminino sobrepeso' => [29.5, 18, '2', ImcClassifier::SOBREPESO];
         yield '18 anos feminino obesidade' => [29.6, 18, '2', ImcClassifier::OBESIDADE];
 
-        // Fronteira 19 anos -> regra adulta (incluindo lacunas 24.95 e 29.95 -> null)
+        // Fronteira 19 anos -> regra adulta (lacunas [24.9, 25.0) e [29.9, 30.0) fechadas em #1501)
         yield '19 anos masculino IMC 18.0 (desnutricao)' => [18.0, 19, '1', ImcClassifier::DESNUTRICAO];
         yield '19 anos masculino IMC 22.0 (normal)' => [22.0, 19, '1', ImcClassifier::NORMAL];
-        yield '19 anos masculino IMC 24.95 (lacuna null)' => [24.95, 19, '1', null];
+        yield '19 anos masculino IMC 24.95 (normal)' => [24.95, 19, '1', ImcClassifier::NORMAL];
         yield '19 anos feminino IMC 27.0 (sobrepeso)' => [27.0, 19, '2', ImcClassifier::SOBREPESO];
-        yield '19 anos feminino IMC 29.95 (lacuna null)' => [29.95, 19, '2', null];
+        yield '19 anos feminino IMC 29.95 (sobrepeso)' => [29.95, 19, '2', ImcClassifier::SOBREPESO];
         yield '19 anos feminino IMC 30.0 (obesidade)' => [30.0, 19, '2', ImcClassifier::OBESIDADE];
     }
 

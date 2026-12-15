@@ -14,27 +14,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class StudentTransferDeleteKnownBugsTest extends TestCase
 {
-    public function testTransferShouldNotReportSuccessWhenDestinationEnrollmentFailsValidation(): void
-    {
-        self::markTestIncomplete(
-            'Bug: R4-STUDENT-07/issue-1 — StudentController::actionTransfer exibe flash success ("transferred enrollment") e redireciona para update mesmo quando $modelEnrollment->validate() falha no destino, deixando a origem transferida e o aluno sem matricula nova.'
-        );
-    }
-
-    public function testTransferWithInvalidDateShouldNotLeaveOrphanHistoryRecord(): void
-    {
-        self::markTestIncomplete(
-            'Bug: R4-STUDENT-07/issue-2 — StudentController::actionTransfer grava StudentEnrollmentHistory da origem ANTES de validar transfer_date; data invalida lanca Error e deixa o historico gravado fora de transacao.'
-        );
-    }
-
-    public function testTransferShouldValidateDestinationClassroomCapacityAndSchoolYear(): void
-    {
-        self::markTestIncomplete(
-            'Bug: R4-STUDENT-07/issue-3 — StudentController::actionTransfer aceita transferir aluno para turma lotada (capacity atingida) ou de outro ano letivo sem verificacao.'
-        );
-    }
-
     public function testGetGradesAndFrequencyShouldNotDeleteEnrollmentFromReadNamedAction(): void
     {
         self::markTestIncomplete(

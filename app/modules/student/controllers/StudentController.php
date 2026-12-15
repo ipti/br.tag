@@ -697,7 +697,7 @@ class StudentController extends Controller
 
             Yii::app()->user->setFlash($result->flashType, Yii::t('default', $result->flashMessage));
 
-            if ($result->outcome === TransferOutcome::OriginNotSelected) {
+            if ($result->outcome !== TransferOutcome::Transferred) {
                 $this->redirect(['transfer', 'id' => $result->studentId]);
             }
 

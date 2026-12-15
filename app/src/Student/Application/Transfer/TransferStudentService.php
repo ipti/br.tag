@@ -45,6 +45,18 @@ final class TransferStudentService
             );
         }
 
+        if ($persistence->outcome === TransferOutcome::ValidationFailed || !$persistence->destinationSaved) {
+            return new TransferStudentResult(
+                outcome: TransferOutcome::ValidationFailed,
+                studentId: $input->studentId,
+                destinationEnrollmentId: null,
+                destinationSaved: false,
+                destinationReused: $persistence->destinationReused,
+                flashType: 'error',
+                flashMessage: $persistence->errorMessage ?? 'Não foi possível concluir a transferência do aluno.',
+            );
+        }
+
         if ($persistence->originSaved && $persistence->originEnrollmentId !== null && $persistence->originLogInfo !== null) {
             $this->auditLog->record(
                 'enrollment',
@@ -54,8 +66,6 @@ final class TransferStudentService
             );
         }
 
-        // Preserva comportamento legado (R4-STUDENT-07 / pergunta 7): sempre exibe flash de sucesso,
-        // mesmo quando a gravacao da matricula de destino falha (`$persistence->destinationSaved === false`).
         return new TransferStudentResult(
             outcome: TransferOutcome::Transferred,
             studentId: $input->studentId,
