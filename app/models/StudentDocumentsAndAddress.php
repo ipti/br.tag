@@ -67,6 +67,9 @@ require_once __DIR__ . '/../extensions/Validator/StudentDocumentsAndAddressValid
  */
 class StudentDocumentsAndAddress extends AltActiveRecord
 {
+    /** @var string|null Data de nascimento submetida na mesma requisicao (para validar certidao antes de persistir StudentIdentification). */
+    public ?string $studentBirthdayForValidation = null;
+
     /**
      * Returns the static model of the specified AR class.
      * @param string $className active record class name.
@@ -156,11 +159,17 @@ class StudentDocumentsAndAddress extends AltActiveRecord
             return true;
         }
 
-        $birthday = null;
-        if (!empty($this->id)) {
+        $birthday = $this->studentBirthdayForValidation;
+        if (($birthday === null || $birthday === '') && !empty($this->id)) {
             $student = StudentIdentification::model()->findByPk($this->id);
             if ($student instanceof StudentIdentification) {
                 $birthday = $student->birthday;
+            }
+        }
+        if (is_string($birthday) && $birthday !== '') {
+            $parsedIso = DateTime::createFromFormat('!Y-m-d', trim($birthday));
+            if ($parsedIso !== false && $parsedIso->format('Y-m-d') === trim($birthday)) {
+                $birthday = $parsedIso->format('d/m/Y');
             }
         }
         $documentsValidation = new StudentDocumentsAndAddressValidation();

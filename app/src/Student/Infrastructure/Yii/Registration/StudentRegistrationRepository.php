@@ -246,6 +246,7 @@ class StudentRegistrationRepository
         $modelIdentification->setAttribute('name', $trimmedName);
 
         $modelDocuments->setAttribute('school_inep_id_fk', $modelIdentification->getAttribute('school_inep_id_fk'));
+        $modelDocuments->studentBirthdayForValidation = $this->nullableStringAttr($modelIdentification->getAttribute('birthday'));
         $modelIdentification->setAttribute('last_change', $lastChange);
 
         $saved = false;
@@ -396,6 +397,7 @@ class StudentRegistrationRepository
         $modelDocuments->setAttribute('id', $resolvedId);
         $modelDocuments->setAttribute('school_inep_id_fk', $modelIdentification->getAttribute('school_inep_id_fk'));
         $modelDocuments->setAttribute('student_fk', $resolvedId);
+        $modelDocuments->studentBirthdayForValidation = $this->nullableStringAttr($modelIdentification->getAttribute('birthday'));
         $modelIdentification->setAttribute('last_change', $lastChange);
 
         $studentName = $this->stringAttr($modelIdentification->getAttribute('name'));
