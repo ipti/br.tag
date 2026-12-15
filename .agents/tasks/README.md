@@ -84,20 +84,20 @@ Cada lançamento pode ir para produção sozinho. A numeração de versão fica 
 ## Índice por módulo
 | Módulo | Cards |
 |---|---|
-| plataforma | R0-INFRA-01 a 05 · todos os de R1 · R2-SEC-01 a 06 · R2-FRONT-01 a 05 · R3-SEC-01 e 02 · R3-API-01 a 04 · R3-FRONT-01 a 05 · R3-CSS-01 a 03 · R4-API-01 e 02 · R4-FRONT-01 · R4-INFRA-01 · R4-REFINE-01 · todos os de R8 |
+| plataforma | R0-INFRA-01 a 05 · todos os de R1 · R2-SEC-01 a 06 · R2-FRONT-01 a 05 · R3-SEC-01 e 02 · R3-API-01 a 04 · R3-FRONT-01 a 05 · R3-CSS-01 a 03 · R4-API-01 e 02 · R4-FRONT-01 · R4-INFRA-01 · R4-REFINE-01 · R5-REFINE-01 · R5-PLATAFORMA-01 e 02 · todos os de R8 |
 | raiz (Site, Administrator, Censo) | R0-ADMIN-01 · R0-ADMIN-02 · R0-ADMIN-03 · R0-SQL-01 · R0-SQL-02 · R3-SEC-03 · R7-CENSO · R7-ADMIN-SITE |
 | abilities, aeerecord, curricularcomponents, dashboard, gradeconcept, gradestructure, stages, tag, tools | R6-PEQUENOS |
 | calendar | R6-CALENDAR |
 | classdiary | R4-CLASSDIARY (e os filhos R4-CLASSDIARY-01 a 26) · R5-API-01 |
 | classroom | R0-SQL-08 · R4-CLASSROOM (e os filhos R4-CLASSROOM-01 a 12, 14 a 17 e 19 a 22) |
-| courseplan | R5-COURSEPLAN |
+| courseplan | R5-COURSEPLAN (e os filhos R5-COURSEPLAN-01 a 18) |
 | curricularmatrix | R6-CURRICULARMATRIX |
-| enrollmentonline | R5-ENROLLMENTONLINE |
+| enrollmentonline | R5-ENROLLMENTONLINE (e os filhos R5-ENROLLMENTONLINE-01 a 18) |
 | farmer | R6-FARMER |
-| foods | R0-INFRA-01 · R3-SEC-03 · R3-FOODS-01 a 04 · R3-API-05 · R5-FOODS |
+| foods | R0-INFRA-01 · R3-SEC-03 · R3-FOODS-01 a 04 · R3-API-05 · R5-FOODS (e os filhos R5-FOODS-01 a 30) |
 | gestaopresente | R7-GESTAOPRESENTE |
-| grades | R0-SQL-03 · R2-GRADES-01 a 08 · R4-GRADES-01 · R5-API-02 · R5-GRADES |
-| instructor | R5-INSTRUCTOR |
+| grades | R0-SQL-03 · R2-GRADES-01 a 08 · R4-GRADES-01 · R5-API-02 · R5-GRADES (e os filhos R5-GRADES-01 a 28) |
+| instructor | R5-INSTRUCTOR (e os filhos R5-INSTRUCTOR-01 a 28) |
 | inventory | R2-SEC-07 · R6-INVENTORY |
 | lunch | R6-LUNCH |
 | macete | R3-MACETE-01 · R6-MACETE |
@@ -106,12 +106,12 @@ Cada lançamento pode ir para produção sozinho. A numeração de versão fica 
 | quiz | R6-QUIZ |
 | resultsmanagement | R0-SQL-05 · R7-RESULTSMANAGEMENT |
 | sagres | R7-SAGRES |
-| school | R0-SQL-06 · R5-SCHOOL |
+| school | R0-SQL-06 · R5-SCHOOL (e os filhos R5-SCHOOL-01 a 23) |
 | schoolreport | R0-SQL-07 · R3-SEC-03 · R6-SCHOOLREPORT |
 | sedsp | R0-INFRA-01 · R1-SEDSP-01 · R7-SEDSP |
 | student | R0-SQL-04 · R4-STUDENT (e os filhos R4-STUDENT-01 a 09 e 12 a 31) |
 | systemadmin | R0-SYSADMIN-01 · R7-SYSTEMADMIN |
-| timesheet | R5-TIMESHEET |
+| timesheet | R5-TIMESHEET (e os filhos R5-TIMESHEET-01 a 19) |
 | wizard | R0-SQL-09 · R6-PEQUENOS |
 
 ## Inventário por módulo (levantado em 2026-11-27)

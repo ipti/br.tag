@@ -6,7 +6,7 @@ module: instructor
 type: epico
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: rascunho
+status: pronto
 depends_on: [R5-REFINE-01]
 size: G
 risk: alto
@@ -104,6 +104,93 @@ composer test:unit -- --filter Instructor && composer test:integration -- --filt
 npx playwright test tests/e2e/instructor
 ```
 Testes de navegador seguem `.agents/rules/e2e-testing.md`: antes de rodar, peça a URL, as credenciais e a aprovação.
+
+## Refinamento (R5-REFINE-01, 2026-12-15)
+Base: `php scripts/inventory-actions.php --module=instructor` (2026-12-15), leitura do código do módulo (controller, views, `js/instructor/`, `InstructorModule`, `InstructorRoutes`, `frontend/routes/instructor.js`, o usecase, as baselines `metrics/baseline/instructor.json` e `phpstan/baseline/instructor.neon`) e dos cards já concluídos que citam o módulo. O épico continua em `rascunho` até a pessoa aprovar a quebra. Os 28 filhos são `R5-INSTRUCTOR-01` a `-28`: 28 `pronto` (o 07 depende do contrato R5-PLATAFORMA-02, aberto pela decisão da pergunta 3). Linhas citadas com "≈" vêm de leitura e podem ter mudado; releia antes de editar.
+
+### 1. Divergências (README e épico x código de hoje)
+**Números:** 1 controller, 1034 linhas, 21 actions e 0 sem `accessControl` conferem. Superglobais somam 36 no JSON (README: 38). `public-routes/instructor.php` não existe e não é necessário (0 rotas públicas). O inventário aponta 10 actions com SQL cru e 2 com SQL "dinâmico" (`saveFrequency`, `printHistory`): as duas são falso positivo (`IN (...)` com ids inteiros e filtro de texto fixo).
+**O que o inventário não vê:** duas injeções de SQL reais, `actionGetCityByCep` (`'cep_initial <= ' . $cep`) e `actionGetInstitutions` (`like '%" . $q . "%'`), alcançáveis por qualquer usuário logado (card 02).
+**Front:** `js/instructor/` tem 1239 linhas. O `_form.php` (2064 linhas, que o épico não cita) tem 4 opções `'ajax'` do Yii e um `<script>` inline. `inline_style` é 191 (README: 189) e o Bootstrap 2 de layout é 83, mais `bs2_btn` 28 e `bs2_widget` 3. `sass/scss/pages/_instructor.scss` só tem o cabeçalho (o `@forward` já existe).
+
+**Fatos que o épico não tinha ou tinha diferentes:**
+- **A frequência do professor não é duplicata da do `classdiary`.** Grava a falta do professor (`instructor_faults`); o `ClassDiary` grava a do aluno (`class_faults`). Não há service do `ClassDiary` para reaproveitar: o card 18 cria services próprios em `app/src/Instructor`. O R5-API-01 não depende deste épico.
+- **O usecase não é morto:** `ImportModel` (módulo `tag`, ≈L125) o instancia, mas o arquivo não carrega (`private $x = new ...` é inválido em PHP 8.3). Corrigir muda o módulo `tag` (fora do `write_scope`): pergunta 6 (card 13).
+- `saveEmails` está no `accessRules` sem action; `actionView` e `actionAdmin` não têm view (500).
+- **`actionUpdateEmails` provavelmente quebra com o token CSRF** (hipótese, a confirmar em ambiente): o servidor percorre todo o `$_POST` como `id => email`, e o `updateEmails.js` valida todos os `input`, inclusive o token oculto, contra o regex de e-mail (cards 04, 19 e 21).
+- **Rotas sem o segmento `default`** em `_form.php` (CEP, cursos, instituição): se não resolvem, essas três funções estão quebradas hoje (hipótese; cards 02, 19 e 22; pergunta 10).
+- **XSS armazenado:** aviso de exclusão (HTML com nomes sem escape, impresso cru pelo `index.php`), `<option>` de `getFrequencyClassroom` e `getFrequencyDisciplines` sem `CHtml::encode`, justificativa de falta nas fichas (cards 03 a 06).
+- **Sem papel nem escola em lugar nenhum:** `'@'` libera tudo, `index` lista os professores do município inteiro, `loadModel` não confere escola, qualquer logado lança falta de qualquer professor. O menu mostra "Professores" a ADMIN, MANAGER e READER, mas o seeder só dá `TASK_INSTRUCTOR_MANAGE` a ADMIN e MANAGER.
+- **Criar e atualizar não são atômicos:** o usuário é gravado antes do professor (fica órfão se o professor falha), o retorno de `$user->save()` é ignorado, `actionUpdate` descarta toda a gravação em silêncio se `scholarity` não vier, e `checkHasUser` cria usuário também na atualização sem ligar `users_fk` quando o CPF já existe. A exclusão também não é transacional.
+- **Senha padrão:** CPF como usuário e data de nascimento sem barras como senha (bcrypt custo 10), sem troca no primeiro acesso.
+- **Layout das fichas:** `printHistory` e `printYearHistory` usam o layout `reports`, que não registra `styles/main.scss` (só `fullmenu` e `reportsclean` registram), e `frontend/styles/print.scss` não existe (card 24, pergunta 7).
+- `anoMinMax` já está na ponte (`legacy-bridge`, R3-FRONT-04). Nenhum teste lê `js/instructor/**` (o `mask.test.js` lê uma cópia congelada do aluno).
+- `phpstan/baseline/instructor.neon` tem entradas estranhas (`CoursePlan::$cpf`) vindas do tipo de retorno de `loadModel` (card 01 as trata). `actionFrequency` carrega `$classrooms` que a view não lê.
+- O cálculo das fichas vive em `app/models/InstructorTeachingData.php` (arquivo com dono) e lê `schedule` e `class_contents` por SQL.
+- O módulo não toca em notas nem em merenda: sem ligação com R5-GRADES e R5-FOODS.
+
+### 2. Cards filhos
+| ID | Pacote | Título curto | Depende de | Status | human_review |
+|---|---|---|---|---|---|
+| R5-INSTRUCTOR-01 | SEC-1 | Acesso por papel, `accessRules` limpo e `loadModel` | R5-REFINE-01, R2-SEC-01, R2-SEC-02 | pronto | obrigatoria |
+| R5-INSTRUCTOR-02 | SEC-2 | Consultas do formulário (CEP, instituição, curso, cidade) sem SQL concatenado | 01 | pronto | obrigatoria |
+| R5-INSTRUCTOR-03 | SEC-3 | Criar e atualizar: papel, escola, mass assignment, escape, CSRF | 02 | pronto | obrigatoria |
+| R5-INSTRUCTOR-04 | SEC-4 | Excluir só por POST e atualizar e-mails | 03 | pronto | obrigatoria |
+| R5-INSTRUCTOR-05 | SEC-5 | Frequência do professor: consulta, falta e justificativa | 04 | pronto | obrigatoria |
+| R5-INSTRUCTOR-06 | SEC-6 | Históricos de impressão: papel, escopo e escape | 05 | pronto | obrigatoria |
+| R5-INSTRUCTOR-07 | SEC-7 | Marcar o professor para trocar a senha no 1º acesso | 13, R5-PLATAFORMA-02 | pronto | obrigatoria |
+| R5-INSTRUCTOR-08 | GM-1 | Golden master de criar professor e base de teste | 03, R1-TEST-01 | pronto | obrigatoria |
+| R5-INSTRUCTOR-09 | GM-2 | Golden master de atualizar professor | 08, 03 | pronto | obrigatoria |
+| R5-INSTRUCTOR-10 | GM-3 | Golden master de excluir e atualizar e-mails | 08, 04 | pronto | obrigatoria |
+| R5-INSTRUCTOR-11 | GM-4 | Golden master dos históricos de lecionação | 08, 06 | pronto | recomendada |
+| R5-INSTRUCTOR-12 | GM-5 | Golden master da frequência do professor | 08, 05 | pronto | obrigatoria |
+| R5-INSTRUCTOR-13 | SVC-1 | `InstructorUserProvisioner` e política de senha | 06, 08, 09 | pronto | obrigatoria |
+| R5-INSTRUCTOR-14 | SVC-2 | `CreateInstructorService` | 13, 08 | pronto | obrigatoria |
+| R5-INSTRUCTOR-15 | SVC-3 | `UpdateInstructorService` | 14, 09 | pronto | obrigatoria |
+| R5-INSTRUCTOR-16 | SVC-4 | `DeleteInstructorService` e `UpdateInstructorEmailsService` | 15, 10 | pronto | obrigatoria |
+| R5-INSTRUCTOR-17 | SVC-5 | `InstructorTeachingHistoryService` | 16, 11 | pronto | recomendada |
+| R5-INSTRUCTOR-18 | SVC-6 | Services da frequência do professor | 17, 12 | pronto | obrigatoria |
+| R5-INSTRUCTOR-19 | E2E | Fluxos no navegador e baseline visual | 06, R4-CLASSDIARY-05 | pronto | recomendada |
+| R5-INSTRUCTOR-20 | JS-1 | Página de frequência do professor | 19, R3-MACETE-01 | pronto | obrigatoria |
+| R5-INSTRUCTOR-21 | JS-2 | Página de atualizar e-mails | 20 | pronto | recomendada |
+| R5-INSTRUCTOR-22 | JS-3 | Formulário: abas, endereço, instituição, curso, turmas | 21 | pronto | recomendada |
+| R5-INSTRUCTOR-23 | JS-4 | Validação e envio; apaga `js/instructor/` | 22 | pronto | obrigatoria |
+| R5-INSTRUCTOR-24 | CSS-1 | Duas fichas impressas e o layout delas | 23, 18 | pronto | recomendada |
+| R5-INSTRUCTOR-25 | CSS-2 | Lista, e-mails, frequência, criar e editar | 24, 18 | pronto | recomendada |
+| R5-INSTRUCTOR-26 | CSS-3 | Aba de histórico (`_history.php`) | 25 | pronto | recomendada |
+| R5-INSTRUCTOR-27 | CSS-4 | Formulário: abas Identificação e Endereço | 26 | pronto | recomendada |
+| R5-INSTRUCTOR-28 | CSS-5 | Formulário: Dados variáveis e Turmas; fecha a catraca | 27 | pronto | recomendada |
+
+Pacote API: nenhum (a frequência da API é a do aluno, no R5-API-01). Não há SVC para as consultas de apoio do formulário (`edcenso_*`): ficam resolvidas no card 02. O 07 depende do contrato [R5-PLATAFORMA-02](R5-PLATAFORMA-02.md) (decisão da pergunta 3: opção A); nenhum outro filho depende dele.
+
+### 3. Ordem e paralelismo
+- **Cadeia no controller:** 01 → 02 → 03 → 04 → 05 → 06 (SEC), depois 13 → 14 → 15 → 16 → 17 → 18 (SVC). Todos editam `DefaultController` e `phpstan/baseline/instructor.neon`; nunca rodam juntos. Os SEC editam também views, por isso o JS e o CSS só começam depois do 06 (via o 19).
+- **Golden masters (08 a 12):** só tocam `tests/`. O 08 abre a base depois do 03; 09, 10, 11 e 12 rodam em paralelo entre si depois do 08 e do SEC correspondente.
+- **SEC-7 (07):** depende do 13 e do contrato R5-PLATAFORMA-02; roda fora da cadeia (só `Domain` e `Infrastructure`).
+- **E2E (19):** roda em paralelo com GM e SVC (escopos disjuntos).
+- **JS (20 → 21 → 22 → 23) e CSS (24 → 25 → 26 → 27 → 28):** uma cadeia só (mesmas views, `metrics/baseline/instructor.json`, `_instructor.scss`). O 24 e o 25 esperam o 18 porque o 24 edita a linha de layout no controller. A cadeia JS roda em paralelo com a cadeia SVC.
+- **Arquivos compartilhados com outros épicos** (cada card diz "rebase antes do PR"): `eslint-suppressions.json`, `frontend/types/plugins.d.ts`, `tests/e2e/seed/**`, `jqmigrate.spec.ts`, `home.png`, `auth.spec.ts`. Serializar na consolidação.
+
+### 4. Cards de contrato e ligações com outros épicos
+Nenhum card de contrato aberto: os 28 filhos não editam `app/models/**`, `composer.json`, `app/config/main.php`, layouts, `sass/scss/main.scss` nem `.github/workflows`. A tratar na consolidação:
+1. **Layout `reports.php`** (opção B da pergunta 7): registrar `styles/main.scss` afeta vários módulos; se a pessoa preferir B a trocar as fichas para `reportsclean` (A, padrão do card 24), abrir contrato e ligar ao `depends_on` do 24.
+2. **Senha padrão, opção A** (pergunta 3): coluna em `users` (migration), `Users.php` e o login: contrato antes do 07.
+3. **`ImportInstructorUserUseCase` e `ImportModel`** (módulo `tag`, pergunta 6): nenhum épico R5 os cobre.
+4. **R5-TIMESHEET:** o instructor lê `schedule` e `class_contents` por SQL (cards 11, 12, 17, 18). A ligar na consolidação: se o épico do timesheet mudar colunas ou chaves dessas tabelas, passa a depender desses cards.
+5. **Arquivos compartilhados de E2E e front** listados na seção 3.
+
+### 5. Perguntas para a pessoa que aprova
+1. **Papéis.** Proposta: leitura (lista, ver, frequência, fichas) = superuser, admin, gerente e leitor; escrita (criar, alterar, excluir, e-mails, lançar falta) = superuser, admin e gerente. Confere? O coordenador deve gerenciar professores? O papel `instructor` mantém `frequency`?
+2. **Escola do professor.** Município inteiro (como a lista mostra hoje) ou só a escola da sessão? Professor com vínculos em várias escolas aparece onde? Outra escola responde 404 ou 403? Sem decisão, os cards preservam o alcance atual e registram a matriz.
+3. **Senha padrão — DECIDIDO em 2026-12-15:** opção A (manter a senha atual e obrigar a troca no primeiro acesso). Coluna, migration e login ficam no contrato R5-PLATAFORMA-02; o 07 marca o professor.
+4. **Atomicidade.** Criar, atualizar e excluir passam a gravar em transação? Muda os cenários de falha (vão para `accepted-divergences`). Sem decisão, os cards 14 a 16 preservam o comportamento atual.
+5. **Código morto.** Remover `actionView`, `actionAdmin`, `saveEmails` do `accessRules` e `$classrooms` de `actionFrequency`? Sem decisão, ficam.
+6. **Usecase de importação.** Corrigir `ImportInstructorUserUseCase` (muda a importação do módulo `tag`)? Sem decisão, não se mexe.
+7. **Layout das fichas.** A) `reportsclean` nas duas fichas (sem contrato) ou B) registrar `main.scss` no `reports.php` (contrato)?
+8. **Quem lança falta do professor.** Só a escrita (proposta) ou o próprio professor lança a dele? E a justificativa?
+9. **E-mails em maiúsculas.** `updateEmails` grava `strtoupper`. Preservar (proposta) ou corrigir?
+10. **Rotas do formulário.** Confirmar em homologação se CEP, cursos superiores e busca de instituição funcionam hoje (rotas sem o segmento `default`).
+11. **Diferenças visuais.** Aprovar diferenças pequenas no markup de mensagens de erro e em acessibilidade (`label for`) ou deixar para issue?
 
 ## Handoff
 _Preenchido por quem executar._
