@@ -21,9 +21,9 @@ final class EnrollmentBatchPolicyTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         EnrollmentBatchPolicy::verify(
-            EnrollmentBatchKind::Admission,
+            EnrollmentBatchKind::StageAndStatus,
             self::CLASSROOM,
-            [1 => ['admission_type' => '4', 'current_stage_situation' => '2'], 2 => ['admission_type' => '0', 'current_stage_situation' => '0']],
+            [1 => ['edcenso_stage_vs_modality_fk' => '14', 'status' => '1'], 2 => ['edcenso_stage_vs_modality_fk' => '15', 'status' => '6']],
             [1 => self::CLASSROOM, 2 => self::CLASSROOM],
         );
     }
@@ -41,9 +41,9 @@ final class EnrollmentBatchPolicyTest extends TestCase
         $this->expectException(NotFoundException::class);
 
         EnrollmentBatchPolicy::verify(
-            EnrollmentBatchKind::Admission,
+            EnrollmentBatchKind::StageAndStatus,
             self::CLASSROOM,
-            [1 => $this->admission('4', '2'), 999999999 => $this->admission('4', '2')],
+            [1 => $this->stageStatus('14', '1'), 999999999 => $this->stageStatus('14', '1')],
             [1 => self::CLASSROOM],
         );
     }
@@ -53,9 +53,9 @@ final class EnrollmentBatchPolicyTest extends TestCase
         $this->expectException(AccessDeniedException::class);
 
         EnrollmentBatchPolicy::verify(
-            EnrollmentBatchKind::Admission,
+            EnrollmentBatchKind::StageAndStatus,
             self::CLASSROOM,
-            [1 => $this->admission('4', '2'), 2 => $this->admission('4', '2')],
+            [1 => $this->stageStatus('14', '1'), 2 => $this->stageStatus('14', '1')],
             [1 => self::CLASSROOM, 2 => 11],
         );
     }
@@ -65,9 +65,9 @@ final class EnrollmentBatchPolicyTest extends TestCase
         $this->expectException(NotFoundException::class);
 
         EnrollmentBatchPolicy::verify(
-            EnrollmentBatchKind::Admission,
+            EnrollmentBatchKind::StageAndStatus,
             self::CLASSROOM,
-            [2 => $this->admission('4', '2'), 999999999 => $this->admission('4', '2')],
+            [2 => $this->stageStatus('14', '1'), 999999999 => $this->stageStatus('14', '1')],
             [2 => 11],
         );
     }
@@ -77,9 +77,9 @@ final class EnrollmentBatchPolicyTest extends TestCase
         $this->expectException(AccessDeniedException::class);
 
         EnrollmentBatchPolicy::verify(
-            EnrollmentBatchKind::Admission,
+            EnrollmentBatchKind::StageAndStatus,
             self::CLASSROOM,
-            [1 => $this->admission('9', '9'), 2 => $this->admission('4', '2')],
+            [1 => $this->stageStatus('999', '99'), 2 => $this->stageStatus('14', '1')],
             [1 => self::CLASSROOM, 2 => 11],
         );
     }
@@ -89,11 +89,6 @@ final class EnrollmentBatchPolicyTest extends TestCase
      */
     public static function invalidFieldsProvider(): iterable
     {
-        yield 'tipo de matrícula 2 (fora de 0, 1, 3, 4)' => [EnrollmentBatchKind::Admission, ['admission_type' => '2', 'current_stage_situation' => '0'], 'admission_type'];
-        yield 'situação na série 3 (fora de 0, 1, 2)' => [EnrollmentBatchKind::Admission, ['admission_type' => '1', 'current_stage_situation' => '3'], 'current_stage_situation'];
-        yield 'situação na série ausente' => [EnrollmentBatchKind::Admission, ['admission_type' => '4'], 'current_stage_situation'];
-        yield 'tipo de matrícula como array' => [EnrollmentBatchKind::Admission, ['admission_type' => ['1'], 'current_stage_situation' => '1'], 'admission_type'];
-        yield 'tipo de matrícula vazio' => [EnrollmentBatchKind::Admission, ['admission_type' => '', 'current_stage_situation' => '1'], 'admission_type'];
         yield 'etapa 3 (fora da lista fixa)' => [EnrollmentBatchKind::StageAndStatus, ['edcenso_stage_vs_modality_fk' => '3', 'status' => '1'], 'edcenso_stage_vs_modality_fk'];
         yield 'etapa não numérica' => [EnrollmentBatchKind::StageAndStatus, ['edcenso_stage_vs_modality_fk' => 'abc', 'status' => '1'], 'edcenso_stage_vs_modality_fk'];
         yield 'etapa ausente' => [EnrollmentBatchKind::StageAndStatus, ['status' => '1'], 'edcenso_stage_vs_modality_fk'];
@@ -121,9 +116,9 @@ final class EnrollmentBatchPolicyTest extends TestCase
         $this->expectException(ValidationFailedException::class);
 
         EnrollmentBatchPolicy::verify(
-            EnrollmentBatchKind::Admission,
+            EnrollmentBatchKind::StageAndStatus,
             self::CLASSROOM,
-            [1 => $this->admission('4', '2'), 2 => $this->admission('2', '0')],
+            [1 => $this->stageStatus('14', '1'), 2 => $this->stageStatus('3', '1')],
             [1 => self::CLASSROOM, 2 => self::CLASSROOM],
         );
     }
@@ -140,8 +135,8 @@ final class EnrollmentBatchPolicyTest extends TestCase
     /**
      * @return array<string, string>
      */
-    private function admission(string $type, string $situation): array
+    private function stageStatus(string $stage, string $status): array
     {
-        return ['admission_type' => $type, 'current_stage_situation' => $situation];
+        return ['edcenso_stage_vs_modality_fk' => $stage, 'status' => $status];
     }
 }

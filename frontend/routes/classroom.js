@@ -14,7 +14,6 @@
 import { url as buildUrl } from '../core/url.js';
 
 // DefaultController
-export const DEFAULT_BATCHUPDATE = 'classroom/default/batchupdate';
 export const DEFAULT_BATCHUPDATENROLLMENT = 'classroom/default/batchupdatEnrollment';
 export const DEFAULT_BATCHUPDATETOTAL = 'classroom/default/batchUpdateTotal';
 export const DEFAULT_BATCHUPDATETRANSPORT = 'classroom/default/batchUpdateTransport';

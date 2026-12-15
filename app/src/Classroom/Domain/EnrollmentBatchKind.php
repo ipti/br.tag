@@ -8,17 +8,14 @@ use function array_map;
 use function is_scalar;
 
 /**
- * Os quatro lotes de matrícula do módulo `classroom` (telas "Atualizar todos" da turma, R4-CLASSROOM-14): quais campos
- * cada lote recebe, quais valores aceita e o que grava em `student_enrollment`.
+ * Os três lotes ativos de matrícula do módulo `classroom` (telas "Atualizar todos" da turma, R4-CLASSROOM-14 / #1559):
+ * quais campos cada lote recebe, quais valores aceita e o que grava em `student_enrollment`.
  *
- * Regra extraída de `DefaultController::actionBatchupdate`, `actionBatchUpdateTotal`, `actionBatchUpdateTransport` e
- * `actionBatchupdatEnrollment`. Não muda o comportamento.
+ * Regra extraída de `DefaultController::actionBatchUpdateTotal`, `actionBatchUpdateTransport` e
+ * `actionBatchupdatEnrollment`.
  */
 enum EnrollmentBatchKind: string
 {
-    /** Tipo de matrícula e situação na série. */
-    case Admission = 'admission';
-
     /** Etapa individual e situação da matrícula. */
     case StageAndStatus = 'stage_and_status';
 
@@ -34,12 +31,6 @@ enum EnrollmentBatchKind: string
     /** Situações da matrícula (`StudentEnrollment::getListStatus()`, as chaves). */
     public const array STATUS_IDS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'];
 
-    /** Tipos de matrícula aceitos: MI, MC, MT e MR. */
-    public const array ADMISSION_TYPES = ['0', '1', '3', '4'];
-
-    /** Situações na série aceitas: N, P e R. */
-    public const array STAGE_SITUATIONS = ['0', '1', '2'];
-
     /**
      * Os campos do lote que só aceitam valores de uma lista (campo => valores aceitos, como texto). Os lotes de
      * transporte e de rematrícula não têm lista: o campo é uma marca (marcado ou não).
@@ -49,10 +40,6 @@ enum EnrollmentBatchKind: string
     public function acceptedValues(): array
     {
         return match ($this) {
-            self::Admission => [
-                'admission_type' => self::ADMISSION_TYPES,
-                'current_stage_situation' => self::STAGE_SITUATIONS,
-            ],
             self::StageAndStatus => [
                 'edcenso_stage_vs_modality_fk' => array_map(strval(...), self::STAGE_OPTION_IDS),
                 'status' => self::STATUS_IDS,
@@ -69,7 +56,6 @@ enum EnrollmentBatchKind: string
     public function columns(): array
     {
         return match ($this) {
-            self::Admission => ['admission_type', 'current_stage_situation'],
             self::StageAndStatus => ['edcenso_stage_vs_modality_fk', 'status'],
             self::Transport => ['public_transport', 'transport_responsable_government', 'vehicle_type_bus'],
             self::Reenrollment => ['reenrollment'],
@@ -91,10 +77,6 @@ enum EnrollmentBatchKind: string
     public function valuesToWrite(array $fields): array
     {
         return match ($this) {
-            self::Admission => [
-                'admission_type' => self::text($fields['admission_type'] ?? null),
-                'current_stage_situation' => self::text($fields['current_stage_situation'] ?? null),
-            ],
             self::StageAndStatus => [
                 'edcenso_stage_vs_modality_fk' => self::text($fields['edcenso_stage_vs_modality_fk'] ?? null),
                 'status' => self::text($fields['status'] ?? null),

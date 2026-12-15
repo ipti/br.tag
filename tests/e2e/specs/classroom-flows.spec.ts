@@ -39,6 +39,7 @@ const MSG_CREATED = 'Turma adicionada com sucesso!';
 const MSG_UPDATED = 'Turma atualizada com sucesso!';
 const MSG_DELETED = 'Turma excluída com sucesso!';
 const MSG_HAS_ENROLLMENTS = 'Não foi possível excluir a turma porque existem alunos matriculados.';
+const MSG_HAS_TEACHERS = 'Não se pode remover turma com professores vinculados.';
 
 /** Id da turma criada pelo primeiro teste do ciclo (os outros dependem dele e o último a apaga). */
 let createdId = '';
@@ -560,8 +561,9 @@ test.describe('Turma 9001 (seed): ordem diária, lotes e exclusão recusada', ()
     await expect(row).toHaveCount(1);
 
     const result = await deleteFromList(page, row);
-    expect(result).toEqual({ valid: false, message: MSG_HAS_ENROLLMENTS });
-    await expect(page.locator('.alert-error').first()).toContainText(MSG_HAS_ENROLLMENTS);
+    const expectedMessage = `${MSG_HAS_ENROLLMENTS} ${MSG_HAS_TEACHERS}`;
+    expect(result).toEqual({ valid: false, message: expectedMessage });
+    await expect(page.locator('.alert-error').first()).toContainText(expectedMessage);
     await expect(page.locator('.alert-success')).toHaveCount(0);
 
     await open(page, 'classroom/default/index');

@@ -117,16 +117,16 @@ final class BatchUpdateEnrollmentsServiceTest extends TestCase
 
     public function testWritesEveryRowInsideOneTransactionAndReturnsTheIds(): void
     {
-        $result = $this->service()->handle($this->input(EnrollmentBatchKind::Admission, [
-            1 => ['admission_type' => '4', 'current_stage_situation' => '2'],
-            3 => ['admission_type' => '0', 'current_stage_situation' => '1'],
+        $result = $this->service()->handle($this->input(EnrollmentBatchKind::StageAndStatus, [
+            1 => ['edcenso_stage_vs_modality_fk' => '14', 'status' => '1'],
+            3 => ['edcenso_stage_vs_modality_fk' => '15', 'status' => '6'],
         ]), $this->user());
 
         self::assertSame([1, 3], $result->updatedEnrollmentIds);
         self::assertSame(2, $result->updatedCount());
         self::assertSame([
-            [1, ['admission_type' => '4', 'current_stage_situation' => '2']],
-            [3, ['admission_type' => '0', 'current_stage_situation' => '1']],
+            [1, ['edcenso_stage_vs_modality_fk' => '14', 'status' => '1']],
+            [3, ['edcenso_stage_vs_modality_fk' => '15', 'status' => '6']],
         ], $this->written);
         self::assertSame(1, $this->transactions->calls);
         self::assertSame(1, $this->transactions->completed);
@@ -176,7 +176,7 @@ final class BatchUpdateEnrollmentsServiceTest extends TestCase
 
     public function testEmptyBatchWritesNothingAndOpensNoTransaction(): void
     {
-        $result = $this->service()->handle($this->input(EnrollmentBatchKind::Admission, ['YII_CSRF_TOKEN' => 'token']), $this->user());
+        $result = $this->service()->handle($this->input(EnrollmentBatchKind::StageAndStatus, ['YII_CSRF_TOKEN' => 'token']), $this->user());
 
         self::assertSame([], $result->updatedEnrollmentIds);
         self::assertSame([], $this->written);
@@ -211,9 +211,9 @@ final class BatchUpdateEnrollmentsServiceTest extends TestCase
     public function testOneInvalidRowMeansNothingIsWritten(): void
     {
         try {
-            $this->service()->handle($this->input(EnrollmentBatchKind::Admission, [
-                1 => ['admission_type' => '4', 'current_stage_situation' => '2'],
-                2 => ['admission_type' => '2', 'current_stage_situation' => '0'],
+            $this->service()->handle($this->input(EnrollmentBatchKind::StageAndStatus, [
+                1 => ['edcenso_stage_vs_modality_fk' => '14', 'status' => '1'],
+                2 => ['edcenso_stage_vs_modality_fk' => '3', 'status' => '1'],
             ]), $this->user());
             self::fail('Era esperado o 400.');
         } catch (ValidationFailedException) {

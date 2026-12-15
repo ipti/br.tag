@@ -81,12 +81,13 @@ final class ClassroomAccessRulesTest extends TestCase
         'getAssistanceType',
         'updateAssistanceTypeDependencies',
         'updateComplementaryActivity',
+        'batchupdate',
     ];
 
     /** @var list<string> */
     private const DEAD_NAMES = ['getcomplementaryactivitytype', 'move', 'updatedisciplines', 'getcalendars'];
 
-    private const EXPECTED_ACTION_COUNT = 13;
+    private const EXPECTED_ACTION_COUNT = 12;
 
     public function testTheRulesEndWithAnExplicitDenyForEveryone(): void
     {
@@ -677,15 +678,15 @@ final class ClassroomAccessRulesTest extends TestCase
     //     outra escola = 404, TUDO antes de abrir a transação e de gravar a primeira posição.
     //  i) repositório: consulta com parâmetros nomeados (`e.id IN (:id0, ...)`), sem concatenar id.
 
-    private const BATCH_ACTIONS = ['actionBatchupdate', 'actionBatchUpdateTotal', 'actionBatchUpdateTransport', 'actionBatchupdatEnrollment'];
+    private const BATCH_ACTIONS = ['actionBatchUpdateTotal', 'actionBatchUpdateTransport', 'actionBatchupdatEnrollment'];
 
-    private const BATCH_VIEWS = ['batchupdate.php', 'batchupdatenrollment.php', 'batchupdatetotal.php', 'batchupdatetransport.php'];
+    private const BATCH_VIEWS = ['batchupdatenrollment.php', 'batchupdatetotal.php', 'batchupdatetransport.php'];
 
-    public function testTheSixBatchActionsAreInTheWriteGroupOnly(): void
+    public function testTheFiveBatchAndOrderActionsAreInTheWriteGroupOnly(): void
     {
         $group = $this->groupByRoles(self::WRITE_ROLES);
         self::assertNotNull($group);
-        foreach (['batchupdate', 'batchupdatetotal', 'batchupdatetransport', 'batchupdatenrollment', 'updatedailyorder', 'changeenrollments'] as $name) {
+        foreach (['batchupdatetotal', 'batchupdatetransport', 'batchupdatenrollment', 'updatedailyorder', 'changeenrollments'] as $name) {
             self::assertContains($name, $group['actions'] ?? [], "$name exige papel de escrita.");
             self::assertNotContains($name, self::READ_ACTIONS);
         }
@@ -718,6 +719,7 @@ final class ClassroomAccessRulesTest extends TestCase
         self::assertSame(1, preg_match('/catch\s*\(\s*NotFoundException\b[^{]*\{\s*throw new CHttpException\(\s*404/', $helper), 'id inexistente vira 404.');
         self::assertSame(1, preg_match('/catch\s*\(\s*AccessDeniedException\b[^{]*\{\s*throw new CHttpException\(\s*403/', $helper), 'matrícula de outra turma ou escola vira 403.');
         self::assertSame(1, preg_match('/catch\s*\(\s*ValidationFailedException\b[^{]*\{\s*throw new CHttpException\(\s*400/', $helper), 'valor fora das opções vira 400.');
+        self::assertSame(1, preg_match('/catch\s*\(\s*BusinessRuleException\b[^{]*\{\s*throw new CHttpException\(\s*422/', $helper), 'falha de gravação vira 422 (#1516).');
         self::assertNull($this->firstWritePosition($helper), 'o controller não grava matrículas.');
         self::assertStringNotContainsString('beginTransaction', $helper);
     }
@@ -781,14 +783,11 @@ final class ClassroomAccessRulesTest extends TestCase
 
     public function testBatchActionsOnlyAcceptTheValuesTheScreenOffers(): void
     {
-        self::assertSame(['admission_type', 'current_stage_situation'], array_keys(EnrollmentBatchKind::Admission->acceptedValues()));
         self::assertSame(['edcenso_stage_vs_modality_fk', 'status'], array_keys(EnrollmentBatchKind::StageAndStatus->acceptedValues()));
         self::assertSame([], EnrollmentBatchKind::Transport->acceptedValues(), 'public_transport é marca (presença).');
         self::assertSame([], EnrollmentBatchKind::Reenrollment->acceptedValues(), 'reenrollment é marca (presença).');
 
         $expected = [
-            [EnrollmentBatchKind::Admission, [1 => ['admission_type' => '2', 'current_stage_situation' => '0']]],
-            [EnrollmentBatchKind::Admission, [1 => ['admission_type' => '1', 'current_stage_situation' => '3']]],
             [EnrollmentBatchKind::StageAndStatus, [1 => ['edcenso_stage_vs_modality_fk' => '3', 'status' => '1']]],
             [EnrollmentBatchKind::StageAndStatus, [1 => ['edcenso_stage_vs_modality_fk' => '15', 'status' => '99']]],
         ];
