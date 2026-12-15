@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Tag\Student\Infrastructure\Yii\Enrollment;
 
+use CDbCriteria;
+use CDbException;
 use ClassFaults;
 use Classroom;
 use DateTime;
-use Error;
-use Exception;
 use Grade;
 use GradeResults;
 use IAuthManager;
@@ -23,6 +23,7 @@ use Tag\Student\Domain\Enrollment\EnrollmentPersistenceResult;
 use Tag\Student\Domain\Enrollment\EnrollmentStatusChange;
 use Tag\Student\Domain\Enrollment\EnrollmentStatusChangeOutcome;
 use Tag\Student\Domain\Enrollment\EnrollmentSummary;
+use Throwable;
 use Yii;
 
 use function array_key_exists;
@@ -30,6 +31,8 @@ use function filter_var;
 use function is_array;
 use function is_scalar;
 use function is_string;
+use function str_contains;
+use function trim;
 
 use const FILTER_VALIDATE_INT;
 
@@ -98,38 +101,64 @@ class EnrollmentRepository
         $model->setAttribute('student_inep_id', $student->getAttribute('inep_id'));
 
         try {
-            if ($model->save()) {
-                return new EnrollmentPersistenceResult(
-                    saved: true,
-                    enrollment: new EnrollmentSummary(
-                        id: $this->intAttr($model->getAttribute('id')),
-                        schoolInepId: $classroomSchool,
-                        studentId: $this->intAttr($student->getAttribute('id')),
-                        studentName: $this->stringAttr($student->getAttribute('name')),
-                        classroomId: $this->intAttr($classroom->getAttribute('id')),
-                        classroomName: $this->stringAttr($classroom->getAttribute('name')),
-                    ),
-                    errors: [],
-                );
-            }
-        } catch (Exception) {
-            // Preserva comportamento legado (R4-STUDENT-06 / #1484): qualquer Exception no save()
-            // vira erro fixo de matricula duplicada nos dois campos.
-            return new EnrollmentPersistenceResult(
-                saved: false,
-                enrollment: null,
-                errors: [
-                    'student_fk' => [Yii::t('default', 'Student Fk') . ' ' . Yii::t('default', 'already enrolled in this classroom.')],
-                    'classroom_fk' => [Yii::t('default', 'Classroom') . ' ' . Yii::t('default', 'already have in this student enrolled.')],
-                ],
-            );
-        }
+            return $this->runAtomically('r4_enrollment_create', function () use (
+                $model,
+                $student,
+                $classroom,
+                $classroomId,
+                $classroomSchool,
+            ): EnrollmentPersistenceResult {
+                // Trava a linha da turma (funciona mesmo em turma vazia) durante a alocacao de daily_order + INSERT.
+                Yii::app()->getDb()->createCommand(
+                    'SELECT id FROM classroom WHERE id = :classroom_fk FOR UPDATE',
+                )->queryScalar([':classroom_fk' => $classroomId]);
 
-        return new EnrollmentPersistenceResult(
-            saved: false,
-            enrollment: null,
-            errors: $this->normalizeModelErrors($model->getErrors()),
-        );
+                $existing = StudentEnrollment::model()->exists(
+                    'student_fk = :student_fk AND classroom_fk = :classroom_fk',
+                    [
+                        ':student_fk' => $this->intAttr($student->getAttribute('id')),
+                        ':classroom_fk' => $classroomId,
+                    ],
+                );
+                if ($existing) {
+                    return $this->duplicateEnrollmentResult();
+                }
+
+                if ($model->getAttribute('daily_order') === null || $model->getAttribute('daily_order') === '') {
+                    $maxOrder = Yii::app()->getDb()->createCommand(
+                        'SELECT COALESCE(MAX(daily_order), 0) FROM student_enrollment WHERE classroom_fk = :classroom_fk FOR UPDATE',
+                    )->queryScalar([':classroom_fk' => $classroomId]);
+                    $model->setAttribute('daily_order', (is_scalar($maxOrder) ? (int) $maxOrder : 0) + 1);
+                }
+
+                if ($model->save()) {
+                    return new EnrollmentPersistenceResult(
+                        saved: true,
+                        enrollment: new EnrollmentSummary(
+                            id: $this->intAttr($model->getAttribute('id')),
+                            schoolInepId: $classroomSchool,
+                            studentId: $this->intAttr($student->getAttribute('id')),
+                            studentName: $this->stringAttr($student->getAttribute('name')),
+                            classroomId: $this->intAttr($classroom->getAttribute('id')),
+                            classroomName: $this->stringAttr($classroom->getAttribute('name')),
+                        ),
+                        errors: [],
+                    );
+                }
+
+                return new EnrollmentPersistenceResult(
+                    saved: false,
+                    enrollment: null,
+                    errors: $this->normalizeModelErrors($model->getErrors()),
+                );
+            });
+        } catch (CDbException $exception) {
+            if ($this->isDuplicateKeyException($exception)) {
+                return $this->duplicateEnrollmentResult();
+            }
+
+            throw $exception;
+        }
     }
 
     /**
@@ -206,10 +235,17 @@ class EnrollmentRepository
 
         $model->attributes = $attributes;
 
-        $parsedDate = DateTime::createFromFormat('d/m/Y', $this->stringAttr($model->getAttribute('enrollment_date')));
-        if ($parsedDate === false) {
-            // Preserva comportamento legado (R4-STUDENT-06): data invalida dispara Error.
-            throw new Error('Call to a member function format() on false');
+        $rawEnrollmentDate = trim($this->stringAttr($model->getAttribute('enrollment_date')));
+        $parsedDate = DateTime::createFromFormat('!d/m/Y', $rawEnrollmentDate);
+        if ($parsedDate === false || $parsedDate->format('d/m/Y') !== $rawEnrollmentDate) {
+            return new EnrollmentStatusChangeOutcome(
+                saved: false,
+                enrollment: null,
+                displayEnrollmentDate: null,
+                historyRecorded: false,
+                statusChange: null,
+                errors: ['enrollment_date' => ['Data de matrícula inválida. Use o formato dd/mm/aaaa.']],
+            );
         }
         $model->setAttribute('enrollment_date', $parsedDate->format('Y-m-d'));
         $model->setAttribute('school_inep_id_fk', $classroomSchool);
@@ -231,53 +267,89 @@ class EnrollmentRepository
             : null;
         $statusChange = new EnrollmentStatusChange($previousStatus, $assignedStatus, $postedStatus);
 
-        $historyRecorded = false;
-        if ($statusChange->shouldRecordHistoryLegacy()) {
-            $history = new StudentEnrollmentHistory();
-            $history->setAttribute('student_enrollment_fk', $model->getAttribute('id'));
-            $history->setAttribute('status', $model->getAttribute('status'));
-            $history->setAttribute('enrollment_date', $model->getAttribute('enrollment_date'));
-            $history->setAttribute('transfer_date', $model->getAttribute('transfer_date'));
-            $history->setAttribute('class_transfer_date', $model->getAttribute('class_transfer_date'));
-            $history->setAttribute('school_readmission_date', $model->getAttribute('school_readmission_date'));
-            $historyRecorded = $history->save();
-        }
+        $rollbackOutcome = null;
+        $result = $this->runAtomically('r4_enrollment_update', function () use (
+            $model,
+            $classroom,
+            $classroomSchool,
+            $statusChange,
+            &$rollbackOutcome,
+        ): ?EnrollmentStatusChangeOutcome {
+            $historyRecorded = false;
+            if ($statusChange->hasRealStatusChange()) {
+                $history = new StudentEnrollmentHistory();
+                $history->setAttribute('student_enrollment_fk', $model->getAttribute('id'));
+                $history->setAttribute('status', $model->getAttribute('status'));
+                $history->setAttribute('enrollment_date', $model->getAttribute('enrollment_date'));
+                $history->setAttribute('transfer_date', $model->getAttribute('transfer_date'));
+                $history->setAttribute('class_transfer_date', $model->getAttribute('class_transfer_date'));
+                $history->setAttribute('school_readmission_date', $model->getAttribute('school_readmission_date'));
+                $historyRecorded = $history->save();
+                if (!$historyRecorded) {
+                    $rollbackOutcome = new EnrollmentStatusChangeOutcome(
+                        saved: false,
+                        enrollment: null,
+                        displayEnrollmentDate: null,
+                        historyRecorded: false,
+                        statusChange: $statusChange,
+                        errors: $this->normalizeModelErrors($history->getErrors()),
+                    );
 
-        if ($model->save()) {
-            $savedDate = DateTime::createFromFormat('Y-m-d', $this->stringAttr($model->getAttribute('enrollment_date')));
-            $displayDate = $savedDate !== false
-                ? $savedDate->format('d/m/Y')
-                : $this->stringAttr($model->getAttribute('enrollment_date'));
+                    return null;
+                }
+            }
 
-            $studentFk = $model->getRelated('studentFk');
-            $studentName = $studentFk instanceof StudentIdentification
-                ? $this->stringAttr($studentFk->getAttribute('name'))
-                : '';
+            if ($model->save()) {
+                $savedDate = DateTime::createFromFormat('Y-m-d', $this->stringAttr($model->getAttribute('enrollment_date')));
+                $displayDate = $savedDate !== false
+                    ? $savedDate->format('d/m/Y')
+                    : $this->stringAttr($model->getAttribute('enrollment_date'));
 
-            return new EnrollmentStatusChangeOutcome(
-                saved: true,
-                enrollment: new EnrollmentSummary(
-                    id: $this->intAttr($model->getAttribute('id')),
-                    schoolInepId: $classroomSchool,
-                    studentId: $this->intAttr($model->getAttribute('student_fk')),
-                    studentName: $studentName,
-                    classroomId: $this->intAttr($classroom->getAttribute('id')),
-                    classroomName: $this->stringAttr($classroom->getAttribute('name')),
-                ),
-                displayEnrollmentDate: $displayDate,
-                historyRecorded: $historyRecorded,
+                $studentFk = $model->getRelated('studentFk');
+                $studentName = $studentFk instanceof StudentIdentification
+                    ? $this->stringAttr($studentFk->getAttribute('name'))
+                    : '';
+
+                return new EnrollmentStatusChangeOutcome(
+                    saved: true,
+                    enrollment: new EnrollmentSummary(
+                        id: $this->intAttr($model->getAttribute('id')),
+                        schoolInepId: $classroomSchool,
+                        studentId: $this->intAttr($model->getAttribute('student_fk')),
+                        studentName: $studentName,
+                        classroomId: $this->intAttr($classroom->getAttribute('id')),
+                        classroomName: $this->stringAttr($classroom->getAttribute('name')),
+                    ),
+                    displayEnrollmentDate: $displayDate,
+                    historyRecorded: $historyRecorded,
+                    statusChange: $statusChange,
+                    errors: [],
+                );
+            }
+
+            $rollbackOutcome = new EnrollmentStatusChangeOutcome(
+                saved: false,
+                enrollment: null,
+                displayEnrollmentDate: null,
+                historyRecorded: false,
                 statusChange: $statusChange,
-                errors: [],
+                errors: $this->normalizeModelErrors($model->getErrors()),
             );
+
+            return null;
+        });
+
+        if ($result instanceof EnrollmentStatusChangeOutcome) {
+            return $result;
         }
 
-        return new EnrollmentStatusChangeOutcome(
+        return $rollbackOutcome ?? new EnrollmentStatusChangeOutcome(
             saved: false,
             enrollment: null,
             displayEnrollmentDate: null,
-            historyRecorded: $historyRecorded,
+            historyRecorded: false,
             statusChange: $statusChange,
-            errors: $this->normalizeModelErrors($model->getErrors()),
+            errors: [],
         );
     }
 
@@ -292,14 +364,28 @@ class EnrollmentRepository
     }
 
     /**
-     * Conta dependencias segundo a regra atual de `EnrollmentController::actionCheckEnrollmentDelete`.
-     *
-     * Preserva deliberadamente a consulta legada `ClassFaults` com `student_fk = $enrollmentId`
-     * (pergunta 4 do epico / issue #1482), coberta pelo golden master R4-STUDENT-06.
+     * Conta dependencias da matricula para decisao de exclusao:
+     * faltas por `(student_fk, classroom_fk)` via `schedule`, notas e `grade_results` (#1482 / #1483).
      */
     public function countEnrollmentCheckDependencies(int $enrollmentId): EnrollmentDeletionCounts
     {
-        $faults = (int) ClassFaults::model()->countByAttributes(['student_fk' => $enrollmentId]);
+        $enrollment = StudentEnrollment::model()->findByPk($enrollmentId);
+        $faults = 0;
+        if ($enrollment instanceof StudentEnrollment) {
+            $studentId = $this->intAttr($enrollment->getAttribute('student_fk'));
+            $classroomId = $this->intAttr($enrollment->getAttribute('classroom_fk'));
+            if ($studentId > 0 && $classroomId > 0) {
+                $faultsCriteria = new CDbCriteria();
+                $faultsCriteria->join = 'INNER JOIN schedule s ON s.id = t.schedule_fk';
+                $faultsCriteria->condition = 't.student_fk = :student_fk AND s.classroom_fk = :classroom_id';
+                $faultsCriteria->params = [
+                    ':student_fk' => $studentId,
+                    ':classroom_id' => $classroomId,
+                ];
+                $faults = (int) ClassFaults::model()->count($faultsCriteria);
+            }
+        }
+
         $grades = (int) Grade::model()->countByAttributes(['enrollment_fk' => $enrollmentId]);
         $gradeResults = (int) GradeResults::model()->countByAttributes(['enrollment_fk' => $enrollmentId]);
 
@@ -308,6 +394,94 @@ class EnrollmentRepository
             grades: $grades,
             gradeResults: $gradeResults,
         );
+    }
+
+    /**
+     * Executa `$operation` de forma atomica: abre transacao propria em autocommit ou usa `SAVEPOINT`
+     * quando ja ha transacao ativa (ex.: `IntegrationTestCase`). Se `$operation` devolver `null` ou
+     * lancar excecao, desfaz todas as gravacoes do bloco.
+     *
+     * @template T
+     *
+     * @param callable(): T $operation
+     *
+     * @return T
+     */
+    private function runAtomically(string $savepoint, callable $operation): mixed
+    {
+        $db = Yii::app()->getDb();
+        $hasOuterTransaction = $this->isNotNull($db->getCurrentTransaction());
+        $transaction = $hasOuterTransaction ? null : $db->beginTransaction();
+        if ($hasOuterTransaction) {
+            $db->createCommand('SAVEPOINT ' . $savepoint)->execute();
+        }
+
+        try {
+            $result = $operation();
+
+            if ($result === null) {
+                if ($hasOuterTransaction) {
+                    $db->createCommand('ROLLBACK TO SAVEPOINT ' . $savepoint)->execute();
+                    $db->createCommand('RELEASE SAVEPOINT ' . $savepoint)->execute();
+                } elseif ($transaction !== null) {
+                    $transaction->rollback();
+                }
+
+                return $result;
+            }
+
+            if ($hasOuterTransaction) {
+                $db->createCommand('RELEASE SAVEPOINT ' . $savepoint)->execute();
+            } elseif ($transaction !== null) {
+                $transaction->commit();
+            }
+
+            return $result;
+        } catch (Throwable $exception) {
+            try {
+                if ($hasOuterTransaction) {
+                    $db->createCommand('ROLLBACK TO SAVEPOINT ' . $savepoint)->execute();
+                    $db->createCommand('RELEASE SAVEPOINT ' . $savepoint)->execute();
+                } elseif ($transaction !== null) {
+                    $transaction->rollback();
+                }
+            } catch (Throwable) {
+                // Preserva a excecao original.
+            }
+
+            throw $exception;
+        }
+    }
+
+    private function isNotNull(mixed $value): bool
+    {
+        return $value !== null;
+    }
+
+    private function duplicateEnrollmentResult(): EnrollmentPersistenceResult
+    {
+        return new EnrollmentPersistenceResult(
+            saved: false,
+            enrollment: null,
+            errors: [
+                'student_fk' => [Yii::t('default', 'Student Fk') . ' ' . Yii::t('default', 'already enrolled in this classroom.')],
+                'classroom_fk' => [Yii::t('default', 'Classroom') . ' ' . Yii::t('default', 'already have in this student enrolled.')],
+            ],
+        );
+    }
+
+    private function isDuplicateKeyException(CDbException $exception): bool
+    {
+        $errorInfo = $exception->errorInfo;
+        if (is_array($errorInfo)) {
+            $sqlState = isset($errorInfo[0]) && is_scalar($errorInfo[0]) ? (string) $errorInfo[0] : '';
+            $driverCode = isset($errorInfo[1]) && is_scalar($errorInfo[1]) ? (int) $errorInfo[1] : 0;
+            if ($sqlState === '23000' && $driverCode === 1062) {
+                return true;
+            }
+        }
+
+        return str_contains($exception->getMessage(), '1062');
     }
 
     private function canAccessAllSchools(UserContext $user): bool

@@ -7,7 +7,7 @@
             {
                 "classroom_fk": "<turma-extra>",
                 "classroom_inep_id": null,
-                "daily_order": null,
+                "daily_order": 2,
                 "id": "<new_enrollment_1>",
                 "school_inep_id_fk": "99000004",
                 "status": 1,
@@ -118,7 +118,7 @@
         "flashes": {
             "success": "Matrícula alterada com sucesso!"
         },
-        "history_rows_created": 0,
+        "history_rows_created": 1,
         "new_logs": [
             {
                 "additional_info": "Aluno GM Matricula 1|Turma GM Student 1A",
@@ -148,11 +148,17 @@
         "history_rows_created": 0,
         "new_logs": [],
         "outcome": {
-            "exception": "Error",
-            "message": "Call to a member function format() on false",
-            "type": "exception"
+            "errors": {
+                "model": {
+                    "enrollment_date": [
+                        "Data de matrícula inválida. Use o formato dd/mm/aaaa."
+                    ]
+                }
+            },
+            "type": "render",
+            "view": "update"
         },
-        "rendered_enrollment_date": null
+        "rendered_enrollment_date": "data-invalida"
     },
     "08_update_sem_post": {
         "enrollment_after": {
@@ -244,8 +250,8 @@
     },
     "13_check_delete_com_faltas_proprio_aluno": {
         "response": {
-            "block": false,
-            "message": "Tem certeza que deseja excluir a matrícula? Essa ação não pode ser desfeita!"
+            "block": true,
+            "message": "Essa matrícula não pode ser excluída porque existe frequência ou notas associadas a ela!"
         },
         "type": "json"
     },
@@ -265,8 +271,8 @@
     },
     "16_check_delete_id_confundido_outro_aluno": {
         "response": {
-            "block": true,
-            "message": "Essa matrícula não pode ser excluída porque existe frequência ou notas associadas a ela!"
+            "block": false,
+            "message": "Tem certeza que deseja excluir a matrícula? Essa ação não pode ser desfeita!"
         },
         "type": "json"
     },

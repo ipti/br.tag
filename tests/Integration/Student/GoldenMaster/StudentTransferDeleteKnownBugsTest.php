@@ -35,13 +35,6 @@ final class StudentTransferDeleteKnownBugsTest extends TestCase
         );
     }
 
-    public function testGetGradesAndFrequencyShouldAlsoCheckGradeResults(): void
-    {
-        self::markTestIncomplete(
-            'Bug: https://github.com/ipti/br.tag/issues/1483 — StudentController::actionGetGradesAndFrequency ignora grade_results e exclui a matricula mesmo quando ha resultado final consolidado (divergindo de EnrollmentController::actionCheckEnrollmentDelete).'
-        );
-    }
-
     public function testGetGradesAndFrequencyShouldNotDeleteEnrollmentFromReadNamedAction(): void
     {
         self::markTestIncomplete(

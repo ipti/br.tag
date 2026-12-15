@@ -8,6 +8,7 @@ use CDbCriteria;
 use ClassFaults;
 use Classroom;
 use Grade;
+use GradeResults;
 use IAuthManager;
 use StudentDocumentsAndAddress;
 use StudentEnrollment;
@@ -147,10 +148,13 @@ class StudentDeletionRepository
         $gradesCriteria->params = [':idEnrollment' => $enrollmentId];
         $nonZeroGrades = (int) Grade::model()->count($gradesCriteria);
 
+        $gradeResults = (int) GradeResults::model()->countByAttributes(['enrollment_fk' => $enrollmentId]);
+
         return new StudentFileEnrollmentCounts(
             enrollmentId: $this->intAttr($enrollment->getAttribute('id')),
             faults: $faults,
             nonZeroGrades: $nonZeroGrades,
+            gradeResults: $gradeResults,
         );
     }
 
