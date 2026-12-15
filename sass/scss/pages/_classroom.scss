@@ -32,9 +32,16 @@
         position: relative;
     }
 
-    .classroom-batch-row {
+    // .row-fluid do Bootstrap 2 (width 100% + clearfix); no formulário também envolve o .span12 (.classroom-form-col)
+    .classroom-batch-row,
+    .classroom-form-row {
         display: flow-root;
         width: 100%;
+    }
+
+    // .tab-pane .row-fluid do tema tem padding-bottom de 40px; as linhas das abas do formulário perderam o .row-fluid
+    .tab-pane .classroom-form-row {
+        padding-bottom: 40px; // sem token em _tokens.scss
     }
 
     .classroom-students-panel {
@@ -58,8 +65,79 @@
         display: table;
     }
 
-    // Impressão: sem a URL depois dos links (antes, <style media="print"> em cada batchupdate*.php).
+    // Formulário da turma (_form.php)
+    // Reproduz .widget + .widget-tabs (o .widget .widget-body efetivo tem padding 0 e o .tab-content já zera o seu)
+    .classroom-form-panel {
+        background: $colorsBaseWhiteNormal;
+        margin: 0 auto 10px; // 10px sem token em _tokens.scss (reproduz .widget)
+        position: relative;
+    }
+
+    // .span12 do Bootstrap 2: bloco de largura total com altura mínima de 30px
+    .classroom-form-col {
+        box-sizing: border-box;
+        display: flow-root;
+        min-height: 30px; // sem token em _tokens.scss (reproduz .row-fluid [class*="span"])
+        width: 100%;
+    }
+
+    // .control-group dentro de .form-horizontal: margem de 20px e clearfix
+    .classroom-form-group {
+        display: flow-root;
+        margin-bottom: 20px; // sem token em _tokens.scss (reproduz .form-horizontal .control-group)
+
+        // o tema zera a margem do último .control-group (.form-horizontal .control-group:last-child)
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    // .control-group do diálogo de professor (fora do .form-horizontal, o jQuery UI move o diálogo para o body): só a margem de 10px
+    .classroom-dialog-group {
+        margin-bottom: 10px; // sem token em _tokens.scss (reproduz .control-group do Bootstrap 2)
+    }
+
+    // Escondidos que o JS alterna (.show()/.hide()/.css('display', ...) do frontend/pages/classroom/shared/)
+    .loading-disciplines {
+        display: none;
+        margin: 5px 20px; // sem token em _tokens.scss
+        position: fixed;
+    }
+
+    .regent-teacher-container {
+        display: none;
+    }
+
+    .classroom-inline-label {
+        display: inline-block;
+    }
+
+    // Ícone de ajuda com tooltip (antes .btn-action.single.glyphicons.circle_question_mark com margin 0): caixa de 25x25px,
+    // sem o <i> do glyphicon (está comentado na view)
+    .classroom-help-icon {
+        display: inline-block;
+        height: 25px; // sem token em _tokens.scss (reproduz .glyphicons.btn-action)
+        margin: 0;
+        padding: 0;
+        position: relative;
+        vertical-align: middle;
+        width: 25px; // sem token em _tokens.scss (reproduz .glyphicons.btn-action)
+    }
+
+    .classroom-student-file-icon {
+        color: $colorsBaseProductNormal;
+    }
+
+    // O select2 3 copia o width do atributo style do <select> para o contêiner inline; sem o style (antes width: 100%), ele
+    // calcula px (ou auto com a aba escondida). O !important vence esse width inline, como o .t-field-select__input faz.
+    .classroom-grade-rules-select {
+        width: 100% !important;
+    }
+
+    // Impressão: sem a URL depois dos links (antes, <style media="print"> em cada batchupdate*.php e no _form.php).
     // O vendor (bootstrap.min.css) não usa !important; o escopo (0,2,1) vence a regra dele (0,1,1).
+    &.tag-p-classroom-default-create,
+    &.tag-p-classroom-default-update,
     &.tag-p-classroom-default-batchupdate,
     &.tag-p-classroom-default-batchupdatenrollment,
     &.tag-p-classroom-default-batchupdatetotal,

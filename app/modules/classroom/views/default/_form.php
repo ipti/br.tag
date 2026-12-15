@@ -32,7 +32,7 @@ $form = $this->beginWidget(
 </div>
 
 <div class="tag-inner">
-    <div class="widget widget-tabs border-bottom-none">
+    <div class="classroom-form-panel">
 
         <?= $form->errorSummary($modelClassroom); ?>
         <?php if (Yii::app()->user->hasFlash('success') && (!$modelClassroom->isNewRecord)) { ?>
@@ -85,7 +85,7 @@ $form = $this->beginWidget(
             </ul>
         </div>
 
-        <div class="widget-body form-horizontal">
+        <div class="form-horizontal">
 
             <div class="tab-content form-content">
 
@@ -115,7 +115,7 @@ echo CHtml::hiddenField('events', '', ['id' => 'events']);
                             <!-- Tipo de Mediação Didático-Pedagógica -->
                             <div class="t-field-select">
                                 <?= $form->label($modelClassroom, 'pedagogical_mediation_type', ['class' => 't-field-select__label--required']); ?>
-                                <?= $form->DropDownList($modelClassroom, 'pedagogical_mediation_type', [null => 'Selecione o tipo', '1' => 'Presencial', '3' => 'Educação a Distância - EAD'], ['class' => 'select-search-off t-field-select__input', 'style' => 'width: 100%']); ?>
+                                <?= $form->DropDownList($modelClassroom, 'pedagogical_mediation_type', [null => 'Selecione o tipo', '1' => 'Presencial', '3' => 'Educação a Distância - EAD'], ['class' => 'select-search-off t-field-select__input']); ?>
                                 <?= $form->error($modelClassroom, 'pedagogical_mediation_type'); ?>
                             </div>
                             <!-- Código Curso Educação Profissional -->
@@ -139,7 +139,7 @@ foreach ($professionalCourses as $professionalCourse) {
 ?>
                             <div class="t-field-select">
                                 <?= $form->label($modelClassroom, 'edcenso_professional_education_course_fk', ['class' => 't-field-select__label']); ?>
-                                <?= $form->DropDownList($modelClassroom, 'edcenso_professional_education_course_fk', $professionalCourseData, ['prompt' => 'Selecione o curso', 'class' => 'select-search-off t-field-select__input', 'style' => 'width: 100%', 'options' => $professionalCourseOptions]); ?>
+                                <?= $form->DropDownList($modelClassroom, 'edcenso_professional_education_course_fk', $professionalCourseData, ['prompt' => 'Selecione o curso', 'class' => 'select-search-off t-field-select__input', 'options' => $professionalCourseOptions]); ?>
                                 <?= $form->error($modelClassroom, 'edcenso_professional_education_course_fk'); ?>
                             </div>
                             <div class="t-field-select js-professional-course-type">
@@ -148,7 +148,7 @@ foreach ($professionalCourses as $professionalCourse) {
     $modelClassroom,
     'course',
     ['1' => 'Curso técnico', '2' => 'Curso de qualificação profissional'],
-    ['prompt' => 'Selecione o tipo do curso', 'class' => 'select-search-off t-field-select__input', 'style' => 'width: 100%']
+    ['prompt' => 'Selecione o tipo do curso', 'class' => 'select-search-off t-field-select__input']
 ); ?>
                                 <?= $form->error($modelClassroom, 'course'); ?>
                             </div>
@@ -166,7 +166,7 @@ foreach ($professionalCourses as $professionalCourse) {
                             <!-- Local de Funcionamento Diferenciado -->
                             <div class="t-field-select" id="diff_location_container">
                                 <?= $form->label($modelClassroom, 'diff_location', ['class' => 't-field-select__label--required']); ?>
-                                <?= $form->DropDownList($modelClassroom, 'diff_location', [null => 'Selecione a localização', 0 => 'A turma não está em local de funcionamento diferenciado', 1 => 'Sala anexa', 2 => 'Unidade de atendimento socioeducativo', 3 => 'Unidade prisional'], ['class' => 'select-search-off t-field-select__input', 'style' => 'width: 100%']); ?>
+                                <?= $form->DropDownList($modelClassroom, 'diff_location', [null => 'Selecione a localização', 0 => 'A turma não está em local de funcionamento diferenciado', 1 => 'Sala anexa', 2 => 'Unidade de atendimento socioeducativo', 3 => 'Unidade prisional'], ['class' => 'select-search-off t-field-select__input']); ?>
                                 <?= $form->error($modelClassroom, 'diff_location'); ?>
                             </div>
                             <!-- Modalidade -->
@@ -179,7 +179,7 @@ foreach ($professionalCourses as $professionalCourse) {
                                     '4' => 'Educação Profissional',
                                     '5' => 'Atendimento Educacional Especializado',
                                     '100' => 'Não se aplica'
-                                ], ['prompt' => 'Selecione a Modalidade', 'class' => 'select-search-off t-field-select__input', 'style' => 'width: 100%']); ?>
+                                ], ['prompt' => 'Selecione a Modalidade', 'class' => 'select-search-off t-field-select__input']); ?>
                                 <?= $form->error($modelClassroom, 'modality'); ?>
                             </div>
                         </div>
@@ -197,11 +197,10 @@ foreach ($edcensoStageVsModalities as $stageVsModality) {
                                 <?= $form->DropDownList($modelClassroom, 'edcenso_stage_vs_modality_fk', CHtml::listData($edcensoStageVsModalities, 'id', 'name'), [
                                     'prompt' => 'Selecione o estágio vs modalidade',
                                     'class' => 'select-search-off t-field-select__input',
-                                    'style' => 'width: 80%',
                                     'options' => $stageOptionsDataAttributes
                                 ]); ?>
                                 <?= $form->error($modelClassroom, 'edcenso_stage_vs_modality_fk'); ?>
-                                <img class="loading-disciplines" style="display:none;position: fixed;margin: 5px 20px;"
+                                <img class="loading-disciplines"
                                     height="20px" width="20px"
                                     src="<?= Yii::app()->theme->baseUrl; ?>/img/loadingTag.gif" alt="TAG Loading">
                             </div>
@@ -270,8 +269,7 @@ echo $form->dropDownList(
                                 </div>
                             </div>
 
-                            <div class="t-field-checkbox-group" id="prosic-container"
-                                style="<?= (isset($modelClassroom->edcensoStageVsModalityFk) && TagUtils::isMultiStage($modelClassroom->edcensoStageVsModalityFk->edcenso_associated_stage_id)) ? '' : 'display:none;' ?>">
+                            <div class="t-field-checkbox-group<?= (isset($modelClassroom->edcensoStageVsModalityFk) && TagUtils::isMultiStage($modelClassroom->edcensoStageVsModalityFk->edcenso_associated_stage_id)) ? '' : ' no-show' ?>" id="prosic-container">
                                 <label class="t-field-checkbox__label">
                                     <?= Yii::t('default', 'Educação Conectada') ?>
                                 </label>
@@ -288,14 +286,13 @@ echo $form->dropDownList(
 $currentStageId = (int) ($modelClassroom->edcenso_stage_vs_modality_fk ?? 0);
 $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $turmaAlternanciaRestrictedStages);
 ?>
-                            <div class="t-field-select" id="turma-alternancia-container"
-                                style="<?= $turmaAlternanciaVisible ? '' : 'display:none;' ?>">
+                            <div class="t-field-select<?= $turmaAlternanciaVisible ? '' : ' no-show' ?>" id="turma-alternancia-container">
                                 <?= $form->label($modelClassroom, 'is_alternance', ['class' => 't-field-select__label--required']); ?>
                                 <?= $form->DropDownList($modelClassroom, 'is_alternance', [
                                     '' => 'Selecione',
                                     0 => 'Não',
                                     1 => 'Sim',
-                                ], ['class' => 'select-search-off t-field-select__input', 'style' => 'width: 100%']); ?>
+                                ], ['class' => 'select-search-off t-field-select__input']); ?>
                                 <?= $form->error($modelClassroom, 'is_alternance'); ?>
                             </div>
                         </div>
@@ -321,7 +318,6 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                                     ],
                                     [
                                         'class' => 'select-search-off t-field-select__input',
-                                        'style' => 'width: 100%',
                                     ]
                                 );
 ?>
@@ -331,7 +327,7 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                         <div class="column">
 
                             <!-- Dias da semana -->
-                            <div class="control-group">
+                            <div class="classroom-form-group">
                                 <div>
                                     <label class="t-field-text__label--required">
                                         <?= Yii::t('default', 'Week Days'); ?>
@@ -347,8 +343,8 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                                             <td>S</td>
                                             <td>S</td>
                                             <td>D</td>
-                                            <!-- <td><span style="margin: 0;"
-                                                      class="btn-action single glyphicons circle_question_mark"
+                                            <!-- <td><span
+                                                      class="classroom-help-icon"
                                                       data-toggle="tooltip" data-placement="top"
                                                       data-original-title="<?= Yii::t('help', 'Week days'); ?>"><i></i></span>
                                             </td> -->
@@ -416,14 +412,14 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                     <div class="row">
                         <div class="column">
                             <!-- tipo de atendimento -->
-                            <div class="control-group hidden">
+                            <div class="hidden">
                                 <label for=""></label>
                                 <div class="">
                                     <?= $form->label($modelClassroom, 'school_year', ['class' => 't-field-text__label']); ?>
                                 </div>
                                 <div class="">
                                     <?= $form->textField($modelClassroom, 'school_year', ['value' => isset($modelClassroom->school_year) ? $modelClassroom->school_year : Yii::app()->user->year, 'size' => 5, 'maxlength' => 5]); ?>
-                                    <span style="margin: 0;" class="btn-action single glyphicons circle_question_mark"
+                                    <span class="classroom-help-icon"
                                         data-toggle="tooltip" data-placement="top"
                                         data-original-title="<?= Yii::t('help', 'School year'); ?>"><i></i></span>
                                     <?= $form->error($modelClassroom, 'school_year'); ?>
@@ -455,7 +451,7 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                                 </div>
                             </div>
                             <!-- Participante do programa Mais Educação -->
-                            <div class="control-group" id="mais_educacao">
+                            <div class="classroom-form-group" id="mais_educacao">
                                 <div id="none">
                                     <?= CHtml::activeHiddenField($modelClassroom, 'mais_educacao_participator', ['disabled' => 'disabled', ]) ?>
                                 </div>
@@ -475,7 +471,7 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
 
                                 </div>
                             </div>
-                            <div class="control-group">
+                            <div class="classroom-form-group">
                                 <div class="t-field-checkbox" id="some">
                                     <?= $form->checkBox(
     $modelClassroom,
@@ -491,7 +487,7 @@ $turmaAlternanciaVisible = $currentStageId > 0 && !in_array($currentStageId, $tu
                             </div>
 
 
-                            <div class="control-group" id="complementary_activity">
+                            <div class="classroom-form-group" id="complementary_activity">
                                 <div class="">
                                     <?= $form->label($modelClassroom, 'complementary_activity_type_1', ['class' => 't-field-text__label--required']); ?>
                                 </div>
@@ -633,10 +629,9 @@ echo $form->dropDownList(
     '',
     CHtml::listData($gradeRules, 'id', 'name'),
     [
-        'class' => 'select-search-on select2-container',
+        'class' => 'select-search-on select2-container classroom-grade-rules-select',
         'prompt' => 'Selecione a Regra de Avaliação',
         'id' => 'gradeRules',
-        'style' => 'width: 100%;'
     ]
 ); ?>
 
@@ -654,7 +649,7 @@ echo $form->dropDownList(
                                                     <label class="t-field-text__label--required">
                                                         <?= CHtml::encode($stage->name) ?>
                                                     </label>
-                                                    <?php echo CHtml::dropDownList('grade_rules_' . $stage->id, $gradeRulesStages[$stage->id], CHtml::listData($gradeRules, 'id', 'name'), ['class' => 'select-search-on select2-container', 'prompt' => 'Selecione a Regra de Avaliação', 'id' => 'gradeRules', 'style' => 'width: 100%;']); ?>
+                                                    <?php echo CHtml::dropDownList('grade_rules_' . $stage->id, $gradeRulesStages[$stage->id], CHtml::listData($gradeRules, 'id', 'name'), ['class' => 'select-search-on select2-container classroom-grade-rules-select', 'prompt' => 'Selecione a Regra de Avaliação', 'id' => 'gradeRules']); ?>
                                                 </div>
                                             </div>
                                         <?php endforeach; ?>
@@ -668,8 +663,8 @@ echo $form->dropDownList(
                     </div>
                 </div>
                 <div class="tab-pane" id="instructors">
-                    <div class="row-fluid">
-                        <div class=" span12">
+                    <div class="classroom-form-row">
+                        <div class="classroom-form-col">
                             <!-- adicionar diciplina -->
                             <div class="row">
                                 <a href="#" class="t-button-primary   add hidden-print" id="newDiscipline"><i></i>
@@ -748,11 +743,11 @@ echo $teachingDataList;
                     </div>
                 </div>
                 <div class="tab-pane" id="students">
-                    <div class="row-fluid">
+                    <div class="classroom-form-row">
                         <container>
                             <row>
                                 <div class="reports">
-                                    <div class="reports_cards" style="display: none;">
+                                    <div class="reports_cards no-show">
                                         <a class="t-button-primary" rel="noopener"
                                             href="<?= @Yii::app()->createUrl('grades/default/ClassClosure', ['classroomId' => $modelClassroom->id]); ?>">
                                             <?= Yii::t('default', 'Fechar Turma') ?>
@@ -869,16 +864,11 @@ echo $teachingDataList;
                                 </li>
                             </ul>
                         </div>
-                        <div id="widget-StudentsList" class="widget" style="margin-top: 8px;">
+                        <div id="widget-StudentsList" class="classroom-students-panel">
                             <?php
 $columnCount = 4;
 ?>
-                            <style type="text/css" media="print">
-                                a[href]:after {
-                                    content: "" !important;
-                                }
-                            </style>
-                            <table id="StudentsList" class="table table-bordered table-striped" style="display: table;">
+                            <table id="StudentsList" class="table table-bordered table-striped classroom-students-table">
                                 <thead>
                                     <tr>
                                         <th>
@@ -922,8 +912,7 @@ $columnCount = 4;
                                                 </td>
                                                 <td width="140">
                                                     <a href="<?= @Yii::app()->createUrl('schoolreport/forms/StudentFileForm', ['type' => $type, 'enrollment_id' => $enrollment['enrollmentId']]); ?>"
-                                                        target="_blank" rel="noopener"> <i class="fa fa-eye"
-                                                            style="color:#3F45EA; "></i>
+                                                        target="_blank" rel="noopener"> <i class="fa fa-eye classroom-student-file-icon"></i>
                                                         Ficha de Matrícula
                                                     </a>
                                                 </td>
@@ -983,22 +972,22 @@ $columnCount = 4;
         <div class="alert alert-error no-curricular-matrix-error">Preencha a matriz curricular da etapa de ensino
             selecionada nesta turma para adicionar Componentes curriculares/eixos.
         </div>
-        <div class="row-fluid">
-            <div class="span12">
-                <div class="control-group">
+        <div class="classroom-form-row">
+            <div class="classroom-form-col">
+                <div class="classroom-dialog-group">
                     <?= CHtml::label(Yii::t('default', 'Instructor'), 'Instructors', ['class' => 't-field-text__label']) ?>
                     <?= CHtml::DropDownList('Instructors', '', CHtml::listData(InstructorIdentification::model()->findAll(), 'id', 'name'), ['prompt' => 'Sem Instrutor', 'class' => 'select-search-on control-input']); ?>
                 </div>
-                <div class="control-group">
-                    <label class="t-field-text__label">Componentes curriculares/eixos <span style="margin: 0;"
-                            class="btn-action single glyphicons circle_question_mark" data-toggle="tooltip"
+                <div class="classroom-dialog-group">
+                    <label class="t-field-text__label">Componentes curriculares/eixos <span
+                            class="classroom-help-icon" data-toggle="tooltip"
                             data-placement="right"
                             data-original-title="Serão listadas apenas as componentes curriculares/eixos inseridos na matriz curricular desta etapa de ensino selecionada na turma.">
                             <!-- <i></i> -->
                         </span></label>
                     <select id="Disciplines" class="select-disciplines" multiple></select>
                 </div>
-                <div class="control-group">
+                <div class="classroom-dialog-group">
                     <?= CHtml::label(Yii::t('default', 'Role'), 'Role', ['class' => 't-field-text__label']) ?>
                     <?php
                     echo CHtml::DropDownList('Role', '', [
@@ -1015,7 +1004,7 @@ $columnCount = 4;
                     ], ['class' => 'select-search-off']);
 ?>
                 </div>
-                <div class="control-group">
+                <div class="classroom-dialog-group">
                     <?= CHtml::label(Yii::t('default', 'Contract Type'), 'ContractType', ['class' => 't-field-text__label']) ?>
                     <?php
 echo CHtml::DropDownList('ContractType', '', [
@@ -1027,9 +1016,9 @@ echo CHtml::DropDownList('ContractType', '', [
 ], ['class' => 'select-search-off']);
 ?>
                 </div>
-                <div class="control-group regent-teacher-container" style="display:none">
+                <div class="classroom-dialog-group regent-teacher-container">
                     <?= CHtml::checkBox('RegentTeacher', false, ['value' => '1', 'id' => 'RegentTeacher']); ?>
-                    <?= CHtml::label(Yii::t('default', 'Regent Teacher'), 'RegentTeacher', ['class' => 't-field-text__label', 'style' => 'display: inline-block']); ?>
+                    <?= CHtml::label(Yii::t('default', 'Regent Teacher'), 'RegentTeacher', ['class' => 't-field-text__label classroom-inline-label']); ?>
                 </div>
             </div>
         </div>
