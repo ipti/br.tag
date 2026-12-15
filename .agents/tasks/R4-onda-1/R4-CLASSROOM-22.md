@@ -6,7 +6,7 @@ module: classroom
 type: css
 skill: tag-css-cleanup
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: em-andamento
+status: concluido
 depends_on: [R4-CLASSROOM-21]
 size: M
 risk: baixo
@@ -93,4 +93,56 @@ php scripts/check-task-scope --branch=task/R4-CLASSROOM-22 --base=origin/docs/pl
 Visual e fluxos: `.agents/rules/e2e-testing.md` (pedir URL, credenciais e aprovação; imagem oficial do Playwright).
 
 ## Handoff
-_Preenchido por quem executar._
+
+**Feito**
+- `_form.php` sem `style=`, `<style>` e `'style' =>` em arrays PHP; o estilo foi para `sass/scss/pages/_classroom.scss` (escopado em `.tag-m-classroom`, tokens `$colorsBaseWhiteNormal`/`$colorsBaseProductNormal`/`$SizeXSmall`; valores sem token comentados). O `<style media="print">` seguiu o padrão do card 21 (`@media print { a[href]::after { content: none } }`, escopado em `tag-p-classroom-default-create`/`update`, sem `!important`).
+
+**Catraca do módulo (antes → depois)**
+| Métrica | Antes | Depois |
+|---|---|---|
+| inline_style | 12 | 0 |
+| bs2_control_group | 10 | 0 |
+| bs2_row_fluid | 3 | 0 |
+| bs2_span | 2 | 0 |
+| bs2_widget | 2 | 0 |
+| bs2_btn | 7 | 4 |
+Por arquivo: `_form.php` zerou tudo exceto `bs2_btn` 5→2 (botões dos modais); `index.php` segue com `bs2_btn` 2 (dropdown, card 21).
+
+**Trocas de classe (todas viram classes escopadas, pois não há classe TAG com o mesmo efeito; o efeito efetivo foi lido nos CSS que o layout carrega: bootstrap.min, template, template2, home, print)**
+- `widget widget-tabs border-bottom-none` → `classroom-form-panel`; `widget-body form-horizontal` → `form-horizontal` (mantida: zera a margem dos `select`).
+- `control-group` → `classroom-form-group` (formulário; com `:last-child { margin-bottom: 0 }`, como o tema) e `classroom-dialog-group` (diálogo de professor, fora do `.form-horizontal`); `control-group hidden` → `hidden`.
+- `row-fluid` → `classroom-form-row` (com `padding-bottom: 40px` em `.tab-pane`, que o tema aplicava ao `.row-fluid`); `span12` → `classroom-form-col`.
+- `widget` + `margin-top` (`#widget-StudentsList`) e `display: table` → `classroom-students-panel`/`classroom-students-table` (do card 21).
+- Ícones de ajuda → `classroom-help-icon` (25x25, `margin: 0`); `fa-eye` → `classroom-student-file-icon` (token); label do regente → `classroom-inline-label`.
+- `'style' => 'width: ...'` em 9 selects com `t-field-select__input` removido (o componente já impõe 100%); nos 2 selects de regra de avaliação, `classroom-grade-rules-select`.
+
+**Escondidos e como foram verificados**
+- Pelo JS: `.loading-disciplines`, `.regent-teacher-container` viraram classe `display: none`; o JS (`.show()`, `.hide()`, `.css('display', ...)`) segue funcionando (inline vence a classe). `.reports_cards` não tem JS que o mostre: `no-show`.
+- Pelo PHP (`#prosic-container`, `#turma-alternancia-container`): classe condicional `no-show`; o `change` de etapa usa `.show()`/`.hide()` (mesmo padrão de `.classroom-alert no-show`).
+- Nenhum caso exigiu mudar o JS. Conferido por leitura de `frontend/pages/classroom/shared/**`, Vitest (67/67) e pelo `classroom-flows` (9/9) no Playwright.
+- `no-show` vem de `themes/default/css/home.css` (carregado pelo layout `fullmenu.php`), não de `sass/scss`: dependência registrada.
+
+**Mantido e justificado**
+- Dropdown "Menu" do `index.php` (`btn-group`/`dropdown-toggle`) e Bootstrap-JS dos modais (`modal fade`, `data-toggle`, `close`, `data-dismiss`): sem equivalente no TAG; card de contrato sugerido para o dropdown.
+- `table table-bordered table-striped` e `form-horizontal`: fora da catraca e do aceite.
+- `!important` único: `.classroom-grade-rules-select { width: 100% !important }`. O select2 (`width: 'resolve'`) copia o `width` do atributo `style` para um estilo inline no contêiner; só `!important` vence um estilo inline do plugin (o `.t-field-select__input` faz o mesmo).
+
+**Visual (Playwright, stack descartável, snapshots intactos)**
+- 1ª rodada (commit inicial): classroom-form e classroom-edit divergiam 20px (o último `.control-group` tinha margem 0 no tema) e as abas 3 e 4 ficavam 40px mais curtas (padding do `.tab-pane .row-fluid`, fora do snapshot, achado por medição contra a base). Corrigido no CSS por decisão da pessoa (diferença = ajustar o CSS).
+- Final: visual de classroom 6/6 duas vezes com diferença zero; smoke 6/6; classroom-flows 9/9. Abas 2, 3, 4 e 5 e o diálogo de professor conferidos por medida contra a base (idênticos).
+
+**Gates**
+| Comando | Resultado |
+|---|---|
+| `npm run build` | sem avisos do Sass (o `composer run sass:build` falha localmente por montagem do Docker) |
+| `php scripts/frontend-metrics --module=classroom` | sem violação, baseline baixada |
+| `git grep` do aceite em `views/default` | sem resultados |
+| `npm run css:report` | 10 seletores em 2 parciais (`_grid`, `_helpers`), 0 em `_classroom.scss`; nada removido |
+| `php -l`, php-cs-fixer em `_form.php` | OK |
+| Playwright | ver acima |
+
+**Pendências e issues sugeridas**
+- Card de contrato para o dropdown do `index.php`; remover `no-show` do `home.css` para o design system quando o R8-CSS-01 chegar.
+
+**Riscos e rollback**
+- Diálogo com "professor regente" visível e impressão não foram capturados. Rollback: reverter o commit.
