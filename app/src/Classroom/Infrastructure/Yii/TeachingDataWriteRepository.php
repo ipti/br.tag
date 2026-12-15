@@ -161,7 +161,7 @@ class TeachingDataWriteRepository
                 $errors = self::errorsOf($model);
 
                 if ($valid && $school !== null && $assignment->instructor !== null && (string) $assignment->instructor !== '') {
-                    if (!$this->instructorBelongsToSchool((string) $assignment->instructor, $school)) {
+                    if (!$this->instructorBelongsToSchool((string) $assignment->instructor, $school, $classroomId)) {
                         $valid = false;
                         $errors['instructor_fk'][] = 'Professor não pertence à escola da turma.';
                     }
@@ -173,13 +173,21 @@ class TeachingDataWriteRepository
         return $result;
     }
 
-    private function instructorBelongsToSchool(string $instructorId, string $school): bool
+    private function instructorBelongsToSchool(string $instructorId, string $school, ?int $classroomId): bool
     {
-        $found = Yii::app()->db->createCommand()
-            ->select('id')
-            ->from('instructor_identification')
-            ->where('id = :id AND school_inep_id_fk = :school', [':id' => $instructorId, ':school' => $school])
-            ->queryScalar();
+        $sql = 'SELECT ii.id FROM instructor_identification ii WHERE ii.id = :id AND ('
+            . 'ii.school_inep_id_fk = :school '
+            . 'OR EXISTS (SELECT 1 FROM instructor_teaching_data itd WHERE itd.instructor_fk = ii.id AND (itd.school_inep_id_fk = :school';
+        $params = [':id' => $instructorId, ':school' => $school];
+
+        if ($classroomId !== null) {
+            $sql .= ' OR itd.classroom_id_fk = :classroomId';
+            $params[':classroomId'] = $classroomId;
+        }
+
+        $sql .= '))) LIMIT 1';
+
+        $found = Yii::app()->db->createCommand($sql)->queryScalar($params);
 
         return $found !== false && $found !== null;
     }
