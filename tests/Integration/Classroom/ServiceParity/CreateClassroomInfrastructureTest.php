@@ -13,18 +13,12 @@ use Tag\Tests\Support\Builders\ClassroomGoldenMasterDatasetBuilder as Builder;
 use Tag\Tests\Support\Builders\FakerFactory;
 
 use function array_column;
-use function array_filter;
 use function array_keys;
 use function array_map;
 use function is_array;
 use function restore_error_handler;
 use function set_error_handler;
 use function sort;
-
-use const E_ALL;
-use const E_DEPRECATED;
-use const E_NOTICE;
-use const E_WARNING;
 
 /**
  * Repositorios de `Infrastructure/Yii` criados pelo R4-CLASSROOM-10, contra o MySQL de teste (transacao desfeita no

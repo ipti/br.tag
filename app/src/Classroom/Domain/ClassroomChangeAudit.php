@@ -8,7 +8,6 @@ use function array_unique;
 use function array_values;
 use function is_int;
 use function is_numeric;
-use function is_string;
 use function sort;
 use function trim;
 
