@@ -423,7 +423,6 @@ else:
 ENROLLMENT = os.environ.get("TAG_ENROLLMENT_ID", "")
 OTHER_ENROLLMENT = os.environ.get("TAG_OTHER_SCHOOL_ENROLLMENT_ID", "")
 BATCH_ACTIONS = {  # action -> (campos validos por matricula, campos com valor fora das opcoes)
-    "batchupdate": ({"admission_type": "0", "current_stage_situation": "0"}, {"admission_type": "99", "current_stage_situation": "99"}),
     "batchUpdateTotal": ({"edcenso_stage_vs_modality_fk": "1", "status": "1"}, {"edcenso_stage_vs_modality_fk": "99999", "status": "99999"}),
     "batchUpdateTransport": ({"public_transport": "1"}, None),
     "batchupdatEnrollment": ({"reenrollment": "1"}, None),
