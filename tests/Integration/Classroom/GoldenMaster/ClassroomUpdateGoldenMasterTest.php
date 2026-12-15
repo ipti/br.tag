@@ -78,27 +78,6 @@ final class ClassroomUpdateGoldenMasterTest extends ClassroomGoldenMasterTestCas
     }
 
     // ------------------------------------------------------------------
-    // Comportamento ESPERADO dos defeitos achados (o snapshot acima mantem o comportamento atual).
-    // Nao corrigimos: so registramos, com a issue sugerida, para o card que corrigir.
-    // ------------------------------------------------------------------
-
-    public function testUpdateShouldCompareGradeRuleByValueNotLoosely(): void
-    {
-        // Cenarios (c) e (d): `$oldGradeRuleFk != $_POST['grade_rules']` compara o id lido do banco com o texto do POST
-        // com `!=` frouxo e so olha a PRIMEIRA linha de classroom_vs_grade_rules (a das etapas da multietapa nao entra).
-        // Esperado: comparar o conjunto de regras normalizado (int) e registrar o log so quando de fato mudar.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: log classroom_grade_rules usa != frouxo entre id e texto do POST e ignora a regra por etapa da turma multietapa".');
-    }
-
-    public function testUpdateShouldRejectTeacherComponentWithoutCurricularMatrix(): void
-    {
-        // Cenario (e3): `$curricularMatrix->id` sobre `null` (warning "Attempt to read property id on null") e o
-        // TeachingMatrixes recusado em silencio (`save()` sem checar), mas o flash de sucesso e o log saem do mesmo jeito.
-        // Esperado: erro de validacao claro para o componente sem matriz e nada gravado.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: atualizar turma com componente sem matriz curricular le ->id de null e responde sucesso".');
-    }
-
-    // ------------------------------------------------------------------
     // Dataset
     // ------------------------------------------------------------------
 

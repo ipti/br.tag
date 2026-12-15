@@ -121,6 +121,11 @@ final class UpdateClassroomServiceTest extends TestCase
             {
                 return ['week_days_sunday' => ['Week Days cannot be blank']];
             }
+
+            public function assistanceTypeRequiredErrors(): array
+            {
+                return ['assistance_type' => ['Assistance Type cannot be blank']];
+            }
         };
 
         $this->teaching = new class ($test) extends TeachingDataWriteRepository {
@@ -133,6 +138,11 @@ final class UpdateClassroomServiceTest extends TestCase
                 $this->test->record('teaching.validate');
 
                 return $this->test->teachingErrorsForFake(count($assignments));
+            }
+
+            public function validateCurricularMatrices(string|int|null $stageFk, ?int $year, array $assignments): array
+            {
+                return array_fill(0, count($assignments), []);
             }
 
             public function replaceAll(int $classroomId, ?string $school, string|int|null $stageFk, ?int $year, array $assignments): bool
@@ -154,6 +164,19 @@ final class UpdateClassroomServiceTest extends TestCase
                 $this->test->record('gradeRules.first');
 
                 return $this->test->storedRuleForFake();
+            }
+
+            public function allRulesOf(int $classroomId): array
+            {
+                $this->test->record('gradeRules.first');
+                $rule = $this->test->storedRuleForFake();
+
+                return $rule === null ? [] : [$rule];
+            }
+
+            public function plannedRulesFor(int $classroomId, string|int|null $stageFk, ?string $mainRule, array $stageRules): array
+            {
+                return [$mainRule];
             }
 
             public function replace(int $classroomId, string|int|null $stageFk, ?string $mainRule, array $stageRules): void
@@ -420,21 +443,27 @@ final class UpdateClassroomServiceTest extends TestCase
         self::assertSame('7', $this->lastComputed['calendar_fk']);
     }
 
-    public function testAssistanceTypeFollowsTheLegacyPrecedenceOverTheEffectiveFlagsAndCanBeNull(): void
+    public function testAssistanceTypeFollowsThePrecedenceOverTheEffectiveFlagsAndRejectsWhenMissing(): void
     {
         $cases = [
             'aee' => [['aee' => true, 'complementaryActivity' => true, 'schooling' => true], 5],
             'complementary' => [['aee' => false, 'complementaryActivity' => true, 'schooling' => true], 4],
             'schooling' => [['aee' => false, 'complementaryActivity' => false, 'schooling' => true], 0],
-            'none (preserved defect: null)' => [['aee' => false, 'complementaryActivity' => false, 'schooling' => false], null],
         ];
 
         foreach ($cases as $label => [$flags, $expected]) {
             $this->withState($flags);
-            $this->service()->handle($this->input(), $this->user());
+            $result = $this->service()->handle($this->input(), $this->user());
 
+            self::assertTrue($result->wasUpdated(), $label);
             self::assertSame($expected, $this->lastComputed['assistance_type'], $label);
         }
+
+        $this->withState(['aee' => false, 'complementaryActivity' => false, 'schooling' => false]);
+        $rejected = $this->service()->handle($this->input(), $this->user());
+        self::assertFalse($rejected->wasUpdated());
+        self::assertArrayHasKey('assistance_type', $rejected->errors);
+        self::assertNull($rejected->computedAttributes['assistance_type']);
     }
 
     public function testTheFormIsAssignedBeforeTheEffectiveStateIsRead(): void
@@ -584,6 +613,16 @@ final class UpdateClassroomServiceTest extends TestCase
             public function firstRuleOf(int $classroomId): int|string|null
             {
                 return 4;
+            }
+
+            public function allRulesOf(int $classroomId): array
+            {
+                return [4];
+            }
+
+            public function plannedRulesFor(int $classroomId, string|int|null $stageFk, ?string $mainRule, array $stageRules): array
+            {
+                return [$mainRule];
             }
 
             public function replace(int $classroomId, string|int|null $stageFk, ?string $mainRule, array $stageRules): void

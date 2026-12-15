@@ -90,6 +90,11 @@ final class CreateClassroomServiceTest extends TestCase
             {
                 return ['week_days_sunday' => ['Week Days cannot be blank']];
             }
+
+            public function assistanceTypeRequiredErrors(): array
+            {
+                return ['assistance_type' => ['Assistance Type cannot be blank']];
+            }
         };
 
         $this->teaching = new class ($test) extends TeachingDataWriteRepository {
@@ -102,6 +107,11 @@ final class CreateClassroomServiceTest extends TestCase
                 $this->test->record('teaching.validate');
 
                 return $this->test->teachingErrorsForFake(count($assignments));
+            }
+
+            public function validateCurricularMatrices(string|int|null $stageFk, ?int $year, array $assignments): array
+            {
+                return array_fill(0, count($assignments), []);
             }
 
             public function saveAll(int $classroomId, ?string $school, string|int|null $stageFk, ?int $year, array $assignments): bool
@@ -291,30 +301,36 @@ final class CreateClassroomServiceTest extends TestCase
         self::assertNull($this->lastComputed['school_inep_fk']);
     }
 
-    public function testAssistanceTypeFollowsTheLegacyPrecedenceAndCanBeNull(): void
+    public function testAssistanceTypeFollowsThePrecedenceAndRejectsWhenMissing(): void
     {
         $cases = [
             'aee' => [['aee' => '1', 'complementary_activity' => '1', 'schooling' => '1'], 5],
             'complementary' => [['aee' => '0', 'complementary_activity' => '1', 'schooling' => '1'], 4],
             'schooling' => [['aee' => '', 'complementary_activity' => null, 'schooling' => '1'], 0],
-            'none (preserved defect: null)' => [['schooling' => '0'], null],
         ];
 
         foreach ($cases as $label => [$classroom, $expected]) {
-            $this->service()->handle($this->input($classroom), $this->user());
+            $result = $this->service()->handle($this->input($classroom), $this->user());
 
+            self::assertTrue($result->wasCreated(), $label);
             self::assertSame($expected, $this->lastComputed['assistance_type'], $label);
         }
+
+        $rejected = $this->service()->handle($this->input(['schooling' => '0']), $this->user());
+        self::assertFalse($rejected->wasCreated());
+        self::assertArrayHasKey('assistance_type', $rejected->errors);
+        self::assertNull($rejected->computedAttributes['assistance_type']);
     }
 
-    public function testDisciplinesAreNeverNulledOnCreationPreservedDefect(): void
+    public function testDisciplinesAreNulledOnCreationForNullingStagesAndSpecialAssistanceTypes(): void
     {
-        // Etapa 1 e atendimento AEE anulariam as colunas na edição; na criação o legado nunca as anulava.
-        $this->service()->handle($this->input(['edcenso_stage_vs_modality_fk' => '1', 'aee' => '1'], [3 => 2, 6 => 1]), $this->user());
+        // Issue #1438: etapa 1 (creche) e atendimento AEE anulam as colunas discipline_* na criação, como na edição.
+        $result = $this->service()->handle($this->input(['edcenso_stage_vs_modality_fk' => '1', 'aee' => '1'], [3 => 2, 6 => 1]), $this->user());
 
-        self::assertSame(2, $this->lastComputed['discipline_mathematics']);
-        self::assertSame(1, $this->lastComputed['discipline_language_portuguese_literature']);
-        self::assertSame(0, $this->lastComputed['discipline_arts']);
+        self::assertTrue($result->wasCreated());
+        self::assertNull($this->lastComputed['discipline_mathematics']);
+        self::assertNull($this->lastComputed['discipline_language_portuguese_literature']);
+        self::assertNull($this->lastComputed['discipline_arts']);
         self::assertSame(5, $this->lastComputed['assistance_type']);
     }
 

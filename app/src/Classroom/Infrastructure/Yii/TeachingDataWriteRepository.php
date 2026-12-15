@@ -48,10 +48,36 @@ class TeachingDataWriteRepository
     }
 
     /**
+     * Verifica se todos os componentes curriculares dos vínculos possuem matriz curricular cadastrada para a etapa e ano
+     * letivo (#1440 e #1447).
+     *
+     * @param list<TeachingAssignmentInput> $assignments
+     *
+     * @return list<array<string, list<string>>> erros de matriz por vínculo, na ordem recebida
+     */
+    public function validateCurricularMatrices(string|int|null $stageFk, ?int $year, array $assignments): array
+    {
+        $result = [];
+        foreach ($assignments as $assignment) {
+            $errors = [];
+            foreach ($assignment->disciplines as $disciplineId) {
+                $curricularMatrix = CurricularMatrix::model()->find(
+                    'stage_fk = :stage_fk and discipline_fk = :discipline_fk and school_year = :year',
+                    [':stage_fk' => $stageFk, ':discipline_fk' => $disciplineId, ':year' => $year],
+                );
+                if (!$curricularMatrix instanceof CurricularMatrix) {
+                    $errors['disciplines'][] = "Componente curricular {$disciplineId} sem matriz curricular cadastrada para a etapa e ano letivo.";
+                }
+            }
+            $result[] = $errors;
+        }
+
+        return $result;
+    }
+
+    /**
      * Substitui os vínculos de professor da turma: apaga os atuais (as linhas de matriz saem junto, como no legado) e grava os novos
-     * com as linhas de matriz de cada componente. Quem chama valida antes (`validateForUpdate`) e roda numa transação;
-     * diferente do legado, nada é apagado antes de validar (issues #1426 e #1445). Os modelos antigos já apagados não
-     * são regravados (issue #1448). Mesmo defeito preservado de `saveAll()` (issue #1447, componente sem matriz).
+     * com as linhas de matriz de cada componente. Quem chama valida antes (`validateForUpdate` e `validateCurricularMatrices`) e roda numa transação.
      *
      * @param list<TeachingAssignmentInput> $assignments
      */
@@ -85,26 +111,24 @@ class TeachingDataWriteRepository
     {
         foreach ($assignments as $assignment) {
             $teachingData = $this->build($classroomId, $school, $assignment, $withInep);
-            $saved = $teachingData->save();
+            if (!$teachingData->save()) {
+                return false;
+            }
 
             foreach ($assignment->disciplines as $disciplineId) {
                 $curricularMatrix = CurricularMatrix::model()->find(
                     'stage_fk = :stage_fk and discipline_fk = :discipline_fk and school_year = :year',
                     [':stage_fk' => $stageFk, ':discipline_fk' => $disciplineId, ':year' => $year],
                 );
-                // Preserva o defeito #1440 do legado; golden master do card 05; remover quando a issue for corrigida.
-                // Sem matriz curricular, `$curricularMatrix` é `null` e a leitura abaixo emite o E_WARNING nativo do PHP 8
-                // ('Attempt to read property "id" on null'), que o modo YII_DEBUG do config.php silencia, e o id fica nulo.
-                // @phpstan-ignore property.nonObject
-                $matrixId = $curricularMatrix->id;
+                if (!$curricularMatrix instanceof CurricularMatrix) {
+                    return false;
+                }
                 $teachingMatrixes = new TeachingMatrixes();
-                $teachingMatrixes->setAttribute('curricular_matrix_fk', $matrixId);
+                $teachingMatrixes->setAttribute('curricular_matrix_fk', $curricularMatrix->getPrimaryKey());
                 $teachingMatrixes->setAttribute('teaching_data_fk', $teachingData->getPrimaryKey());
-                $teachingMatrixes->save();
-            }
-
-            if (!$saved) {
-                return false;
+                if (!$teachingMatrixes->save()) {
+                    return false;
+                }
             }
         }
 
