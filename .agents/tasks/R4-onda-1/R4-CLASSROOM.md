@@ -6,7 +6,7 @@ module: classroom
 type: epico
 skill: tag-task-runner
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-REFINE-01]
 size: G
 risk: medio
@@ -141,28 +141,28 @@ Base: `php scripts/inventory-actions.php --module=classroom` (2026-12-02) e leit
 ### 2. Cards filhos
 | ID | Pacote | Título curto | Depende de | Status | human_review |
 |---|---|---|---|---|---|
-| [R4-CLASSROOM-01](R4-CLASSROOM-01.md) | SEC-1 | Papel, `loadModel` sem SQL concatenado, escola da sessão e consultas do formulário | R0-SQL-08, R2-SEC-01, R2-SEC-02, R4-REFINE-01 | pronto | obrigatoria |
-| [R4-CLASSROOM-02](R4-CLASSROOM-02.md) | SEC-2 | Criar e atualizar turma: escola da sessão, papel e escape do formulário | 01 | pronto | obrigatoria |
-| [R4-CLASSROOM-03](R4-CLASSROOM-03.md) | SEC-3 | Excluir turma só por POST, com papel e escola | 02 | pronto | obrigatoria |
-| [R4-CLASSROOM-04](R4-CLASSROOM-04.md) | SEC-4 | Lotes de matrícula e ordem diária: turma da escola, papel e token no corpo | 03 | pronto | obrigatoria |
-| [R4-CLASSROOM-05](R4-CLASSROOM-05.md) | GM-1 | Golden master de criar turma e base de teste do módulo | 02, R4-API-02 | pronto | recomendada |
-| [R4-CLASSROOM-06](R4-CLASSROOM-06.md) | GM-2 | Golden master de atualizar turma | 05, 02 | pronto | recomendada |
-| [R4-CLASSROOM-07](R4-CLASSROOM-07.md) | GM-3 | Golden master de excluir turma | 05, 03 | pronto | obrigatoria |
-| [R4-CLASSROOM-08](R4-CLASSROOM-08.md) | GM-4 | Golden master dos lotes de matrícula e da ordem diária | 05, 04 | pronto | obrigatoria |
-| [R4-CLASSROOM-09](R4-CLASSROOM-09.md) | GM-5 | Golden master das consultas do formulário | 05, 01 | pronto | recomendada |
-| [R4-CLASSROOM-10](R4-CLASSROOM-10.md) | SVC-1 | `CreateClassroomService` e regras de cadastro em `app/src/Classroom` | 04, 05, R4-API-02 | pronto | obrigatoria |
-| [R4-CLASSROOM-11](R4-CLASSROOM-11.md) | SVC-2 | `UpdateClassroomService` | 10, 06 | pronto | obrigatoria |
-| [R4-CLASSROOM-12](R4-CLASSROOM-12.md) | SVC-3 | `DeleteClassroomService` | 11, 07 | pronto | obrigatoria |
-| [R4-CLASSROOM-14](R4-CLASSROOM-14.md) | SVC-5 | Lotes de matrícula e views sem consulta | 12, 08 | pronto | obrigatoria |
-| [R4-CLASSROOM-15](R4-CLASSROOM-15.md) | SVC-6 | Ordem diária (`ReorderEnrollmentsService`) | 14, 08 | pronto | obrigatoria |
-| [R4-CLASSROOM-16](R4-CLASSROOM-16.md) | SVC-7 | Consultas do formulário (fecha o SQL cru do inventário) | 15, 09 | pronto | recomendada |
-| [R4-CLASSROOM-17](R4-CLASSROOM-17.md) | testes E2E | Fluxos no navegador e baseline visual, antes do JS e do CSS | 04, R4-CLASSDIARY-05 | pronto | recomendada |
-| [R4-CLASSROOM-19](R4-CLASSROOM-19.md) | JS-2 | Formulário (dados, professores, validação e envio) | 17, R3-MACETE-01 | pronto | recomendada |
-| [R4-CLASSROOM-20](R4-CLASSROOM-20.md) | JS-3 | Aba Ordem diária; apaga `js/classroom/` | 19 | pronto | recomendada |
-| [R4-CLASSROOM-21](R4-CLASSROOM-21.md) | CSS-1 | Lista e telas de lote para `_classroom.scss` | 14, 20 | pronto | recomendada |
-| [R4-CLASSROOM-22](R4-CLASSROOM-22.md) | CSS-2 | Formulário da turma para `_classroom.scss` | 21 | pronto | recomendada |
+| [R4-CLASSROOM-01](R4-CLASSROOM-01.md) | SEC-1 | Papel, `loadModel` sem SQL concatenado, escola da sessão e consultas do formulário | R0-SQL-08, R2-SEC-01, R2-SEC-02, R4-REFINE-01 | concluido | obrigatoria |
+| [R4-CLASSROOM-02](R4-CLASSROOM-02.md) | SEC-2 | Criar e atualizar turma: escola da sessão, papel e escape do formulário | 01 | concluido | obrigatoria |
+| [R4-CLASSROOM-03](R4-CLASSROOM-03.md) | SEC-3 | Excluir turma só por POST, com papel e escola | 02 | concluido | obrigatoria |
+| [R4-CLASSROOM-04](R4-CLASSROOM-04.md) | SEC-4 | Lotes de matrícula e ordem diária: turma da escola, papel e token no corpo | 03 | concluido | obrigatoria |
+| [R4-CLASSROOM-05](R4-CLASSROOM-05.md) | GM-1 | Golden master de criar turma e base de teste do módulo | 02, R4-API-02 | concluido | recomendada |
+| [R4-CLASSROOM-06](R4-CLASSROOM-06.md) | GM-2 | Golden master de atualizar turma | 05, 02 | concluido | recomendada |
+| [R4-CLASSROOM-07](R4-CLASSROOM-07.md) | GM-3 | Golden master de excluir turma | 05, 03 | concluido | obrigatoria |
+| [R4-CLASSROOM-08](R4-CLASSROOM-08.md) | GM-4 | Golden master dos lotes de matrícula e da ordem diária | 05, 04 | concluido | obrigatoria |
+| [R4-CLASSROOM-09](R4-CLASSROOM-09.md) | GM-5 | Golden master das consultas do formulário | 05, 01 | concluido | recomendada |
+| [R4-CLASSROOM-10](R4-CLASSROOM-10.md) | SVC-1 | `CreateClassroomService` e regras de cadastro em `app/src/Classroom` | 04, 05, R4-API-02 | concluido | obrigatoria |
+| [R4-CLASSROOM-11](R4-CLASSROOM-11.md) | SVC-2 | `UpdateClassroomService` | 10, 06 | concluido | obrigatoria |
+| [R4-CLASSROOM-12](R4-CLASSROOM-12.md) | SVC-3 | `DeleteClassroomService` | 11, 07 | concluido | obrigatoria |
+| [R4-CLASSROOM-14](R4-CLASSROOM-14.md) | SVC-5 | Lotes de matrícula e views sem consulta | 12, 08 | concluido | obrigatoria |
+| [R4-CLASSROOM-15](R4-CLASSROOM-15.md) | SVC-6 | Ordem diária (`ReorderEnrollmentsService`) | 14, 08 | concluido | obrigatoria |
+| [R4-CLASSROOM-16](R4-CLASSROOM-16.md) | SVC-7 | Consultas do formulário (fecha o SQL cru do inventário) | 15, 09 | concluido | recomendada |
+| [R4-CLASSROOM-17](R4-CLASSROOM-17.md) | testes E2E | Fluxos no navegador e baseline visual, antes do JS e do CSS | 04, R4-CLASSDIARY-05 | concluido | recomendada |
+| [R4-CLASSROOM-19](R4-CLASSROOM-19.md) | JS-2 | Formulário (dados, professores, validação e envio) | 17, R3-MACETE-01 | concluido | recomendada |
+| [R4-CLASSROOM-20](R4-CLASSROOM-20.md) | JS-3 | Aba Ordem diária; apaga `js/classroom/` | 19 | concluido | recomendada |
+| [R4-CLASSROOM-21](R4-CLASSROOM-21.md) | CSS-1 | Lista e telas de lote para `_classroom.scss` | 14, 20 | concluido | recomendada |
+| [R4-CLASSROOM-22](R4-CLASSROOM-22.md) | CSS-2 | Formulário da turma para `_classroom.scss` | 21 | concluido | recomendada |
 
-Pacote API: nenhum. Todos `status: pronto` (as dependências existem como cards e entram na ordem); nenhum `bloqueado`. As decisões das perguntas abaixo **não** bloqueiam a partida: cada card diz o que fazer sem decisão. Os cards 01 a 04, 08, 10, 11, 14 e 15 têm `risk: alto` e `human_review: obrigatoria` (segurança e matrícula); o 07 e o 12 (exclusão local, sem chamada externa) são `medio`, mas também `obrigatoria` (a exclusão checa e protege matrículas).
+Pacote API: nenhum. Todos `status: concluido` desde 2026-12-15 (eram `pronto`; as dependências existem como cards e entram na ordem); nenhum `bloqueado`. As decisões das perguntas abaixo **não** bloqueiam a partida: cada card diz o que fazer sem decisão. Os cards 01 a 04, 08, 10, 11, 14 e 15 têm `risk: alto` e `human_review: obrigatoria` (segurança e matrícula); o 07 e o 12 (exclusão local, sem chamada externa) são `medio`, mas também `obrigatoria` (a exclusão checa e protege matrículas).
 
 ### 3. Ordem e paralelismo
 - **Uma só cadeia no controller.** O módulo tem um `DefaultController` e uma baseline do PHPStan: os cards **01 → 02 → 03 → 04 → 10 → 11 → 12 → 14 → 15 → 16** nunca rodam juntos (cada um depende do anterior). O 14 também edita as quatro telas de lote e o 02 o `_form.php`, e ambos já estão na cadeia.
@@ -184,4 +184,24 @@ Pacote API: nenhum. Todos `status: pronto` (as dependências existem como cards 
 9. **Ordem com o diário.** O card 17 espera o R4-CLASSDIARY-05 (seed e `classroom-form.png`). Se os dois épicos forem consolidados separados, essa dependência entre épicos fica ou sai?
 
 ## Handoff
-_Preenchido por quem executar._
+
+**Feito (2026-12-15):** os 20 filhos (`R4-CLASSROOM-01` a `-12`, `-14` a `-17`, `-19` a `-22`) estão `concluido` e mergeados em `docs/plano-modernizacao`. O cadastro de turma tem regra em `app/src/Classroom/` (Create/Update/Delete, lotes, ordem diária e consultas do formulário), o formulário está em `frontend/pages/classroom/` e `js/classroom/` não existe mais; o CSS do módulo está em `sass/scss/pages/_classroom.scss`.
+
+**Critérios de aceite do épico, conferidos na base atual**
+| Critério | Evidência |
+|---|---|
+| SEC: toda action protegida; SQL com bind; CSRF | `inventory-actions --module=classroom`: 16 actions, `withoutAccessControl` 0, `publicRoutes` 0, `actionsWithRawSql` 0, `actionsWithDynamicSql` 0; cards 01 a 04 e testes `tests/Integration/Classroom/Security` |
+| GM: criar, atualizar, excluir e lotes com golden master | cards 05 a 09 (`tests/Integration/Classroom/GoldenMaster`) e `ServiceParity` |
+| SVC: `actionCreate`, `actionUpdate`, `actionDelete` magras; 80% de cobertura | cards 10 a 12, 14 a 16; controller de 1032 para 575 linhas (era 896 depois do #1354) |
+| JS: `js/classroom/` migrado; zero `?r=` e zero globais novos | `frontend-metrics`: `route_literal` 0, `js_toplevel` 0, `inline_script` 0, `register_script_file` 0, `jquery_legacy` 0; `git grep "?r="` em `app/modules/classroom` e `frontend/pages/classroom` sem resultados |
+| CSS: `_classroom.scss`, zero `<style>` e Bootstrap 2 em queda | `inline_style` 24→0; `bs2_control_group`, `bs2_row_fluid`, `bs2_span`, `bs2_widget`, `bs2_innerLR` em 0; `bs2_btn` 19→4 (dropdown do `index.php` e Bootstrap-JS dos modais); `git grep "style=|<style|<script"` em `app/modules/classroom/views` sem resultados |
+| `composer analyse` no nível máximo, sem baseline em `app/src/Classroom` | PHPStan (src + legado) verde no CI de todos os PRs dos filhos; `phpstan/baseline/classroom.neon` só tem 3 entradas do `DefaultController` (propriedades de `Classroom`, arquivo com dono), nenhuma de `app/src/Classroom` |
+
+**Não verificado agora:** `composer analyse`, `composer test` e o Playwright não foram reexecutados nesta revisão; valem os resultados de CI dos PRs mergeados (último: #1563, 15 de 15 checks verdes, e2e incluso).
+
+**Decisões e pendências (issues abertas, nenhuma bloqueia o épico)**
+- Dropdown "Menu" do `index.php` e tabelas/forms de lote: #1562. Action morta `batchupdate`: #1559; mass assignment e pertencimento à escola de instrutor e disciplinas: #1558; enumeração de IDs nos lotes: #1560; decisões de ano letivo/alcance de admin: #1428; status HTTP nos lotes: #1516; smoke de acesso com segunda escola: #1429; cobertura E2E dos lotes e da ordem diária: #1520; N+1 nos repositórios de lote: #1519.
+- Bugs preservados de propósito pelos golden masters (criar/atualizar/excluir turma, `updateTime`, `getAssistanceType`, `year` nulo, etc.): #1438, #1440, #1441, #1446, #1447, #1451 a #1454, #1465, #1466, #1468, #1518, #1523, #1526 a #1528.
+- Falha conhecida no E2E fora do módulo: `student-enrollment-flows.spec.ts:6` (#1537).
+
+**Riscos:** o épico é `human_review: obrigatoria`; este PR só muda o status e o Handoff do card.
