@@ -6,8 +6,7 @@
             "bs2_row_fluid": 3,
             "bs2_span": 2,
             "bs2_widget": 2,
-            "inline_style": 12,
-            "register_script_file": 2
+            "inline_style": 12
         },
         "app/modules/classroom/views/default/batchupdate.php": {
             "bs2_btn": 3,
@@ -42,14 +41,6 @@
             "bs2_row_fluid": 1,
             "bs2_span": 1,
             "bs2_widget": 1
-        },
-        "js/classroom/form/_initialization.js": {
-            "jquery_legacy": 1,
-            "route_literal": 1
-        },
-        "js/classroom/form/functions.js": {
-            "jquery_legacy": 1,
-            "route_literal": 1
         }
     },
     "totals": {
@@ -63,9 +54,9 @@
         "inline_handler": 0,
         "inline_script": 0,
         "inline_style": 24,
-        "jquery_legacy": 2,
+        "jquery_legacy": 0,
         "js_toplevel": 0,
-        "register_script_file": 2,
-        "route_literal": 2
+        "register_script_file": 0,
+        "route_literal": 0
     }
 }

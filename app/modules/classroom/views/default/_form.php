@@ -7,13 +7,7 @@
  * @var EdcensoStageVsModality $edcensoStageVsModalities EdcensoStageVsModality
  */
 
-$baseUrl = Yii::app()->baseUrl;
-$themeUrl = Yii::app()->theme->baseUrl;
-$cs = Yii::app()->getClientScript();
 TFrontend::registerEntry('pages/classroom/form.js');
-// Só a aba "Ordem diária" ainda usa JS legado (ordenação por arrastar). Sai no R4-CLASSROOM-20.
-$cs->registerScriptFile($baseUrl . '/js/classroom/form/_initialization.js?v=' . TAG_VERSION, CClientScript::POS_END);
-$cs->registerScriptFile($baseUrl . '/js/classroom/form/functions.js?v=' . TAG_VERSION, CClientScript::POS_END);
 
 $form = $this->beginWidget(
     'CActiveForm',

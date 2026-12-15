@@ -453,22 +453,6 @@
       "count": 2
     }
   },
-  "js/classroom/form/_initialization.js": {
-    "no-jquery/no-event-shorthand": {
-      "count": 1
-    },
-    "no-jquery/no-ready-shorthand": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "js/classroom/form/functions.js": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "js/enrollment/form/_initialization.js": {
     "no-alert": {
       "count": 3

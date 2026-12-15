@@ -6,7 +6,7 @@ module: classroom
 type: frontend
 skill: tag-js-page-migration
 agents: [tag-qa, tag-refactorer, tag-plan-guardian]
-status: pronto
+status: concluido
 depends_on: [R4-CLASSROOM-19]
 size: P
 risk: medio
@@ -22,6 +22,9 @@ write_scope:
   - js/classroom/form/functions.js
   - metrics/baseline/classroom.json
   - eslint-suppressions.json
+  - app/modules/classroom/views/default/_form.php
+  - tests/Integration/Classroom/Security/ClassroomAccessRulesTest.php
+  - tests/e2e/specs/classroom-flows.spec.ts
 read_only:
   - frontend/core/**
   - frontend/ui/**
@@ -29,8 +32,6 @@ read_only:
   - frontend/routes/classroom.js
   - frontend/pages/macete/**
   - app/components/utils/TFrontend.php
-  - app/modules/classroom/views/default/_form.php
-  - tests/e2e/specs/classroom-flows.spec.ts
 forbidden:
   - composer.json
   - app/config/main.php
@@ -96,4 +97,35 @@ php scripts/check-task-scope --branch=task/R4-CLASSROOM-20 --base=origin/docs/pl
 Testes de navegador: `.agents/rules/e2e-testing.md`.
 
 ## Handoff
-_Preenchido por quem executar._
+
+**Feito**
+- `frontend/pages/classroom/shared/daily-order.js` (`initDailyOrder(root)`): alfabética e arrastar compartilham o ciclo `reorder(rota)` (lê `toArray`, `destroy`, opacidade 0,5, `core/http` `post(url(rota), { list })`, reescreve a lista por `textContent`, devolve a opacidade e recria o `sortable`). Trava `busy` contra clique durante o pedido. Chamado por `form.js`.
+- `_form.php` sem `registerScriptFile`; `js/classroom/form/_initialization.js` e `functions.js` apagados (a pasta `js/classroom/` deixou de existir). Catraca do módulo: `route_literal`, `js_toplevel`, `inline_script`, `register_script_file` e `jquery_legacy` em zero.
+- Tipos de `sortable('toArray'|'destroy')` em `frontend/types/plugins.d.ts`; `lint:prune` limpou as supressões.
+
+**Decisões e aprovações humanas (2026-12-14)**
+- Aprovado apagar os dois JS antigos e ampliar o write_scope para `_form.php` (tirar as 2 linhas de `registerScriptFile`) e `ClassroomAccessRulesTest` (não precisou mudar).
+- Aprovada a ampliação para `tests/e2e/specs/classroom-flows.spec.ts`: a rota gerada é `changeEnrollments` (E maiúsculo; o Yii ignora a caixa) e o spec esperava `changeenrollments`; flag `i` só nas duas regexes dessa rota (linhas 481 e 582). Snapshots intactos.
+
+**Diferenças de comportamento**
+- Erro de rede/4xx/5xx: toast do `core/http`, lista intacta, opacidade volta a 1 e o `sortable` é recriado (antes ficava mudo ou quebrava o `JSON.parse`, com a aba a 0,5 e o sortable destruído).
+- Resposta que não é lista: ignorada (antes `TypeError`).
+- Arrastar: a URL deixa de ter `window.location.host` na frente; sai o `DOMPurify.sanitize` (o nome entra sempre por `textContent`, nos dois caminhos).
+- Global implícita `newOrderArray` removida.
+
+**Gates**
+| Comando | Resultado |
+|---|---|
+| lint, typecheck, prettier | OK |
+| Vitest (clean copy) | frontend/pages/classroom 67 testes OK; suíte 88 arquivos OK; cobertura de `daily-order.js` 100% |
+| build, entries:check | OK |
+| frontend-metrics classroom | zeros acima |
+| git grep do card | sem resultados |
+| php-cs-fixer em `_form.php`, check-task-scope | OK |
+| Playwright (stack descartável, código final) | classroom-flows 9/9 (inclui ordem diária: arrastar, alfabética e restaurar), classroom smoke 6/6 e visual 6/6 duas vezes sem diff, sem erro de JS no console. A 1ª rodada falhou só pela caixa da rota (`changeEnrollments`), corrigida no spec |
+
+**Pendências e issues sugeridas**
+- Nada novo além do que já existe (ordem por bytes e nomes iguais no card 08; trocar jQuery UI).
+
+**Riscos**
+- O `sortable` real do jQuery UI só é exercido no E2E (testes Vitest usam dublê). Rollback: restaurar os dois JS, as duas linhas no `_form.php` e remover `initDailyOrder` do `form.js`.

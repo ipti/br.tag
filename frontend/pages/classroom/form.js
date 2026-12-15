@@ -1,10 +1,9 @@
 // Formulário de criar e editar turma (`create.php` e `update.php`, que renderizam `_form.php`): dados da turma,
-// professores e componentes, troca de etapa, validação e envio. Vem de `js/classroom/form/` (R4-CLASSROOM-19).
-//
-// A aba "Ordem diária" (`#js-t-sortable`, `#js-alphabetic-order`) NÃO está aqui: continua em
-// `js/classroom/form/_initialization.js` e `functions.js` até o R4-CLASSROOM-20.
+// professores e componentes, troca de etapa, validação, envio e a aba "Ordem diária". Vem de `js/classroom/form/`
+// (R4-CLASSROOM-19 e R4-CLASSROOM-20).
 import $ from 'jquery';
 import { onPage } from '../../core/page.js';
+import { initDailyOrder } from './shared/daily-order.js';
 import { initFields } from './shared/fields.js';
 import { initStage } from './shared/stage.js';
 import { createFormState } from './shared/state.js';
@@ -29,6 +28,7 @@ export function initClassroomForm(root, config) {
         config,
     };
 
+    initDailyOrder(root);
     initFields(ctx);
     initStage(ctx);
     initTeaching(ctx);

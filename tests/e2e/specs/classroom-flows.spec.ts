@@ -478,7 +478,7 @@ test.describe('Turma 9001 (seed): ordem diária, lotes e exclusão recusada', ()
       await page.mouse.move(x, first.y + first.height / 2 + 6, { steps: 3 });
       await page.mouse.move(x, last.y + last.height + 6, { steps: 15 });
       const [dragged] = await Promise.all([
-        page.waitForResponse((response) => /[?&]r=classroom\/default\/changeenrollments/.test(response.url())),
+        page.waitForResponse((response) => /[?&]r=classroom\/default\/changeenrollments/i.test(response.url())),
         page.mouse.up(),
       ]);
       expect(dragged.status(), 'status HTTP da reordenação').toBe(200);
@@ -579,7 +579,7 @@ async function restoreOrder(page: Page, original: string[]): Promise<void> {
   await openTab(page, 'daily');
   const list = page.locator('#js-t-sortable');
   const [restored] = await Promise.all([
-    page.waitForResponse((response) => /[?&]r=classroom\/default\/changeenrollments/.test(response.url())),
+    page.waitForResponse((response) => /[?&]r=classroom\/default\/changeenrollments/i.test(response.url())),
     list.evaluate((ul, order) => {
       for (const id of order) {
         const item = document.getElementById(id);
