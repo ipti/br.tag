@@ -12,10 +12,12 @@ use function array_keys;
 use function array_unique;
 use function array_values;
 use function count;
+use function mb_strtolower;
+use function preg_replace;
 use function preg_split;
 use function strcmp;
-use function strtolower;
 use function strtr;
+use function trim;
 use function usort;
 
 use const PREG_SPLIT_NO_EMPTY;
@@ -131,11 +133,18 @@ final class DailyOrderPolicy
     }
 
     /**
-     * Chave de comparação do nome: sem acento e sem diferença de caixa.
+     * Chave de comparação do nome (#1518): remove marcas combinantes Unicode (NFD), dobra acentos pré-compostos (NFC),
+     * normaliza caixa com `mb_strtolower` (incluindo caracteres fora do ASCII), ignora pontuação/símbolos e colapsa espaços.
      */
     private static function collationKey(string $name): string
     {
-        return strtolower(strtr($name, self::foldingTable()));
+        $withoutMarks = preg_replace('/\p{Mn}+/u', '', $name);
+        $base = $withoutMarks ?? $name;
+        $folded = mb_strtolower(strtr($base, self::foldingTable()), 'UTF-8');
+        $withoutPunctuation = preg_replace('/[\p{P}\p{S}]+/u', '', $folded);
+        $clean = preg_replace('/\s+/u', ' ', trim($withoutPunctuation ?? $folded));
+
+        return $clean ?? $folded;
     }
 
     /**

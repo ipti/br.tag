@@ -100,4 +100,21 @@ final class DailyOrderPolicyTest extends TestCase
 
         DailyOrderPolicy::classroomOf([1, 2, 999], [1 => 10, 2 => 11]);
     }
+
+    public function testAlphabeticalNormalizesNfdAccentsPunctuationAndNonAsciiCase(): void
+    {
+        // Issue #1518: NFD ("A\u{0301}lvaro"), pontuação ("D'Ávila" vs "Davila") e caixa UTF-8 ("Érica" vs "erica").
+        $names = [
+            1 => 'Zeca',
+            2 => "A\u{0301}lvaro",
+            3 => "D'Ávila",
+            4 => 'Davila',
+            5 => 'Érica',
+            6 => 'erica',
+        ];
+
+        $positions = DailyOrderPolicy::alphabetical($names);
+
+        self::assertSame([2 => 1, 3 => 2, 4 => 3, 5 => 4, 6 => 5, 1 => 6], $positions);
+    }
 }

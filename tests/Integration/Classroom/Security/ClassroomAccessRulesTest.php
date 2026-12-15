@@ -725,18 +725,24 @@ final class ClassroomAccessRulesTest extends TestCase
     public function testTheBatchInputKeepsOnlyPositiveIntegerKeysWithArrayValues(): void
     {
         $input = $this->stripComments((string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Application/BatchUpdateEnrollmentsInput.php'));
-        self::assertSame(1, preg_match('/is_array\(\s*\$fields\s*\)\s*&&\s*is_int\(\s*\$key\s*\)\s*&&\s*\$key\s*>\s*0/', $input), 'só chaves inteiras positivas com valor array.');
+        self::assertStringContainsString('is_int($key) && $key > 0', $input, 'só chaves inteiras positivas com valor array.');
+        self::assertStringContainsString('throw ValidationFailedException::forField', $input, 'chaves malformadas são rejeitadas com 400 (#1560).');
         self::assertStringNotContainsString('$_POST', $input);
 
         $kept = BatchUpdateEnrollmentsInput::fromArray(EnrollmentBatchKind::Reenrollment, 10, [
-            'YII_CSRF_TOKEN' => ['escalar-no-codigo-real' => '1'],
-            0 => ['reenrollment' => '1'],
-            -3 => ['reenrollment' => '1'],
-            'abc' => ['reenrollment' => '1'],
-            7 => 'texto',
+            'YII_CSRF_TOKEN' => 'token-sintetico',
             8 => ['reenrollment' => '1'],
         ]);
         self::assertSame([8], array_keys($kept->fieldsByEnrollment));
+
+        foreach ([[0 => ['reenrollment' => '1']], [-3 => ['reenrollment' => '1']], ['abc' => ['reenrollment' => '1']], [7 => 'texto']] as $invalid) {
+            try {
+                BatchUpdateEnrollmentsInput::fromArray(EnrollmentBatchKind::Reenrollment, 10, $invalid);
+                self::fail('Chave malformada no lote precisa ser recusada (400).');
+            } catch (ValidationFailedException) {
+                $this->addToAssertionCount(1);
+            }
+        }
     }
 
     public function testTheServiceValidatesEverythingBeforeTheTransactionAndTheFirstWrite(): void
@@ -859,7 +865,7 @@ final class ClassroomAccessRulesTest extends TestCase
 
         $load = strpos($service, '->enrollmentsOf(');
         $classroom = strpos($service, 'DailyOrderPolicy::classroomOf(');
-        $school = strpos($service, '(string) $user->school');
+        $school = strpos($service, '->schoolOfClassroom(');
         $transaction = strpos($service, 'transactional(');
         $write = strpos($service, '->updateDailyOrder(');
         self::assertNotFalse($load, 'o service carrega as matrículas pelo repositório.');
@@ -879,7 +885,8 @@ final class ClassroomAccessRulesTest extends TestCase
     {
         $repository = $this->stripComments((string) file_get_contents(dirname(__DIR__, 4) . '/app/src/Classroom/Infrastructure/Yii/EnrollmentOrderRepository.php'));
 
-        self::assertStringContainsString("'e.id IN (' . implode(', ', \$placeholders) . ')', \$params", $repository, 'os ids entram por parâmetros nomeados.');
+        self::assertStringContainsString("\$where = 'e.id IN (' . implode(', ', \$placeholders) . ')';", $repository, 'os ids entram por parâmetros nomeados.');
+        self::assertStringContainsString('->where($where, $params)', $repository);
         self::assertStringContainsString("\$placeholders[] = ':id' . \$index;", $repository);
         self::assertSame(0, preg_match('/IN\s*\(\s*[\'"]\s*\.\s*implode\(\s*[\'"],\s*\$(ids|enrollmentIds)/', $repository), 'nada de implode dos ids dentro do SQL.');
         self::assertStringContainsString("'id = :id', [':id' => \$classroomId]", $repository, 'a turma entra por parâmetro nomeado.');

@@ -8,6 +8,7 @@ use CurricularMatrix;
 use InstructorTeachingData;
 use Tag\Classroom\Application\TeachingAssignmentInput;
 use TeachingMatrixes;
+use Yii;
 
 use function is_array;
 use function is_string;
@@ -158,11 +159,37 @@ class TeachingDataWriteRepository
                 }
                 $valid = $model->validate($attributes);
                 $errors = self::errorsOf($model);
+
+                if ($valid && $school !== null && $assignment->instructor !== null && (string) $assignment->instructor !== '') {
+                    if (!$this->instructorBelongsToSchool((string) $assignment->instructor, $school, $classroomId)) {
+                        $valid = false;
+                        $errors['instructor_fk'][] = 'Professor não pertence à escola da turma.';
+                    }
+                }
             }
             $result[] = $errors;
         }
 
         return $result;
+    }
+
+    private function instructorBelongsToSchool(string $instructorId, string $school, ?int $classroomId): bool
+    {
+        $sql = 'SELECT ii.id FROM instructor_identification ii WHERE ii.id = :id AND ('
+            . 'ii.school_inep_id_fk = :school '
+            . 'OR EXISTS (SELECT 1 FROM instructor_teaching_data itd WHERE itd.instructor_fk = ii.id AND (itd.school_inep_id_fk = :school';
+        $params = [':id' => $instructorId, ':school' => $school];
+
+        if ($classroomId !== null) {
+            $sql .= ' OR itd.classroom_id_fk = :classroomId';
+            $params[':classroomId'] = $classroomId;
+        }
+
+        $sql .= '))) LIMIT 1';
+
+        $found = Yii::app()->db->createCommand($sql)->queryScalar($params);
+
+        return $found !== false && $found !== null;
     }
 
     private function build(?int $classroomId, ?string $school, TeachingAssignmentInput $assignment, bool $withInep): InstructorTeachingData

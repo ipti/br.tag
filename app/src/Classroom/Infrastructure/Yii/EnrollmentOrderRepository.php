@@ -7,6 +7,7 @@ namespace Tag\Classroom\Infrastructure\Yii;
 use StudentEnrollment;
 use Yii;
 
+use function array_keys;
 use function implode;
 use function is_array;
 use function is_scalar;
@@ -19,6 +20,9 @@ use function is_scalar;
  */
 class EnrollmentOrderRepository
 {
+    /** @var array<int, StudentEnrollment> cache local para evitar N+1 em updateDailyOrder() (#1519) */
+    private array $loaded = [];
+
     /**
      * A escola (INEP, como texto) da turma, ou `null` se a turma não existir.
      */
@@ -40,15 +44,16 @@ class EnrollmentOrderRepository
     }
 
     /**
-     * O nome do aluno e a turma de cada matrícula que existe (as inexistentes não aparecem), numa só consulta. Matrícula
-     * sem turma vale 0, como o `(int)` do legado.
+     * O nome do aluno e a turma de cada matrícula que existe (e, quando `$school` é informado, pertence à escola da
+     * sessão — evitando enumeração cross-tenant 404 vs 403, #1560), numa só consulta.
      *
      * @param list<int> $enrollmentIds
      *
      * @return array<int, array{name: string, classroom: int}> id da matrícula => nome do aluno e id da turma
      */
-    public function enrollmentsOf(array $enrollmentIds): array
+    public function enrollmentsOf(array $enrollmentIds, ?string $school = null): array
     {
+        $this->loaded = [];
         if ($enrollmentIds === []) {
             return [];
         }
@@ -60,14 +65,20 @@ class EnrollmentOrderRepository
             $params[':id' . $index] = $id;
         }
 
-        /** @var list<array<string, mixed>> $rows */
-        $rows = Yii::app()->db->createCommand()
+        $command = Yii::app()->db->createCommand()
             ->select('e.id, e.classroom_fk, s.name AS student_name')
             ->from('student_enrollment e')
-            ->join('student_identification s', 's.id = e.student_fk')
-            ->where('e.id IN (' . implode(', ', $placeholders) . ')', $params)
-            ->order('e.id')
-            ->queryAll();
+            ->join('student_identification s', 's.id = e.student_fk');
+
+        $where = 'e.id IN (' . implode(', ', $placeholders) . ')';
+        if ($school !== null) {
+            $command->join('classroom c', 'c.id = e.classroom_fk');
+            $where .= ' AND c.school_inep_fk = :school';
+            $params[':school'] = $school;
+        }
+
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $command->where($where, $params)->order('e.id')->queryAll();
 
         $enrollments = [];
         foreach ($rows as $row) {
@@ -82,17 +93,26 @@ class EnrollmentOrderRepository
             }
         }
 
+        if ($enrollments !== []) {
+            foreach (StudentEnrollment::model()->findAllByPk(array_keys($enrollments)) as $model) {
+                $id = $model->getAttribute('id');
+                if (is_scalar($id)) {
+                    $this->loaded[(int) $id] = $model;
+                }
+            }
+        }
+
         return $enrollments;
     }
 
     /**
-     * Grava só o `daily_order` (e o carimbo `updated_at` do model) da matrícula, pelo `update()` do `StudentEnrollment`
-     * (como o lote do card 14, sem revalidar o registro inteiro). `false` se o model recusar ou a matrícula não existir;
-     * um erro de banco sobe como exceção.
+     * Grava só o `daily_order` (e o carimbo `updated_at` do model) da matrícula, reaproveitando o registro pré-carregado
+     * em lote por `enrollmentsOf()` (#1519).
      */
     public function updateDailyOrder(int $enrollmentId, int $position): bool
     {
-        $enrollment = StudentEnrollment::model()->findByPk($enrollmentId);
+        $enrollment = $this->loaded[$enrollmentId] ?? StudentEnrollment::model()->findByPk($enrollmentId);
+        unset($this->loaded[$enrollmentId]);
         if (!$enrollment instanceof StudentEnrollment) {
             return false;
         }
