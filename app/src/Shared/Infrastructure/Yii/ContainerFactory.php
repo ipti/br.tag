@@ -6,6 +6,8 @@ namespace Tag\Shared\Infrastructure\Yii;
 
 use DI\Container;
 use DI\ContainerBuilder;
+use Tag\Classroom\Application\ClassroomAuditLog;
+use Tag\Classroom\Infrastructure\Yii\YiiClassroomAuditLog;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Db\TransactionManager;
 use Tag\Shared\Http\ExceptionReporter;
@@ -47,6 +49,7 @@ final class ContainerFactory
             ExceptionReporter::class => create(SentryExceptionReporter::class),
             UserContextFactory::class => create(UserContextFactory::class),
             UserContext::class => factory([UserContextFactory::class, 'create']),
+            ClassroomAuditLog::class => create(YiiClassroomAuditLog::class),
         ]);
 
         return $builder->build();

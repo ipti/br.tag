@@ -3,8 +3,7 @@
 //
 // Preservado de propósito (parece defeito, mas é o comportamento de hoje):
 // - o nome vai para maiúsculas ao sair do campo;
-// - o minuto do horário é arredondado para baixo de 5 em 5 (`Math.floor(minuto / 5) * 5`), e o resultado de 05 a 09 sai
-//   sem zero à esquerda (issue #1533, aberta: não corrigido aqui);
+// - o minuto do horário é arredondado para baixo de 5 em 5 (`Math.floor(minuto / 5) * 5`), sempre com dois dígitos;
 // - horário inválido limpa só os campos ocultos de hora e minuto (`attr('value', ...)` não muda o texto visível);
 // - ao salvar sem erro, os campos desabilitados são reabilitados ANTES de enviar.
 import $ from 'jquery';
@@ -56,8 +55,8 @@ function validateTimeField($root, which) {
 
     const time = value.split(':');
     const minute = Math.floor(Number(time[1]) / 5) * 5;
-    $hour.attr('value', time[0] === '0' ? '00' : time[0]);
-    $minute.attr('value', minute === 0 ? '00' : String(minute));
+    $hour.attr('value', String(time[0]).padStart(2, '0'));
+    $minute.attr('value', String(minute).padStart(2, '0'));
     clearFieldError($field);
 }
 

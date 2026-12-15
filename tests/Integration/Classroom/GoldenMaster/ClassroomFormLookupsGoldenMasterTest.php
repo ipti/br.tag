@@ -115,14 +115,6 @@ final class ClassroomFormLookupsGoldenMasterTest extends ClassroomGoldenMasterTe
         $this->markTestIncomplete('Bug: issue sugerida "classroom: updateTime quebra (aviso/500) quando a escola nao tem SchoolConfiguration".');
     }
 
-    public function testStageConditionShouldBeBuiltWithCriteriaInsteadOfSqlText(): void
-    {
-        // Cenarios c01 a c10 do snapshot: a lista de etapas usa condicao em texto com `||` e `&&` (e a regra "excluir
-        // 38, 41 e 56" duplicada em duas strings). So funciona com `sql_mode` sem `PIPES_AS_CONCAT` e `ANSI`.
-        // Esperado: `CDbCriteria` com `addNotInCondition` e `OR` explicitos, independente do sql_mode.
-        $this->markTestIncomplete('Bug: issue sugerida "classroom: condicao de etapa em texto (|| e &&) em updateAssistanceTypeDependencies depende do sql_mode".');
-    }
-
     public function testGetAssistanceTypeShouldNotMarkNotApplicableWhenNoTypeIsPosted(): void
     {
         // Cenario b07 do snapshot: sem `assistance_type` postado o atributo e null e `null == 0` marca "Nao se Aplica"

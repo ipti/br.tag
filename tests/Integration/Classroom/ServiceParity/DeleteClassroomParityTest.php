@@ -15,6 +15,7 @@ use stdClass;
 use Tag\Classroom\Application\DeleteClassroomInput;
 use Tag\Classroom\Application\DeleteClassroomService;
 use Tag\Classroom\Infrastructure\Yii\ClassroomDeletionRepository;
+use Tag\Classroom\Infrastructure\Yii\YiiClassroomAuditLog;
 use Tag\Shared\Auth\UserContext;
 use Tag\Shared\Db\TransactionManager;
 use Tag\Shared\Exception\NotFoundException;
@@ -235,7 +236,11 @@ final class DeleteClassroomParityTest extends ClassroomGoldenMasterTestCase
     {
         $this->loadClassroomOfSession($id);
 
-        $service = new DeleteClassroomService(new ClassroomDeletionRepository(), $this->savepointTransactions($transactions));
+        $service = new DeleteClassroomService(
+            new ClassroomDeletionRepository(),
+            $this->savepointTransactions($transactions),
+            new YiiClassroomAuditLog(),
+        );
         $user = new UserContext(0, false, Builder::SCHOOL_INEP_ID, Builder::SCHOOL_YEAR, ['admin'], []);
 
         try {

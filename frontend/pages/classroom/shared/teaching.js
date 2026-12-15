@@ -85,6 +85,14 @@ function removeTeachingData(ctx, link) {
     $root.find(`li[instructor=${quoted(instructor)}] li[discipline=${quoted(discipline)}]`).remove();
     const entry = state.getTeachingData(instructor);
     if (!entry || !entry.Disciplines || entry.Disciplines.length === 0) {
+        const $instructorLi = $root.find(`li[instructor=${quoted(instructor)}]`);
+        const isInstructorRegent =
+            String(entry?.RegentTeacher) === '1' ||
+            $instructorLi.hasClass('regent-teacher') ||
+            String($instructorLi.children('a.deleteTeachingData').attr('regent')) === '1';
+        if (isInstructorRegent) {
+            state.removeRegent();
+        }
         removeInstructor(ctx, instructor);
     }
 }
