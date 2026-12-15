@@ -1,14 +1,7 @@
 {
-    "files": {
-        "app/modules/classroom/views/default/_form.php": {
-            "bs2_btn": 2
-        },
-        "app/modules/classroom/views/default/index.php": {
-            "bs2_btn": 2
-        }
-    },
+    "files": {},
     "totals": {
-        "bs2_btn": 4,
+        "bs2_btn": 0,
         "bs2_control_group": 0,
         "bs2_innerLR": 0,
         "bs2_row_fluid": 0,

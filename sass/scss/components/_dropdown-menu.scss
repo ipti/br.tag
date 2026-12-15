@@ -1,0 +1,77 @@
+@use '../abstracts' as *;
+
+// Componente de menu dropdown do Design System TAG (#1562), substituto do `.btn-group` / `.btn.dropdown-toggle` do BS2.
+.t-dropdown {
+    position: relative;
+    vertical-align: middle;
+
+    // Preserva a visibilidade controlada por `.responsive-menu` no tema (oculto no desktop, bloco no mobile).
+    &:not(.responsive-menu) {
+        display: inline-block;
+    }
+
+    &__toggle {
+        align-items: center;
+        background-color: $colorsBaseWhiteNormal;
+        border: 1px solid $colorsBaseCloudNormalActive;
+        border-radius: 4px;
+        color: $colorsTextPrimary;
+        cursor: pointer;
+        display: inline-flex;
+        font-size: $FontSizeTextNormal;
+        gap: $spaceXXSmall;
+        line-height: 20px;
+        padding: 4px 12px;
+        text-decoration: none;
+
+        &:hover,
+        &:focus {
+            background-color: $colorsBaseCloudLight;
+            color: $colorsTextPrimary;
+            text-decoration: none;
+        }
+    }
+
+    &__caret {
+        border-left: 4px solid transparent;
+        border-right: 4px solid transparent;
+        border-top: 4px solid currentColor;
+        display: inline-block;
+        height: 0;
+        vertical-align: middle;
+        width: 0;
+    }
+
+    &__menu {
+        background-color: $colorsBaseWhiteNormal;
+        border: 1px solid $colorsBaseCloudNormalActive;
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+        display: none;
+        list-style: none;
+        margin: 2px 0 0;
+        min-width: 180px;
+        padding: 4px 0;
+        position: absolute;
+        right: 0;
+        top: 100%;
+        z-index: 1000;
+
+        li > a {
+            color: $colorsTextPrimary;
+            display: block;
+            padding: 6px 14px;
+            text-decoration: none;
+            white-space: nowrap;
+
+            &:hover,
+            &:focus {
+                background-color: $colorsBaseCloudLight;
+            }
+        }
+    }
+
+    &.open > &__menu {
+        display: block;
+    }
+}

@@ -1,0 +1,57 @@
+@use '../abstracts' as *;
+
+// Contrato do Design System TAG (#1562) para formulários e tabelas de atualização em lote (substituto de
+// `.form-horizontal` e `.table.table-bordered.table-striped` do Bootstrap 2).
+.t-batch-form {
+    display: block;
+    width: 100%;
+
+    // Reproduz `.form-horizontal` do Bootstrap 2 sobre controles de formulário dentro da tabela de lote.
+    input,
+    textarea,
+    select {
+        display: inline-block;
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+}
+
+.t-batch-table {
+    background-color: transparent;
+    border: 1px solid #e5e5e5; // preserva o contraste exato de `.table-bordered` no tema
+    border-collapse: separate;
+    border-left: 0;
+    border-radius: 0;
+    border-spacing: 0;
+    margin: 0 0 15px;
+    position: relative;
+    width: 100%;
+
+    th,
+    td {
+        border-left: 1px solid #e5e5e5;
+        border-top: 1px solid #e5e5e5;
+        line-height: 20px;
+        padding: 4px; // preserva `.table th, .table td` do tema (template.css:8593)
+        text-align: left;
+        vertical-align: top;
+    }
+
+    th {
+        font-weight: 700;
+    }
+
+    thead th {
+        vertical-align: bottom;
+    }
+
+    thead:first-child tr:first-child th,
+    thead:first-child tr:first-child td {
+        border-top: 0;
+    }
+
+    tbody > tr:nth-child(odd) > td,
+    tbody > tr:nth-child(odd) > th {
+        background-color: #f8f8f8;
+    }
+}
