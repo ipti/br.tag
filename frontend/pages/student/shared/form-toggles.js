@@ -33,14 +33,15 @@ export function initFormToggles(root) {
     const indigenousSel = fieldSelector(FORM_IDENTIFICATION, 'id_indigenous_people');
     const publicTransportSel = fieldSelector(FORM_ENROLLMENT, 'public_transport');
 
-    // Estado inicial de `#others-check` (segue o primeiro, como `$("#others-check")` no legado).
-    if ($root.find('[id="others-check"]').first().is(':checked')) {
+    // Estado inicial dos checkboxes "Outros" (`.js-others-check` / `#others-check`).
+    const $othersChecks = $root.find('.js-others-check, [id="others-check"]');
+    if ($othersChecks.is(':checked')) {
         $root.find('.others-text-box').show();
     } else {
         $root.find('.others-text-box').hide();
     }
 
-    $root.on('change', '[id="others-check"]', (event) => {
+    $root.on('change', '.js-others-check, [id="others-check"]', (event) => {
         if ($(event.currentTarget).is(':checked')) {
             $root.find('.others-text-box').show();
         } else {
@@ -61,7 +62,13 @@ export function initFormToggles(root) {
         }
     });
 
-    // Cor/raça -> etnia indígena (sem disparo inicial, preservando o legado).
+    // Cor/raça -> etnia indígena (sincroniza também na abertura da edição quando color_race === '5').
+    if (String($root.find(colorRaceSel).val() ?? '') === '5') {
+        $root.find('.js-is-indigenous').show();
+    } else {
+        $root.find('.js-is-indigenous').hide();
+    }
+
     $root.on('change', colorRaceSel, (event) => {
         if (String($(event.currentTarget).val() ?? '') === '5') {
             $root.find('.js-is-indigenous').show();

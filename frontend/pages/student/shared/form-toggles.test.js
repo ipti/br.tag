@@ -23,9 +23,9 @@ const TOGGLES_DOM = `
     <div id="transport_responsable"><label class="control-label">Poder público</label></div>
     <div id="transport_type"><label class="control-label">Tipo</label></div>
 
-    <input id="others-check" type="checkbox" />
+    <input id="others-check" class="js-others-check" type="checkbox" />
     <div class="others-text-box" style="display:none;"></div>
-    <input id="others-check" type="checkbox" />
+    <input id="others-restrictions-check" class="js-others-check" type="checkbox" />
     <div class="others-text-box" style="display:none;"></div>
 </form>`;
 
@@ -71,12 +71,23 @@ describe('student/shared/form-toggles.js', () => {
         $(transport).trigger('change');
         expect($('#transport_responsable .control-label').hasClass('required')).toBe(true);
 
-        // Segundo #others-check alterna ambos `.others-text-box`.
-        const othersChecks = form.querySelectorAll('[id="others-check"]');
-        const secondCheck = /** @type {HTMLInputElement} */ (othersChecks[1]);
+        // Segundo .js-others-check (#others-restrictions-check) alterna ambos `.others-text-box`.
+        const secondCheck = /** @type {HTMLInputElement} */ (document.getElementById('others-restrictions-check'));
         secondCheck.checked = true;
         $(secondCheck).trigger('change');
         expect($('.others-text-box').eq(0).css('display')).not.toBe('none');
         expect($('.others-text-box').eq(1).css('display')).not.toBe('none');
+    });
+
+    it('exibe .js-is-indigenous já na abertura quando color_race === 5 (edição)', () => {
+        setBody(document, TOGGLES_DOM);
+        const form = /** @type {HTMLElement} */ (document.getElementById('student'));
+        const colorRace = /** @type {HTMLSelectElement} */ (
+            document.getElementById('StudentIdentification_color_race')
+        );
+        colorRace.value = '5';
+        initFormToggles(form);
+
+        expect($('.js-is-indigenous').css('display')).not.toBe('none');
     });
 });

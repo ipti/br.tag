@@ -162,11 +162,68 @@ class StudentIdentification extends AltActiveRecord
             ['birthday, filiation_1_birthday, filiation_2_birthday', 'length', 'max' => 10],
             ['responsable_name', 'length', 'max' => 90],
             ['responsable_rg, responsable_job, filiation_1_rg, filiation_2_rg, filiation_1_job, filiation_2_job', 'length', 'max' => 45],
+            ['responsable_cpf, responsable_telephone, filiation_1_cpf, filiation_2_cpf', 'filter', 'filter' => static fn ($v) => is_string($v) ? preg_replace('/\D/', '', $v) : $v, 'except' => 'censoimport'],
             ['responsable_cpf, responsable_telephone, filiation_1_cpf, filiation_2_cpf', 'length', 'max' => 11],
+            ['responsable_cpf, filiation_1_cpf, filiation_2_cpf', 'validateCpfAttribute', 'except' => 'censoimport'],
+            ['responsable_telephone', 'match', 'pattern' => '/^\d{10,11}$/', 'allowEmpty' => true, 'message' => 'O telefone deve conter 10 ou 11 dígitos.', 'except' => 'censoimport'],
+            ['birthday', 'validateBirthdayFormat', 'except' => 'censoimport'],
             ['hash', 'length', 'max' => 40],
             ['last_change, civil_name', 'safe'],
             ['register_type, id_indigenous_people, school_inep_id_fk, inep_id, id, name, civil_name, birthday, sex, color_race, filiation, id_email, scholarity, filiation_1, filiation_2, nationality, edcenso_nation_fk, edcenso_uf_fk, edcenso_city_fk, deficiency, deficiency_type_blindness, deficiency_type_low_vision, deficiency_type_monocular_vision, deficiency_type_deafness, deficiency_type_disability_hearing, deficiency_type_deafblindness, deficiency_type_phisical_disability, deficiency_type_intelectual_disability, deficiency_type_multiple_disabilities, deficiency_type_autism, deficiency_type_aspenger_syndrome, deficiency_type_rett_syndrome, deficiency_type_childhood_disintegrative_disorder, deficiency_type_gifted, resource_aid_lector, resource_aid_transcription, resource_interpreter_guide, resource_interpreter_libras, resource_lip_reading, resource_zoomed_test_16, resource_zoomed_test_20, resource_zoomed_test_24, resource_zoomed_test_18, resource_braille_test, resource_proof_language, resource_cd_audio, resource_video_libras, resource_none, send_year, last_change, responsable, responsable_name, responsable_rg, responsable_cpf, responsable_scholarity, responsable_job, bf_participator, responsable_telephone, fkid, no_documents_desc', 'safe', 'on' => 'search'],
         ];
+    }
+
+    public function validateCpfAttribute($attribute)
+    {
+        $raw = $this->$attribute;
+        if ($raw === null || $raw === '') {
+            return true;
+        }
+
+        $cpf = preg_replace('/[^\d]/', '', (string) $raw);
+        if (strlen($cpf) !== 11) {
+            $this->addError($attribute, 'O CPF deve conter exatamente 11 números.');
+            return;
+        }
+
+        if (preg_match('/(^\d)\1{10}/', $cpf)) {
+            $this->addError($attribute, 'O CPF não pode ter todos os dígitos iguais.');
+            return;
+        }
+
+        for ($t = 9; $t < 11; $t++) {
+            for ($d = 0, $c = 0; $c < $t; $c++) {
+                $d += $cpf[$c] * (($t + 1) - $c);
+            }
+            $d = ((10 * $d) % 11) % 10;
+            if ($cpf[$c] != $d) {
+                $this->addError($attribute, 'O CPF é inválido.');
+                return;
+            }
+        }
+
+        return true;
+    }
+
+    public function validateBirthdayFormat($attribute)
+    {
+        $raw = $this->$attribute;
+        if ($raw === null || $raw === '') {
+            return true;
+        }
+
+        $value = trim((string) $raw);
+        $parsedBr = DateTime::createFromFormat('!d/m/Y', $value);
+        if ($parsedBr !== false && $parsedBr->format('d/m/Y') === $value) {
+            return true;
+        }
+
+        $parsedIso = DateTime::createFromFormat('!Y-m-d', $value);
+        if ($parsedIso !== false && $parsedIso->format('Y-m-d') === $value) {
+            return true;
+        }
+
+        $this->addError($attribute, 'Data de nascimento inválida. Use o formato dd/mm/aaaa.');
     }
 
     /**

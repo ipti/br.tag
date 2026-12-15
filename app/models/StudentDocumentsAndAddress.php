@@ -102,7 +102,10 @@ class StudentDocumentsAndAddress extends AltActiveRecord
             ['rg_number_expediction_date, civil_certification_date, number', 'length', 'max' => 10],
             ['civil_certification_sheet', 'length', 'max' => 4],
             ['civil_register_enrollment_number', 'length', 'max' => 32],
+            ['cpf', 'filter', 'filter' => static fn ($v) => is_string($v) ? preg_replace('/\D/', '', $v) : $v, 'except' => 'censoimport'],
             ['cpf, nis', 'length', 'max' => 11],
+            ['cep', 'match', 'pattern' => '/^\d{8}$/', 'allowEmpty' => true, 'message' => 'O CEP deve conter exatamente 8 dígitos.', 'except' => 'censoimport'],
+            ['nis', 'match', 'pattern' => '/^\d{11}$/', 'allowEmpty' => true, 'message' => 'O NIS deve conter exatamente 11 dígitos.', 'except' => 'censoimport'],
             ['address', 'length', 'max' => 100, 'tooLong' => 'O endereço deve ter no máximo 100 caracteres.'],
             ['neighborhood', 'length', 'max' => 50],
             ['hash', 'length', 'max' => 40],
@@ -117,11 +120,11 @@ class StudentDocumentsAndAddress extends AltActiveRecord
     {
         $cpfStu = $this->$cpfStudent;
 
-        if ($cpfStu === '') {
+        if ($cpfStu === null || $cpfStu === '') {
             return true;
         }
 
-        $cpf = preg_replace('/[^\d]/', '', $cpfStu);
+        $cpf = preg_replace('/[^\d]/', '', (string) $cpfStu);
 
         if (strlen($cpf) !== 11) {
             $this->addError($cpfStudent, 'O CPF deve conter exatamente 11 números.');
@@ -149,13 +152,22 @@ class StudentDocumentsAndAddress extends AltActiveRecord
     public function validateCivilRegister($civilRegisterNumber)
     {
         $civilRegister = $this->$civilRegisterNumber;
+        if ($civilRegister === null || $civilRegister === '') {
+            return true;
+        }
 
-        $modelIdentification = new StudentIdentification();
+        $birthday = null;
+        if (!empty($this->id)) {
+            $student = StudentIdentification::model()->findByPk($this->id);
+            if ($student instanceof StudentIdentification) {
+                $birthday = $student->birthday;
+            }
+        }
         $documentsValidation = new StudentDocumentsAndAddressValidation();
 
         $validatorRegister = $documentsValidation->isCivilRegisterNumberValid(
             $civilRegister,
-            $modelIdentification->birthday
+            $birthday
         );
 
         $statusRegisterCivil = $validatorRegister['status'];
@@ -165,9 +177,7 @@ class StudentDocumentsAndAddress extends AltActiveRecord
             return true;
         }
 
-        if (!empty($civilRegister)) {
-            $this->addError($civilRegister, 'Certidão de nascimento: ' . ucfirst($errorRegisterCivil));
-        }
+        $this->addError($civilRegisterNumber, 'Certidão de nascimento: ' . ucfirst((string) $errorRegisterCivil));
     }
 
     /**
