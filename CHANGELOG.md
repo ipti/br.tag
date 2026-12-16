@@ -1,5 +1,11 @@
-## [Versão 3.15.14]
+## [Versão 3.15.17]
 - Relatório de Frequência do Diário Eletrônico (TCDA-1280): nas turmas sem componente curricular (Educação Infantil e Fundamental anos iniciais), o total de dias letivos de um período que pega fevereiro e dezembro vinha com um dia a menos (ex.: 199 em vez de 200 no ano todo, enquanto os dois semestres somavam 200). Dias diferentes como 11/02 e 01/12 eram contados como o mesmo dia. O mesmo ajuste foi feito na contagem de dias letivos por unidade dos formulários
+
+## [Versão 3.15.16]
+- Relatório de Aulas Ministradas (TCDA-1283): os conteúdos ministrados voltam a aparecer em todos os dias do mês. Quando o componente tem mais de uma aula no dia, o conteúdo fica gravado na primeira aula do dia, mas o relatório pegava uma aula qualquer do dia (na prática a criada primeiro no Quadro de Horário) e, se fosse outra, o dia saía sem conteúdo, mesmo com as aulas lançadas na tela de Aulas Ministradas. Agora o relatório usa, em cada dia, a aula que tem o conteúdo
+
+## [Versão 3.15.15]
+- Aulas Ministradas (TCDA-1276): o botão Imprimir passa a abrir o relatório "Aulas Ministradas" (com os espaços de assinatura do professor e do coordenador) como um link comum em nova aba. Antes a aba era aberta por script e o bloqueador de pop-ups do navegador podia impedir a abertura: o usuário clicava e nada acontecia
 
 ## [Versão 3.15.13]
 - Impressão do histórico de vínculos do professor (TCDA-1278): a impressão completa e a impressão por ano voltaram a funcionar. Desde a reorganização dos relatórios (PR #1190), os cabeçalhos e rodapés dos relatórios foram movidos para o módulo de relatórios, mas essas duas telas continuavam buscando o caminho antigo e davam erro 500 para qualquer professor

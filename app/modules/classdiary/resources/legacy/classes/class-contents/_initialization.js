@@ -150,8 +150,9 @@ $(document).ready(function () {
     $("#class-contents").hide();
 });
 
-$(document).on("click", "#print-button", function (e) {
-    e.preventDefault();
+// O botão é um link com target="_blank": o href é montado no clique e o navegador abre a aba
+// pela navegação normal do link. Com window.open o bloqueador de pop-ups podia impedir a abertura.
+$(document).on("click", "#print-button", function () {
     let monthSplit = $("#month").val().split("-");
 
     let classroomId = $("#classroom").val();
@@ -161,7 +162,7 @@ $(document).on("click", "#print-button", function (e) {
 
     let url = `?r=schoolreport/reports/ClassContentsReport&classroomId=${classroomId}&month=${month}&year=${year}&disciplineId=${disciplineId}`;
 
-    window.open(url, "_blank");
+    $(this).attr("href", url);
 });
 
 $("#save, #save-button-mobile").on("click", function () {
