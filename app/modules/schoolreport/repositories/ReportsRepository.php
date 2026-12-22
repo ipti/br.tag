@@ -2324,8 +2324,10 @@ class ReportsRepository
                 }
                 $days = [];
                 foreach ($schedules as $schedule) {
-                    if (!in_array($schedule['day'] . $schedule['month'], $days)) {
-                        array_push($days, $schedule['day'] . $schedule['month']);
+                    // Separador evita que dias diferentes virem a mesma chave (ex.: 11/02 e 1/12 viravam "112")
+                    $dayKey = $schedule['month'] . '-' . $schedule['day'];
+                    if (!in_array($dayKey, $days)) {
+                        array_push($days, $dayKey);
                     }
                     foreach ($schedule->classFaults as $classFault) {
                         $key = array_search($classFault->student_fk, array_column($students, 'id'));

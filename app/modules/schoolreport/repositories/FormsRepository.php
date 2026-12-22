@@ -135,7 +135,7 @@ class FormsRepository
         foreach ($schedulesPerUnityPeriods as $schedules) {
             $days = [];
             foreach ($schedules as $schedule) {
-                $day = $schedule->month . $schedule->day;
+                $day = $schedule->month . '-' . $schedule->day;
                 if (!in_array($day, $days)) {
                     array_push($days, $day);
                 }
